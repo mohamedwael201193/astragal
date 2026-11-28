@@ -36,7 +36,7 @@ abstract contract AstragalConsumerBase {
     /// @notice R1+R2: require the round to be Open with enough commit lead left.
     function _requireOpenWithLead(uint64 round) internal view {
         if (BEACON.status(round) != IAstragal.Status.Open) revert RoundNotOpen();
-        (, uint64 commitEnd,,,) = BEACON.timing(round);
+        uint64 commitEnd = BEACON.commitEndOf(round);
         if (commitEnd <= block.number || commitEnd - block.number < MIN_LEAD) revert NotEnoughLead();
     }
 

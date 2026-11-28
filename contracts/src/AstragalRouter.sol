@@ -146,9 +146,8 @@ contract AstragalRouter {
         _claimable[msg.sender] += fee;
         if (excess > 0) _claimable[req.consumer] += excess;
         bool ok;
-        (ok,) = req.consumer.call{gas: req.callbackGas}(
-            abi.encodeWithSignature("onRandom(uint256,bytes32)", id, result)
-        );
+        (ok,) =
+            req.consumer.call{gas: req.callbackGas}(abi.encodeWithSignature("onRandom(uint256,bytes32)", id, result));
         req.callbackOk = ok;
         emit Fulfilled(id, result, ok);
     }

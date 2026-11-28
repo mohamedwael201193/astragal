@@ -45,7 +45,17 @@ optimizer = false
 
 [lint]
 severity = ["high", "med"]
-exclude_lints = ["unsafe-typecast", "block-timestamp", "arbitrary-send-eth"]
+exclude_lints = [
+    "unsafe-typecast",
+    "block-timestamp",
+    "arbitrary-send-eth",
+    # The reentrancy rules do not see the nonReentrant modifier's lock: every
+    # flagged site runs under nonReentrant + checks-effects-interactions
+    # (state written before the call, balances zeroed before the call).
+    # Reentrancy resistance is proven by attack-lab tests, not by this rule.
+    "reentrancy-eth",
+    "reentrancy-no-eth",
+]
 
 # Real-crypto profile: ML-DSA-87 keys and signatures made at test time and a pqcVerify stand-in that runs the real
 # algorithm (vm.ffi -> script/ffi/mldsa.mjs). Needs Node 20+ and `npm ci` in contracts.

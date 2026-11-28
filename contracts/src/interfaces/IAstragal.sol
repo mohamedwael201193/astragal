@@ -34,6 +34,8 @@ interface IAstragal {
     function status(uint64 round) external view returns (Status);
     /// @return openBlock, commitEnd, ackEnd, revealEnd, reconEnd (all 0 for an unknown round)
     function timing(uint64 round) external view returns (uint64, uint64, uint64, uint64, uint64);
+    /// @notice Commit-window end for a round (0 for an unknown round).
+    function commitEndOf(uint64 round) external view returns (uint64);
     /// @notice The beacon value. `ready` is true only when the round is Finalized. Never reverts.
     function randomness(uint64 round) external view returns (bytes32 value, bool ready);
     /// @notice Reverts `NotReady(round)` unless Finalized.

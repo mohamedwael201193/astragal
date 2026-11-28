@@ -31,7 +31,7 @@ abstract contract PqBase {
 
     /// @notice Reverts with the precise key error, or BadSignature.
     /// @dev Order: key checks first, then signature length, then verify.
-    function _requireSig(address account, bytes32 digest, bytes calldata sig) internal view {
+    function _requireSig(address account, bytes32 digest, bytes memory sig) internal view {
         (PqLib.KeyCheck code, bytes memory pk) = PqLib.checkKey(KEYS_PC, account);
         if (code == PqLib.KeyCheck.Unavailable) revert KeyUnavailable();
         if (code == PqLib.KeyCheck.NotRegistered) revert NotRegistered();

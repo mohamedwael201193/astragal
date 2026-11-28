@@ -59,9 +59,7 @@ contract KeeperRegistry is PqBase {
 
     event SeatClaimed(uint8 indexed seat, address indexed keeper, bytes32 kemKeyHash, uint64 activeFromEpoch);
     event SeatLeft(uint8 indexed seat, address indexed keeper, uint64 leaveEpoch);
-    event KeeperSlashed(
-        uint64 indexed epoch, uint8 indexed seat, address indexed keeper, uint256 amount
-    );
+    event KeeperSlashed(uint64 indexed epoch, uint8 indexed seat, address indexed keeper, uint256 amount);
     event BondWithdrawn(uint8 indexed seat, address indexed refundTo, uint256 amount);
 
     error NotAstragal();
@@ -130,6 +128,10 @@ contract KeeperRegistry is PqBase {
     /// @notice (keeper, kemKeyHash) for a seat in an epoch: frozen snapshot if frozen,
     ///      else the live seat if it is active in that epoch.
     function keeperAt(uint64 epoch, uint8 seat) external view returns (address keeper, bytes32 kemKeyHash) {
+        return _keeperAt(epoch, seat);
+    }
+
+    function _keeperAt(uint64 epoch, uint8 seat) internal view returns (address keeper, bytes32 kemKeyHash) {
         if (seat < 1 || seat > N) revert BadSeat();
         if (_frozenFlag[epoch]) {
             FrozenSeat storage f = _frozen[epoch][seat];
@@ -138,6 +140,17 @@ contract KeeperRegistry is PqBase {
         Seat storage s = _seats[seat];
         if (_active(s, epoch)) return (s.keeper, s.kemKeyHash);
         return (address(0), bytes32(0));
+    }
+
+    /// @notice Just the keeper for a seat in an epoch (single-value view).
+    function keeperOf(uint64 epoch, uint8 seat) external view returns (address keeper) {
+        (keeper,) = _keeperAt(epoch, seat);
+    }
+
+    /// @notice Just the refundTo for a live seat.
+    function seatRefundTo(uint8 seat) external view returns (address) {
+        if (seat < 1 || seat > N) revert BadSeat();
+        return _seats[seat].refundTo;
     }
 
     /// @notice Live seat record.
@@ -161,7 +174,7 @@ contract KeeperRegistry is PqBase {
     /// @notice Number of occupied seats in an epoch.
     function occupiedCount(uint64 epoch) external view returns (uint8 count) {
         for (uint8 seat = 1; seat <= N; seat++) {
-            (address keeper,) = this.keeperAt(epoch, seat);
+            (address keeper,) = _keeperAt(epoch, seat);
             if (keeper != address(0)) count++;
         }
     }
@@ -306,16 +319,17 @@ contract KeeperRegistry is PqBase {
     }
 
     /// @notice Slash a seat's bond (Astragal only). Settler share to the settler's
-    ///      claimable, rest burned to DEAD. Returns the amount actually slashed.
-    /// @dev Non-reverting on an empty or already-drained seat (returns 0) so one
+    ///      claimable, rest burned to DEAD; the amount actually slashed is in the
+    ///      KeeperSlashed event.
+    /// @dev Non-reverting on an empty or already-drained seat (no-op) so one
     ///      exhausted seat can never brick `settleAnchor` for a whole round.
-    function slash(uint64 epoch, uint8 seat, uint256 amount, address settler) external returns (uint256 slashed) {
+    function slash(uint64 epoch, uint8 seat, uint256 amount, address settler) external {
         if (msg.sender != ASTRAGAL) revert NotAstragal();
         if (seat < 1 || seat > N) revert BadSeat();
         Seat storage s = _seats[seat];
-        if (s.keeper == address(0)) return 0;
-        slashed = amount > s.bond ? uint256(s.bond) : amount;
-        if (slashed == 0) return 0;
+        if (s.keeper == address(0)) return;
+        uint256 slashed = amount > s.bond ? uint256(s.bond) : amount;
+        if (slashed == 0) return;
         address keeper = s.keeper;
         s.bond = uint96(uint256(s.bond) - slashed);
         uint256 settlerShare = (slashed * SETTLER_BPS) / 10000;

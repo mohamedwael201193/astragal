@@ -108,9 +108,7 @@ contract Astragal is PqBase, IAstragal {
     event SharePosted(uint64 indexed r, address indexed anchor, uint8 indexed seat, uint256 y);
     event AnchorReconstructed(uint64 indexed r, address indexed anchor, uint256 secret);
     event DealingFraudProven(uint64 indexed r, address indexed anchor, uint256 interpolated);
-    event BondSettled(
-        uint64 indexed r, address indexed anchor, uint8 finalState, uint256 refunded, uint256 forfeited
-    );
+    event BondSettled(uint64 indexed r, address indexed anchor, uint8 finalState, uint256 refunded, uint256 forfeited);
 
     error TooSoon();
     error EpochEnding();
@@ -227,6 +225,13 @@ contract Astragal is PqBase, IAstragal {
         );
     }
 
+    /// @notice Commit-window end for a round (0 for an unknown round).
+    function commitEndOf(uint64 roundId) external view returns (uint64) {
+        Round storage rd = _rounds[roundId];
+        if (rd.openBlock == 0) return 0;
+        return rd.openBlock + COMMIT_BLOCKS;
+    }
+
     function randomness(uint64 roundId) external view returns (bytes32 value, bool ready) {
         Round storage rd = _rounds[roundId];
         return (rd.value, rd.status == Status.Finalized);
@@ -258,7 +263,7 @@ contract Astragal is PqBase, IAstragal {
     /// @notice Newest Open round whose commit window still has at least `minLead` blocks left, else 0.
     function openRoundFor(uint32 minLead) external view returns (uint64) {
         uint64 r = _lastRound;
-        for (uint8 checked; checked < 8 && r >= 1; checked++) {
+        for (uint8 checked = 0; checked < 8 && r >= 1; checked++) {
             Round storage rd = _rounds[r];
             if (rd.status == Status.Open) {
                 uint64 commitEnd = rd.openBlock + COMMIT_BLOCKS;
@@ -295,22 +300,36 @@ contract Astragal is PqBase, IAstragal {
             bytes32 value
         )
     {
-        // Copy to memory first: returning 13 fields straight from storage
-        // overflows the stack (16 slots).
-        Round memory m = _rounds[r];
-        openBlock = m.openBlock;
-        epoch = m.epoch;
-        status_ = m.status;
-        anchorCount = m.anchorCount;
-        guestCount = m.guestCount;
-        anchorsIncluded = m.anchorsIncluded;
-        guestsIncluded = m.guestsIncluded;
-        unresolved = m.unresolved;
-        acksClosed = m.acksClosed;
-        ackSeats = m.ackSeats;
-        certifiedMask = m.certifiedMask;
-        acc = m.acc;
-        value = m.value;
+        // Assembly return: 13 return values cannot all be live in the legacy
+        // codegen (16-slot stack), so the tuple is built in memory and returned
+        // directly. Layout (Solidity packs struct members low-bits-first):
+        // _rounds is storage slot 0; a Round's 11 small fields pack into slot
+        // base+0 (openBlock bits 0..63, epoch 64..127, status 128..135,
+        // anchorCount 136..143, guestCount 144..159, anchorsIncluded 160..167,
+        // guestsIncluded 168..183, unresolved 184..191, acksClosed 192,
+        // ackSeats 200..207, certifiedMask 208..215); acc is base+1, value base+2.
+        // IF THE Round STRUCT FIELD ORDER CHANGES, UPDATE THIS.
+        assembly {
+            mstore(0, r)
+            mstore(32, 0)
+            let base := keccak256(0, 64)
+            let packed := sload(base)
+            let ptr := mload(64)
+            mstore(ptr, and(packed, 0xffffffffffffffff))
+            mstore(add(ptr, 32), and(shr(64, packed), 0xffffffffffffffff))
+            mstore(add(ptr, 64), and(shr(128, packed), 0xff))
+            mstore(add(ptr, 96), and(shr(136, packed), 0xff))
+            mstore(add(ptr, 128), and(shr(144, packed), 0xffff))
+            mstore(add(ptr, 160), and(shr(160, packed), 0xff))
+            mstore(add(ptr, 192), and(shr(168, packed), 0xffff))
+            mstore(add(ptr, 224), and(shr(184, packed), 0xff))
+            mstore(add(ptr, 256), and(shr(192, packed), 0xff))
+            mstore(add(ptr, 288), and(shr(200, packed), 0xff))
+            mstore(add(ptr, 320), and(shr(208, packed), 0xff))
+            mstore(add(ptr, 352), sload(add(base, 1)))
+            mstore(add(ptr, 384), sload(add(base, 2)))
+            return(ptr, 416)
+        }
     }
 
     function anchorOf(uint64 r, address a)
@@ -328,16 +347,17 @@ contract Astragal is PqBase, IAstragal {
         )
     {
         Anchor storage an = _anchors[r][a];
-        return (
-            an.secretCommit,
-            an.sharesRoot,
-            an.refundTo,
-            an.bond,
-            an.index,
-            an.ackedMask,
-            an.postedMask,
-            uint8(an.state)
-        );
+        return
+            (
+                an.secretCommit,
+                an.sharesRoot,
+                an.refundTo,
+                an.bond,
+                an.index,
+                an.ackedMask,
+                an.postedMask,
+                uint8(an.state)
+            );
     }
 
     function anchorAtIndex(uint64 r, uint8 i) external view returns (address) {
@@ -367,11 +387,7 @@ contract Astragal is PqBase, IAstragal {
 
     // ---- digests (Spec 2.4) ----
 
-    function digestGuest(uint64 r, address g, bytes32 secretCommit, uint64 deadline)
-        external
-        view
-        returns (bytes32)
-    {
+    function digestGuest(uint64 r, address g, bytes32 secretCommit, uint64 deadline) external view returns (bytes32) {
         return _guestDigest(r, g, secretCommit, deadline);
     }
 
@@ -403,10 +419,11 @@ contract Astragal is PqBase, IAstragal {
         uint64 epoch = REGISTRY.epochOf(cur);
         uint32 len = COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS + RECON_BLOCKS;
         if (cur + len > REGISTRY.epochEnd(epoch)) revert EpochEnding();
+        // State first (a reverting freeze rolls everything back anyway).
+        _lastOpen = cur;
         uint8 occupied = REGISTRY.freeze(epoch);
         if (occupied < A) revert CommitteeNotReady();
         uint64 r = ++_lastRound;
-        _lastOpen = cur;
         Round storage rd = _rounds[r];
         rd.openBlock = cur;
         rd.epoch = epoch;
@@ -423,9 +440,7 @@ contract Astragal is PqBase, IAstragal {
         return r;
     }
 
-    function commitGuest(uint64 r, address guest, bytes32 secretCommit, uint64 deadline, bytes calldata sig)
-        external
-    {
+    function commitGuest(uint64 r, address guest, bytes32 secretCommit, uint64 deadline, bytes calldata sig) external {
         Round storage rd = _rounds[r];
         if (rd.status != Status.Open) revert UnknownRound();
         uint64 cur = uint64(block.number);
@@ -440,6 +455,21 @@ contract Astragal is PqBase, IAstragal {
         emit GuestCommitted(r, guest, secretCommit);
     }
 
+    /// @notice Anchor-commit inputs, packed into one memory struct so the internal
+    ///      functions take a single pointer (the 9-parameter external function
+    ///      overflows the 16-slot stack on any multi-argument call).
+    struct AnchorCommitInput {
+        uint64 r;
+        address anchor;
+        bytes32 secretCommit;
+        bytes32[] shareCommits;
+        bytes32 envelopesRoot;
+        address refundTo;
+        uint64 deadline;
+        bytes sig;
+        bytes[] envelopes;
+    }
+
     function commitAnchor(
         uint64 r,
         address anchor,
@@ -451,59 +481,47 @@ contract Astragal is PqBase, IAstragal {
         bytes calldata sig,
         bytes[] calldata envelopes
     ) external payable nonReentrant {
-        bytes32 sharesRoot = _checkAnchorCommit(
-            r, anchor, secretCommit, shareCommits, envelopesRoot, refundTo, deadline, sig, envelopes
-        );
-        _storeAnchor(r, anchor, secretCommit, sharesRoot, refundTo);
+        AnchorCommitInput memory c = AnchorCommitInput({
+            r: r,
+            anchor: anchor,
+            secretCommit: secretCommit,
+            shareCommits: shareCommits,
+            envelopesRoot: envelopesRoot,
+            refundTo: refundTo,
+            deadline: deadline,
+            sig: sig,
+            envelopes: envelopes
+        });
+        _commitAnchor(c);
     }
 
-    /// @notice Validate an anchor commit (window, bond, shape, envelopes, signature).
-    ///      Returns the computed sharesRoot. Split out of commitAnchor for stack depth.
-    function _checkAnchorCommit(
-        uint64 r,
-        address anchor,
-        bytes32 secretCommit,
-        bytes32[] calldata shareCommits,
-        bytes32 envelopesRoot,
-        address refundTo,
-        uint64 deadline,
-        bytes calldata sig,
-        bytes[] calldata envelopes
-    ) internal returns (bytes32 sharesRoot) {
-        Round storage rd = _rounds[r];
+    /// @notice Validate + store an anchor commit. All inputs arrive via one struct
+    ///      pointer, so no call in here carries more than 4 arguments.
+    function _commitAnchor(AnchorCommitInput memory c) internal {
+        Round storage rd = _rounds[c.r];
         if (rd.status != Status.Open) revert UnknownRound();
         uint64 cur = uint64(block.number);
         if (cur < rd.openBlock || cur >= rd.openBlock + COMMIT_BLOCKS) revert WrongWindow();
-        if (cur > deadline) revert Expired();
+        if (cur > c.deadline) revert Expired();
         if (msg.value != ANCHOR_BOND) revert WrongBond();
-        if (refundTo == address(0)) revert BadRefundTo();
-        if (secretCommit == bytes32(0)) revert BadSecret();
-        if (_anchors[r][anchor].state != AnchorState.None) revert AlreadyCommitted();
+        if (c.refundTo == address(0)) revert BadRefundTo();
+        if (c.secretCommit == bytes32(0)) revert BadSecret();
+        if (_anchors[c.r][c.anchor].state != AnchorState.None) revert AlreadyCommitted();
         if (rd.anchorCount >= MAX_ANCHORS) revert TooManyAnchors();
-        if (shareCommits.length != N) revert BadShareCommits();
-        if (envelopes.length != N) revert BadEnvelopes();
-        sharesRoot = keccak256(abi.encodePacked(shareCommits));
+        if (c.shareCommits.length != N) revert BadShareCommits();
+        if (c.envelopes.length != N) revert BadEnvelopes();
+        bytes32 sharesRoot = keccak256(abi.encodePacked(c.shareCommits));
         // Envelope availability: every occupied seat gets a non-empty envelope
         // (<= MAX_ENVELOPE_BYTES); empty seats get an empty one. The root is
         // computed, never trusted.
-        if (_checkEnvelopes(r, anchor, rd.epoch, envelopes) != envelopesRoot) revert BadEnvelopeRoot();
-        _requireSig(
-            anchor, _anchorDigest(r, anchor, secretCommit, sharesRoot, envelopesRoot, refundTo, deadline), sig
-        );
-        emit AnchorCommitted(
-            r, anchor, rd.anchorCount, secretCommit, sharesRoot, envelopesRoot, refundTo, shareCommits
-        );
-    }
-
-    /// @notice Store a validated anchor commit (split out of commitAnchor for stack depth).
-    function _storeAnchor(uint64 r, address anchor, bytes32 secretCommit, bytes32 sharesRoot, address refundTo)
-        internal
-    {
-        uint8 index = _rounds[r].anchorCount;
-        _anchors[r][anchor] = Anchor({
-            secretCommit: secretCommit,
+        if (_checkEnvelopes(c.r, c.anchor, rd.epoch, c.envelopes) != c.envelopesRoot) revert BadEnvelopeRoot();
+        bytes32 digest = _anchorDigest(c, sharesRoot);
+        _requireSig(c.anchor, digest, c.sig);
+        uint8 index = rd.anchorCount;
+        _anchors[c.r][c.anchor] = Anchor({
+            secretCommit: c.secretCommit,
             sharesRoot: sharesRoot,
-            refundTo: refundTo,
+            refundTo: c.refundTo,
             bond: uint96(ANCHOR_BOND),
             index: index,
             ackedMask: 0,
@@ -511,8 +529,11 @@ contract Astragal is PqBase, IAstragal {
             state: AnchorState.Committed,
             settled: false
         });
-        _anchorAtIndex[r][index] = anchor;
-        _rounds[r].anchorCount++;
+        _anchorAtIndex[c.r][index] = c.anchor;
+        rd.anchorCount++;
+        emit AnchorCommitted(
+            c.r, c.anchor, index, c.secretCommit, sharesRoot, c.envelopesRoot, c.refundTo, c.shareCommits
+        );
     }
 
     function ack(uint64 r, uint8 seat, uint8 anchorMask, uint64 deadline, bytes calldata sig) external {
@@ -524,7 +545,7 @@ contract Astragal is PqBase, IAstragal {
         if (cur < commitEnd || cur >= ackEnd) revert WrongWindow();
         if (cur > deadline) revert Expired();
         if (seat < 1 || seat > N) revert UnknownSeat();
-        (address keeper,) = REGISTRY.keeperAt(rd.epoch, seat);
+        address keeper = REGISTRY.keeperOf(rd.epoch, seat);
         if (keeper == address(0)) revert UnknownSeat();
         uint8 seatBit = uint8(1 << (seat - 1));
         if ((rd.ackSeats & seatBit) != 0) revert AlreadyAcked();
@@ -685,9 +706,11 @@ contract Astragal is PqBase, IAstragal {
         Anchor storage an = _anchors[r][anchor];
         if (an.state == AnchorState.None) revert UnknownRound();
         if (an.settled) revert AlreadySettled();
+        // Mark settled before any payout or slash call (checks-effects-interactions).
+        an.settled = true;
         uint256 bond = an.bond;
-        uint256 refunded;
-        uint256 forfeited;
+        uint256 refunded = 0;
+        uint256 forfeited = 0;
         if (rd.status == Status.Failed) {
             // A Failed round refunds every anchor in full, whatever its state.
             refunded = bond;
@@ -725,7 +748,6 @@ contract Astragal is PqBase, IAstragal {
         } else {
             revert NotReady();
         }
-        an.settled = true;
         emit BondSettled(r, anchor, uint8(an.state), refunded, forfeited);
     }
 
@@ -775,14 +797,14 @@ contract Astragal is PqBase, IAstragal {
 
     /// @notice Validate envelopes against the epoch committee and return the computed
     ///      root (never trusted from the caller). Emits one EnvelopeSealed per seat.
-    function _checkEnvelopes(uint64 r, address anchor, uint64 epoch, bytes[] calldata envelopes)
+    function _checkEnvelopes(uint64 r, address anchor, uint64 epoch, bytes[] memory envelopes)
         internal
         returns (bytes32 root)
     {
         bytes32[] memory envHashes = new bytes32[](N);
         for (uint8 j = 1; j <= N; j++) {
-            (address keeper,) = REGISTRY.keeperAt(epoch, j);
-            bytes calldata env = envelopes[j - 1];
+            address keeper = REGISTRY.keeperOf(epoch, j);
+            bytes memory env = envelopes[j - 1];
             if (keeper != address(0)) {
                 if (env.length == 0 || env.length > MAX_ENVELOPE_BYTES) revert BadEnvelopeSize();
                 emit EnvelopeSealed(r, anchor, j, env);
@@ -820,8 +842,8 @@ contract Astragal is PqBase, IAstragal {
     function _closeAcks(Round storage rd, uint64 r) internal {
         if (rd.acksClosed) return;
         rd.acksClosed = true;
-        uint8 unresolved;
-        uint8 certifiedMask;
+        uint8 unresolved = 0;
+        uint8 certifiedMask = 0;
         for (uint8 i = 0; i < rd.anchorCount; i++) {
             address a = _anchorAtIndex[r][i];
             Anchor storage an = _anchors[r][a];
@@ -848,11 +870,11 @@ contract Astragal is PqBase, IAstragal {
             return;
         }
         uint256 per = penalty / posted;
-        uint256 distributed;
+        uint256 distributed = 0;
         Round storage rd = _rounds[r];
         for (uint8 seat = 1; seat <= N; seat++) {
             if ((an.postedMask & uint8(1 << (seat - 1))) == 0) continue;
-            (,, address refundTo,,,) = REGISTRY.seatInfo(seat);
+            address refundTo = REGISTRY.seatRefundTo(seat);
             if (refundTo == address(0)) continue;
             _claimable[refundTo] += per;
             distributed += per;
@@ -872,14 +894,14 @@ contract Astragal is PqBase, IAstragal {
         if (!ok) revert TransferFailed();
     }
 
-    function _guestDigest(uint64 r, address g, bytes32 secretCommit, uint64 deadline)
-        internal
-        view
-        returns (bytes32)
-    {
-        return keccak256(
-            abi.encode(Domains.DOM_GUEST_COMMIT, block.chainid, address(this), r, g, secretCommit, deadline)
-        );
+    function _guestDigest(uint64 r, address g, bytes32 secretCommit, uint64 deadline) internal view returns (bytes32) {
+        return
+            keccak256(abi.encode(Domains.DOM_GUEST_COMMIT, block.chainid, address(this), r, g, secretCommit, deadline));
+    }
+
+    /// @notice Struct overload for _commitAnchor (single pointer, no stack pressure).
+    function _anchorDigest(AnchorCommitInput memory c, bytes32 sharesRoot) internal view returns (bytes32) {
+        return _anchorDigest(c.r, c.anchor, c.secretCommit, sharesRoot, c.envelopesRoot, c.refundTo, c.deadline);
     }
 
     function _anchorDigest(
@@ -913,9 +935,7 @@ contract Astragal is PqBase, IAstragal {
         view
         returns (bytes32)
     {
-        return keccak256(
-            abi.encode(Domains.DOM_ACK, block.chainid, address(this), r, seat, keeper, mask, deadline)
-        );
+        return keccak256(abi.encode(Domains.DOM_ACK, block.chainid, address(this), r, seat, keeper, mask, deadline));
     }
 
     function _popcount(uint8 x) internal pure returns (uint8 n) {

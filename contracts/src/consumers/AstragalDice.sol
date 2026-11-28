@@ -40,9 +40,7 @@ contract AstragalDice is PqBase {
 
     /// @notice Digest a player signs to play a round.
     function digestPlay(uint64 round, address player, uint64 deadline) external view returns (bytes32) {
-        return keccak256(
-            abi.encode(Domains.DOM_DICE_PLAY, block.chainid, address(this), round, player, deadline)
-        );
+        return keccak256(abi.encode(Domains.DOM_DICE_PLAY, block.chainid, address(this), round, player, deadline));
     }
 
     /// @notice Play a Finalized round (free; signed; once per player per round).
@@ -50,8 +48,7 @@ contract AstragalDice is PqBase {
         external
         returns (uint8[4] memory dice)
     {
-        (, bool ready) = BEACON.randomness(round);
-        if (!ready) revert NotReady();
+        if (BEACON.status(round) != IAstragal.Status.Finalized) revert NotReady();
         if (block.number > deadline) revert Expired();
         if (_played[round][player]) revert AlreadyPlayed();
         _requireSig(

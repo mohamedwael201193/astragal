@@ -83,9 +83,8 @@ contract AstragalRaffle is PqBase {
 
     /// @notice Digest an entrant signs to join a raffle.
     function digestEntry(uint256 raffleId, address entrant, uint64 deadline) external view returns (bytes32) {
-        return keccak256(
-            abi.encode(Domains.DOM_RAFFLE_ENTRY, block.chainid, address(this), raffleId, entrant, deadline)
-        );
+        return
+            keccak256(abi.encode(Domains.DOM_RAFFLE_ENTRY, block.chainid, address(this), raffleId, entrant, deadline));
     }
 
     /// @notice Create a raffle bound to the newest Open round.
@@ -112,15 +111,13 @@ contract AstragalRaffle is PqBase {
     function enterSigned(uint256 raffleId, address entrant, uint64 deadline, bytes calldata sig) external {
         Raffle storage r = _raffles[raffleId];
         if (r.round == 0 || r.drawn || r.refunded) revert WrongState();
-        (, uint64 commitEnd,,,) = BEACON.timing(r.round);
+        uint64 commitEnd = BEACON.commitEndOf(r.round);
         if (block.number >= commitEnd) revert Expired();
         if (block.number > deadline) revert Expired();
         if (_entered[raffleId][entrant]) revert AlreadyEntered();
         _requireSig(
             entrant,
-            keccak256(
-                abi.encode(Domains.DOM_RAFFLE_ENTRY, block.chainid, address(this), raffleId, entrant, deadline)
-            ),
+            keccak256(abi.encode(Domains.DOM_RAFFLE_ENTRY, block.chainid, address(this), raffleId, entrant, deadline)),
             sig
         );
         _entered[raffleId][entrant] = true;

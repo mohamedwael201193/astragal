@@ -136,8 +136,7 @@ contract AstragalRouter {
     function fulfil(uint256 id) external nonReentrant {
         Request storage req = _requests[id];
         if (req.status != ReqStatus.Pending) revert WrongState();
-        (bytes32 value, bool ready) = BEACON.randomness(req.round);
-        if (!ready) revert NotReady();
+        if (BEACON.status(req.round) != IAstragal.Status.Finalized) revert NotReady();
         bytes32 result = BEACON.derive(req.round, req.consumer, req.tag);
         req.status = ReqStatus.Fulfilled;
         req.result = result;

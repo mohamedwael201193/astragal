@@ -16,6 +16,7 @@ contract AstragalSponsor {
     uint256 public immutable MAX_PER_ACCOUNT;
 
     mapping(address => uint256) public dripped;
+    bool private _locked;
 
     event Dripped(address indexed account, uint256 amount, uint256 totalDripped);
     event ToppedUp(address indexed from, uint256 amount);
@@ -24,10 +25,18 @@ contract AstragalSponsor {
     error DripCapExceeded();
     error InsufficientFunds();
     error TransferFailed();
+    error Reentrant();
 
     /// @notice Fund the sponsor by sending QOR.
     receive() external payable {
         emit ToppedUp(msg.sender, msg.value);
+    }
+
+    modifier nonReentrant() {
+        if (_locked) revert Reentrant();
+        _locked = true;
+        _;
+        _locked = false;
     }
 
     constructor(address operator, uint256 dripAmount, uint256 maxPerAccount) {
@@ -39,7 +48,7 @@ contract AstragalSponsor {
     }
 
     /// @notice Drip DRIP_AMOUNT to an account (operator only, per-account capped).
-    function drip(address account) external {
+    function drip(address account) external nonReentrant {
         if (msg.sender != OPERATOR) revert NotOperator();
         if (account == address(0)) revert NotOperator();
         if (dripped[account] + DRIP_AMOUNT > MAX_PER_ACCOUNT) revert DripCapExceeded();

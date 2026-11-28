@@ -129,8 +129,7 @@ contract AstragalRaffle is PqBase {
     function draw(uint256 raffleId) external nonReentrant returns (address winner) {
         Raffle storage r = _raffles[raffleId];
         if (r.round == 0 || r.drawn || r.refunded) revert WrongState();
-        (bytes32 value, bool ready) = BEACON.randomness(r.round);
-        if (!ready) revert NotReady();
+        if (BEACON.status(r.round) != IAstragal.Status.Finalized) revert NotReady();
         if (_entrants[raffleId].length == 0) revert NoEntrants();
         bytes32 drawValue = BEACON.derive(r.round, address(this), bytes32(raffleId));
         winner = _entrants[raffleId][uint256(drawValue) % _entrants[raffleId].length];

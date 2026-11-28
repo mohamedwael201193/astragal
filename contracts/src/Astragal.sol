@@ -284,21 +284,7 @@ contract Astragal is PqBase, IAstragal {
     function round(uint64 r)
         external
         view
-        returns (
-            uint64 openBlock,
-            uint64 epoch,
-            Status status_,
-            uint8 anchorCount,
-            uint16 guestCount,
-            uint8 anchorsIncluded,
-            uint16 guestsIncluded,
-            uint8 unresolved,
-            bool acksClosed,
-            uint8 ackSeats,
-            uint8 certifiedMask,
-            bytes32 acc,
-            bytes32 value
-        )
+        returns (uint64, uint64, Status, uint8, uint16, uint8, uint16, uint8, bool, uint8, uint8, bytes32, bytes32)
     {
         // Assembly return: 13 return values cannot all be live in the legacy
         // codegen (16-slot stack), so the tuple is built in memory and returned
@@ -727,7 +713,7 @@ contract Astragal is PqBase, IAstragal {
             refunded = bond - penalty;
             _claimable[an.refundTo] += refunded;
             forfeited = penalty;
-            _distributePenalty(r, an, penalty);
+            _distributePenalty(an, penalty);
         } else if (an.state == AnchorState.Fraud) {
             forfeited = bond;
             _forfeit(bond);
@@ -863,7 +849,7 @@ contract Astragal is PqBase, IAstragal {
 
     /// @notice Split a reconstruction penalty equally among the keepers that posted
     ///      a valid share (credit to each seat's refundTo); rounding remainder burned.
-    function _distributePenalty(uint64 r, Anchor storage an, uint256 penalty) internal {
+    function _distributePenalty(Anchor storage an, uint256 penalty) internal {
         uint8 posted = _popcount(an.postedMask);
         if (posted == 0 || penalty == 0) {
             if (penalty > 0) _burn(penalty);
@@ -871,7 +857,6 @@ contract Astragal is PqBase, IAstragal {
         }
         uint256 per = penalty / posted;
         uint256 distributed = 0;
-        Round storage rd = _rounds[r];
         for (uint8 seat = 1; seat <= N; seat++) {
             if ((an.postedMask & uint8(1 << (seat - 1))) == 0) continue;
             address refundTo = REGISTRY.seatRefundTo(seat);

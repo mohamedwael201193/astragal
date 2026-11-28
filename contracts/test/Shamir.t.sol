@@ -10,7 +10,7 @@ import {Shamir} from "../src/libs/Shamir.sol";
 ///      interpolation relation are checked against each other. Cross-language
 ///      vectors (TS vs Solidity) live in test/Vectors.t.sol (Phase 1/3).
 contract ShamirTest is Test {
-    function testEvalAndInterpolateAllSubsets() public {
+    function testEvalAndInterpolateAllSubsets() public pure {
         uint256 s = 123456789;
         bytes32 seed = keccak256("astragal-test-seed-1");
         uint8 t = 3;
@@ -37,7 +37,7 @@ contract ShamirTest is Test {
         }
     }
 
-    function testTamperedShareFails() public {
+    function testTamperedShareFails() public pure {
         uint256 s = 987654321;
         bytes32 seed = keccak256("astragal-test-seed-2");
         uint8[] memory xs = new uint8[](3);
@@ -55,7 +55,7 @@ contract ShamirTest is Test {
         assertFalse(Shamir.checkInterpolation(xs, ys, s + 1), "wrong secret must fail");
     }
 
-    function testBadInputsReturnFalse() public {
+    function testBadInputsReturnFalse() public pure {
         uint8[] memory xs = new uint8[](3);
         xs[0] = 1;
         xs[1] = 2;
@@ -80,7 +80,7 @@ contract ShamirTest is Test {
         assertFalse(Shamir.checkInterpolation(xs, shortYs, 1), "length mismatch must fail");
     }
 
-    function testFuzzInterpolation(uint256 sRaw, bytes32 seed) public {
+    function testFuzzInterpolation(uint256 sRaw, bytes32 seed) public pure {
         uint256 s = sRaw % Shamir.P;
         uint8 t = 3;
         uint256[] memory ys = new uint256[](5);
@@ -101,7 +101,7 @@ contract ShamirTest is Test {
         assertFalse(Shamir.checkInterpolation(xs, ysv, s), "fuzz tampered share must fail");
     }
 
-    function testEvalIsDeterministic() public {
+    function testEvalIsDeterministic() public pure {
         bytes32 seed = keccak256("astragal-test-seed-3");
         assertEq(Shamir.evalAt(42, seed, 3, 2), Shamir.evalAt(42, seed, 3, 2));
         // A different seed gives a different polynomial.

@@ -43,7 +43,7 @@ abstract contract PqBase {
     }
 
     /// @notice Lowercase literals so runtime code carries PUSH20 of both addresses.
-    function precompiles() external pure returns (address verifyPc, address keysPc) {
+    function precompiles() external pure virtual returns (address verifyPc, address keysPc) {
         return (0x0000000000000000000000000000000000000a01, 0x0000000000000000000000000000000000000a02);
     }
 }

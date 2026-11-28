@@ -222,23 +222,7 @@ contract KeeperRegistry is PqBase {
         if (refundTo == address(0)) revert BadRefundTo();
         if (msg.value != KEEPER_BOND) revert WrongBond();
         if (block.number > deadline) revert Expired();
-        _requireSig(
-            keeper,
-            keccak256(
-                abi.encode(
-                    Domains.DOM_SEAT_CLAIM,
-                    block.chainid,
-                    address(this),
-                    seat,
-                    keeper,
-                    kemKeyHash,
-                    refundTo,
-                    _claimNonce[seat],
-                    deadline
-                )
-            ),
-            sig
-        );
+        _requireSig(keeper, _seatClaimDigest(seat, keeper, kemKeyHash, refundTo, deadline), sig);
         uint64 epoch = epochOf(uint64(block.number));
         uint64 activeFrom = _frozenFlag[epoch] ? epoch + 1 : epoch;
         _claimNonce[seat]++;
@@ -260,21 +244,7 @@ contract KeeperRegistry is PqBase {
         if (s.keeper == address(0)) revert SeatEmpty();
         if (s.leaveEpoch != 0) revert AlreadyLeaving();
         if (block.number > deadline) revert Expired();
-        _requireSig(
-            s.keeper,
-            keccak256(
-                abi.encode(
-                    Domains.DOM_SEAT_LEAVE,
-                    block.chainid,
-                    address(this),
-                    seat,
-                    s.keeper,
-                    _claimNonce[seat],
-                    deadline
-                )
-            ),
-            sig
-        );
+        _requireSig(s.keeper, _seatLeaveDigest(seat, s.keeper, deadline), sig);
         uint64 leaveEpoch = epochOf(uint64(block.number)) + 1;
         s.leaveEpoch = leaveEpoch;
         emit SeatLeft(seat, s.keeper, leaveEpoch);
@@ -337,13 +307,15 @@ contract KeeperRegistry is PqBase {
 
     /// @notice Slash a seat's bond (Astragal only). Settler share to the settler's
     ///      claimable, rest burned to DEAD. Returns the amount actually slashed.
+    /// @dev Non-reverting on an empty or already-drained seat (returns 0) so one
+    ///      exhausted seat can never brick `settleAnchor` for a whole round.
     function slash(uint64 epoch, uint8 seat, uint256 amount, address settler) external returns (uint256 slashed) {
         if (msg.sender != ASTRAGAL) revert NotAstragal();
         if (seat < 1 || seat > N) revert BadSeat();
         Seat storage s = _seats[seat];
-        if (s.keeper == address(0)) revert SeatEmpty();
+        if (s.keeper == address(0)) return 0;
         slashed = amount > s.bond ? uint256(s.bond) : amount;
-        if (slashed == 0) revert InsufficientBond();
+        if (slashed == 0) return 0;
         address keeper = s.keeper;
         s.bond = uint96(uint256(s.bond) - slashed);
         uint256 settlerShare = (slashed * SETTLER_BPS) / 10000;
@@ -357,6 +329,32 @@ contract KeeperRegistry is PqBase {
     }
 
     // ---- internals ----
+
+    function _seatClaimDigest(uint8 seat, address keeper, bytes32 kemKeyHash, address refundTo, uint64 deadline)
+        internal
+        view
+        returns (bytes32)
+    {
+        return keccak256(
+            abi.encode(
+                Domains.DOM_SEAT_CLAIM,
+                block.chainid,
+                address(this),
+                seat,
+                keeper,
+                kemKeyHash,
+                refundTo,
+                _claimNonce[seat],
+                deadline
+            )
+        );
+    }
+
+    function _seatLeaveDigest(uint8 seat, address keeper, uint64 deadline) internal view returns (bytes32) {
+        return keccak256(
+            abi.encode(Domains.DOM_SEAT_LEAVE, block.chainid, address(this), seat, keeper, _claimNonce[seat], deadline)
+        );
+    }
 
     function _active(Seat storage s, uint64 epoch) internal view returns (bool) {
         return s.keeper != address(0) && s.activeFromEpoch <= epoch && (s.leaveEpoch == 0 || epoch < s.leaveEpoch);

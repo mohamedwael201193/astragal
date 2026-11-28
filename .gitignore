@@ -1,0 +1,14 @@
+node_modules/
+out/
+cache/
+lcov.info
+.env
+.secrets/
+*.secret.json
+keeper-state.json
+anchor-state.json
+video/raw/
+.vercel/
+dist/
+coverage/
+lib/

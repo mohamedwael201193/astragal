@@ -26,6 +26,21 @@ copied verbatim except the changes listed in the changelog below.
   so far" is disclosed when no OUTSIDE winner exists (§2.16, §3.7 raffle).
 - **J1-05:** Mode C (on-chain drand mixing) ships only if probe P18 passes;
   otherwise it is absent, not half-shipped (§2.10).
+- **Amendment 2026-11-29 (P4, live-verified by Builder 2, qoreseal 0.1.0):**
+  sealing is **KEM-only (`mode: 'mlkem'`)**, not hybrid. There is no
+  `sealToAddress` export in `@qorechain/qoreseal` 0.1.0; the real API is
+  `seal({chainId, purpose, recipients: [{mlkemPublicKey}], plaintext, mode})`
+  / `open({chainId, purpose, envelope, keys})` /
+  `sealKeysFromSeed(seed32)`. Hybrid mode needs a recipient card (x25519 key)
+  and the on-chain KEM registry publishes only the ML-KEM key
+  (`resolveRecipient` throws `RECIPIENT_NEEDS_X25519` without a card), so
+  anchors seal KEM-only. 160-byte plaintext → **1,848-byte envelope**
+  (56 + 1,632 + 160), proven by a live seal/open roundtrip in
+  `keeper/lib/seal.mjs`. `MAX_ENVELOPE_BYTES` (4,096) still covers it; no
+  contract change needed (envelopes are opaque bytes on chain). If a keeper
+  later publishes a recipient card, mode may switch to `'hybrid'` — that is
+  a further amendment, not a silent change. ML-DSA-87 also proven live:
+  pk 2,592 B, sig 4,627 B, verify true, deterministic.
 
 Terminology: MUST/SHOULD as in RFC 2119.
 
@@ -128,7 +143,7 @@ ASTRAGAL_SPONSOR_V1 is an off-chain classical proof string for the relayer API o
 | `shareCommit_j` | `keccak256(abi.encode(DOM_SHARE, chainid, this, round, dealer, uint8(j), y_j))` |
 | `sharesRoot` | `keccak256(abi.encodePacked(shareCommit_1, ..., shareCommit_N))` |
 | envelope plaintext for seat `j` | `abi.encode(uint8(1), round, dealer, uint8(j), y_j)` (160 bytes) |
-| envelope | `@qorechain/qoreseal` `sealToAddress` to the seat keeper's **registered** KEM key (hybrid ML-KEM-1024 + X25519, default), `purpose = "astragal-share-v1"`, chain id `qorechain-diana`. Size is `56 + W + plaintext` with `W = 1,664` hybrid (about 1.9 KB). One envelope per seat, not one multi-recipient envelope, so each keeper fetches only its own |
+| envelope | `@qorechain/qoreseal` `seal({chainId: "qorechain-diana", purpose: "astragal-share-v1", recipients: [{mlkemPublicKey}], plaintext, mode: "mlkem"})` to the seat keeper's **registered** ML-KEM-1024 key (KEM-only, P4 amendment 2026-11-29 — no `sealToAddress` export exists; hybrid needs a recipient card the chain registry does not publish). Size is `56 + 1,632 + plaintext`: the 160-byte plaintext seals to a **1,848-byte** envelope. One envelope per seat, not one multi-recipient envelope, so each keeper fetches only its own |
 | `envelopesRoot` | `keccak256(abi.encodePacked(keccak256(env_1), ..., keccak256(env_N)))`, with `keccak256("")` for an empty seat |
 | term of a contributor | `keccak256(abi.encode(DOM_TERM, round, dealer, s))` |
 | `acc` | XOR of the terms of every **included** contributor (order independent, so no sorting and no ordering games) |
@@ -322,7 +337,7 @@ per epoch).
 | Data | Location | Size / note |
 |---|---|---|
 | commits, acks, bonds, shares posted, value | contract storage | per anchor 4 slots, per guest 1 slot; `acc` accumulated incrementally so `finalize` is O(1) |
-| sealed envelopes | **event logs** (`EnvelopeSealed`) | ~1.9 KB per seat, ~9.5 KB per anchor commit tx + 4.6 KB signature; far below the 64 KB gateway limit; fallback if logs cap out: per-seat `emit` already minimal, else post envelope hash only and publish bytes at `GET /api/envelopes` (P5) |
+| sealed envelopes | **event logs** (`EnvelopeSealed`) | 1,848 B per seat, ~9.2 KB per anchor commit tx + 4.6 KB signature; far below the 64 KB gateway limit; fallback if logs cap out: per-seat `emit` already minimal, else post envelope hash only and publish bytes at `GET /api/envelopes` (P5) |
 | `shareCommits[]` | event `AnchorCommitted`; re-supplied in calldata to `revealAnchor/postShare/reconstruct` and checked against `sharesRoot` | avoids 5 SSTOREs per anchor |
 | plaintext shares | only inside envelopes, then in `SharePosted` events when reconstruction is needed | |
 | client secrets `(s, seed)` | the contributor's browser IndexedDB / CLI file only | never sent to the relayer before the reveal window |
@@ -423,7 +438,7 @@ So Astragal's pure mode does not depend on any classical assumption beyond the h
 |---|---|---|
 | keccak256 commitments, terms, output | Grover: preimage ~2^128; collision (BHT) ~2^85 for 256 bit | adequate; all secrets are 256-bit uniform |
 | ML-DSA-87 (FIPS 204, level 5) | not broken by Shor | commits, acks, seat claims cannot be forged or replayed by a Q-Day attacker; a classical-signed beacon could be hijacked (this is the Quantum Pass angle) |
-| ML-KEM-1024 + X25519 hybrid (shares) | X25519 broken by Shor, ML-KEM not | shares unreadable by a quantum adversary at round time; **not** a harvest-now-decrypt-later defence (secrets are public minutes later) |
+| ML-KEM-1024, KEM-only (shares) | ML-KEM not broken by Shor; X25519 is not used for shares (P4: no recipient card published, hybrid unavailable) | shares unreadable by a quantum adversary at round time; **not** a harvest-now-decrypt-later defence (secrets are public minutes later) |
 | relayer secp256k1 key | broken | irrelevant to correctness: every payload the relayer forwards is authenticated by ML-DSA or by a hash preimage; a broken relayer key can only spam/censor within its scoped window |
 | drand BLS12-381 | broken (prediction) | optional mix only, labelled CLASSICAL |
 
@@ -437,7 +452,7 @@ So Astragal's pure mode does not depend on any classical assumption beyond the h
 
 ## 2.13 Argument and limits
 
-**Setting.** Random-oracle model for keccak256; ML-KEM-1024/X25519 IND-CCA2 hybrid; ML-DSA-87 EUF-CMA; Shamir over `GF(P)`. Adversary controls any set of guests, anchors, the relayer, and `K` keepers.
+**Setting.** Random-oracle model for keccak256; ML-KEM-1024 IND-CCA2 (KEM-only sealing, P4); ML-DSA-87 EUF-CMA; Shamir over `GF(P)`. Adversary controls any set of guests, anchors, the relayer, and `K` keepers.
 
 **Assumptions.** (A1) at least one **honest anchor** `h` is certified and included (a guest-only honest participant gives entropy but not the bias claim). (A2) fewer than `T` keepers collude before the reveal windows. (A3) at least `N-A+1` keepers are honest and online during ACK (else honest anchors may be excluded), and at least `T` ackers of any certified anchor are honest and online during RECON (else reconstruction may fail). (A4) the chain orders transactions by block windows (no proposer-timestamp use).
 

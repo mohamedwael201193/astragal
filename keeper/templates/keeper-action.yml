@@ -1,0 +1,37 @@
+# Outsider keeper action — copy to your own repo as .github/workflows/keeper.yml
+# Secrets (yours, in YOUR repo): KEEPER_SECP, KEEPER_PQC, KEEPER_KEM
+# Variables: API_URL, ASTRAGAL_LIVE, REGISTRY_LIVE
+name: astragal-keeper
+on:
+  schedule:
+    - cron: "3 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: astragal-keeper-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: mohamedwael201193/astragal
+          ref: main
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: keeper
+      - name: write secrets file
+        run: |
+          printf '%s' "$KEEPER_SECRETS_JSON" > keeper-secrets.json
+          chmod 600 keeper-secrets.json
+        working-directory: keeper
+        env:
+          KEEPER_SECRETS_JSON: ${{ format('{{"secp":"{0}","pqcSecret":"{1}","kemSeed":"{2}"}}', secrets.KEEPER_SECP, secrets.KEEPER_PQC, secrets.KEEPER_KEM) }}
+      - name: run keeper
+        run: node keeper.mjs run --seat ${{ vars.KEEPER_SEAT }} --relay ${{ vars.API_URL }} --secrets keeper-secrets.json --astragal ${{ vars.ASTRAGAL_LIVE }} --registry ${{ vars.REGISTRY_LIVE }}
+        working-directory: keeper
+        timeout-minutes: 55

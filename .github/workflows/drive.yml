@@ -1,0 +1,27 @@
+name: drive
+on:
+  schedule: [{ cron: "7 * * * *" }]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: astragal-drive
+  cancel-in-progress: false
+jobs:
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: keeper
+      - name: run driver 55 min
+        run: node driver.mjs --minutes 55 --relay ${{ vars.API_URL }} --astragal ${{ vars.ASTRAGAL_LIVE }}
+        working-directory: keeper
+        timeout-minutes: 56
+        env:
+          ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: driver-log, path: keeper/driver-log.jsonl }

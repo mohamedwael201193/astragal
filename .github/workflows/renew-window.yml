@@ -1,0 +1,41 @@
+name: renew-window
+on:
+  schedule: [{ cron: "17 */2 * * *" }]
+  workflow_dispatch:
+    inputs:
+      force: { description: "Force renewal", type: boolean, default: false }
+permissions: { contents: read }
+concurrency:
+  group: astragal-renew-window
+  cancel-in-progress: false
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: keeper
+      - name: renew relayer window
+        run: node ../ops/window.mjs --blocks 17280 --txs 500 --if-below 8000 ${{ inputs.force && '--force' || '' }}
+        working-directory: keeper
+        env:
+          RELAYER_QOR1: ${{ vars.RELAYER_QOR1 }}
+          RELAYER_PQC_SEED: ${{ secrets.RELAYER_PQC_SEED }}
+          ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}
+          REGISTRY_LIVE: ${{ vars.REGISTRY_LIVE }}
+          ASTRAGAL_LAB: ${{ vars.ASTRAGAL_LAB }}
+          REGISTRY_LAB: ${{ vars.REGISTRY_LAB }}
+          RAFFLE_LIVE: ${{ vars.RAFFLE_LIVE }}
+          RAFFLE_LAB: ${{ vars.RAFFLE_LAB }}
+          DICE_LIVE: ${{ vars.DICE_LIVE }}
+          DICE_LAB: ${{ vars.DICE_LAB }}
+          ROUTER_LIVE: ${{ vars.ROUTER_LIVE }}
+          ROUTER_LAB: ${{ vars.ROUTER_LAB }}
+          SPONSOR_CONTRACT: ${{ vars.SPONSOR_CONTRACT }}
+      - name: check health
+        run: |
+          sleep 15
+          curl -sSf "${{ vars.API_URL }}/api/health" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const h=JSON.parse(d);if(!h.window?.live){console.error('window not live',JSON.stringify(h.window));process.exit(1)}console.log('window live, remainingBlocks='+h.window.remainingBlocks)})"

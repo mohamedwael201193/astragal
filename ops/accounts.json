@@ -1,0 +1,1 @@
+{"accounts":[],"note":"Every address we control, with role and label TEAM. Append-only. This file is the source of the OUTSIDE definition: anything not in here is classified by funding trace (Spec 2.16). Probe accounts must be listed here so they never count as OUTSIDE."}

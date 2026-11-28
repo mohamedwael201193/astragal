@@ -1,0 +1,55 @@
+# Render Blueprint — Astragal backend (replaces the plan's Vercel api project).
+# Deploy: connect repo in Render dashboard, or `render blueprint launch`.
+# Env vars per Spec 7.1; ONLY secret is RELAYER_SECP_KEY (set in dashboard,
+# never in this file). Free tier sleeps — use Starter ($7/mo) while live so
+# the beacon stays up through judging; health endpoint is the uptime check.
+services:
+  - type: web
+    name: astragal-api
+    env: node
+    plan: starter
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node src/server.mjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: EVM_RPC_URL
+        value: https://evm-testnet.qore.host
+      - key: REST_URL
+        value: https://api-testnet.qore.host
+      - key: COMET_RPC_URL
+        value: https://rpc-testnet.qore.host
+      - key: CHAIN_ID
+        value: "9800"
+      - key: RELAY_ENABLED
+        value: "true"
+      - key: SPONSOR_ENABLED
+        value: "true"
+      - key: RELAY_MODE
+        value: window
+      - key: RELAYER_LOW_BALANCE_QOR
+        value: "20"
+      # Contract addresses: set after deploy (empty = endpoints answer 503).
+      - key: ASTRAGAL_LIVE
+        value: ""
+      - key: REGISTRY_LIVE
+        value: ""
+      - key: ASTRAGAL_LAB
+        value: ""
+      - key: REGISTRY_LAB
+        value: ""
+      - key: RAFFLE_LIVE
+        value: ""
+      - key: DICE_LIVE
+        value: ""
+      - key: ROUTER_LIVE
+        value: ""
+      - key: SPONSOR_CONTRACT
+        value: ""
+      # RELAYER_SECP_KEY: SECRET — set in the Render dashboard only.
+      - key: ALLOWED_ORIGINS
+        value: ""

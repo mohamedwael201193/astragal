@@ -1,0 +1,37 @@
+# Outsider anchor action — copy to your own repo as .github/workflows/anchor.yml
+# Secrets (yours, in YOUR repo): ANCHOR_SECP, ANCHOR_PQC
+# Variables: API_URL, ASTRAGAL_LIVE, REGISTRY_LIVE
+name: astragal-anchor
+on:
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: astragal-anchor-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: mohamedwael201193/astragal
+          ref: main
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: keeper
+      - name: write secrets file
+        run: |
+          printf '%s' "$ANCHOR_SECRETS_JSON" > anchor-secrets.json
+          chmod 600 anchor-secrets.json
+        working-directory: keeper
+        env:
+          ANCHOR_SECRETS_JSON: ${{ format('{{"secp":"{0}","pqcSecret":"{1}"}}', secrets.ANCHOR_SECP, secrets.ANCHOR_PQC) }}
+      - name: run anchor (1 round, bond from self)
+        run: node anchor.mjs run --secrets anchor-secrets.json --bond-from self --rounds 1 --relay ${{ vars.API_URL }} --astragal ${{ vars.ASTRAGAL_LIVE }} --registry ${{ vars.REGISTRY_LIVE }}
+        working-directory: keeper
+        timeout-minutes: 55

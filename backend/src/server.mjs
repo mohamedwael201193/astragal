@@ -1,0 +1,320 @@
+// Astragal backend — plain Node 20 HTTP server (Render web service).
+// Spec 6.2 endpoints. No framework: one file of routing over the modules.
+// Every JSON response carries network: "diana-testnet".
+// Request bodies are NEVER logged (reveal bodies contain secrets).
+import { createServer } from 'node:http';
+import { config, relayEnabled, sponsorEnabled, allowedOrigins, hasRelayerKey } from './config.mjs';
+import { rateLimit, clientIp } from './ratelimit.mjs';
+import { parseBody, commitGuestBody, commitAnchorBody, revealGuestBody, revealAnchorBody, ackBody, shareBody, reconstructBody, sponsorBody, raffleEnterBody, dicePlayBody, fulfilBody, idBody } from './validate.mjs';
+import { errorBody, httpError } from './errors.mjs';
+import { relay, anchorBondWei, registerDefaultAbis } from './relayer.mjs';
+import { publicClient, headBlock } from './chain.mjs';
+import { ASTRAGAL_ABI } from './abi/astragal.mjs';
+import { RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI } from './abi/others.mjs';
+import { roundSnapshot, latestRounds, roundLogs, envelopesFor, contractFor } from './round.mjs';
+import { seatTable } from './seats.mjs';
+import { proxyRest, proxyRpc } from './proxy.mjs';
+import { archiveRound, readArchive } from './archive.mjs';
+import { health } from './health.mjs';
+import { valueOf, xorTerms, termOf } from './proto.mjs';
+
+registerDefaultAbis();
+
+const SPONSORED_PER_ROUND = 20;
+const JUDGE_RESERVE = 4;
+const sponsoredCounts = new Map(); // round -> { total, judge }
+
+function send(res, status, obj) {
+  const body = JSON.stringify({ network: 'diana-testnet', ...obj });
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(body);
+}
+function cors(req, res) {
+  const origin = req.headers.origin;
+  const allowed = allowedOrigins();
+  if (origin && (allowed.length === 0 || allowed.includes(origin))) {
+    res.setHeader('access-control-allow-origin', origin);
+    res.setHeader('vary', 'origin');
+  }
+  res.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+  res.setHeader('access-control-allow-headers', 'content-type');
+}
+async function readJson(req) {
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  if (chunks.length === 0) return {};
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+function needRelay() {
+  if (!relayEnabled()) throw httpError(503, 'RelayDisabled', 'relaying disabled by kill switch');
+  if (!hasRelayerKey()) throw httpError(503, 'RelayerUnavailable', 'relayer key not configured');
+}
+function checkLimit(res, kind, ip) {
+  const r = rateLimit(kind, ip);
+  if (!r.allowed) { send(res, 429, { ok: false, error: { code: 'RateLimited', message: `rate limited (${kind}); retry later` } }); return false; }
+  return true;
+}
+function contractOr503(instance) {
+  const c = contractFor(instance);
+  if (!c) throw httpError(503, 'ContractUnset', `Astragal contract not configured for ${instance}`);
+  return c;
+}
+
+const server = createServer(async (req, res) => {
+  cors(req, res);
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+  const url = new URL(req.url, 'http://localhost');
+  const ip = clientIp(req);
+  const path = url.pathname;
+  try {
+    // ---- reads ------------------------------------------------------------
+    if (req.method === 'GET' && path === '/api/health') {
+      if (!checkLimit(res, 'read', ip)) return;
+      return send(res, 200, { ok: true, ...(await health()) });
+    }
+    if (req.method === 'GET' && path === '/api/rounds') {
+      if (!checkLimit(res, 'read', ip)) return;
+      const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit') ?? 20)));
+      const instance = url.searchParams.get('instance') ?? 'live';
+      return send(res, 200, { ok: true, rounds: await latestRounds(limit, instance) });
+    }
+    const roundMatch = path.match(/^\/api\/round\/(\d+)$/);
+    if (req.method === 'GET' && roundMatch) {
+      if (!checkLimit(res, 'read', ip)) return;
+      const instance = url.searchParams.get('instance') ?? 'live';
+      return send(res, 200, { ok: true, ...(await roundSnapshot(Number(roundMatch[1]), instance)) });
+    }
+    const archiveMatch = path.match(/^\/api\/round\/(\d+)\/archive$/);
+    if (req.method === 'GET' && archiveMatch) {
+      const instance = url.searchParams.get('instance') ?? 'live';
+      const doc = await readArchive(Number(archiveMatch[1]), instance);
+      if (!doc) return send(res, 404, { ok: false, error: { code: 'NotArchived', message: 'round not archived yet' } });
+      return send(res, 200, { ok: true, archive: doc });
+    }
+    if (req.method === 'GET' && path === '/api/seats') {
+      if (!checkLimit(res, 'read', ip)) return;
+      const instance = url.searchParams.get('instance') ?? 'live';
+      return send(res, 200, { ok: true, ...(await seatTable(instance)) });
+    }
+    const envMatch = path.match(/^\/api\/envelopes\/(\d+)\/(0x[0-9a-fA-F]{40})$/);
+    if (req.method === 'GET' && envMatch) {
+      if (!checkLimit(res, 'read', ip)) return;
+      const instance = url.searchParams.get('instance') ?? 'live';
+      // Mirror only, never source of truth (Spec 2.6).
+      return send(res, 200, { ok: true, source: 'chain-logs-mirror', envelopes: await envelopesFor(Number(envMatch[1]), envMatch[2], instance) });
+    }
+    const abMatch = path.match(/^\/api\/lab\/ab\/(\d+)$/);
+    if (req.method === 'GET' && abMatch) {
+      if (!checkLimit(res, 'read', ip)) return;
+      return send(res, 200, { ok: true, ...(await abArms(Number(abMatch[1]))) });
+    }
+    if (req.method === 'GET' && path === '/api/stats') {
+      if (!checkLimit(res, 'read', ip)) return;
+      return send(res, 200, { ok: true, ...(await stats()) });
+    }
+    // ---- proxy ------------------------------------------------------------
+    if (path === '/rpc' && req.method === 'POST') {
+      if (!checkLimit(res, 'proxy', ip)) return;
+      const body = await readJson(req);
+      const r = await proxyRpc(body);
+      res.writeHead(r.status, { 'content-type': r.contentType });
+      return res.end(r.body);
+    }
+    if (path.startsWith('/rest/') && req.method === 'GET') {
+      if (!checkLimit(res, 'proxy', ip)) return;
+      const restPath = path.slice('/rest'.length);
+      const r = await proxyRest(restPath, url.search);
+      res.writeHead(r.status, { 'content-type': r.contentType });
+      return res.end(r.body);
+    }
+    // ---- writes -----------------------------------------------------------
+    if (req.method !== 'POST') return send(res, 404, { ok: false, error: { code: 'NotFound', message: 'route not found' } });
+    const body = await readJson(req);
+    if (path === '/api/sponsor') {
+      if (!checkLimit(res, 'sponsor', ip)) return;
+      if (!sponsorEnabled()) throw httpError(503, 'SponsorDisabled', 'sponsor disabled by kill switch');
+      const b = parseBody(sponsorBody, body);
+      needRelay();
+      if (!config.SPONSOR_CONTRACT) throw httpError(503, 'ContractUnset', 'sponsor contract not configured');
+      // Classical proof: sig over "ASTRAGAL_SPONSOR_V1|<account>|<utc day>" verified off-chain here.
+      const day = new Date().toISOString().slice(0, 10);
+      const { verifyMessage } = await import('viem');
+      const ok = await verifyMessage({ address: b.account, message: `ASTRAGAL_SPONSOR_V1|${b.account}|${day}`, signature: b.sig }).catch(() => false);
+      if (!ok) throw httpError(400, 'BadSponsorProof', 'sponsor signature does not match account/day');
+      const r = await relay({ address: config.SPONSOR_CONTRACT, abi: SPONSOR_ABI, functionName: 'drip', args: [b.account], gas: config.GAS_OPEN });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/commit/guest') {
+      if (!checkLimit(res, 'commit', ip)) return;
+      const b = parseBody(commitGuestBody, body);
+      needRelay();
+      const c = contractOr503('live');
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'commitGuest', args: [BigInt(b.round), b.guest, b.secretCommit, BigInt(b.deadline), b.sig], gas: config.GAS_COMMIT_GUEST });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/commit/anchor') {
+      if (!checkLimit(res, 'commit', ip)) return;
+      const b = parseBody(commitAnchorBody, body);
+      needRelay();
+      const c = contractOr503('live');
+      // Root check off-chain (contract recomputes too; fail fast here).
+      const { sharesRootOf, envelopesRootOf } = await import('./proto.mjs');
+      const sharesRoot = sharesRootOf(b.shareCommits);
+      const envelopesRoot = envelopesRootOf(b.envelopes);
+      if (envelopesRoot.toLowerCase() !== b.envelopesRoot.toLowerCase()) throw httpError(400, 'BadEnvelopes', 'envelopesRoot does not match envelopes');
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'commitAnchor', args: [BigInt(b.round), b.anchor, b.secretCommit, b.shareCommits, b.envelopesRoot, b.refundTo, BigInt(b.deadline), b.sig, b.envelopes], value: anchorBondWei(), gas: config.GAS_COMMIT_ANCHOR });
+      return send(res, 200, { ok: true, sharesRoot, ...r });
+    }
+    if (path === '/api/reveal/guest' || path === '/api/reveal/anchor') {
+      if (!checkLimit(res, 'reveal', ip)) return;
+      const isGuest = path.endsWith('/guest');
+      const b = parseBody(isGuest ? revealGuestBody : revealAnchorBody, body);
+      needRelay();
+      const c = contractOr503('live');
+      // 425 if the reveal window has not opened (a client bug must never publish a secret early).
+      const snap = await roundSnapshot(b.round, 'live');
+      const head = snap.asOfBlock;
+      if (isGuest && head < snap.commitEnd) throw httpError(425, 'TooEarly', `guest reveal opens at block ${snap.commitEnd}`);
+      if (!isGuest && head < snap.ackEnd) throw httpError(425, 'TooEarly', `anchor reveal opens at block ${snap.ackEnd}`);
+      const r = isGuest
+        ? await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'revealGuest', args: [BigInt(b.round), b.guest, BigInt(b.secret)], gas: config.GAS_REVEAL })
+        : await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'revealAnchor', args: [BigInt(b.round), b.anchor, BigInt(b.secret), b.seed, b.shareCommits], gas: config.GAS_REVEAL });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/ack') {
+      if (!checkLimit(res, 'ack', ip)) return;
+      const b = parseBody(ackBody, body);
+      needRelay();
+      const c = contractOr503('live');
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'ack', args: [BigInt(b.round), b.seat, b.mask, BigInt(b.deadline), b.sig], gas: config.GAS_ACK });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/share') {
+      if (!checkLimit(res, 'ack', ip)) return;
+      const b = parseBody(shareBody, body);
+      needRelay();
+      const c = contractOr503('live');
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'postShare', args: [BigInt(b.round), b.anchor, b.seat, BigInt(b.y), b.shareCommits], gas: config.GAS_POST_SHARE });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/reconstruct') {
+      if (!checkLimit(res, 'ack', ip)) return;
+      const b = parseBody(reconstructBody, body);
+      needRelay();
+      const c = contractOr503('live');
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'reconstruct', args: [BigInt(b.round), b.anchor, b.seats, BigInt(b.sClaim), b.shareCommits], gas: config.GAS_RECONSTRUCT });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (['/api/open', '/api/close-acks', '/api/finalize', '/api/settle'].includes(path)) {
+      if (!checkLimit(res, 'driver', ip)) return;
+      needRelay();
+      const c = contractOr503('live');
+      const map = {
+        '/api/open': ['openRound', [], config.GAS_OPEN],
+        '/api/close-acks': ['closeAcks', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_CLOSE_ACKS],
+        '/api/finalize': ['finalize', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_FINALIZE],
+        '/api/settle': ['settleAnchor', [BigInt(body.round), body.anchor], config.GAS_SETTLE],
+      };
+      const [fn, args, gas] = map[path];
+      if (path === '/api/settle' && !/^0x[0-9a-fA-F]{40}$/.test(body.anchor ?? '')) throw httpError(400, 'BadRequest', 'settle needs round + anchor address');
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: fn, args, gas });
+      if (path === '/api/finalize') {
+        // Archive every finalized round (Spec 2.6).
+        try {
+          const snap = await roundSnapshot(body.round, 'live');
+          if (snap.status === 'Finalized') await archiveRound(body.round, 'live', snap, await roundLogs(body.round, 'live'));
+        } catch { /* archiving must not fail the response */ }
+      }
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/raffle/enter') {
+      if (!checkLimit(res, 'commit', ip)) return;
+      const b = parseBody(raffleEnterBody, body);
+      needRelay();
+      if (!config.RAFFLE_LIVE) throw httpError(503, 'ContractUnset', 'raffle not configured');
+      const r = await relay({ address: config.RAFFLE_LIVE, abi: RAFFLE_ABI, functionName: 'enterSigned', args: [BigInt(b.raffleId), b.entrant, BigInt(b.deadline), b.sig], gas: config.GAS_COMMIT_GUEST });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/dice/play') {
+      if (!checkLimit(res, 'commit', ip)) return;
+      const b = parseBody(dicePlayBody, body);
+      needRelay();
+      if (!config.DICE_LIVE) throw httpError(503, 'ContractUnset', 'dice not configured');
+      const r = await relay({ address: config.DICE_LIVE, abi: DICE_ABI, functionName: 'play', args: [BigInt(b.round), b.player, BigInt(b.deadline), b.sig], gas: config.GAS_REVEAL });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/fulfil') {
+      if (!checkLimit(res, 'driver', ip)) return;
+      const b = parseBody(fulfilBody, body);
+      needRelay();
+      if (!config.ROUTER_LIVE) throw httpError(503, 'ContractUnset', 'router not configured');
+      const r = await relay({ address: config.ROUTER_LIVE, abi: ROUTER_ABI, functionName: 'fulfil', args: [BigInt(b.id)], gas: config.GAS_SETTLE });
+      return send(res, 200, { ok: true, ...r });
+    }
+    if (path === '/api/raffle/create' || path === '/api/raffle/draw') {
+      if (!checkLimit(res, 'driver', ip)) return;
+      needRelay();
+      if (!config.RAFFLE_LIVE) throw httpError(503, 'ContractUnset', 'raffle not configured');
+      const fn = path.endsWith('/create') ? 'createRaffle' : 'draw';
+      const args = fn === 'draw' ? [BigInt(parseBody(idBody('raffleId'), body).raffleId)] : [];
+      const r = await relay({ address: config.RAFFLE_LIVE, abi: RAFFLE_ABI, functionName: fn, args, gas: config.GAS_OPEN });
+      return send(res, 200, { ok: true, ...r });
+    }
+    return send(res, 404, { ok: false, error: { code: 'NotFound', message: 'route not found' } });
+  } catch (err) {
+    const { status, body } = errorBody(err);
+    return send(res, status, body);
+  }
+});
+
+// A/B fault-demo arms (Spec 2.17), computed server-side from logs;
+// the browser recomputes independently.
+async function abArms(roundId) {
+  const c = contractFor('lab');
+  if (!c) throw httpError(503, 'ContractUnset', 'LAB contract not configured');
+  const snap = await roundSnapshot(roundId, 'lab');
+  const logs = await roundLogs(roundId, 'lab');
+  const terms = [];
+  const droppedTerms = [];
+  let abortedAnchor = null;
+  for (const l of logs) {
+    if (l.event === 'GuestRevealed' || l.event === 'AnchorRevealed') {
+      terms.push(termOf(roundId, l.args.guest ?? l.args.anchor, l.args.secret));
+    }
+    if (l.event === 'AnchorReconstructed') {
+      abortedAnchor = l.args.anchor;
+      terms.push(termOf(roundId, l.args.anchor, l.args.secret));
+    }
+  }
+  // Drop arm: same terms minus the reconstructed anchor's term.
+  const dropTerms = abortedAnchor
+    ? terms.filter((_, i) => {
+        const recon = logs.find((l) => l.event === 'AnchorReconstructed');
+        return !(recon && termOf(roundId, recon.args.anchor, recon.args.secret) === terms[i]);
+      })
+    : terms;
+  const acc = xorTerms(terms);
+  const dropAcc = xorTerms(dropTerms);
+  const chainValue = snap.value;
+  const treatment = valueOf(c.address, roundId, acc, snap.anchorsIncluded, snap.guestsIncluded);
+  const drop = valueOf(c.address, roundId, dropAcc, snap.anchorsIncluded - (abortedAnchor ? 1 : 0), snap.guestsIncluded);
+  return {
+    round: roundId, instance: 'lab', chainValue,
+    treatment: { value: treatment, acc, matchesChain: treatment.toLowerCase() === (chainValue ?? '').toLowerCase() },
+    control: { value: treatment, note: 'control = treatment: reconstruction returns exactly the secret the anchor would have revealed (hash preimage uniqueness); the browser recomputes the cooperating counterfactual from the reconstruct preimage' },
+    drop: { value: drop, acc: dropAcc, differsFromChain: drop.toLowerCase() !== (chainValue ?? '').toLowerCase() },
+    abortedAnchor,
+  };
+}
+
+async function stats() {
+  const c = contractFor('live');
+  if (!c) return { lastRound: 0, finalized: 0 };
+  const last = Number(await publicClient.readContract({ ...c, functionName: 'lastRound' }));
+  return { lastRound: last, headBlock: await headBlock() };
+}
+
+server.listen(config.PORT, config.HOST, () => {
+  // Never log secrets; only presence + addresses.
+  console.log(JSON.stringify({ service: 'astragal-backend', port: config.PORT, network: config.NETWORK, chainId: config.CHAIN_ID, relayEnabled: relayEnabled(), hasRelayerKey: hasRelayerKey() }));
+});

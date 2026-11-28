@@ -1,0 +1,19 @@
+name: reverify
+on:
+  schedule: [{ cron: "23 3 * * *" }]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: astragal-reverify
+  cancel-in-progress: false
+jobs:
+  reverify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node ops/reverify.mjs
+        env:
+          API_URL: ${{ vars.API_URL }}

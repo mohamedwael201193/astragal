@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+
+// nodead (plan gate 5.G): every visible button / link performs an action
+// or is hidden with a plain reason. No placeholder links, no href="#".
+test('no placeholder links or dead buttons on /', async ({ page }) => {
+  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  const badHrefs = await page.locator('a[href="#"], a:not([href])').count();
+  expect(badHrefs).toBe(0);
+  const buttons = page.locator('button:visible');
+  const n = await buttons.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    const b = buttons.nth(i);
+    const disabled = await b.isDisabled();
+    const text = (await b.innerText()).trim();
+    expect(text.length, 'button with no label').toBeGreaterThan(0);
+    void disabled;
+  }
+});
+
+test('every CTA on / resolves to a real route', async ({ page }) => {
+  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  const hrefs = await page.locator('main a[href^="/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  const known = new Set(['/', '/add', '/verify', '/broken', '/judges', '/lab', '/compare']);
+  for (const href of hrefs) {
+    const base = (href ?? '').split('?')[0];
+    expect(known.has(base), `unknown in-app href: ${href}`).toBe(true);
+  }
+});

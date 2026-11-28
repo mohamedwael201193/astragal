@@ -33,11 +33,15 @@ function needAddr() {
 }
 
 async function signMldsa(secrets, digest) {
-  // ML-DSA-87 sign of the QoreSign message. Library: @qorechain/pqc (mldsa.sign).
-  const { mldsa } = await import('@qorechain/pqc');
-  const kp = await mldsa.keygen(secrets.pqcSecret);
+  // ML-DSA-87 sign of the QoreSign message. @qorechain/pqc:
+  // mldsa87.keygen(seed32: Uint8Array): KeyPair (sync),
+  // sign(secretKey, message, {hedged}) (sync; deterministic by default,
+  // reproducible against the cross-language test vectors).
+  const { mldsa87 } = await import('@qorechain/pqc');
+  const seed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
+  const kp = mldsa87.keygen(seed);
   const msg = new TextEncoder().encode(pqMessage(digest));
-  const sig = await mldsa.sign(kp.secretKey, msg);
+  const sig = mldsa87.sign(kp.secretKey, msg);
   return `0x${Buffer.from(sig).toString('hex')}`;
 }
 

@@ -17,9 +17,10 @@ const statePath = flag('--state') ?? 'guest-state.json';
 const ASTRAGAL = { address: astragalAddr, abi: ASTRAGAL_ABI };
 
 async function signMldsa(secrets, digest) {
-  const { mldsa } = await import('@qorechain/pqc');
-  const kp = await mldsa.keygen(secrets.pqcSecret);
-  const sig = await mldsa.sign(kp.secretKey, new TextEncoder().encode(pqMessage(digest)));
+  const { mldsa87 } = await import('@qorechain/pqc');
+  const seed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
+  const kp = mldsa87.keygen(seed);
+  const sig = mldsa87.sign(kp.secretKey, new TextEncoder().encode(pqMessage(digest)));
   return `0x${Buffer.from(sig).toString('hex')}`;
 }
 function randomScalar() {

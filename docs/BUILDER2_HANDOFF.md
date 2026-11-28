@@ -57,11 +57,23 @@
 1. **ABI not frozen** (gate 2.G): no `Astragal.sol`/`KeeperRegistry.sol`
    yet. Backend/keeper run against scaffold ABIs; replace via sync scripts
    at the freeze, then re-run tests + e2e-local.
-2. **SDK wiring**: `keeper.mjs register` and `ops/window.mjs` open need
-   `@qorechain/sdk` (EthNativeSigner, `openEvmWindowMsg`,
-   `buildRegisterPqcKeyMsg`, `signProofOfPossession`,
-   `pqcMsg.registerKemKey`) — stubbed with explicit errors until `npm ci`
-   in keeper/ + the P4 seal API check. Keeper `npm ci` not yet run.
+2. **SDK wiring (partially resolved)**: `keeper.mjs register` and
+   `ops/window.mjs` open still need `@qorechain/sdk` (EthNativeSigner,
+   `openEvmWindowMsg`, `buildRegisterPqcKeyMsg`, `signProofOfPossession`,
+   `pqcMsg.registerKemKey`) — stubbed with explicit errors. BUT probe P4
+   (seal API) is now RESOLVED by live verification (2026-11-29, qoreseal
+   0.1.0, pqc 0.2.3): no `sealToAddress` export exists; real calls are
+   `seal({chainId, purpose, recipients:[{mlkemPublicKey}], plaintext,
+   mode})` / `open({chainId, purpose, envelope, keys})` /
+   `sealKeysFromSeed(seed32)`; `sealToAddresses`/`fetchKemKey` are NOT
+   exported from the package index. Hybrid needs a recipient card
+   (x25519) the chain registry does not publish, so anchors seal in mode
+   `'mlkem'` (KEM-only) — 160 B plaintext → 1,848 B envelope, roundtrip
+   proven via `keeper/lib/seal.mjs`. ML-DSA-87 proven too: pk 2,592 B,
+   sig 4,627 B, verify true, deterministic. `keeper/lib/seal.mjs` and the
+   three `signMldsa` call sites use the real APIs. Recommend Builder 1
+   record P4 PASS in `docs/PROBES.md` with these details; the plan's
+   Spec 2.4 "hybrid default" line needs a KEM-only correction.
 3. **Render deploy** not yet created: needs contract addresses first
    (env vars) + `RELAYER_SECP_KEY` set in the dashboard. Blueprint ready.
 4. **Env hazard**: `~/workspace/user/files/env-abd70884.txt` must NEVER be

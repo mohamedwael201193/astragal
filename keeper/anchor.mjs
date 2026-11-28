@@ -28,9 +28,13 @@ const ASTRAGAL = { address: astragalAddr, abi: ASTRAGAL_ABI };
 const ANCHOR_BOND = BigInt(process.env.ANCHOR_BOND_WEI ?? 200000000000000000n); // 0.2 QOR LIVE
 
 async function signMldsa(secrets, digest) {
-  const { mldsa } = await import('@qorechain/pqc');
-  const kp = await mldsa.keygen(secrets.pqcSecret);
-  const sig = await mldsa.sign(kp.secretKey, new TextEncoder().encode(pqMessage(digest)));
+  // ML-DSA-87 sign of the QoreSign message. @qorechain/pqc:
+  // mldsa87.keygen(seed32: Uint8Array): KeyPair (sync),
+  // sign(secretKey, message, {hedged}) (sync; deterministic by default).
+  const { mldsa87 } = await import('@qorechain/pqc');
+  const seed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
+  const kp = mldsa87.keygen(seed);
+  const sig = mldsa87.sign(kp.secretKey, new TextEncoder().encode(pqMessage(digest)));
   return `0x${Buffer.from(sig).toString('hex')}`;
 }
 
@@ -97,7 +101,7 @@ async function main() {
           [{ type: 'uint8' }, { type: 'uint64' }, { type: 'address' }, { type: 'uint8' }, { type: 'uint256' }],
           [1, BigInt(last), account.address, seat, shares[seat - 1]],
         );
-        envelopes.push(await sealShare({ plaintext, kemKeyBytes: kem }));
+        envelopes.push(await sealShare({ plaintext, mlkemPublicKey: kem }));
       }
       const envelopesRoot = envelopesRootOf(envelopes);
       const { secretCommit } = await import('../backend/src/proto.mjs');

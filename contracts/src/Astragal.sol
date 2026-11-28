@@ -632,12 +632,18 @@ contract Astragal is PqBase, IAstragal {
         bytes32[] calldata shareCommits
     ) external {
         Round storage rd = _rounds[r];
-        if (rd.status != Status.Open) revert UnknownRound();
-        _closeAcksLazy(rd, r);
-        uint64 cur = uint64(block.number);
+        if (rd.status == Status.None) revert UnknownRound();
         uint64 revealEnd = rd.openBlock + COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS;
         uint64 reconEnd = revealEnd + RECON_BLOCKS;
-        if (cur < revealEnd || cur >= reconEnd) revert WrongWindow();
+        bool late = rd.status == Status.Finalized || rd.status == Status.Failed;
+        if (rd.status == Status.Open) {
+            _closeAcksLazy(rd, r);
+            uint64 cur = uint64(block.number);
+            if (cur < revealEnd || cur >= reconEnd) revert WrongWindow();
+        } else if (!late || block.number < reconEnd) {
+            // A closed round only accepts a LATE reconstruct (see below).
+            revert WrongWindow();
+        }
         Anchor storage an = _anchors[r][anchor];
         if (an.state != AnchorState.Certified) revert NotCertified();
         if (seats.length < T) revert BadSeats();
@@ -647,15 +653,23 @@ contract Astragal is PqBase, IAstragal {
         if (!Shamir.checkInterpolation(xs, ys, sClaim)) revert InconsistentDealing();
         if (_matchesSecretCommit(r, anchor, sClaim, an.secretCommit)) {
             an.state = AnchorState.Reconstructed;
-            rd.acc ^= keccak256(abi.encode(Domains.DOM_TERM, r, anchor, sClaim));
-            rd.anchorsIncluded++;
-            rd.unresolved--;
+            if (!late) {
+                // In-window: the term is included in the round value.
+                rd.acc ^= keccak256(abi.encode(Domains.DOM_TERM, r, anchor, sClaim));
+                rd.anchorsIncluded++;
+                rd.unresolved--;
+            }
+            // Late: the round value is already fixed, so the term is NOT
+            // included — the state change only settles the bond (penalty,
+            // not forfeit). Without this, an anchor with >= T posted shares
+            // that nobody reconstructed before finalize would have a bond
+            // stuck forever behind ReconstructFirst.
             emit AnchorReconstructed(r, anchor, sClaim);
         } else {
             // Dealing fraud proven on chain: the dealer's own committed shares
             // interpolate to a value that is not the preimage of its secretCommit.
             an.state = AnchorState.Fraud;
-            rd.unresolved--;
+            if (!late) rd.unresolved--;
             emit DealingFraudProven(r, anchor, sClaim);
         }
     }
@@ -697,8 +711,29 @@ contract Astragal is PqBase, IAstragal {
         uint256 bond = an.bond;
         uint256 refunded = 0;
         uint256 forfeited = 0;
-        if (rd.status == Status.Failed) {
-            // A Failed round refunds every anchor in full, whatever its state.
+        if (an.state == AnchorState.Certified) {
+            // Certified and never revealed: reconstruction failed (posted < T)
+            // forfeits the bond AND slashes every withholding acker — even
+            // when the round itself Failed (otherwise a round with no other
+            // contributors would let withholders escape slashing).
+            // A certified anchor with >= T shares posted must be reconstructed
+            // first (in-window, or late via reconstruct after finalize).
+            if (_popcount(an.postedMask) >= T) revert ReconstructFirst();
+            an.state = AnchorState.Excluded;
+            forfeited = bond;
+            _forfeit(bond);
+            uint8 withheld = an.ackedMask & uint8(~an.postedMask);
+            for (uint8 seat = 1; seat <= N; seat++) {
+                if ((withheld & uint8(1 << (seat - 1))) != 0) {
+                    REGISTRY.slash(rd.epoch, seat, KEEPER_SLASH, msg.sender);
+                }
+            }
+        } else if (an.state == AnchorState.Fraud) {
+            // Proven dealing fraud forfeits, even in a Failed round.
+            forfeited = bond;
+            _forfeit(bond);
+        } else if (rd.status == Status.Failed) {
+            // A Failed round refunds every remaining anchor in full.
             refunded = bond;
             _claimable[an.refundTo] += bond;
         } else if (an.state == AnchorState.Uncertified) {
@@ -714,23 +749,6 @@ contract Astragal is PqBase, IAstragal {
             _claimable[an.refundTo] += refunded;
             forfeited = penalty;
             _distributePenalty(an, penalty);
-        } else if (an.state == AnchorState.Fraud) {
-            forfeited = bond;
-            _forfeit(bond);
-        } else if (an.state == AnchorState.Certified) {
-            // A certified anchor with >= T shares posted must be reconstructed first:
-            // settling it as "failed" would wrongly forfeit a reconstructable bond.
-            if (_popcount(an.postedMask) >= T) revert ReconstructFirst();
-            an.state = AnchorState.Excluded;
-            forfeited = bond;
-            _forfeit(bond);
-            // Every acker that withheld its share is slashed KEEPER_SLASH.
-            uint8 withheld = an.ackedMask & uint8(~an.postedMask);
-            for (uint8 seat = 1; seat <= N; seat++) {
-                if ((withheld & uint8(1 << (seat - 1))) != 0) {
-                    REGISTRY.slash(rd.epoch, seat, KEEPER_SLASH, msg.sender);
-                }
-            }
         } else {
             revert NotReady();
         }

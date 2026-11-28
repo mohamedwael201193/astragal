@@ -1,0 +1,74 @@
+# Astragal — Phase 0 probes (P1–P25)
+
+**Repo:** https://github.com/mohamedwael201193/astragal
+**Chain:** QoreChain Diana testnet, EVM chain id 9800 (`eth_chainId` = `0x2648`,
+verified 2026-11-29). CometBFT `node_info`: network `qorechain-diana`,
+version `0.38.26`. Head at read time (2026-11-29 ~01:30 EET): block
+10,937,143 (plan: ~10,931,000 on 28 Nov).
+**Environment note (VM adaptation):** the plan's `D:/route/QORE/...` Windows
+paths do not exist on this VM. Adapted: repo `~/workspace/astragal`, tokens
+`~/workspace/user/files/env-abd70884.txt`, Pocket Drop reference fetched
+read-only via `gh api` from `mohamedwael201193/pocket-drop` (PqcLib.sol,
+227 lines; foundry.toml). The env file must NEVER be sourced: its `seed`
+line is an unquoted mnemonic (`tip: command not found` on source). Tokens
+are extracted with `grep '^KEY=' file | head -1 | cut -d= -f2- | tr -d
+'\r\n'` (CRLF-safe, first line only), used via push-time `http.extraheader`,
+never printed. Forge 1.8.6, solc 0.8.28, Node v24.22.1, forge-std v1.17.0.
+**Spend so far:** 0 QOR (read-only probes only; no funded probe accounts yet).
+
+Verdicts: PASS = confirmed as the plan states; FAIL = contradicts the plan
+(fallback applies); INFO = partial/measured, decision still open; PENDING =
+not run yet, blocker named. Every probe gets evidence + the chosen fallback.
+Gate 0.G requires a verdict for every probe.
+
+## Probe results
+
+| # | Question | Verdict | Evidence (2026-11-29 unless noted) | Fallback chosen |
+|---|---|---|---|---|
+| P1 | Reproduce the gap from our own txs (RandProbe, 3 snap txs) | PENDING | `contracts/src/probe/RandProbe.sol` written; `forge build` clean (runtime 422 B). Needs funded probe accounts + deploy (Phase 0 steps 5–6). | Use the RECORDED hashes in plan §1.2 until fresh txs exist; say so. |
+| P2 | Window limits (maxTxs >500? max blocks 17,280? 8 targets? maxValue units) | PENDING | Needs funded probe accounts + `MsgOpenEVMWindow` sends. | Keep 500 txs/window, renew hourly. |
+| P3 | Hybrid lane (`MsgCrossVMCall`): events in `eth_getLogs`? `msg.sender`? value? | PENDING | Expected FAIL per probes_r2 (cross-VM EVM logs absent from `eth_getLogs`, no value). To be confirmed by one test call. | **Window mode only (final).** Hybrid lane is NOT used. |
+| P4 | KEM: `MsgRegisterKEMKey` via SDK; qoreseal API names; envelope size; browser bundle | PENDING | Needs probe accounts + `@qorechain/qoreseal` install. | KEM-only mode if hybrid has issues; anchors seal in CLI only if browser bundling fails. |
+| P5 | Log limits: 5 events x ~2 KB in one tx; `eth_getLogs` range/retention | PENDING | Needs probe deploy (LogProbe + RandProbe). | Envelope hash on chain, bytes in calldata + mirror at `/api/envelopes`; archive per round. |
+| P6 | Real gas of pqcVerify calls (4,627 B sig) via `eth_estimateGas` on a stub | PENDING | Needs stub deploy. | Adjust gas table 3.9 and caps (`MAX_GUESTS`). |
+| P7 | Deployed contract size limit (EIP-170 24,576 B?) | PENDING | Needs filler deploy. RandProbe is 422 B runtime; core contracts unmeasured until Phase 2. | Split `Astragal` into Core + Settlement. |
+| P8 | Do old logs persist long enough for `/verify` over 2 weeks? | PENDING | Needs a 1-day-old tx to re-read. | Driver archives `evidence/rounds/<n>.json` after every finalize; `/verify` falls back to it, labelled RECORDED. |
+| P9 | BLS12-381 precompiles (0x0b–0x11) available? | PASS | `eth_call` to `0x...0f` empty input → rpc error `-32000: invalid input length` (consistent with EIP-2537 present, unproven). `eth_call` to `0x...08` (BN254 pairing) empty input → `0x...01`. | drand stays off chain (default); quicknet is not used (J1-01: evmnet only). |
+| P10 | GitHub Actions cron fidelity | PENDING | Needs 3 scheduled runs of a trivial workflow. | Run the driver from the owner's machine during the judging window; on-demand rounds continue. |
+| P11 | Phone timing of keygen + ML-DSA sign | PENDING | Needs a real Android Chrome run. | Reuse the spike's RECORDED numbers (keygen 47–48 ms, sign 36–39 ms); re-measure later. |
+| P12 | Browser registration (`MsgRegisterPQCKeyV2` + PoP through `/rpc`) still accepted; fee/gas now | PENDING | Needs a fresh key + browser flow. | Raise the sponsor drip; fall back to the self-register CLI. |
+| P13 | QCAI dashboard: "Ethereum (EVM/Solidity)" option exists; file-size limit; price; report id format | PENDING | Needs a dashboard visit (browser task; subagent cannot browse). | Split into 2 smaller files; document any mis-scoping per core issue #12. |
+| P14 | Fest page editor fields, image sizes, whether the page reads repo commits | PENDING | Needs a browser visit to an existing project page editor. | Fill every field we can; keep `main` clean. |
+| P15 | Vercel function limits for `/api/commit/anchor` (~25 KB JSON, receipt wait up to 45 s) | PENDING | Needs a stub deploy (backend scope). | Return 202 + status polling. |
+| P16 | Browser self-relay for anchors: own window scoped to Astragal, tx with value | PENDING | Needs `selfRelay.ts` port + browser run. | Anchors by CLI only; web `/add` shows guests only. |
+| P17 | Ship Weeks badge detects runtime code (immutables + `precompiles()` literals) | PENDING | Needs a deploy + badge check. | Add `pqCheckLiterals()` that really `staticcall`s the lowercase literal `0x...0a02`; or keep literal constants in the staticcall path. |
+| P18 | On-chain drand evmnet verification on Diana (A7) | INFO (partial) | `GET https://api.drand.sh/v2/beacons/evmnet/info` returns public_key `07e1d1d3…0ee0b` (128 hex chars), period 3, genesis_time 1727521075, chain_hash `04f1e9062b8a81f848fded9c12306733282b2727ecced50032187751166ec8c3`, scheme `bls-bn254-unchained-on-g1`, beacon_id `evmnet` — **all match the plan constants**. Latest round 22795853 with a 64-byte signature fetched. On-chain verify (vendored BLS lib + real signature, tampered must fail, gas recorded) NOT yet run. | Mode C is undecided until the on-chain step runs. If it fails: Mode C is dropped (absent, not half-shipped — J1-05); Mode B (off-chain, CLASSICAL) stays. |
+| P19 | Funding-trace queries (REST tx search, CometBFT `tx_search` fallback, faucet funders) | PENDING | Needs scripts against 5 known accounts. | Classify as UNTRACED when a trace fails; never count UNTRACED as OUTSIDE (J1-03 fallback built into `independence.ts` from the start). |
+| P20 | Precompile conformance vectors (real `pqcKeyStatus` answers, `pqcVerify` answers) | PENDING | Needs probe accounts (registered PoP-true, legacy PoP-false, unregistered). | None; feeds the conformance tests. |
+| P21 | Rival live state and interfaces (read-only) | PASS | 2026-11-29 ~01:30 EET, head 10,937,143, via `cast call`: OutsideB house `0x09331e1a478456cebb031c31c07f54d53e91b362` `requestCount()` = **41**; OutsideBMint `0x7193f4d21082cc8e5f030e2e09917f47a6acba8d` `totalMinted()` = **35**; OutsideA `0xb6EAFf4a525E711Cb90bf9DD57c389390a748386` `requestCount()` = **85**. Identical to the plan's 28 Nov values (41/35/85). Interface re-check (OutsideA `IOutsideAConsumer.onRandom(uint256,bytes32)`, `request(uint32,bytes32)`) pending repo read. | Update §1.3 with the numbers and the date; if the interface changed, change the router shape note. |
+| P22 | Environment sanity: `forge build` + `forge test` of a minimal contract; coverage profile; ffi profile | INFO (partial) | `forge build` clean: 0 errors, 0 warnings, `forge fmt --check` clean (solc 0.8.28, forge-std v1.17.0). `forge test`: **9/9 passed** — Shamir eval/interpolation over all 10 three-subsets of 5 shares, tampered-share rejection, bad-input rejection, 1,000-run fuzz; PqLib message 99 bytes + lowercase hex + constants. Coverage (`FOUNDRY_PROFILE=coverage forge coverage`) and ffi (`realcrypto`) profiles NOT yet run. | Fix versions before Phase 2. |
+| P23 | Vercel projects `astragal-api` and `astragal-app` can be created; default domains free | PENDING | Backend/frontend scope; not attempted yet. | Pick other names and use them everywhere. |
+| P24 | Browser CORS to drand | PASS | `curl -I -H 'Origin: https://example.com' https://api.drand.sh/v2/beacons/evmnet/info` → `Access-Control-Allow-Origin: *` (HTTP 200). | Proxy through `/api` if it changes. |
+| P25 | Endpoint rate-limit behaviour under our load | PENDING | Needs a careful ramp (stop at first error, never exceed 20 req/s). | Set driver tick, cache TTLs and `/api/round` TTL from the measured safe rate. |
+
+## Decision table (frozen so far; updated as probes resolve)
+
+| Decision | Value | Basis |
+|---|---|---|
+| Envelope availability mode | Event logs (`EnvelopeSealed`); fallback hash-on-chain + `/api/envelopes` mirror + per-round archive | Plan §2.6; P5 pending — fallback pre-chosen |
+| Contract split | `KeeperRegistry` + `Astragal` (size split stays) | Plan §3; P7 pending |
+| Relay mode | Scoped EVM window (classical relayer key inside a PQ-opened window); hybrid lane NOT used | P3 expected FAIL; pitfalls 16–17 |
+| drand mode | Mode B (off-chain, CLASSICAL) for now; Mode C only if P18 on-chain step passes | P18 INFO; J1-05 |
+| drand beacon | **evmnet only, never quicknet** | J1-01 |
+| A/B demo | Fault/control PAIR on LIVE (independent control round) + LAB-only secret-reuse byte check; three-arm recompute is a correctness check only | DOCK 1 flip condition; `docs/JUDGE1_FIXES.md` |
+| Independence status at launch | TEAM-HEAVY (4 TEAM seats, seat 5 free), shown identically everywhere; R17 fails on mismatch | J1-02 |
+| Funding-trace failure | UNTRACED, never OUTSIDE | J1-03 |
+| Cadence | Idle 60 min, burst 20 min; windows never shortened to save gas | Plan §2.12 |
+| Spend cap | 350 QOR total from the main test wallet without asking the user; ledger in `ops/spend.json` | Plan §0.3 rule 11; spent so far 0 QOR |
+
+## Probe spend ledger
+
+| Item | QOR |
+|---|---|
+| Read-only RPC/eth_call probes (P9, P18, P21, P24, chain checks) | 0 |
+| **Total** | **0 / 350 cap; probe sub-cap 8 QOR untouched** |

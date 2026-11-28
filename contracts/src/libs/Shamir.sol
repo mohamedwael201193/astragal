@@ -55,31 +55,32 @@ library Shamir {
             if (i > 0 && xs[i] <= xs[i - 1]) return false;
         }
         // D = prod_i |den_i| and coef_i per share, all in int256 (small: |den_i| <= 255^(n-1)).
+        // coef_i = sign(den_i) * num_i * (D / |den_i|); the quotient is computed as a
+        // product prod_{k != i} |den_k| instead of a division, so no precision is lost.
         int256 d = 1;
-        int256[] memory coefs = new int256[](n);
+        int256[] memory absDens = new int256[](n);
+        int256[] memory signs = new int256[](n);
         for (uint256 i; i < n; i++) {
-            int256 num = 1;
             int256 den = 1;
             for (uint256 j; j < n; j++) {
                 if (j == i) continue;
-                num *= int256(uint256(xs[j]));
                 den *= int256(uint256(xs[j])) - int256(uint256(xs[i]));
             }
             // den != 0 because xs are distinct.
-            int256 absDen = den >= 0 ? den : -den;
-            d *= absDen;
-            // coef_i = sign(den_i) * num_i * (D / |den_i|); D unknown yet, store num_i * sign(den_i) first.
-            coefs[i] = num * (den >= 0 ? int256(1) : int256(-1));
+            absDens[i] = den >= 0 ? den : -den;
+            signs[i] = den >= 0 ? int256(1) : int256(-1);
+            d *= absDens[i];
         }
-        // Now multiply each stored value by (D / |den_i|).
+        int256[] memory coefs = new int256[](n);
         for (uint256 i; i < n; i++) {
-            int256 den = 1;
+            int256 num = 1;
+            int256 q = 1;
             for (uint256 j; j < n; j++) {
                 if (j == i) continue;
-                den *= int256(uint256(xs[j])) - int256(uint256(xs[i]));
+                num *= int256(uint256(xs[j]));
+                q *= absDens[j];
             }
-            int256 absDen = den >= 0 ? den : -den;
-            coefs[i] *= d / absDen;
+            coefs[i] = num * signs[i] * q;
         }
         uint256 dMod = uint256(d) % P;
         uint256 lhs = mulmod(sClaim, dMod, P);

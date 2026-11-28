@@ -28,9 +28,9 @@ contract RandProbe {
             blockhash(block.number - 2),
             blockhash(block.number - 5),
             blockhash(block.number - 100),
-            block.prevrandao,
+            bytes32(block.prevrandao),
             block.timestamp,
-            block.coinbase,
+            address(block.coinbase),
             block.basefee,
             block.chainid
         );
@@ -57,9 +57,9 @@ contract RandProbe {
             blockhash(block.number - 2),
             blockhash(block.number - 5),
             blockhash(block.number - 100),
-            block.prevrandao,
+            bytes32(block.prevrandao),
             block.timestamp,
-            block.coinbase,
+            address(block.coinbase),
             block.basefee,
             block.chainid
         );

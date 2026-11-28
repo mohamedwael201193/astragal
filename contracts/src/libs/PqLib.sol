@@ -51,17 +51,17 @@ library PqLib {
     /// @param verifyPc pqcVerify precompile address (0x...0a01 on Diana).
     /// @param pk Public key (must be 2592 bytes).
     /// @param sig Signature (must be 4627 bytes).
-    /// @param message Signed message bytes.
+    /// @param msgBytes Signed message bytes.
     /// @return valid True only if sizes are exact and the precompile returned exactly one word equal to 1.
     ///         Wrong sizes return false without calling the precompile.
-    function verify(address verifyPc, bytes memory pk, bytes memory sig, bytes memory message)
+    function verify(address verifyPc, bytes memory pk, bytes memory sig, bytes memory msgBytes)
         internal
         view
         returns (bool valid)
     {
         if (pk.length != PK_LEN || sig.length != SIG_LEN) return false;
         (bool success, bytes memory ret) =
-            verifyPc.staticcall(abi.encodeWithSignature("pqcVerify(bytes,bytes,bytes)", pk, sig, message));
+            verifyPc.staticcall(abi.encodeWithSignature("pqcVerify(bytes,bytes,bytes)", pk, sig, msgBytes));
         if (!success || ret.length != 32) return false;
         uint256 word;
         assembly ("memory-safe") {
@@ -75,8 +75,7 @@ library PqLib {
     /// @param account Account to look up.
     /// @return st Decoded status; `st.ok` is false if anything about the call or the data is doubtful.
     function keyStatus(address keysPc, address account) internal view returns (KeyStatus memory st) {
-        (bool success, bytes memory ret) =
-            keysPc.staticcall(abi.encodeWithSignature("pqcKeyStatus(address)", account));
+        (bool success, bytes memory ret) = keysPc.staticcall(abi.encodeWithSignature("pqcKeyStatus(address)", account));
         if (!success) return st;
         uint256 n = ret.length;
         // 4 head words + the bytes length word.
@@ -101,7 +100,13 @@ library PqLib {
             len := mload(add(add(ret, 32), offset))
         }
         // The return data must be exactly head + length word + the key padded to a whole word (no trailing data).
-        if (len > MAX_PUBKEY_LEN || n != 160 + ((len + 31) / 32) * 32) return st;
+        // Exact-length check without division: total = n - 160 must be a whole number of words, at least len,
+        // and less than 32 bytes past len — which uniquely pins total == ceil(len/32)*32.
+        if (len > MAX_PUBKEY_LEN) return st;
+        if (n < 160 + len) return st;
+        uint256 total = n - 160;
+        if (total % 32 != 0) return st;
+        if (total - len >= 32) return st;
 
         bytes memory pk = new bytes(len);
         assembly ("memory-safe") {

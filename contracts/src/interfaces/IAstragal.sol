@@ -18,7 +18,13 @@ interface IAstragal {
     }
 
     event RoundOpened(
-        uint64 indexed round, uint64 epoch, uint64 openBlock, uint64 commitEnd, uint64 ackEnd, uint64 revealEnd, uint64 reconEnd
+        uint64 indexed round,
+        uint64 epoch,
+        uint64 openBlock,
+        uint64 commitEnd,
+        uint64 ackEnd,
+        uint64 revealEnd,
+        uint64 reconEnd
     );
     event RoundFinalized(uint64 indexed round, bytes32 value, uint8 anchorsIncluded, uint16 guestsIncluded);
     event RoundFailed(uint64 indexed round);

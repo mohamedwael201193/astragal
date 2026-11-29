@@ -1,61 +1,194 @@
-// Relayer EVM window renewal (Spec 6.3).
-// node ops/window.mjs --blocks 17280 --txs 500 [--if-below 8000] [--force]
-// ALWAYS passes the FULL target list (opening a window replaces the scope,
-// pitfall 8). Reads the EVM nonce AFTER the window opens (pitfall 8).
-// Hybrid-signed MsgOpenEVMWindow via @qorechain/sdk EthNativeSigner.
-// Secrets: RELAYER_PQC_SEED from env or the secrets file (never printed).
+// EVM window open / renewal (Spec 6.3, P2). Wired 2026-11-29 (Judge 2 C-3):
+// the stub refused with "wire in Phase 4"; the SDK is installed now, so this
+// opens a real window via EthNativeSigner + openEvmWindowMsg (hybrid-signed).
+//
+//   node ops/window.mjs --sender qor1… --env <mnemonic file> [--blocks 17280] [--txs 10] [--max-value-qor 2] [--force]
+//   node ops/window.mjs --check --sender qor1…
+//
+// The seed is read in-process only (never printed); keys live in memory and
+// are zeroed afterwards. Opening a window advances the account's EVM nonce —
+// always read the nonce AFTER the window opens (viem does this per send).
+//
+// SCOPE RULES (chain v3.2.3+): setting `allowedTargets` REFUSES contract
+// creation, and `nativeOnly` refuses everything but plain transfers. A
+// DEPLOYER window must therefore omit both (broad window). A relayer window
+// (never creates contracts) should set allowedTargets to the contract list.
+// The old WINDOW_TARGETS list below is that relayer list, kept for reference.
+//
+// ADDRESS BUG (2026-11-29): the hand-rolled `toQor1` in keeper/lib/chain.mjs
+// (and my first copy of it here) computes an INVALID bech32 checksum — its
+// hrp expansion omits the low parts, so every qor1 it produced ended in a
+// wrong checksum (e.g. ...avvznpc instead of ...a6frcus) and the chain
+// rejected it ("decoding bech32 failed"). This file now uses the SDK's
+// hexToBech32 (verified: auth record 200, sequence 90, account 16062).
+// keeper/lib/chain.mjs still carries the bug — flagged to the coordinator.
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(join(ROOT, 'contracts', 'package.json'));
+const {
+  EthNativeSigner,
+  deriveUnifiedAccount,
+  openEvmWindowMsg,
+  fetchEvmWindow,
+  hexToBech32,
+  recommendedGasPriceUqor,
+  calculateFee,
+} = require('@qorechain/sdk');
+
+const REST = process.env.REST_URL ?? 'https://api-testnet.qore.host';
+const CHAIN_ID = process.env.CHAIN_ID ?? 'qorechain-diana';
 
 const args = process.argv.slice(2);
-const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const blocks = Number(flag('--blocks') ?? 17280);
-const txs = Number(flag('--txs') ?? 500);
-const ifBelow = flag('--if-below') ? Number(flag('--if-below')) : null;
-const force = args.includes('--force');
-const REST = process.env.REST_URL ?? 'https://api-testnet.qore.host';
-const EVM_RPC = process.env.EVM_RPC_URL ?? 'https://evm-testnet.qore.host';
+const flag = (n) => {
+  const i = args.indexOf(n);
+  return i >= 0 ? args[i + 1] : null;
+};
+const has = (n) => args.includes(n);
 
-// Full target list (up to 12, Spec 6.3). Filled from env; empty entries dropped.
-// Renewal MUST pass the full list — never a partial one.
+// Full target list for a RELAYER window (up to 16, Spec 6.3). A relayer
+// renewal MUST pass the full list — never a partial one. Filled from env;
+// empty entries dropped. NOT used for deployer windows (creation refused
+// when allowedTargets is set).
 export const WINDOW_TARGETS = [
-  process.env.ASTRAGAL_LIVE, process.env.REGISTRY_LIVE,
-  process.env.ASTRAGAL_LAB, process.env.REGISTRY_LAB,
-  process.env.RAFFLE_LIVE, process.env.RAFFLE_LAB,
-  process.env.DICE_LIVE, process.env.DICE_LAB,
-  process.env.ROUTER_LIVE, process.env.ROUTER_LAB,
-  process.env.DRANDMIX_LIVE, process.env.SPONSOR_CONTRACT,
+  process.env.ASTRAGAL_LIVE,
+  process.env.REGISTRY_LIVE,
+  process.env.ASTRAGAL_LAB,
+  process.env.REGISTRY_LAB,
+  process.env.RAFFLE_LIVE,
+  process.env.RAFFLE_LAB,
+  process.env.DICE_LIVE,
+  process.env.DICE_LAB,
+  process.env.ROUTER_LIVE,
+  process.env.ROUTER_LAB,
+  process.env.DRANDMIX_LIVE,
+  process.env.SPONSOR_CONTRACT,
 ].filter(Boolean);
 
 export async function currentWindow(qor1Addr) {
-  const res = await fetch(`${REST}/qorechain/pqc/v1/evm_window/${qor1Addr}`);
-  if (!res.ok) return null;
-  return res.json();
+  try {
+    const w = await fetchEvmWindow({ rest: REST, address: qor1Addr });
+    return w ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchJson(url, init) {
+  const res = await fetch(url, init);
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${url}: ${JSON.stringify(j).slice(0, 200)}`);
+  return j;
+}
+
+/// Minimal EthBroadcaster over the LCD broadcast endpoint.
+function restBroadcaster(rest) {
+  return {
+    async broadcastTx(txBytes) {
+      const j = await fetchJson(`${rest}/cosmos/tx/v1beta1/txs`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ tx_bytes: Buffer.from(txBytes).toString('base64'), mode: 'BROADCAST_MODE_SYNC' }),
+      });
+      const tr = j.tx_response ?? {};
+      return {
+        code: Number(tr.code ?? 0),
+        transactionHash: tr.txhash ?? '',
+        height: Number(tr.height ?? 0),
+        gasUsed: BigInt(tr.gas_used ?? 0),
+        gasWanted: BigInt(tr.gas_wanted ?? 0),
+        rawLog: tr.raw_log ?? '',
+      };
+    },
+  };
+}
+
+/// @notice Open (or replace) an EVM window for a mnemonic-derived account.
+/// @param senderQor1 The account opening the window (correct bech32 qor1…).
+/// @param mnemonic BIP-39 mnemonic (in memory only; never logged).
+/// @param blocks How many blocks the window stays open.
+/// @param maxTxs How many EVM txs it admits.
+/// @param maxValueUqor Total it may spend (value + max fee of every tx).
+/// @param allowedTargets Optional 0x targets (relayer only — FORBIDS creation).
+/// @returns { txHash, code, height, gasUsed, gasWanted } of the MsgOpenEVMWindow tx.
+export async function openWindow({ senderQor1, mnemonic, blocks, maxTxs, maxValueUqor, allowedTargets }) {
+  const account = await deriveUnifiedAccount(mnemonic);
+  const senderEvm = account.evm;
+  const derivedQor1 = hexToBech32(senderEvm, 'qor');
+  if (derivedQor1 !== senderQor1) {
+    throw new Error(`mnemonic derives ${derivedQor1}, not ${senderQor1} — refusing to open for the wrong account`);
+  }
+  const auth = await fetchJson(`${REST}/cosmos/auth/v1beta1/accounts/${senderQor1}`);
+  const acct = auth.account ?? {};
+  const accountNumber = BigInt(acct.account_number ?? '0');
+  const sequence = BigInt(acct.sequence ?? '0');
+  const gasPrice = await recommendedGasPriceUqor({ rest: REST });
+  // SDK StdFee shape is { amount, gas } (not cosmjs gas_limit / gasLimit).
+  const fee = calculateFee(1_000_000, `${gasPrice}uqor`);
+  const signer = new EthNativeSigner(account, { rest: REST });
+  const msg = openEvmWindowMsg({
+    sender: senderQor1,
+    blocks,
+    maxTxs,
+    maxValue: maxValueUqor,
+    ...(allowedTargets ? { allowedTargets } : {}),
+  });
+  const res = await signer.signAndBroadcast(restBroadcaster(REST), {
+    chainId: CHAIN_ID,
+    messages: [msg],
+    fee,
+    accountNumber,
+    sequence,
+    memo: 'astragal window',
+  });
+  account.pqc.secretKey.fill(0);
+  if (res.code !== 0) throw new Error(`MsgOpenEVMWindow failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
+  return { txHash: res.transactionHash, code: res.code, height: res.height, gasUsed: String(res.gasUsed ?? ''), gasWanted: String(res.gasWanted ?? '') };
 }
 
 async function main() {
-  const relayerQor1 = process.env.RELAYER_QOR1;
-  if (!relayerQor1) throw new Error('set RELAYER_QOR1 (qor1 address of the relayer account)');
-  if (WINDOW_TARGETS.length === 0) throw new Error('no window targets configured (ASTRAGAL_LIVE etc.); refusing a partial/empty renewal');
-  if (WINDOW_TARGETS.length > 16) throw new Error('window scope must be <= 16 targets');
-  if (ifBelow !== null && !force) {
-    const cur = await currentWindow(relayerQor1);
-    const w = cur?.window ?? cur;
+  if (has('--check')) {
+    const sender = flag('--sender') ?? process.env.RELAYER_QOR1;
+    if (!sender) throw new Error('set --sender qor1… (or RELAYER_QOR1)');
+    const w = await currentWindow(sender);
+    console.log(JSON.stringify({ sender, window: w }, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
+    return;
+  }
+  const sender = flag('--sender') ?? process.env.RELAYER_QOR1;
+  if (!sender) throw new Error('set --sender qor1… (or RELAYER_QOR1)');
+  const envPath =
+    flag('--env') ?? join(process.env.HOME ?? '', 'workspace', 'user', 'files', 'env-abd70884.txt');
+  const blocks = Number(flag('--blocks') ?? 17280);
+  const maxTxs = Number(flag('--txs') ?? 10);
+  const maxValueQor = Number(flag('--max-value-qor') ?? 2);
+  const maxValueUqor = BigInt(Math.round(maxValueQor * 1e18)).toString();
+  const force = has('--force');
+  const ifBelow = flag('--if-below') ? Number(flag('--if-below')) : null;
+  const targets = flag('--targets');
+  const allowedTargets = targets ? targets.split(',').map((t) => t.trim()).filter(Boolean) : undefined;
+  if (!force && ifBelow !== null) {
+    const w = await currentWindow(sender);
     const remaining = Number(w?.remaining_blocks ?? 0);
     const remainingTxs = Number(w?.remaining_txs ?? 0);
-    const live = w && w.found !== false && remaining > 0;
-    if (live && remaining >= ifBelow && remainingTxs >= 100) {
+    if (w?.live && remaining >= ifBelow && remainingTxs >= 100) {
       console.log(JSON.stringify({ renewed: false, reason: 'window still healthy', remainingBlocks: remaining, remainingTxs }));
       return;
     }
   }
-  // Hybrid-signed open: needs @qorechain/sdk (openEvmWindowMsg, EthNativeSigner)
-  // and the relayer's ML-DSA seed (RELAYER_PQC_SEED / secrets file). The SDK
-  // call is wired in Phase 4 after npm ci; until then this script refuses
-  // rather than opening a wrong window.
-  console.log(JSON.stringify({
-    error: 'window open needs @qorechain/sdk EthNativeSigner + RELAYER_PQC_SEED (wire in Phase 4 after npm ci)',
-    blocks, txs, targets: WINDOW_TARGETS.length,
-  }));
-  process.exit(2);
+  const raw = await readFile(envPath, 'utf8');
+  const line = raw
+    .split('\n')
+    .map((l) => l.replace(/\r$/, ''))
+    .find((l) => l.startsWith('seed='));
+  if (!line) throw new Error(`no seed= line in ${envPath}`);
+  const mnemonic = line.slice('seed='.length).trim();
+  const res = await openWindow({ senderQor1: sender, mnemonic, blocks, maxTxs, maxValueUqor, allowedTargets });
+  console.log(JSON.stringify({ renewed: true, sender, blocks, maxTxs, maxValueQor, ...res }));
 }
-main().catch((e) => { console.error(JSON.stringify({ error: String(e?.message ?? e).slice(0, 200) })); process.exit(1); });
+main().catch((e) => {
+  console.error(JSON.stringify({ error: String(e?.message ?? e).slice(0, 400) }));
+  process.exit(1);
+});

@@ -1,1 +1,19 @@
-{"entries":[],"spendCapQor":350,"totalDrawnQor":0}
+{
+  "entries": [
+    {
+      "probe": "P1",
+      "kind": "rand-probe-redeploy",
+      "address": "0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0",
+      "deployTx": "0x85f33b5ce094304fc3332862159f19e1e6b0663c29011de2c96c184a529462c9",
+      "snapTxs": [
+        "0x22bceb210479fa6e615294917d119f2b58af839175d5862a9889b9f26ba57c33",
+        "0x38eaa753e6db425a0738d1b66f7d1274eb13c4ab6b7b46490212a9865a772877",
+        "0x98e30cab75d9785b4cc54d74ad2ef10040fa12669fbe788d189313c76b27e900"
+      ],
+      "costQor": 0.06501675375,
+      "at": "2026-11-29T02:12:47.862Z"
+    }
+  ],
+  "spendCapQor": 350,
+  "totalDrawnQor": 0.06501675375
+}

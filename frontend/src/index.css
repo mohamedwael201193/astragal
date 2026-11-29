@@ -153,8 +153,16 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-nav__links a[aria-current="page"] { background: var(--ag-line); }
 .ag-nav__menu { display: inline-flex; margin-left: auto; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; background: none; border: 1px solid var(--ag-line); border-radius: 12px; color: var(--ag-ink); font: inherit; }
 
-/* Marquee */
-.ag-marquee { overflow: hidden; border-block: 1px solid var(--ag-line); padding: 14px 0; }
+/* Marquee — round-2 re-test R7-3: the tickers hard-clipped mid-item at
+   both viewport edges (a half "RandProbe snap · block …" at the left
+   edge, a half "OutsideC VEGAS pot 65…" at the right). The track is
+   wider than the viewport by design, so items always cross the edges —
+   the fix is an edge fade, not padding: the mask fades the outer 64px
+   of each ticker to transparent, so an item dissolves out of view
+   instead of being cut mid-glyph. The fade rides on the container (the
+   track moves under it); the 1px border-block fades at its ends too,
+   which reads as intentional. */
+.ag-marquee { overflow: hidden; border-block: 1px solid var(--ag-line); padding: 14px 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent); }
 .ag-marquee__track { display: flex; gap: 12px; width: max-content; animation: ag-marq 42s linear infinite; }
 /* C-34: the tickers pause on hover AND on keyboard focus — but neither
    helps a touch screen (no hover). The proof section has a real Pause
@@ -186,6 +194,17 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-hero__content { position: relative; z-index: 1; text-align: center; }
 .ag-hero--field .ag-h1 { font-size: clamp(64px, 10vw, 148px); }
 .ag-hero__ledger { color: var(--ag-slate); margin: 0 0 16px; }
+/* R7-3: the ledger is a <p> inside .ag-wrap, so the prose rule above
+   capped it at 72ch (~560px) and the ~100-char line wrapped to a
+   dangling second line ("· THRESHOLD 3 · ACK QUORUM 4") at 1920px.
+   The ledger is a ledger, not prose: it is exempt from the measure
+   and stays on one line wherever it fits (from 1000px up — at 1000px
+   the content column is ~920px against a ~790px line; below that it
+   wraps, centred, which is the correct phone behaviour). */
+.ag-hero--field .ag-hero__ledger { max-width: none; }
+@media (min-width: 1000px) {
+  .ag-hero__ledger { white-space: nowrap; }
+}
 .ag-hero--field .ag-lead { margin: 16px auto 0; max-width: 40em; }
 .ag-hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
 /* FateField canvas: absolute, fills the hero. The readout chip is the

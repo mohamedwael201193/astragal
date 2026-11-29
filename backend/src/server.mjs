@@ -17,6 +17,7 @@ import { roundSnapshot, latestRounds, roundLogs, envelopesFor, contractFor, view
 import { seatTable } from './seats.mjs';
 import { proxyRest, proxyRpc } from './proxy.mjs';
 import { archiveRound, readArchive } from './archive.mjs';
+import { proofTx, proofAddress } from './proof.mjs';
 import { health } from './health.mjs';
 import { valueOf, xorTerms, termOf } from './proto.mjs';
 
@@ -172,6 +173,29 @@ const server = createServer(async (req, res) => {
         GAS_POST_SHARE: config.GAS_POST_SHARE,
         GAS_RECONSTRUCT: config.GAS_RECONSTRUCT,
       } }, CACHE_NONE);
+    }
+    // ---- proof (Builder 1 #1, 2026-11-29) ---------------------------------
+    // Every proof link on the site points here: explore.qore.network
+    // cannot resolve an EVM hash (Cosmos-hash lookup only, Mainnet
+    // default, no testnet URL form) — see evidence/proof-links/PROOF_LINKS.md.
+    // These reads return the live Diana receipt + the derived Cosmos hash
+    // + the explorer URL with the Testnet-switch note. Immutable txs are
+    // cached by the proof module; addresses re-read every 5 min.
+    const proofTxMatch = path.match(/^\/api\/proof\/tx\/(0x[0-9a-fA-F]{64}|[0-9a-fA-F]{64})$/);
+    if (req.method === 'GET' && proofTxMatch) {
+      if (!checkLimit(res, 'read', ip)) return;
+      return send(res, 200, await proofTx(proofTxMatch[1]), CACHE_ARCHIVE);
+    }
+    if (req.method === 'GET' && path.startsWith('/api/proof/tx/')) {
+      return send(res, 400, { ok: false, error: { code: 'BadHash', message: 'expected 0x + 64 hex chars' } });
+    }
+    const proofAddrMatch = path.match(/^\/api\/proof\/address\/(0x[0-9a-fA-F]{40})$/);
+    if (req.method === 'GET' && proofAddrMatch) {
+      if (!checkLimit(res, 'read', ip)) return;
+      return send(res, 200, await proofAddress(proofAddrMatch[1]), CACHE_MIRROR);
+    }
+    if (req.method === 'GET' && path.startsWith('/api/proof/address/')) {
+      return send(res, 400, { ok: false, error: { code: 'BadAddress', message: 'expected 0x + 40 hex chars' } });
     }
     // ---- proxy ------------------------------------------------------------
     if (path === '/rpc' && req.method === 'POST') {

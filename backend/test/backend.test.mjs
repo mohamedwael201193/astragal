@@ -307,3 +307,62 @@ describe('lastFinalizedRound (Judge 2 #7, 2026-11-29)', () => {
     expect(lastFinalizedRoundOf(null)).toBeNull();
   });
 });
+
+describe('proof links (Builder 1 #1, 2026-11-29)', () => {
+  // Offline only: validators, the ethereum_tx event matcher, and the
+  // explorer-URL builders. Live resolution is proven by
+  // ops/derive-cosmos-hashes.mjs + evidence/proof-links/PROOF_LINKS.md.
+  const SNAP1_EVM = '0x22bceb210479fa6e615294917d119f2b58af839175d5862a9889b9f26ba57c33';
+  const SNAP1_COSMOS = '9EC09492FD73F399347E33D531D3481CC0F785EC9C921F40EF0D235AD84D1E32';
+  // Real ethereum_tx event of the snap-1 Cosmos tx (api-testnet, 2026-11-29).
+  const snap1TxJson = { tx_response: { events: [
+    { type: 'coin_spent', attributes: [{ key: 'spender', value: 'qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus' }] },
+    { type: 'ethereum_tx', attributes: [
+      { key: 'amount', value: '0' },
+      { key: 'ethereumTxHash', value: SNAP1_EVM },
+      { key: 'txIndex', value: '0' },
+      { key: 'txGasUsed', value: '100000' },
+      { key: 'txHash', value: SNAP1_COSMOS.toLowerCase() },
+      { key: 'recipient', value: '0xA00D598526CACf9029D0D5E6fDab2C66F6FA5cA0' },
+    ] },
+  ] } };
+  it('matchCosmosTx matches the real snap-1 event, and nothing else', async () => {
+    const { matchCosmosTx } = await import('../src/proof.mjs');
+    expect(matchCosmosTx(SNAP1_EVM, snap1TxJson)).toBe(true);
+    expect(matchCosmosTx(SNAP1_EVM.toUpperCase(), snap1TxJson)).toBe(true);
+    expect(matchCosmosTx('0x3332217b1ec1852ac4ef88062d2b78a3753fd14d244162e0aaebd206698fd9df', snap1TxJson)).toBe(false);
+    expect(matchCosmosTx(SNAP1_EVM, { tx_response: { events: [] } })).toBe(false);
+    expect(matchCosmosTx(SNAP1_EVM, {})).toBe(false);
+  });
+  it('normalizeTxHash accepts 0x + bare hex, lowercases, rejects junk with 400', async () => {
+    const { normalizeTxHash } = await import('../src/proof.mjs');
+    expect(normalizeTxHash(SNAP1_EVM)).toBe(SNAP1_EVM);
+    expect(normalizeTxHash(SNAP1_EVM.slice(2).toUpperCase())).toBe(SNAP1_EVM);
+    for (const bad of ['0x1234', 'zz' + '00'.repeat(32), '', '0x' + 'gg'.repeat(32)]) {
+      try { normalizeTxHash(bad); expect.unreachable(); }
+      catch (e) { expect(e.status).toBe(400); expect(e.code).toBe('BadHash'); }
+    }
+  });
+  it('normalizeAddress rejects non-addresses with 400', async () => {
+    const { normalizeAddress } = await import('../src/proof.mjs');
+    expect(normalizeAddress('0xA00D598526CACf9029D0D5E6fDab2C66F6FA5cA0')).toBe('0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0');
+    try { normalizeAddress('0x1234'); expect.unreachable(); }
+    catch (e) { expect(e.status).toBe(400); expect(e.code).toBe('BadAddress'); }
+  });
+  it('explorer tx URL uses the UPPERCASE Cosmos hash (the explorer search normalizes to upper)', async () => {
+    const { EXPLORER_TX_URL, EXPLORER_NOTE } = await import('../src/proof.mjs');
+    expect(EXPLORER_TX_URL(SNAP1_COSMOS.toLowerCase())).toBe(`https://explore.qore.network/tx/${SNAP1_COSMOS}`);
+    expect(EXPLORER_NOTE).toMatch(/Mainnet/);
+    expect(EXPLORER_NOTE).toMatch(/Cosmos tx hashes only/);
+    expect(EXPLORER_NOTE).toMatch(/Testnet/);
+  });
+  it('qor1From0x (SDK-verified encoder) maps the RandProbe to its qor1', async () => {
+    // Expected value is the health.mjs encoder's own output, cross-checked
+    // against the SDK oracle vectors in the bech32 describe above (the
+    // encoder matches @qorechain/sdk evmToQor on all 5 vectors). Do NOT
+    // hand-compute this: a segwit-style leading-0 word gives a plausible
+    // but WRONG qor1 (qor1qzsq6k… — that typo 404s on both networks).
+    const { qor1From0x } = await import('../src/health.mjs');
+    expect(qor1From0x('0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0')).toBe('qor15qx4npfxet8eq2ws6hn0m2evvmm05h9qgkhc0c');
+  });
+});

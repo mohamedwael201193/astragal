@@ -23,10 +23,10 @@
     },
     {
       "round": 2,
-      "statusName": "Failed",
+      "statusName": "Finalized",
       "value": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
       "valueOk": true,
-      "ready": false,
+      "ready": true,
       "guestsIncluded": 1,
       "anchorsIncluded": 0,
       "isStrong": false,

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Rise } from './bits';
-import { snapshot } from '../lib/labels';
+import { snapshot, Tag } from '../lib/labels';
 import { hexToBytes, throwOf } from '../lib/throw';
 
 /** Closing band: a static ochre card with the Venus throw as a TYPE
@@ -32,7 +32,12 @@ import { hexToBytes, throwOf } from '../lib/throw';
  *  Text on the ochre band is ink (var(--ag-ochre-ink)): the old band
  *  inherited .ag-dark's #f1ead9, which is 3.61:1 light / 1.88:1 dark
  *  against ochre (C-2 — the headline and paragraph failed exactly like
- *  the button did). The band is not .ag-dark anymore. */
+ *  the button did). The band is not .ag-dark anymore.
+ *
+ *  R4-4: the numerals now carry their own provenance — a RECORDED tag
+ *  plus the clause "read from the recorded first RandProbe throw". The
+ *  tray above states it too, but the band alone must not present the
+ *  throw as an unlabelled number. */
 export function ExpandingCta() {
   // Recorded Venus throw: the first recorded RandProbe snap tx, read the
   // same way the ledger reads it (throwOf) — 4 · 1 · 6 · 3.
@@ -45,7 +50,8 @@ export function ExpandingCta() {
             {venusThrow}
           </p>
           <p style={{ maxWidth: 560, margin: '16px auto 0', fontSize: 18 }}>
-            Venus — all four faces differ. The throw is read from the round value, never chosen.
+            <Tag kind="RECORDED" title="Derived from the first recorded RandProbe tx — the same throw the ledger reads" />{' '}
+            Venus — all four faces differ. The throw is read from the recorded first RandProbe throw, never chosen.
           </p>
           <Rise as="h2" className="ag-h2" text="Add your randomness." />
           <p style={{ maxWidth: 560, margin: '16px auto 28px', fontSize: 18 }}>

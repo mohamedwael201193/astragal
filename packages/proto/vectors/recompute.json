@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+    "core": "0x1111111111111111111111111111111111111111"
+  },
+  "cases": [
+    {
+      "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+      "terms": [
+        {
+          "dealer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "secret": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+          "term": "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377"
+        },
+        {
+          "dealer": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "secret": "0x0000000000000000000000000000000000000000000000000000000000000457",
+          "term": "0x3cc4f686fc37320acf022ea30ebe8b0576b934c38a9e616cb21e69fe523ef62a"
+        }
+      ],
+      "acc": "0x5bc3840223cf4e2aae04903cc2472f99fd35603123c9c46dbaa2e12aafb8f55d",
+      "anchorsIncluded": 1,
+      "guestsIncluded": 1,
+      "value": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+      "derives": [
+        {
+          "consumer": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000007",
+          "value": "0xdf2bba77beb2ff38cb3d7659762ff34847bd5f2f815946e9c9f10f622bfbc892"
+        },
+        {
+          "consumer": "0xffffffffffffffffffffffffffffffffffffffff",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "value": "0x15eab06bc9f13c678ac6e20b3f1af48d80a78c1ddd66c5e4098531a002a6de9c"
+        }
+      ],
+      "termsCount": 2,
+      "derivesCount": 2
+    },
+    {
+      "r": "0x0000000000000000000000000000000000000000000000000000000000000008",
+      "terms": [
+        {
+          "dealer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "secret": "0x0000000000000000000000000000000000000000000000000000000000000d05",
+          "term": "0x8032d2eb34559d996349f6cd0a8bfbc5434ed7d2c68c98f798d562caacd53c3b"
+        },
+        {
+          "dealer": "0x9999999999999999999999999999999999999999",
+          "secret": "0x000000000000000000000000000000000000000000000000000000000000115c",
+          "term": "0x9b6a4d9c62c3c4c9e9e30a963dd600b1914e288435a00248c390e366442b4a36"
+        }
+      ],
+      "acc": "0x1b589f77569659508aaafc5b375dfb74d200ff56f32c9abf5b4581ace8fe760d",
+      "anchorsIncluded": 2,
+      "guestsIncluded": 0,
+      "value": "0x8ec4121e7ec3dc8917dbac02296477212f1c4f7d8aea9dd3ce5be8935b4333c3",
+      "derives": [
+        {
+          "consumer": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000007",
+          "value": "0x8af51eccb6708d63c9b69d52fe0350fdf6e5eb3be4626376be26929d549a16ec"
+        },
+        {
+          "consumer": "0xffffffffffffffffffffffffffffffffffffffff",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "value": "0x0537dc8d7d8791950cb8d0afc6499fc4a1d2a941bb99b7a534cc57866e0022f5"
+        }
+      ],
+      "termsCount": 2,
+      "derivesCount": 2
+    },
+    {
+      "r": "0x0000000000000000000000000000000000000000000000000000000000000009",
+      "terms": [
+        {
+          "dealer": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "secret": "0x00000000000000000000000000000000000000000000000000000000000015b3",
+          "term": "0x4a811645d9c7d71dd482e1a572372448fb6c954609be2afdcb8eb41cb8ad8c70"
+        },
+        {
+          "dealer": "0x8888888888888888888888888888888888888888",
+          "secret": "0x0000000000000000000000000000000000000000000000000000000000001a0a",
+          "term": "0xbeb5b388b5e3d8167b08b2b30c8182fc4422470050abfb2995deb2cb3d0b97cc"
+        },
+        {
+          "dealer": "0x7777777777777777777777777777777777777777",
+          "secret": "0x0000000000000000000000000000000000000000000000000000000000001e61",
+          "term": "0xb5d397d01c214cdc1b1e62c3173730f300aed97bb378df45c5d1586dbc7513a0"
+        }
+      ],
+      "acc": "0x41e7321d700543d7b49431d569819647bfe00b3dea6d0e919b815eba39d3081c",
+      "anchorsIncluded": 0,
+      "guestsIncluded": 3,
+      "value": "0xf916d3923f9262c95603ed70c371c676c0d0fd55ba1f54fc3f9b05b42a64c231",
+      "derives": [
+        {
+          "consumer": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000007",
+          "value": "0x7f6dc40b745e4c2d603a32ffcb41d3c4a99b0f92db6826ebcef9c7d319b5aa10"
+        },
+        {
+          "consumer": "0xffffffffffffffffffffffffffffffffffffffff",
+          "salt": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "value": "0x565589b50885aec7ee88b21a693ef0ac6c1590c2b7c2194f288a096712a8ce5d"
+        }
+      ],
+      "termsCount": 3,
+      "derivesCount": 2
+    }
+  ],
+  "count": 3
+}

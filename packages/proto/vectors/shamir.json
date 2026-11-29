@@ -1,0 +1,317 @@
+{
+  "count": 8,
+  "cases": [
+    {
+      "name": "t3-basic",
+      "t": 3,
+      "secret": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+      "seed": "0x7b9fd1b052517cadd66e16862fb6c9140aa08c04b28661c7777d585c89872f22",
+      "sharesCount": 5,
+      "recoverCount": 3,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x5a7566d855c7b776b001a917024f3a2d6c04115e94f76c1fe3851b52a2650f32"
+        },
+        {
+          "x": 2,
+          "y": "0xde48f4d1e19e8881a7e2cff95d2d9f097e87616e68fa114687d73ba39d8be573"
+        },
+        {
+          "x": 3,
+          "y": "0x8b7aa9eca3847320e7a374a7109b2e943789f02f7c07ef73ecf660f2f1748c2e"
+        },
+        {
+          "x": 4,
+          "y": "0x620a86289b7977546f4397201c97e8cd970bbda1ce2106a812e28b409e1f02a6"
+        },
+        {
+          "x": 5,
+          "y": "0x61f88985c97d951c3ec337648123cdb59d0cc9c55f4556e2f99bba8ca38b48db"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2,
+        3
+      ],
+      "recovered": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t3-random",
+      "t": 3,
+      "secret": "0x0000000000000000000000000000000000000000000000000000000006c9d599",
+      "seed": "0xefb7ef6e8aea08416831106ea30851ad8bfc1d95338d7ed3c386028c464370f3",
+      "sharesCount": 5,
+      "recoverCount": 3,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x87daf3d18b93e614ff3770aada38bfca7911b439d85f4c81103838a857f7fe66"
+        },
+        {
+          "x": 2,
+          "y": "0x2a798c7eda8b713ccc6da66c3d20a902a0f78ad154553c1e4e3bf70248d73c41"
+        },
+        {
+          "x": 3,
+          "y": "0xe7dbca07ece6a17767a2a14428b7bba877b183c673e1ced7ba0b3b0dd9678db0"
+        },
+        {
+          "x": 4,
+          "y": "0xc001ac6cc2a576c4d0d661329cfdf7bbfd3f9f19370504ad53a604cb09a8f42d"
+        },
+        {
+          "x": 5,
+          "y": "0xb2eb33ad5bc7f1250808e63799f35d3d31a1dcc99dbedd9f1b0c5439d99b6efb"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2,
+        3
+      ],
+      "recovered": "0x0000000000000000000000000000000000000000000000000000000006c9d599",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t5-random",
+      "t": 5,
+      "secret": "0x000000000000000000000000000000000000000000000000000000001825da14",
+      "seed": "0xf1d66074bf17c01208652ba76bb2fb02bcd9bcd02ddc5697f5d656dd9043d5fb",
+      "sharesCount": 5,
+      "recoverCount": 5,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x2487819abb621f6404e7cfc5e4260c5db0685c229049991514430d6605861fbc"
+        },
+        {
+          "x": 2,
+          "y": "0xf03598aeb5f409f3670f57e00a43eb487fbe2e82746d632a0c2c68d83dffd79e"
+        },
+        {
+          "x": 3,
+          "y": "0x9de81c1c76b2f3fcdae359ca00d0e513d6407bea3c777f275d100391fc17a665"
+        },
+        {
+          "x": 4,
+          "y": "0x5e92c43ded0658dfc8189ee82e5bf75f25b61d029df1f77d4d0e228946b4d189"
+        },
+        {
+          "x": 5,
+          "y": "0x593f2ae670bffb0c49abf887d18bd515e96dbe5273e4c023f3135e6ef1214243"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "recovered": "0x000000000000000000000000000000000000000000000000000000001825da14",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t1-constant",
+      "t": 1,
+      "secret": "0x0000000000000000000000000000000000000000000000000000000000001092",
+      "seed": "0xb6eb0262c262b3e0880fce9480a8ad2a22231dce063d09a0ab067a1d77cb462e",
+      "sharesCount": 5,
+      "recoverCount": 1,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x0000000000000000000000000000000000000000000000000000000000001092"
+        },
+        {
+          "x": 2,
+          "y": "0x0000000000000000000000000000000000000000000000000000000000001092"
+        },
+        {
+          "x": 3,
+          "y": "0x0000000000000000000000000000000000000000000000000000000000001092"
+        },
+        {
+          "x": 4,
+          "y": "0x0000000000000000000000000000000000000000000000000000000000001092"
+        },
+        {
+          "x": 5,
+          "y": "0x0000000000000000000000000000000000000000000000000000000000001092"
+        }
+      ],
+      "recoverFrom": [
+        1
+      ],
+      "recovered": "0x0000000000000000000000000000000000000000000000000000000000001092",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t3-max",
+      "t": 3,
+      "secret": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff42",
+      "seed": "0x500e310051c8c2f2ce7e99e6713eb19777cb6f36390be2186cc1985bcca339fa",
+      "sharesCount": 5,
+      "recoverCount": 3,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x34e9dbf8205961cb400292a35e4ad7f22b5cd891421f0619c03d81e4c7ad093c"
+        },
+        {
+          "x": 2,
+          "y": "0x5c0662f1571641916e3286a4185b6cea54e3aa7e9fc5feb0f596e8fbff00c5db"
+        },
+        {
+          "x": 3,
+          "y": "0x755594eba4369f528a8fdc022e31bee87c9475c818f4e9c5a00c3545a5fb35dc"
+        },
+        {
+          "x": 4,
+          "y": "0x80d771e707ba7b0e951a92bd9fcdcdeca26f3a6dadabc757bf9d66c1bc9c593f"
+        },
+        {
+          "x": 5,
+          "y": "0x7e8bf9e381a1d4c58dd2aad66d2f99f6c673f86f5dea9767544a7d7042e43004"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2,
+        3
+      ],
+      "recovered": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff42",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t2-one",
+      "t": 2,
+      "secret": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "seed": "0x3d79faf15be74bd4a02abacfc3f324ea7aa105ee77c2c6d09d00a6e9aedcad2d",
+      "sharesCount": 5,
+      "recoverCount": 2,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0xb670145f59c6951f6ac92e4f9b8c78bba4aff06fb4e5250cf6a67093370bf97e"
+        },
+        {
+          "x": 2,
+          "y": "0x6ce028beb38d2a3ed5925c9f3718f177495fe0df69ca4a19ed4ce1266e17f3b8"
+        },
+        {
+          "x": 3,
+          "y": "0x23503d1e0d53bf5e405b8aeed2a56a32ee0fd14f1eaf6f26e3f351b9a523edf2"
+        },
+        {
+          "x": 4,
+          "y": "0xd9c0517d671a547dab24b93e6e31e2ee92bfc1bed3949433da99c24cdc2fe76f"
+        },
+        {
+          "x": 5,
+          "y": "0x903065dcc0e0e99d15ede78e09be5baa376fb22e8879b940d14032e0133be1a9"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2
+      ],
+      "recovered": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t4-large",
+      "t": 4,
+      "secret": "0x0000000000000100000000000000000000000000000000000000000000000000",
+      "seed": "0x50c421962f2d4bb77858697890bed2d39248cfd49d29ddb57f3ba9f75f7cbaf1",
+      "sharesCount": 5,
+      "recoverCount": 4,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x0633df9274930250708182dca65b6b0793e9eedfcced29083dfbe9baf2d5f2d7"
+        },
+        {
+          "x": 2,
+          "y": "0xa526294edc798743ee3a61f0a700610ee5a29492c425489c2255aaa2038d5c4c"
+        },
+        {
+          "x": 3,
+          "y": "0x69cb079f68a45a6bea8330e846c34df133b865c8bebcc2cd58bba762afc1f366"
+        },
+        {
+          "x": 4,
+          "y": "0xe116a4ee4a044659d6b4836fca789d89bcb9d73195c7fbad8cdc44aa750f6cf5"
+        },
+        {
+          "x": 5,
+          "y": "0x97fd2ba5b18a159f2426ed3376f4bbb3bf355d7d225b574e6a65e726d1118000"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "recovered": "0x0000000000000100000000000000000000000000000000000000000000000000",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    },
+    {
+      "name": "t3-zero",
+      "t": 3,
+      "secret": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "seed": "0x610423482ee5b38c5a04763382ab185ce7ec1578a785e0a87ef147c5a9c8be37",
+      "sharesCount": 5,
+      "recoverCount": 3,
+      "shares": [
+        {
+          "x": 1,
+          "y": "0x823b784994ee87262d4a003271cad780de11b5e1efa3ebd12fd11e97de316655"
+        },
+        {
+          "x": 2,
+          "y": "0xa2ca325b20d6787838a871c8f61faa42cbb7fe879523924aed7ea47af4280ceb"
+        },
+        {
+          "x": 3,
+          "y": "0x61ac2e34a3b7d3f6221b54c38cfe7845c8f2d9f0f07ef36d390891a941e3f3c2"
+        },
+        {
+          "x": 4,
+          "y": "0xbee16bd61d92999fe9a2a92236674189d5c2481e01b60f38126ee622c7651a1d"
+        },
+        {
+          "x": 5,
+          "y": "0xba69eb3f8e66c9758f3e6ee4f25a060ef226490ec8c8e5ab79b1a1e784ab80b9"
+        }
+      ],
+      "recoverFrom": [
+        1,
+        2,
+        3
+      ],
+      "recovered": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "checkTrue": true,
+      "checkWrongSecret": false,
+      "checkTampered": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "TypeScript reference implementation of the Astragal protocol math (Spec 2.4, 2.9, 3.4)",
+  "license": "MIT",
+  "main": "src/index.mjs",
+  "name": "@astragal/proto",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/proto.test.mjs",
+    "vectors": "node gen-vectors.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+    "core": "0x1111111111111111111111111111111111111111",
+    "registry": "0x2222222222222222222222222222222222222222",
+    "raffle": "0x3333333333333333333333333333333333333333",
+    "dice": "0x4444444444444444444444444444444444444444"
+  },
+  "domains": {
+    "DOM_SECRET": "0xcdbb70e538f32ed92397cda2124b856819e061b11fcd95187f0dcb7e9697d78c",
+    "DOM_SHARE": "0xa0e0deda62d7cff48581f466a288a6259fff37f21a42524b38403f1ba49b8854",
+    "DOM_COEF": "0x310b574fbbbb67e4c3b49d6bb4e612c822ba425e06372ae0f85164e6eaf7c4f7",
+    "DOM_TERM": "0xcc1fc4627a29aacf3c528774d0252889ad52aee2454d953c0fd83ac58dea6151",
+    "DOM_OUT": "0xa89aa941595db941e5b1887d587f129d2d45a39227c6e46ed0bd0f587af5fef5",
+    "DOM_DERIVE": "0x973bc1badf205731962014ac9d2f6ce3ef8980cea94db4651522d7396db595b1",
+    "DOM_GUEST_COMMIT": "0x5bc9a5dece720674da1170d88c05f0035ecd78b0cc901ce89682c690e349ccea",
+    "DOM_ANCHOR_COMMIT": "0x97d66a26523e575f214917a1441ee8bec44f9fda97740ebc0708af7da8adeba9",
+    "DOM_ACK": "0x43b43e56a91b45cd82f451a46b9f4f892bfd13c005011cf05519ed624208db20",
+    "DOM_SEAT_CLAIM": "0xf2ec55d5a398ed363a7f2173a96d5df62d8e12cb165202915b074a08f3745e16",
+    "DOM_SEAT_LEAVE": "0xd12e18deea5339714e2a6a7e799354c6f8c352ed6a224e0dd50db3a7f884e5d2",
+    "DOM_RAFFLE_ENTRY": "0x417b469e6ef05546335f9de6ef4104b12aacf313d3c93f70af7ef1bc8a515b7f",
+    "DOM_DICE_PLAY": "0xc0450b1d325efabb3aa5dade70ecd878b9bd134faf8f03d080199147b4158105",
+    "DOM_MIX": "0x87ed00716b1284dce43724a182b06d35c96054f3e05d5a6306634838a19b5e67"
+  },
+  "cases": [
+    {
+      "name": "secretCommit",
+      "inputs": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "dealer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "secret": "0x00000000000000000000000000000000000000000000000000000000000008ae"
+      },
+      "value": "0x91832240618bca160060c8afa7b3cf00f5faaf8516b983c2daebed3ba8c59b9e"
+    },
+    {
+      "name": "shareCommit-seat1",
+      "inputs": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "anchor": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "seat": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "y": "0x5a7566d855c7b776b001a917024f3a2d6c04115e94f76c1fe3851b52a2650f32"
+      },
+      "value": "0x6bece2031f5f1e0b867e34ed2782e4e76bae6d0e99b6741b8d65215956d16fdf"
+    },
+    {
+      "name": "guestDigest",
+      "inputs": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "guest": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "secretCommit": "0x91832240618bca160060c8afa7b3cf00f5faaf8516b983c2daebed3ba8c59b9e",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0xd2f2b5e4b51e56d1e640b83fc6e6536e89bc5dd68f4017065a57ec969fe3d201"
+    },
+    {
+      "name": "anchorDigest",
+      "inputs": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "anchor": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "secretCommit": "0x91832240618bca160060c8afa7b3cf00f5faaf8516b983c2daebed3ba8c59b9e",
+        "sharesRoot": "0x681bed8a324cdacc7595f55a5335e07bdb7c2d7cd5121b807d0bb3335fc185dd",
+        "envelopesRoot": "0x21e98be46e6542f18152cf1419f9498c50103d0b1e93d6919851065573807fff",
+        "refundTo": "0xdddddddddddddddddddddddddddddddddddddddd",
+        "anchorBond": "0x00000000000000000000000000000000000000000000000002c68af0bb140000",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0xd1f3ea31f23b222a61bc498e77f1645b91eb89b7184ff2f65dc5bbf197249cba"
+    },
+    {
+      "name": "ackDigest",
+      "inputs": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "seat": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "keeper": "0xcccccccccccccccccccccccccccccccccccccccc",
+        "mask": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0xbb6aef9e06ae16e7a23736c1da0088528d286aa33ce0b3cd3a9c9f96d52975d8"
+    },
+    {
+      "name": "seatClaimDigest-nonce0",
+      "inputs": {
+        "seat": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "keeper": "0xcccccccccccccccccccccccccccccccccccccccc",
+        "kemKeyHash": "0x8143eb895722d70046cb506069109123b72511d13be89108c1ba1d1101cd973d",
+        "refundTo": "0xdddddddddddddddddddddddddddddddddddddddd",
+        "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0x64a6b7e943896201bc100fab55bcb304914175d550f2dd0a3a5412f66478c0e8"
+    },
+    {
+      "name": "seatClaimDigest-nonce3",
+      "inputs": {
+        "seat": "0x0000000000000000000000000000000000000000000000000000000000000002",
+        "keeper": "0xcccccccccccccccccccccccccccccccccccccccc",
+        "kemKeyHash": "0x302c9c02472665e174d761c242aac21c1281f64fc5e70e8b360e6cc0119eb27d",
+        "refundTo": "0xdddddddddddddddddddddddddddddddddddddddd",
+        "nonce": "0x0000000000000000000000000000000000000000000000000000000000000003",
+        "deadline": "0x00000000000000000000000000000000000000000000000000000000000004b0"
+      },
+      "value": "0x03d2ba204ce998b4494a0c8b5e7013020ebe1485b4580debfae8b40ff22d6c76"
+    },
+    {
+      "name": "seatLeaveDigest",
+      "inputs": {
+        "seat": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "keeper": "0xcccccccccccccccccccccccccccccccccccccccc",
+        "nonce": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0x3cafe1d95c9b4980bb0064dff73801cdcd64f9ee043f28fec7a8447900096f5a"
+    },
+    {
+      "name": "raffleEntryDigest",
+      "inputs": {
+        "raffleId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "entrant": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0xfeb91f16326b71e6c2f7ad0d9340165aa368ef3209ec3900a6febb1c1d375cdf"
+    },
+    {
+      "name": "dicePlayDigest",
+      "inputs": {
+        "round": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "player": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "deadline": "0x000000000000000000000000000000000000000000000000000000000000044c"
+      },
+      "value": "0x63374b0435972c76baf04da4421c5bf61f8e65966b7335423704201c2b64b8a4"
+    },
+    {
+      "name": "pqMessage-guestDigest",
+      "inputs": {
+        "digest": "0xd2f2b5e4b51e56d1e640b83fc6e6536e89bc5dd68f4017065a57ec969fe3d201"
+      },
+      "value": "qorechain-msg-v1|qorechain-diana|0xd2f2b5e4b51e56d1e640b83fc6e6536e89bc5dd68f4017065a57ec969fe3d201"
+    }
+  ],
+  "count": 11
+}

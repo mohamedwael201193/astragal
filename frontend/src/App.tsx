@@ -1,17 +1,24 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Nav } from './components/Nav';
-import { preloadAllRoutes, preloadRoute } from './lib/preload';
+import { preloadRoute } from './lib/preload';
 import { recordedRounds } from './lib/labels';
+// R5-1: EVERY route loads eagerly. The landing route went eager for C-5
+// (CLS 0.3538 → 0.0001) but /judges and /compare stayed lazy — and the
+// same footer-jump mechanism measured 0.5637 (1280px) / 0.8957 (390px)
+// there, because the lazy chunk mounts late, the footer renders
+// mid-viewport during load, then jumps when content mounts. Eager imports
+// put the content in the first paint on every route, so the footer never
+// sits mid-viewport. The preload helpers stay (Nav/footer hover intent)
+// but are no-ops now — the modules are already in the bundle.
 import Roll from './pages/Roll';
 import Lab from './pages/Lab';
-
-const Add = lazy(() => import('./pages/Add'));
-const Verify = lazy(() => import('./pages/Verify'));
-const Broken = lazy(() => import('./pages/Broken'));
-const Judges = lazy(() => import('./pages/Judges'));
-const Compare = lazy(() => import('./pages/Compare'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+import Add from './pages/Add';
+import Verify from './pages/Verify';
+import Broken from './pages/Broken';
+import Judges from './pages/Judges';
+import Compare from './pages/Compare';
+import NotFound from './pages/NotFound';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -92,48 +99,23 @@ export function Footer() {
 }
 
 export default function App() {
-  // Instant navigation (user standing UX rule, 2026-11-29): preload every
-  // route chunk at idle after first paint, so the first click on any nav
-  // link renders from cache. requestIdleCallback with a 2s timeout, plus a
-  // setTimeout safety net in case idle never fires on a busy main thread.
-  useEffect(() => {
-    const ric = (window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    }).requestIdleCallback;
-    if (ric) {
-      const id = ric(preloadAllRoutes, { timeout: 2000 });
-      const t = window.setTimeout(preloadAllRoutes, 3000);
-      return () => {
-        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
-        window.clearTimeout(t);
-      };
-    }
-    const t = window.setTimeout(preloadAllRoutes, 800);
-    return () => window.clearTimeout(t);
-  }, []);
   return (
     <>
       <Nav />
       <ScrollToTop />
-      {/* Roll + Lab load eagerly: a lazy chunk mounts late and the footer
-          jumps once (CLS 0.3538 on /, 0.4177 on /lab, C-5). The other routes
-          stay lazy behind a NULL fallback — never a "Loading…" state (user
-          standing UX rule): the chunks are preloaded at idle + on
-          hover/focus intent, so the fallback should never render; if one
-          ever does, it renders nothing rather than a spinner. */}
-      <Suspense fallback={null}>
-        <Routes>
-          <Route path="/" element={<Roll />} />
-          <Route path="/add" element={<Add />} />
-          <Route path="/verify" element={<Verify />} />
-          <Route path="/broken" element={<Broken />} />
-          <Route path="/judges" element={<Judges />} />
-          <Route path="/lab" element={<Lab />} />
-          <Route path="/compare" element={<Compare />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      {/* All routes eager (R5-1): no Suspense fallback can ever render,
+          so there is no "Loading…" state on any route switch — navigation
+          is instant by construction, not by preloading. */}
+      <Routes>
+        <Route path="/" element={<Roll />} />
+        <Route path="/add" element={<Add />} />
+        <Route path="/verify" element={<Verify />} />
+        <Route path="/broken" element={<Broken />} />
+        <Route path="/judges" element={<Judges />} />
+        <Route path="/lab" element={<Lab />} />
+        <Route path="/compare" element={<Compare />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
       <Footer />
     </>
   );

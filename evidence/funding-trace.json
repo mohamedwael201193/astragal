@@ -1,0 +1,288 @@
+{
+  "probe": "P19",
+  "ranAt": "2026-11-29T04:51:52.579Z",
+  "headHeight": "10950351",
+  "method": "CometBFT tx_search transfer.recipient='<qor1>' ORDER BY ASC per_page=1 (primary, works); REST /cosmos/tx/v1beta1/txs returns code 13 'query cannot be empty' on this node for every query (verified incl. bare ?limit=2), so REST is FAILED, not skipped.",
+  "caveat": "tx_search sees only the node indexed range; earliest indexed height is recorded per account. A first inbound older than the index horizon would read as the earliest INDEXED inbound.",
+  "traces": [
+    {
+      "address": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+      "qor1": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "label": "TEAM",
+      "role": "deployer",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "74",
+        "earliestHeight": "10234890",
+        "earliestHash": "097E66766B796DD52E2907359E4E62EE69FBEAB0AE6921931B0B941BC45B9CB9",
+        "transferEventsInTx": 2
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1wv0fvt5qzx7gllk9ckzv3u6ypceaqq8evuny0h",
+      "firstFunderTx": "097E66766B796DD52E2907359E4E62EE69FBEAB0AE6921931B0B941BC45B9CB9",
+      "firstFunderHeight": "10234890",
+      "firstFunderAmount": "100000000uqor",
+      "firstFunderAction": "/cosmos.bank.v1beta1.MsgSend",
+      "totalInboundIndexed": "74",
+      "bridgeHop": false,
+      "bridgeEvidence": null
+    },
+    {
+      "address": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+      "qor1": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+      "label": "TEAM",
+      "role": "house-guest",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "4",
+        "earliestHeight": "10948639",
+        "earliestHash": "802F47CF30C1899D5C76698F897B1DBB25663F701F0E5CD6913D0184B3460007",
+        "transferEventsInTx": 4
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "802F47CF30C1899D5C76698F897B1DBB25663F701F0E5CD6913D0184B3460007",
+      "firstFunderHeight": "10948639",
+      "firstFunderAmount": "500000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "4",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "500000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    },
+    {
+      "address": "0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6",
+      "qor1": "qor1cn82hr6jhmzsrsy0u4t48fezk6g0jnkx9ptu4z",
+      "label": "TEAM",
+      "role": "house-keeper",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "1",
+        "earliestHeight": "10948725",
+        "earliestHash": "2C15B01092F445AEBA614493E4B5CF71C43A216D0A0E41D287F630D4B9FB6C7F",
+        "transferEventsInTx": 4
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "2C15B01092F445AEBA614493E4B5CF71C43A216D0A0E41D287F630D4B9FB6C7F",
+      "firstFunderHeight": "10948725",
+      "firstFunderAmount": "500000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "1",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "500000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    },
+    {
+      "address": "0xAE188b1763d7affE39E68224e495aBb58008C6A1",
+      "qor1": "qor14cvgk9mr67hluw0xsgjwf9dtkkqq334ppjpuqn",
+      "label": "TEAM",
+      "role": "house-keeper",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "1",
+        "earliestHeight": "10948789",
+        "earliestHash": "71B25F7D3B7520B1E874028B4337E56F1890556DF7ABC9E0138D37D70F7B18D4",
+        "transferEventsInTx": 4
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "71B25F7D3B7520B1E874028B4337E56F1890556DF7ABC9E0138D37D70F7B18D4",
+      "firstFunderHeight": "10948789",
+      "firstFunderAmount": "500000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "1",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "500000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    },
+    {
+      "address": "0x3b353FF621B8eFdFFAE410d661a338b077adf2BC",
+      "qor1": "qor18v6nla3phrhal7hyzrtxrgeckpm6mu4u8nwc95",
+      "label": "TEAM",
+      "role": "house-keeper",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "1",
+        "earliestHeight": "10948810",
+        "earliestHash": "BF428B3B1274AAE50342EB8653F17E3945EDB99AE4445ECA49EEF93B4D839090",
+        "transferEventsInTx": 3
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "BF428B3B1274AAE50342EB8653F17E3945EDB99AE4445ECA49EEF93B4D839090",
+      "firstFunderHeight": "10948810",
+      "firstFunderAmount": "500000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "1",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "500000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    },
+    {
+      "address": "0x07BeBBE48C33bF51a724dD6b2eeA11EC7ae1C5fE",
+      "qor1": "qor1q7ltheyvxwl4rfeym44ja6s3a3awr307dhew7r",
+      "label": "TEAM",
+      "role": "house-keeper",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "1",
+        "earliestHeight": "10948829",
+        "earliestHash": "9185E5ADD482257ACE192BB1FD0C52007B7B47E3F681149BEFEC61F367FB6A85",
+        "transferEventsInTx": 3
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "9185E5ADD482257ACE192BB1FD0C52007B7B47E3F681149BEFEC61F367FB6A85",
+      "firstFunderHeight": "10948829",
+      "firstFunderAmount": "500000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "1",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "500000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    },
+    {
+      "address": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
+      "qor1": "qor164ewzzj6r82l80qghmrunv28vkp7tvyqfwnr66",
+      "label": "TEAM",
+      "role": "sponsor-contract",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "1",
+        "earliestHeight": "10948435",
+        "earliestHash": "92236A059BEF857DC939BFC9FA3EBA9A3069BF2D31389A461860AEDA419D617D",
+        "transferEventsInTx": 3
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "92236A059BEF857DC939BFC9FA3EBA9A3069BF2D31389A461860AEDA419D617D",
+      "firstFunderHeight": "10948435",
+      "firstFunderAmount": "1000000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "1",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "1000000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    },
+    {
+      "address": "0x7b5a26e31bd86f2cbfe21e4ce5614a38dc1f9daa",
+      "qor1": "qor10ddzdccmmphje0lzrexw2c228rwpl8d2jnh66l",
+      "label": "TEAM",
+      "role": "sponsor-contract",
+      "comet": {
+        "source": "cometbft-tx-search",
+        "total_count": "1",
+        "earliestHeight": "10948343",
+        "earliestHash": "B1EEBA4438AA2B89A202048B2F3679696A2BA8E2D8B8B07339AC2E633455DD89",
+        "transferEventsInTx": 3
+      },
+      "rest": {
+        "source": "rest-tx-search",
+        "http": 500,
+        "code": 13,
+        "message": "query cannot be empty"
+      },
+      "verdict": "TRACED",
+      "firstFunder": "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus",
+      "firstFunderTx": "B1EEBA4438AA2B89A202048B2F3679696A2BA8E2D8B8B07339AC2E633455DD89",
+      "firstFunderHeight": "10948343",
+      "firstFunderAmount": "1000000uqor",
+      "firstFunderAction": "/cosmos.evm.vm.v1.MsgEthereumTx",
+      "totalInboundIndexed": "1",
+      "bridgeHop": true,
+      "bridgeEvidence": {
+        "bridge": "qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2",
+        "bridgeHex": "0x603871c2ddd41c26ee77495e2e31e6de7f9957e0",
+        "inboundAmount": "1000000uqor",
+        "msgType": "/cosmos.evm.vm.v1.MsgEthereumTx"
+      }
+    }
+  ],
+  "depth2": {
+    "qor1wv0fvt5qzx7gllk9ckzv3u6ypceaqq8evuny0h": {
+      "firstFunder": "qor1hss0ldss6pz76afzzav5gy34m57sawctmj00fm",
+      "firstTx": "AA3FFCD75C0DE0E46F7FF7BC5FEFA171B4FB337CEC59404BE97A07CB547A8A85",
+      "firstHeight": "4673143",
+      "amount": "50000000uqor",
+      "totalIndexed": "159",
+      "bridgePossible": true,
+      "note": "full tx pruned (lowest height 8790799): sender as-indexed, bridge hop cannot be resolved"
+    },
+    "qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus": {
+      "firstFunder": "qor1wv0fvt5qzx7gllk9ckzv3u6ypceaqq8evuny0h",
+      "firstTx": "097E66766B796DD52E2907359E4E62EE69FBEAB0AE6921931B0B941BC45B9CB9",
+      "firstHeight": "10234890",
+      "amount": "100000000uqor",
+      "totalIndexed": "74",
+      "bridgePossible": false,
+      "note": null
+    }
+  }
+}

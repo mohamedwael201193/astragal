@@ -36,11 +36,97 @@ export function teamAddresses(accounts) {
   return new Set((accounts.accounts ?? []).map((a) => a.address.toLowerCase()));
 }
 
-// Funding trace (probe P19 method): first inbound native transfer, ascending.
-// REST tx search first; CometBFT tx_search through /rpc as fallback.
+// Funding trace (probe P19 method, corrected 2026-11-29 by the real run in
+// ops/funding-trace.mjs + evidence/funding-trace.json).
+// - PRIMARY is CometBFT tx_search: the REST endpoint
+//   /cosmos/tx/v1beta1/txs returns code 13 "query cannot be empty" for
+//   every query on this node, so a REST-only trace fails closed to UNTRACED
+//   for every address. tx_search needs the whole query double-quoted AND
+//   order_by JSON-quoted ("asc"), else HTTP 500 / -32602.
+// - EVM value transfers route through the chain's EVM bridging account
+//   qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2 (0x603871c2..., 3,039 indexed
+//   inbound transfers): deployer -> bridge -> recipient, same tx, same
+//   amount. The naive first-transfer-event read returns the bridge for
+//   every EVM-funded account — which would misclassify a TEAM-funded seat
+//   as OUTSIDE. When the matched sender is the bridge, the true funder is
+//   resolved one hop back inside the same tx (same-amount transfer into
+//   the bridge); if that resolution fails, the trace fails (null).
 // Returns { firstFunder, source } or null when the trace fails.
+export const EVM_BRIDGE_QOR1 = 'qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2';
+
+const attr = (ev, key) => ev?.attributes?.find((a) => a.key === key)?.value ?? null;
+
+/// @notice Pure parse of one tx_search result: the earliest tx's transfer
+/// event to `recipientQor1`, with bridge sender flagged for resolution.
+/// @returns { hash, height, sender, amount, action } or null.
+export function parseFirstInbound(result, recipientQor1) {
+  const txs = result?.txs ?? [];
+  if (txs.length === 0) return null;
+  const tx = txs[0];
+  const events = tx?.tx_result?.events ?? [];
+  const match = events.filter((e) => e.type === 'transfer').find((e) =>
+    e.attributes.some((a) => a.key === 'recipient' && a.value === recipientQor1));
+  if (!match) return null;
+  const msg = events.find((e) => e.type === 'message' && e.attributes.some((a) => a.key === 'action'));
+  return {
+    hash: tx.hash,
+    height: tx.height,
+    sender: attr(match, 'sender'),
+    amount: attr(match, 'amount'),
+    action: attr(msg, 'action'),
+  };
+}
+
+/// @notice Pure bridge resolution over a full tx's events: the sender of
+/// the same-amount transfer INTO the bridge, or null.
+export function resolveBridgeSender(fullTxEvents, amount) {
+  const inbound = (fullTxEvents ?? []).filter((e) => e.type === 'transfer').find((e) =>
+    e.attributes.some((a) => a.key === 'recipient' && a.value === EVM_BRIDGE_QOR1)
+    && e.attributes.some((a) => a.key === 'amount' && a.value === amount));
+  return inbound ? attr(inbound, 'sender') : null;
+}
+
+async function cometFirstInbound(recipientQor1) {
+  const params = new URLSearchParams({
+    query: `"transfer.recipient='${recipientQor1}'"`,
+    order_by: '"asc"',
+    page: '1',
+    per_page: '1',
+  });
+  const res = await fetch(`${config.COMET_RPC_URL}/tx_search?${params.toString()}`);
+  if (!res.ok) throw new Error(`CometBFT HTTP ${res.status}`);
+  const j = await res.json();
+  if (j.error) throw new Error(`CometBFT ${JSON.stringify(j.error).slice(0, 120)}`);
+  const parsed = parseFirstInbound(j.result, recipientQor1);
+  if (!parsed) return { firstFunder: null, source: 'cometbft-tx-search' };
+  if (parsed.sender?.toLowerCase() === EVM_BRIDGE_QOR1) {
+    // Resolve the bridge hop inside the same tx; full txs below the
+    // node's lowest height (8,790,799) are pruned and cannot be resolved.
+    const full = await restGet(`/cosmos/tx/v1beta1/txs/${parsed.hash}`);
+    const trueSender = resolveBridgeSender(full?.tx_response?.events, parsed.amount);
+    if (!trueSender) return null;
+    return { firstFunder: trueSender.toLowerCase(), source: 'cometbft-tx-search+bridge-resolved', bridgeTx: parsed.hash };
+  }
+  return { firstFunder: (parsed.sender ?? '').toLowerCase() || null, source: 'cometbft-tx-search' };
+}
+
 export async function firstInbound(address) {
-  const q = encodeURIComponent(`transfer.recipient='${address}'`);
+  // 0x -> qor1 with the backend's own pure-JS encoder (no SDK dep here);
+  // the funder comes back as qor1 and is converted to 0x lowercase, so
+  // classify() can compare it against the TEAM set (0x) and the sponsor.
+  const { qor1From0x, qor1To0x } = await import('./health.mjs');
+  const qor1 = qor1From0x(address);
+  const to0x = (trace) => {
+    if (!trace || !trace.firstFunder) return trace;
+    try { return { ...trace, firstFunder: qor1To0x(trace.firstFunder).toLowerCase() }; } catch { return null; }
+  };
+  try {
+    return to0x(await cometFirstInbound(qor1));
+  } catch {
+    // Fallback: REST tx search (known to 500 with code 13 on this node;
+    // kept so a future node fix revives it without a code change).
+  }
+  const q = encodeURIComponent(`transfer.recipient='${qor1}'`);
   try {
     const j = await restGet(`/cosmos/tx/v1beta1/txs?events=${q}&order_by=ORDER_BY_ASC&limit=3`);
     const txs = j?.tx_responses ?? j?.txs ?? [];
@@ -48,20 +134,11 @@ export async function firstInbound(address) {
       const first = txs[0];
       const sender = first?.tx?.body?.messages?.[0]?.from_address
         ?? first?.tx?.body?.messages?.[0]?.sender ?? null;
-      if (sender) return { firstFunder: sender.toLowerCase(), source: 'rest-tx-search' };
+      if (sender) return to0x({ firstFunder: sender.toLowerCase(), source: 'rest-tx-search' });
     }
     return { firstFunder: null, source: 'rest-tx-search' }; // no inbound tx found: genuinely fresh/self-funded path unknown
   } catch {
-    try {
-      const res = await fetch(`${config.COMET_RPC_URL}/tx_search?query="transfer.recipient='${address}'"&order_by="asc"&page=1&per_page=3`);
-      if (!res.ok) return null;
-      const j = await res.json();
-      const txs = j?.result?.txs ?? [];
-      if (txs.length === 0) return { firstFunder: null, source: 'cometbft-tx-search' };
-      return { firstFunder: null, source: 'cometbft-tx-search', note: 'sender extraction not implemented for this path' };
-    } catch {
-      return null; // trace failed -> UNTRACED
-    }
+    return null; // trace failed -> UNTRACED
   }
 }
 

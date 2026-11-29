@@ -45,6 +45,28 @@ function bech32Encode(words) {
   return [...words, ...cs].map((w) => CHARSET[w]).join('');
 }
 
+/// @notice bech32 decode of a qor1 address to 0x hex (checksum verified).
+/// Throws on a bad prefix, bad charset, or bad checksum. Pure JS, no dep.
+export function qor1To0x(qor1) {
+  if (typeof qor1 !== 'string' || !qor1.startsWith('qor1')) throw new Error('not a qor1 address');
+  const data = qor1.slice(4);
+  const vals = [...data].map((c) => { const i = CHARSET.indexOf(c); if (i < 0) throw new Error('bad bech32 charset'); return i; });
+  const hrp = 'qor';
+  const check = [...hrp].map((c) => c.charCodeAt(0) >> 5).concat([0], [...hrp].map((c) => c.charCodeAt(0) & 31), vals);
+  let chk = 1;
+  for (const v of check) {
+    const b = chk >> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((b >> i) & 1) chk ^= [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3][i];
+  }
+  if (chk !== 1) throw new Error('bad bech32 checksum');
+  const words = vals.slice(0, -6);
+  let acc = 0, bits = 0; const bytes = [];
+  for (const w of words) { acc = (acc << 5) | w; bits += 5; while (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 255); } }
+  if (bytes.length !== 20) throw new Error('bad bech32 length');
+  return `0x${Buffer.from(bytes).toString('hex')}`;
+}
+
 export async function health() {
   // Instant-navigation rule (user standing order 2026-11-29): /api/health
   // is the liveness probe the frontend hits on load, so its four chain

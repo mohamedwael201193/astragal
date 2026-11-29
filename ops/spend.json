@@ -39,7 +39,7 @@
     },
     {
       "probe": "P6-deploy-lab",
-      "purpose": "orphaned LAB attempt 2 (aborted on Registry immutable keccak check — immutables are embedded in deployed code, verifier fixed to mask them; redeployed clean in the retry)",
+      "purpose": "orphaned LAB attempt 2 (aborted on Registry immutable keccak check \u2014 immutables are embedded in deployed code, verifier fixed to mask them; redeployed clean in the retry)",
       "contracts": [
         {
           "name": "PqLib",
@@ -167,8 +167,18 @@
       },
       "at": "2026-11-29T04:27:53.556Z",
       "note": "Appended by ops/record-round2-spend.mjs (one-off recovery); the round-2 run wrote evidence/rounds/2.json but crashed on the array-spread bug before its spend entry."
+    },
+    {
+      "probe": "P2-window-limits",
+      "purpose": "16-target deployer window open (17-target attempt rejected client-side, 0 cost)",
+      "txs": [
+        "B251090B3658E927923F2DD4B8CD54E9FE16FED9859ED3AF7CA5DA1571ABEC42"
+      ],
+      "costQor": 0.15,
+      "at": "2026-11-29T04:55:32.162Z",
+      "note": "Fee 150000 uqor, gas_used 218263, height 10950507, event pqc_evm_window_opened. Window: 17280 blocks / 500 txs / 20 QOR, 16 targets, expiry 10967787."
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 8.033161646
+  "totalDrawnQor": 8.183161646
 }

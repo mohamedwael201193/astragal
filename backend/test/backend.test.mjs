@@ -147,3 +147,53 @@ describe('bech32 qor1 (2026-11-29 fix)', () => {
     for (const [addr, want] of VECTORS) expect(qor1From0x(addr)).toBe(want);
   });
 });
+
+describe('P19 funding trace (2026-11-29 real run)', () => {
+  // Fixtures are the REAL events of the keeper-1 funding tx
+  // 2C15B01092F445AEBA614493E4B5CF71C43A216D0A0E41D287F630D4B9FB6C7F
+  // (MsgEthereumTx, deployer -> keeper-1, 0.5 QOR) and of the deployer's
+  // own first inbound tx 097E66766B796DD52E2907359E4E62EE69FBEAB0AE6921931B0B941BC45B9CB9
+  // (MsgSend, 100 QOR). See evidence/funding-trace.json.
+  const DEPLOYER_QOR1 = 'qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus';
+  const BRIDGE_QOR1 = 'qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2';
+  const KEEPER1_QOR1 = 'qor1cn82hr6jhmzsrsy0u4t48fezk6g0jnkx9ptu4z';
+  const ev = (type, attrs) => ({ type, attributes: Object.entries(attrs).map(([key, value]) => ({ key, value })) });
+  const fundingTxSearch = { txs: [{ hash: '2C15B01092F445AEBA614493E4B5CF71C43A216D0A0E41D287F630D4B9FB6C7F', height: '10948725', tx_result: { events: [
+    ev('transfer', { recipient: 'qor17xpfvakm2amg962yls6f84z3kell8c5lyj5r7l', sender: DEPLOYER_QOR1, amount: '3071uqor' }),
+    ev('transfer', { recipient: BRIDGE_QOR1, sender: DEPLOYER_QOR1, amount: '500000uqor', msg_index: '0' }),
+    ev('transfer', { recipient: KEEPER1_QOR1, sender: BRIDGE_QOR1, amount: '500000uqor', msg_index: '0' }),
+    ev('message', { action: '/cosmos.evm.vm.v1.MsgEthereumTx', sender: DEPLOYER_QOR1, module: 'evm', msg_index: '0' }),
+  ] } }] };
+  it('qor1To0x round-trips the SDK vectors and rejects a bad checksum', async () => {
+    const { qor1From0x, qor1To0x } = await import('../src/health.mjs');
+    for (const [hex, qor1] of [
+      ['0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd', 'qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus'],
+      ['0x603871c2ddd41c26ee77495e2e31e6de7f9957e0', 'qor1vqu8rska6swzdmnhf90zuv0xmelej4lqeejhp2'],
+      ['0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6', 'qor1cn82hr6jhmzsrsy0u4t48fezk6g0jnkx9ptu4z'],
+    ]) {
+      expect(qor1To0x(qor1).toLowerCase()).toBe(hex.toLowerCase());
+      expect(qor1From0x(hex)).toBe(qor1);
+    }
+    expect(() => qor1To0x('qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcuX')).toThrow();
+    expect(() => qor1To0x('qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus'.replace('a6frcus', 'avvznpc'))).toThrow();
+  });
+  it('parseFirstInbound returns the bridge sender for an EVM-funded account', async () => {
+    const { parseFirstInbound, resolveBridgeSender, EVM_BRIDGE_QOR1 } = await import('../src/seats.mjs');
+    expect(EVM_BRIDGE_QOR1).toBe(BRIDGE_QOR1);
+    const p = parseFirstInbound(fundingTxSearch, KEEPER1_QOR1);
+    expect(p).toMatchObject({ hash: '2C15B01092F445AEBA614493E4B5CF71C43A216D0A0E41D287F630D4B9FB6C7F', height: '10948725', sender: BRIDGE_QOR1, amount: '500000uqor' });
+    // The naive read would stop here and call the bridge the funder.
+    const trueSender = resolveBridgeSender(fundingTxSearch.txs[0].tx_result.events, '500000uqor');
+    expect(trueSender).toBe(DEPLOYER_QOR1);
+    expect(resolveBridgeSender(fundingTxSearch.txs[0].tx_result.events, '999uqor')).toBeNull();
+  });
+  it('parseFirstInbound returns the direct sender for a bank MsgSend', async () => {
+    const { parseFirstInbound } = await import('../src/seats.mjs');
+    const r = { txs: [{ hash: '097E66766B796DD52E2907359E4E62EE69FBEAB0AE6921931B0B941BC45B9CB9', height: '10234890', tx_result: { events: [
+      ev('transfer', { recipient: DEPLOYER_QOR1, sender: 'qor1wv0fvt5qzx7gllk9ckzv3u6ypceaqq8evuny0h', amount: '100000000uqor', msg_index: '0' }),
+      ev('message', { action: '/cosmos.bank.v1beta1.MsgSend', sender: 'qor1wv0fvt5qzx7gllk9ckzv3u6ypceaqq8evuny0h', module: 'bank', msg_index: '0' }),
+    ] } }] };
+    expect(parseFirstInbound(r, DEPLOYER_QOR1)).toMatchObject({ sender: 'qor1wv0fvt5qzx7gllk9ckzv3u6ypceaqq8evuny0h', amount: '100000000uqor', action: '/cosmos.bank.v1beta1.MsgSend' });
+    expect(parseFirstInbound({ txs: [] }, DEPLOYER_QOR1)).toBeNull();
+  });
+});

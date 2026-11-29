@@ -77,7 +77,7 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
           kind={source === 'recorded' ? 'RECORDED' : 'LIVE'}
           title={
             source === 'recorded'
-              ? 'Static record of finalized rounds 9 + 11 — not a live read on this visit'
+              ? `Static record of finalized rounds ${demo.faultRound} + ${demo.controlRound?.round ?? '—'} — not a live read on this visit`
               : 'Read from the LIVE deployment on this visit'
           }
         />{' '}

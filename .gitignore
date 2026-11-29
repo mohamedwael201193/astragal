@@ -12,3 +12,5 @@ video/raw/
 dist/
 coverage/
 contracts/lib/
+
+driver-log.jsonl

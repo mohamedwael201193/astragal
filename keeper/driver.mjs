@@ -137,17 +137,22 @@ async function main() {
   // Startup sweep: close the handover gap from the previous run FIRST —
   // a round that went due while no driver was running is finalized now,
   // not after the next cadence tick.
+  let head0 = 0; let s0 = { last: 0, openRound: null };
   try {
-    const head0 = await headBlock();
-    const s0 = await sweepDue(head0);
+    head0 = await headBlock();
+    s0 = await sweepDue(head0);
     log({ event: 'driver-startup-sweep', head: head0, lastRound: s0.last, openRound: s0.openRound });
   } catch (e) {
     log({ event: 'driver-startup-sweep-failed', error: String(e?.message ?? e).slice(0, 200) });
   }
+  // Health line up front too: the loop's `finally` only runs on ticks, so
+  // a 0-minute run (or a sweep failure) would otherwise leave no
+  // driver-log.jsonl for the artifact upload.
+  await appendFile('driver-log.jsonl', JSON.stringify({ ts: new Date().toISOString(), head: head0, lastRound: s0.last, openRound: s0.openRound, burstLeft }) + '\n').catch(() => {});
   while (Date.now() < deadline) {
     let head = 0; let last = 0; let openRound = null;
     try {
-      if (existsSync('ops/PAUSE')) { log({ event: 'driver-paused', reason: 'ops/PAUSE exists' }); await sleep(30000); continue; }
+      if (existsSync('ops/PAUSE') || existsSync('../ops/PAUSE')) { log({ event: 'driver-paused', reason: 'ops/PAUSE exists' }); await sleep(30000); continue; }
       const health = await getHealth().catch(() => null);
       const relayerLow = health?.relayer?.balanceQor !== null && health?.relayer?.balanceQor !== undefined
         && health.relayer.balanceQor < (budget.relayerFloorQor ?? 20);

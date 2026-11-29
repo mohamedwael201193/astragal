@@ -7,7 +7,21 @@ import { Tag, snapshot } from '../lib/labels';
  * read by eth_call under the caption "different projects, different goals;
  * read-only". Never "first". OutsideB measured the gap first — credited.
  */
-const ROWS: Array<[string, string, string, string]> = [
+
+/** Read date derived from the snapshot's own capturedAt (UTC, no locale
+ * variance), so the labels and the numbers they describe can never drift
+ * apart again (C-22b): the counters render from snapshot.rivals, and the
+ * dates render from the same file's capturedAt. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function readDay(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+function readDate(iso: string): string {
+  return `${readDay(iso)} ${new Date(iso).getUTCFullYear()}`;
+}
+
+const BASE_ROWS: Array<[string, string, string, string]> = [
   ['Shape', 'per-request "house" service plus NFT and dice', 'per-request service with callback onRandom(id, result)', 'shared round value, many contributors; any contract reads it; plus a callback router'],
   ['Entropy', 'house hash chain + user secret (+ zero blockhash)', 'drand evmnet round + up to 4 provider hash chains', 'XOR of secrets from guests and bonded anchors; anchors Shamir-deal 3-of-5 to ML-KEM-sealed keepers'],
   ['Core trust assumption', 'house and user do not collude', 'at least one provider reveals; drand honest majority today', 'at least one honest anchor and fewer than 3 colluding keepers'],
@@ -18,11 +32,25 @@ const ROWS: Array<[string, string, string, string]> = [
   ['Independent operators', '1 house', '1 operator (2 bots)', 'target at least 3 OUTSIDE keeper seats of 5 and at least 1 OUTSIDE anchor, shown with funding trace; actual numbers shown, whatever they are'],
   ['Many-entrant draws', 'out of scope (README)', 'client-side giveaway (no on-chain payout)', 'native; on-chain raffle pays testnet QOR'],
   ['Latency', 'blocks', '7.5–7.9 s', 'about 5–6 minutes per round (our weakness; not a per-click service)'],
-  ['Live outside use (28 Nov)', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', '85 requests from exactly 2 addresses', 'unproven until Phase 7; reported with real numbers'],
 ];
 
 export default function Compare() {
   const snap = snapshot;
+  const read = readDate(snap.capturedAt);
+  const day = readDay(snap.capturedAt);
+  // Live outside use (C-22b): the OutsideA count AND the requester count are
+  // derived from snapshot.rivals, and the row's date from the same file's
+  // capturedAt — never hardcoded. The 4 requesters were counted live
+  // 29 Nov 2026 from all 103 Requested events (OutsideA.sol: Requested(id,
+  // requester, round, tag)): 77/12/8/6 per address. On 28 Nov it was 85
+  // requests from exactly 2 addresses — the 85→103 growth added 2 new
+  // requesters, so the old "exactly 2 addresses" is no longer true.
+  // The OutsideB cell is a frozen 28 Nov observation (27 of 35 mints from ten
+  // wallets in 13 minutes); totalMinted is still 35 live, so it stands.
+  const ROWS: Array<[string, string, string, string]> = [
+    ...BASE_ROWS,
+    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.rivals.outsideARequestCount} requests from ${snap.rivals.outsideARequesters} addresses`, 'unproven until Phase 7; reported with real numbers'],
+  ];
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Compare</h1>
@@ -33,7 +61,7 @@ export default function Compare() {
           <h2 style={{ marginTop: 0 }}>OutsideB house — requestCount()</h2>
           <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.rivals.outsideBRequestCount}</p>
           <p style={{ color: 'var(--ag-slate)' }}>
-            <Tag kind="RECORDED" title="Read 28 Nov 2026 — re-read in Phase 0" /> House{' '}
+            <Tag kind="RECORDED" title={`Read ${read}`} /> House{' '}
             <span className="ag-mono">0x09331e…b362</span>. <Link to="/broken">Live counter reads by eth_call at deploy.</Link>
           </p>
         </div>
@@ -41,8 +69,8 @@ export default function Compare() {
           <h2 style={{ marginTop: 0 }}>OutsideA&apos;d — requestCount()</h2>
           <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.rivals.outsideARequestCount}</p>
           <p style={{ color: 'var(--ag-slate)' }}>
-            <Tag kind="RECORDED" title="Read 28 Nov 2026 — re-read in Phase 0" />{' '}
-            <span className="ag-mono">0xb6EAFf…386</span>, all from two addresses.
+            <Tag kind="RECORDED" title={`Read ${read}`} />{' '}
+            <span className="ag-mono">0xb6EAFf…386</span>, from {snap.rivals.outsideARequesters} addresses.
           </p>
         </div>
       </section>
@@ -66,7 +94,7 @@ export default function Compare() {
         </table>
       </div>
       <p className="ag-scrollhint">Swipe → to see the Astragal column.</p>
-      <p style={{ color: 'var(--ag-slate)' }}>Last read: 28 Nov 2026; re-read in Phase 0 with cast call. Sources: repos cloned and read, chain state read by RPC (plan §1.3).</p>
+      <p style={{ color: 'var(--ag-slate)' }}>Last read: {read}; re-read in Phase 0 with cast call. Sources: repos cloned and read, chain state read by RPC (plan §1.3).</p>
 
       <section style={{ marginTop: 32 }}>
         <h2 className="ag-h2">What Astragal borrows or credits</h2>
@@ -75,7 +103,7 @@ export default function Compare() {
           <li>OutsideA&apos;d proved BN254 verification on Diana (deliverRound, block 10,905,957).</li>
           <li>randa-mu BLS library, MIT.</li>
         </ul>
-        <p style={{ color: 'var(--ag-slate)' }}>OutsideC VEGAS is a live raffle whose draws read blockhash(storedFutureBlock) = always 0; pot 65 QOR. Its README names “Chainlink VRF where available” as its upgrade.</p>
+        <p style={{ color: 'var(--ag-slate)' }}>OutsideC VEGAS is a live raffle whose draws read blockhash(storedFutureBlock) = always 0; pot {snap.rivals.outsideCPotQor} QOR. Its README names “Chainlink VRF where available” as its upgrade.</p>
       </section>
     </main>
   );

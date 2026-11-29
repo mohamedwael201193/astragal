@@ -3,9 +3,9 @@
 // warnings: relayer-balance | relayer-window | driver-stale.
 // Never let the window expire: renewal workflow + warnings (pitfall 7).
 import { config, hasRelayerKey } from './config.mjs';
-import { publicClient, headBlock, relayerAddress } from './chain.mjs';
+import { headBlock, relayerAddress } from './chain.mjs';
 import { relayerBalanceQor, windowStatus } from './relayer.mjs';
-import { viewsFor } from './round.mjs';
+import { lastFinalizedRound } from './round.mjs';
 
 export function qor1From0x(address) {
   // bech32 encode of the same 20 bytes, prefix 'qor'. Pure JS, no dep.
@@ -72,7 +72,10 @@ export async function health() {
   // is the liveness probe the frontend hits on load, so its four chain
   // reads run CONCURRENTLY (was sequential: head -> balance -> window ->
   // lastRound, ~4x the slowest call). Each read fails soft to null so
-  // health never 500s on one slow dependency.
+  // health never 500s on one slow dependency. lastFinalizedRound is the
+  // latest round whose status is Finalized (Judge 2 #7: NOT the latest
+  // round number — round 14 Failed while 13 was Finalized, and health
+  // wrongly reported 14); it shares the 30 s round cache with /api/rounds.
   const warnings = [];
   const relayer = relayerAddress();
   const [head, balance, window, lastFinalized] = await Promise.all([
@@ -81,13 +84,7 @@ export async function health() {
     relayer
       ? windowStatus(qor1From0x(relayer)).catch(() => ({ live: false, reason: 'window read failed' }))
       : { live: false, reason: 'no relayer key configured' },
-    (async () => {
-      try {
-        const v = viewsFor('live');
-        if (!v) return null;
-        return Number(await publicClient.readContract({ ...v, functionName: 'lastRound' }));
-      } catch { return null; }
-    })(),
+    lastFinalizedRound('live').catch(() => null),
   ]);
   if (relayer) {
     if (balance !== null && balance < config.RELAYER_LOW_BALANCE_QOR) warnings.push('relayer-balance');

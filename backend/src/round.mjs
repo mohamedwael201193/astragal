@@ -86,6 +86,23 @@ export async function latestRounds(limit = 20, instance = 'live') {
   return Promise.all(ids.map((id) => roundSnapshot(id, instance)));
 }
 
+// lastFinalizedRound (Judge 2 #7, 2026-11-29): /api/health used to report
+// `lastRound` — the latest round NUMBER — as the last FINALIZED round.
+// That is wrong whenever the latest round is not Finalized (live case:
+// round 14 Failed, 13 Finalized, so health said 14). The field must be
+// the latest round whose status is Finalized, computed from the same
+// snapshots /api/rounds returns. Null when nothing in the window is
+// Finalized (e.g. all Failed, or no rounds yet).
+export function lastFinalizedRoundOf(rounds) {
+  const finalized = (rounds ?? []).filter((r) => r?.status === 'Finalized');
+  if (!finalized.length) return null;
+  return Math.max(...finalized.map((r) => Number(r.round)));
+}
+
+export async function lastFinalizedRound(instance = 'live') {
+  return lastFinalizedRoundOf(await latestRounds(20, instance));
+}
+
 // Decoded logs for a round (paged, <= 5,000-block ranges). Used by /verify,
 // /api/envelopes and the archiver. Logs older than the retention horizon may
 // be pruned — every finalized round is archived to evidence/rounds/<n>.json.

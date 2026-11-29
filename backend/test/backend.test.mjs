@@ -274,3 +274,36 @@ describe('relayer gas limits (Builder 2 #2 audit, 2026-11-29)', () => {
     expect(config.GAS_RECONSTRUCT).toBe(250000);
   });
 });
+
+describe('lastFinalizedRound (Judge 2 #7, 2026-11-29)', () => {
+  // Regression: /api/health reported `lastRound` (the latest round
+  // NUMBER) as lastFinalizedRound. Live case that exposed it: round 14
+  // Failed (zero commits, openBlock 10958850, value null) while 13/12/11
+  // were Finalized — health said 14, the frontend (which reads
+  // /api/rounds) correctly showed 13. The field must be the latest
+  // round whose status is Finalized, from the same snapshots
+  // /api/rounds returns. lastFinalizedRoundOf is the pure selector
+  // health() applies; the async lastFinalizedRound() in round.mjs
+  // just feeds it latestRounds(20).
+  const snap = (round, status) => ({ round, status });
+  it('a Failed latest round is not reported as finalized', async () => {
+    const { lastFinalizedRoundOf } = await import('../src/round.mjs');
+    expect(lastFinalizedRoundOf([
+      snap(14, 'Failed'), snap(13, 'Finalized'), snap(12, 'Finalized'), snap(11, 'Finalized'),
+    ])).toBe(13);
+  });
+  it('an Open latest round is skipped too', async () => {
+    const { lastFinalizedRoundOf } = await import('../src/round.mjs');
+    expect(lastFinalizedRoundOf([snap(15, 'Open'), snap(14, 'Failed'), snap(13, 'Finalized')])).toBe(13);
+  });
+  it('returns the latest Finalized round when it is also the latest round', async () => {
+    const { lastFinalizedRoundOf } = await import('../src/round.mjs');
+    expect(lastFinalizedRoundOf([snap(13, 'Finalized'), snap(12, 'Finalized')])).toBe(13);
+  });
+  it('returns null when nothing in the window is Finalized', async () => {
+    const { lastFinalizedRoundOf } = await import('../src/round.mjs');
+    expect(lastFinalizedRoundOf([snap(14, 'Failed'), snap(13, 'Failed')])).toBeNull();
+    expect(lastFinalizedRoundOf([])).toBeNull();
+    expect(lastFinalizedRoundOf(null)).toBeNull();
+  });
+});

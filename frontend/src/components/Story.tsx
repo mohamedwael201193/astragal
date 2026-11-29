@@ -1,5 +1,5 @@
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { useScrollProgress } from '../lib/scrollProgress';
 
 /** Pinned scroll story (~300vh, sticky viewport). Single-column ledger
  *  (identity audit, 2026-11-29): the first version split steps-left /
@@ -7,38 +7,49 @@ import { useRef, useState } from 'react';
  *  Pocket Drop's split layouts. Now the steps are ledger rows and the
  *  preview is an exhibit strip under the active row, full width. The pin
  *  and the scroll-driven step still explain the mechanism; the layout no
- *  longer mirrors the hero. */
+ *  longer mirrors the hero.
+ *
+ *  C-6: the first version drove the step + progress bar through
+ *  framer-motion's useScroll + useTransform, which re-measured the
+ *  300vh section (forced layout) on every scroll event. The step now
+ *  comes from useScrollProgress (lib/scrollProgress.ts — geometry cached
+ *  per layout change, progress from window.scrollY only); the bar's
+ *  scaleX is written directly to the DOM, and the step rows fade by a
+ *  CSS opacity transition — no framer-motion, no React render per frame.
+ *  The step only moves when the computed index moves (same guard as
+ *  before), so a scroll through the section costs at most 3 renders. */
 export function Story({ steps, preview }: { steps: Array<[string, string]>; preview: (step: number) => React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const barRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
-  // C-6: this fired setStep on EVERY scroll-progress change, so each
-  // scroll frame re-rendered the story (and framer re-animated the four
-  // step rows) even when the active step had not changed. The step only
-  // moves when the computed index moves.
   const stepRef = useRef(0);
-  useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    const next = Math.min(steps.length - 1, Math.floor(p * (steps.length + 0.0001)));
-    if (next !== stepRef.current) {
-      stepRef.current = next;
-      setStep(next);
-    }
-  });
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  useScrollProgress(
+    ref,
+    (p) => {
+      const next = Math.min(steps.length - 1, Math.floor(p * (steps.length + 0.0001)));
+      if (next !== stepRef.current) {
+        stepRef.current = next;
+        setStep(next);
+      }
+      const bar = barRef.current;
+      if (bar) bar.style.transform = `scaleX(${p})`;
+    },
+    'through',
+  );
   return (
     <section ref={ref} className="ag-story" id="story" aria-label="Four moves, one value">
       <div className="ag-story__pin">
         <div className="ag-wrap">
           <h2 className="ag-h2">Four moves, one value</h2>
           <div style={{ marginTop: 24, height: 3, background: 'var(--ag-line)', borderRadius: 3, overflow: 'hidden' }}>
-            <motion.div style={{ height: '100%', background: 'var(--ag-ochre)', scaleX: bar, transformOrigin: 'left' }} />
+            <div ref={barRef} style={{ height: '100%', background: 'var(--ag-ochre)', transform: 'scaleX(0)', transformOrigin: 'left' }} />
           </div>
           <ol style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'grid' }}>
             {steps.map(([h, p], i) => (
-              <motion.li
+              <li
                 key={h}
                 className="ag-story__step"
-                animate={{ opacity: i === step ? 1 : 0.35 }}
+                style={{ opacity: i === step ? 1 : 0.35 }}
                 aria-current={i === step ? 'step' : undefined}
               >
                 <div style={{ display: 'flex', gap: 16, alignItems: 'baseline' }}>
@@ -59,7 +70,7 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
                   </div>
                 </div>
                 <div className="ag-story__prev">{i === step && preview(step)}</div>
-              </motion.li>
+              </li>
             ))}
           </ol>
         </div>

@@ -1,5 +1,5 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
+import { useScrollProgress } from '../lib/scrollProgress';
 
 /**
  * Shatter — the legacy-vs-beacon contrast, redrawn 2026-11-29 (parent
@@ -13,14 +13,31 @@ import { useRef } from 'react';
  * fracture line draws across it on scroll (SVG stroke-draw, the plan's
  * own language). Right (ochre, steady): the beacon value card holds.
  * The crack is scroll-driven (user-controlled, like the story's progress
- * bar) — it is a MotionValue in both cases, which is also what the
- * pathLength type requires (a plain number is not assignable there).
+ * bar) — it is a plain SVG path whose stroke-dashoffset is written
+ * directly to the DOM by useScrollProgress (lib/scrollProgress.ts),
+ * never through React state per frame. C-6: the first version used
+ * framer-motion's useScroll + useTransform, which re-measured the card
+ * (forced layout) on every scroll event — the crack is the same visual,
+ * the per-frame layout cost is gone. Reduced motion: the crack renders
+ * fully drawn, static.
  */
 export function Shatter({ legacy, steady }: { legacy: string; steady: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  // The crack draws in as the card scrolls through the viewport.
-  const crack = useTransform(scrollYProgress, [0.15, 0.75], [0, 1]);
+  const pathRef = useRef<SVGPathElement>(null);
+  useScrollProgress(
+    ref,
+    (p) => {
+      const path = pathRef.current;
+      if (!path) return;
+      // The crack draws in as the card scrolls through the viewport
+      // (same [0.15, 0.75] -> [0, 1] map the framer version used).
+      const still =
+        typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const crack = still ? 1 : Math.min(1, Math.max(0, (p - 0.15) / 0.6));
+      path.style.strokeDashoffset = String(1 - crack);
+    },
+    'enter',
+  );
   return (
     <div ref={ref} className="ag-grid ag-grid--2" style={{ alignItems: 'stretch' }}>
       <div className="ag-card ag-dark" data-dark>
@@ -47,12 +64,15 @@ export function Shatter({ legacy, steady }: { legacy: string; steady: string }) 
             aria-hidden
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
           >
-            <motion.path
+            <path
+              ref={pathRef}
               d="M0 22 L40 10 L80 28 L130 8 L180 26 L230 12 L280 30 L330 10 L400 20"
               fill="none"
               stroke="var(--ag-oxide)"
               strokeWidth="2"
-              style={{ pathLength: crack }}
+              pathLength={1}
+              strokeDasharray="1 1"
+              style={{ strokeDashoffset: 1 }}
             />
           </svg>
         </p>

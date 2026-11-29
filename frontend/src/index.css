@@ -275,7 +275,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
    shrink-to-fit (max-content ≈ 894px) — every step change resized it
    (desktop CLS 0.2839). Full width: step changes can no longer move it. */
 .ag-story__pin > .ag-wrap { width: 100%; }
-.ag-story__step { padding: 18px 0; border-top: 1px solid var(--ag-line); }
+.ag-story__step { padding: 18px 0; border-top: 1px solid var(--ag-line); transition: opacity 0.3s ease; }
 /* CLS (C-5): step-body reservations — see Story.tsx. Tallest measured
    body (real fonts, 2026-11-29): para 50px / preview card 216px desktop,
    99px / 293px mobile; the +6/+8/+5/+7px is slack for font variance. */

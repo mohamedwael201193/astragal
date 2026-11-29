@@ -1,0 +1,14 @@
+{
+  "runner": {
+    "evm": "0xC1b0A5768E2ABe86e264B87D3e26Cc40d7a6f89B",
+    "qor1": "qor1cxc22a5w92lgdcnyhp7nufkvgrt6d7ymp47jt6"
+  },
+  "guest": {
+    "evm": "0xD788Ba95524b69eF7827fA38eccC234fdD4f120a",
+    "qor1": "qor167yt492jfd5777p8lguwenprflw57ys2ntwy7u"
+  },
+  "window": null,
+  "consumers": {},
+  "labSeats": {},
+  "rounds": {}
+}

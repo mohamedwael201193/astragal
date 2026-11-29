@@ -286,17 +286,36 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
    links that stand alone in their paragraph (22px line) -> 46px. */
 .ag-addr { display: inline-block; padding-block: 15px; }
 .ag-tap { display: inline-block; padding-block: 12px; }
-.ag-story { min-height: 300vh; }
+.ag-story { min-height: 240vh; }
 #story { scroll-margin-top: 100px; }
 .ag-story__pin { position: sticky; top: 0; min-height: 100vh; display: flex; align-items: center; }
 /* CLS (C-5): the pin is a row flex container, so its .ag-wrap child was
    shrink-to-fit (max-content ≈ 894px) — every step change resized it
    (desktop CLS 0.2839). Full width: step changes can no longer move it. */
 .ag-story__pin > .ag-wrap { width: 100%; }
-.ag-story__step { padding: 18px 0; border-top: 1px solid var(--ag-line); transition: opacity 0.3s ease; }
-/* CLS (C-5): step-body reservations — see Story.tsx. Tallest measured
-   body (real fonts, 2026-11-29): para 50px / preview card 216px desktop,
-   99px / 293px mobile; the +6/+8/+5/+7px is slack for font variance. */
+/* Step navigator (round-2 re-test R7-2): the four step names in one row,
+   always visible — the ledger the old tall list was. Each is a real
+   button that scrolls the track to that step; the active one carries
+   the ochre mark, inactive ones are dimmed but legible. */
+.ag-story__nav { list-style: none; padding: 0; margin: 20px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.ag-story__navbtn {
+  display: inline-flex; gap: 8px; align-items: baseline; min-height: 44px;
+  padding: 10px 14px; border-radius: 10px; border: 1px solid var(--ag-line);
+  background: transparent; color: var(--ag-slate); font: inherit; font-weight: 650;
+  cursor: pointer; text-align: left; transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.ag-story__navbtn:hover { color: var(--ag-ink); border-color: var(--ag-ink); }
+.ag-story__navbtn[aria-current="step"] { color: var(--ag-ink); border-color: var(--ag-ochre); background: color-mix(in srgb, var(--ag-ochre) 12%, transparent); }
+.ag-story__navbtn[aria-current="step"] .ag-mono { color: var(--ag-ochre-text); }
+.ag-story__panel { margin-top: 20px; }
+.ag-story__panel h3 { font-size: 22px; }
+/* CLS (C-5): the panel's paragraph + preview keep a min-height reserved
+   for the TALLEST step body (real fonts, 2026-11-29): para 50px /
+   preview card 216px desktop, 99px / 293px mobile; the +6/+8/+5/+7px
+   is slack for font variance. The reservation used to be per step ROW
+   (four of them — the ~300px dead voids the round-2 re-test caught);
+   now it is for the single active panel only, so a step switch changes
+   content, never layout, and the pin fits one viewport whole. */
 .ag-story__para { min-height: 56px; }
 .ag-story__prev { margin-top: 16px; min-height: 224px; }
 @media (max-width: 860px) {

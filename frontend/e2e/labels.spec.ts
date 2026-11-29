@@ -5,6 +5,9 @@ import { expect, test } from '@playwright/test';
 // and Compare counters must each sit next to a tag element.
 test('roll strip numbers carry tags', async ({ page }) => {
   await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  // count() does not auto-wait: wait for the first tag (lazy route chunk)
+  // before counting.
+  await expect(page.locator('.ag-tag').first()).toBeVisible();
   const tags = await page.locator('.ag-tag').count();
   expect(tags).toBeGreaterThan(0);
   // The four strip numbers each have a RECORDED tag.

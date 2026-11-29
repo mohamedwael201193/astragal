@@ -6,11 +6,14 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL: process.env.PROTO_URL || 'http://127.0.0.1:4173', trace: 'on-first-retry' },
+  use: { baseURL: process.env.PROTO_URL || 'http://127.0.0.1:4174', trace: 'on-first-retry' },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173/',
-    reuseExistingServer: true,
+    command: 'npm run preview -- --host 127.0.0.1 --port 4174 --strictPort',
+    url: 'http://127.0.0.1:4174/',
+    // NEVER reuse an existing server: port 4173 belongs to a sibling
+    // project's preview server, and reusing it silently tests the WRONG
+    // app (22 bogus failures, 2026-11-29). Fail loudly instead.
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   projects: [

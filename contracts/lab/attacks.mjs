@@ -53,7 +53,7 @@ import {
   headBlock, gasPrice13, kemKeyOf, spaced, log, sleep,
 } from '../../keeper/lib/chain.mjs';
 import { sealShare, openShare, kemKeyHash } from '../../keeper/lib/seal.mjs';
-import { ASTRAGAL_ABI } from '../../backend/src/abi/astragal.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from '../../backend/src/abi/astragal.mjs';
 import { REGISTRY_ABI } from '../../backend/src/abi/others.mjs';
 import {
   secretCommit, shareCommit, sharesRoot, envelopesRoot, guestDigest,
@@ -67,10 +67,16 @@ const T = 3;
 const N = 5;
 const A = 4; // certification threshold (ackedMask popcount)
 const GAS = {
-  openRound: 200000n, closeAcks: 200000n, finalize: 300000n,
+  // Aligned with backend/src/config.mjs GAS_* (2026-11-29): the runner
+  // carried STALE limits — revealGuest 66,000 reverted OUT OF GAS live
+  // in the first A/B fault round (round 6, tx 0x9346d33a…, gasUsed ==
+  // limit), the same round-4 incident that forced GAS_REVEAL 66k -> 300k
+  // in the backend + guest-bot. Unused gas is refunded, so the safe
+  // bounds cost nothing extra.
+  openRound: 363000n, closeAcks: 200000n, finalize: 300000n,
   settleAnchor: 300000n, reconstruct: 500000n,
   commitAnchor: 682000n, ack: 319000n, postShare: 82500n,
-  revealAnchor: 150000n, commitGuest: 297000n, revealGuest: 66000n,
+  revealAnchor: 300000n, commitGuest: 297000n, revealGuest: 300000n,
 };
 const BOND_VIEW_ABI = [
   { type: 'function', name: 'ANCHOR_BOND', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
@@ -137,12 +143,20 @@ async function resolveAddresses(instance) {
   let file = null;
   try { file = JSON.parse(await readFile(join(ROOT, 'contracts', 'deployments', 'diana.json'), 'utf8')); } catch { /* not deployed yet */ }
   const fromFile = file?.[instance] ?? {};
-  const astragal = (flag('--astragal') ?? fromFile.astragal ?? process.env[`ASTRAGAL_${instance.toUpperCase()}`] ?? '').toLowerCase();
-  const registry = (flag('--registry') ?? fromFile.registry ?? process.env[`REGISTRY_${instance.toUpperCase()}`] ?? '').toLowerCase();
+  const contracts = fromFile.contracts ?? {};
+  const astragal = (flag('--astragal') ?? fromFile.astragal ?? contracts.Astragal?.address ?? process.env[`ASTRAGAL_${instance.toUpperCase()}`] ?? '').toLowerCase();
+  const registry = (flag('--registry') ?? fromFile.registry ?? contracts.KeeperRegistry?.address ?? process.env[`REGISTRY_${instance.toUpperCase()}`] ?? '').toLowerCase();
+  // Digest/view reads live on AstragalViews, NOT the core (frozen ABI
+  // split, gate 2.G): digestGuest/digestAnchor/digestAck, timing,
+  // anchorOf, sharePosted, randomness must all read from Views.
+  const views = (flag('--views') ?? fromFile.views ?? contracts.AstragalViews?.address ?? process.env[`VIEWS_${instance.toUpperCase()}`] ?? '').toLowerCase();
   if (!astragal || !registry) {
     fail(`no deployment addresses: set --astragal/--registry, or contracts/deployments/diana.json, or ASTRAGAL_${instance.toUpperCase()}/REGISTRY_${instance.toUpperCase()} env (Phase 6 has not landed yet)`);
   }
-  return { astragal, registry };
+  if (!views) {
+    fail(`no Views address: set --views, or contracts/deployments/diana.json contracts.AstragalViews, or VIEWS_${instance.toUpperCase()} env`);
+  }
+  return { astragal, registry, views };
 }
 
 async function loadSecretsDir(dir) {
@@ -169,13 +183,15 @@ async function checkWindows(needed) {
   for (const [who, { address, txs }] of Object.entries(needed)) {
     let w = null;
     try { w = await fetchEvmWindow({ rest: 'https://api-testnet.qore.host', address: hexToBech32(address, 'qor') }); } catch { /* no window */ }
-    const live = w?.live && Number(w.remaining_txs ?? 0) >= txs;
+    // SDK returns camelCase (remainingTxs); accept snake_case too.
+    const remaining = Number(w?.remainingTxs ?? w?.remaining_txs ?? 0);
+    const live = w?.live && remaining >= txs;
     if (!live) {
       fail(`${who} ${address} has no live window with >= ${txs} txs remaining ` +
-        `(live=${Boolean(w?.live)}, remaining=${w?.remaining_txs ?? 0}) — open one: ` +
+        `(live=${Boolean(w?.live)}, remaining=${remaining}) — open one: ` +
         `node ops/window.mjs --sender ${hexToBech32(address, 'qor')} --blocks 17280 --txs 100 --max-value-qor 2`);
     }
-    log({ event: 'a19-window-ok', who, remainingTxs: Number(w.remaining_txs) });
+    log({ event: 'a19-window-ok', who, remainingTxs: remaining });
   }
 }
 
@@ -198,8 +214,9 @@ async function main() {
   const labSecret = flag('--lab-secret');
   if (labSecret && instance === 'live') fail('LIVE + --lab-secret is refused: secret reuse is LAB-only (Spec 2.17)');
   const secretsDir = flag('--secrets-dir') ?? fail('set --secrets-dir <dir>');
-  const { astragal, registry } = await resolveAddresses(instance);
+  const { astragal, registry, views } = await resolveAddresses(instance);
   const ASTRAGAL = { address: astragal, abi: ASTRAGAL_ABI };
+  const VIEWS = { address: views, abi: VIEWS_ABI };
   const REGISTRY = { address: registry, abi: REGISTRY_ABI };
   const { anchor, guest, keepers } = await loadSecretsDir(secretsDir);
   const anchorAcct = accountFromSecrets(anchor);
@@ -214,9 +231,27 @@ async function main() {
 
   // ---- pre-flight: committee + bond + windows ----
   const head0 = await headBlock();
-  const epoch = Number(await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'epochOf', args: [BigInt(head0)] })));
-  const occupied = await committee(registry, epoch);
+  let epoch = Number(await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'epochOf', args: [BigInt(head0)] })));
+  let occupied = await committee(registry, epoch);
   if (occupied.length < A) fail(`committee has ${occupied.length} occupied seats, need >= ${A} to open a round (claim seats first)`);
+  // Epoch room: openRound reverts EpochEnding() when cur + 230 (one round)
+  // passes epochEnd. A pair needs ~2x230 + margin, so if this epoch lacks
+  // room, WAIT for the next epoch and re-read epoch + committee instead of
+  // burning reverted openRound txs. (2026-11-29: two reverted openRounds at
+  // 10955424 + 10955512, epochEnd(2) = 10955615; epochs are 2400 blocks.)
+  const ROUND_LEN = 230;
+  const pairNeed = 2 * ROUND_LEN + 60;
+  let epochEnd = Number(await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'epochEnd', args: [BigInt(epoch)] })));
+  if ((await headBlock()) + pairNeed > epochEnd) {
+    log({ event: 'a19-wait-epoch', epoch, epochEnd, need: pairNeed });
+    await waitUntilBlock(epochEnd + 1, 'next-epoch');
+    const head1 = await headBlock();
+    epoch = Number(await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'epochOf', args: [BigInt(head1)] })));
+    occupied = await committee(registry, epoch);
+    if (occupied.length < A) fail(`committee has ${occupied.length} occupied seats in epoch ${epoch}, need >= ${A} to open a round`);
+    epochEnd = Number(await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'epochEnd', args: [BigInt(epoch)] })));
+    log({ event: 'a19-epoch', epoch, epochEnd, occupied: occupied.length });
+  }
   const bond = await spaced(() => publicClient.readContract({ address: astragal, abi: BOND_VIEW_ABI, functionName: 'ANCHOR_BOND' }));
   log({ event: 'a19-preflight', instance, astragal, registry, epoch, occupied: occupied.length, bondWei: bond.toString() });
 
@@ -234,7 +269,7 @@ async function main() {
     const sampleCommit = secretCommit(CHAIN_ID, astragal, 1, guestAcct.address, 1111n);
     const localGuest = guestDigest(CHAIN_ID, astragal, 1, guestAcct.address, sampleCommit, sampleDeadline);
     const onchainGuest = await spaced(() => publicClient.readContract({
-      ...ASTRAGAL, functionName: 'digestGuest',
+      ...VIEWS, functionName: 'digestGuest',
       args: [1n, guestAcct.address, sampleCommit, BigInt(sampleDeadline)],
     }));
     const digestMatch = localGuest.toLowerCase() === onchainGuest.toLowerCase();
@@ -265,7 +300,7 @@ async function main() {
     const opened = eventFromReceipt(openRc, 'RoundOpened');
     const r = Number(opened.round);
     const [openBlock, commitEnd, ackEnd, revealEnd, reconEnd] = (await spaced(() => publicClient.readContract({
-      ...ASTRAGAL, functionName: 'timing', args: [BigInt(r)],
+      ...VIEWS, functionName: 'timing', args: [BigInt(r)],
     }))).map(Number);
     log({ event: 'a19-round-opened', arm, round: r, openBlock, commitEnd, ackEnd, revealEnd, reconEnd });
 
@@ -291,7 +326,7 @@ async function main() {
     const deadline = head + 60;
     const digest = anchorDigest(CHAIN_ID, astragal, r, anchorAcct.address, sc, sharesRootV, envelopesRootV, anchorAcct.address, bond, deadline);
     const onchain = await spaced(() => publicClient.readContract({
-      ...ASTRAGAL, functionName: 'digestAnchor',
+      ...VIEWS, functionName: 'digestAnchor',
       args: [BigInt(r), anchorAcct.address, sc, sharesRootV, envelopesRootV, anchorAcct.address, BigInt(deadline)],
     }));
     if (digest.toLowerCase() !== onchain.toLowerCase()) fail(`${arm}: anchor digest mismatch — refusing to commit`);
@@ -309,7 +344,7 @@ async function main() {
     const gDeadline = (await headBlock()) + 60;
     const gDigest = guestDigest(CHAIN_ID, astragal, r, guestAcct.address, gCommit, gDeadline);
     const gOnchain = await spaced(() => publicClient.readContract({
-      ...ASTRAGAL, functionName: 'digestGuest',
+      ...VIEWS, functionName: 'digestGuest',
       args: [BigInt(r), guestAcct.address, gCommit, BigInt(gDeadline)],
     }));
     if (gDigest.toLowerCase() !== gOnchain.toLowerCase()) fail(`${arm}: guest digest mismatch — refusing to commit`);
@@ -362,7 +397,7 @@ async function main() {
       const aDeadline = (await headBlock()) + 30;
       const aDigest = ackDigest(CHAIN_ID, astragal, r, seat, kAcct.address, mask, aDeadline);
       const aOnchain = await spaced(() => publicClient.readContract({
-        ...ASTRAGAL, functionName: 'digestAck',
+        ...VIEWS, functionName: 'digestAck',
         args: [BigInt(r), seat, kAcct.address, mask, BigInt(aDeadline)],
       }));
       if (aDigest.toLowerCase() !== aOnchain.toLowerCase()) { log({ event: 'a19-ack-digest-mismatch-refuse', arm, round: r, seat }); continue; }
@@ -386,7 +421,7 @@ async function main() {
     });
     record(closeRow);
     const anchorState = await spaced(() => publicClient.readContract({
-      ...ASTRAGAL, functionName: 'anchorOf', args: [BigInt(r), anchorAcct.address],
+      ...VIEWS, functionName: 'anchorOf', args: [BigInt(r), anchorAcct.address],
     }));
     if (Number(anchorState.state) !== 3) {
       fail(`${arm}: anchor X not Certified after closeAcks (state=${anchorState.state}) — waited-for acks never arrived; refusing to proceed`);
@@ -408,7 +443,7 @@ async function main() {
         posted = [];
         for (let seat = 1; seat <= N; seat++) {
           const [ok, y] = await spaced(() => publicClient.readContract({
-            ...ASTRAGAL, functionName: 'sharePosted', args: [BigInt(r), anchorAcct.address, seat],
+            ...VIEWS, functionName: 'sharePosted', args: [BigInt(r), anchorAcct.address, seat],
           }));
           if (ok) posted.push({ seat, y });
         }
@@ -452,7 +487,7 @@ async function main() {
     const finEv = eventFromReceipt(finRc, 'RoundFinalized');
     if (!finEv) fail(`${arm}: no RoundFinalized event in the finalize receipt`);
     const [value] = await spaced(() => publicClient.readContract({
-      ...ASTRAGAL, functionName: 'randomness', args: [BigInt(r)],
+      ...VIEWS, functionName: 'randomness', args: [BigInt(r)],
     }));
     if (value.toLowerCase() !== finEv.value.toLowerCase()) fail(`${arm}: randomness() != RoundFinalized value`);
     await waitUntilBlock(reconEnd, `${arm}:settleAnchor`);

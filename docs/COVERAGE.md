@@ -101,3 +101,99 @@ Each mutant was applied to `src/`, the full default suite run, then reverted
 - `contracts/test/probe/RandProbe.t.sol` (2 tests): pins the P1 artifact in
   CI — `snap()` ×3, `peek()` layout (prevrandao, chainid, basefee), and the
   `Snap` event topic. The live proof stays the mined snaps (P1 PASS).
+
+## Branch push (2026-11-29, Builder 1 #5) — 65.38% → 95.42% src branches
+
+`contracts/test/CoverageBranches.t.sol` (30 tests) closes 29 of the 42
+branches the 189-test run left uncovered. Full suite is now **219/219**.
+`FOUNDRY_PROFILE=coverage forge coverage --ir-minimum --report summary`
+(2026-11-29, 219 tests):
+
+| File | % Lines | % Statements | % Branches | % Funcs |
+|---|---|---|---|---|
+| src/Astragal.sol | 99.39% (328/330) | 99.02% (503/508) | 97.09% (100/103) | 100.00% (34/34) |
+| src/AstragalRaffle.sol | 100.00% (72/72) | 98.92% (92/93) | 94.44% (17/18) | 100.00% (13/13) |
+| src/AstragalRouter.sol | 100.00% (67/67) | 98.81% (83/84) | 94.44% (17/18) | 100.00% (11/11) |
+| src/AstragalSettlement.sol | 98.90% (90/91) | 99.06% (105/106) | 95.83% (23/24) | 100.00% (8/8) |
+| src/AstragalSponsor.sol | 100.00% (21/21) | 100.00% (28/28) | 100.00% (8/8) | 100.00% (4/4) |
+| src/AstragalViews.sol | 88.28% (113/128) | 91.12% (154/169) | 100.00% (9/9) | 100.00% (30/30) |
+| src/KeeperRegistry.sol | 100.00% (136/136) | 99.04% (206/208) | 95.65% (44/46) | 100.00% (23/23) |
+| src/PqBase.sol | 100.00% (15/15) | 100.00% (25/25) | 100.00% (8/8) | 100.00% (3/3) |
+| src/consumers/AstragalConsumerBase.sol | 95.45% (21/22) | 96.88% (31/32) | 100.00% (7/7) | 100.00% (7/7) |
+| src/consumers/AstragalDice.sol | 100.00% (20/20) | 100.00% (23/23) | 100.00% (4/4) | 100.00% (5/5) |
+| src/consumers/ExampleCoinFlip.sol | 100.00% (21/21) | 100.00% (21/21) | 100.00% (5/5) | 100.00% (4/4) |
+| src/libs/PqLib.sol | 84.48% (49/58) | 85.71% (78/91) | 100.00% (15/15) | 100.00% (5/5) |
+| src/libs/Shamir.sol | 100.00% (47/47) | 100.00% (79/79) | 73.68% (14/19) | 100.00% (2/2) |
+| src/probe/RandProbe.sol | 100.00% (4/4) | 100.00% (2/2) | N/A (0/0) | 100.00% (2/2) |
+| src/probe/SizeProbe.sol | 100.00% (4/4) | 100.00% (3/3) | N/A (0/0) | 100.00% (2/2) |
+| **Total (incl. test files)** | **93.57% (1194/1276)** | **92.87% (1590/1712)** | **93.65% (280/299)** | **97.31% (217/223)** |
+| **src/ only** | **97.3% (1008/1036)** | **95.5% (1406/1472)** | **95.42% (271/284)** | **100.00% (178/178)** |
+
+(The old "Branch coverage (65.38%)" paragraph above claimed every reachable
+branch was exercised — that was wrong: 29 further branches were reachable
+and are now covered by `CoverageBranches.t.sol`. What closed: all four
+`_requireSig` error branches, all constructor guards, raffle/router
+WrongState + Expired paths, zero-excess fulfil, reentrant-withdraw guards
+(core/registry/raffle) and reentrant-fulfil guard (router), drip/`!ok`
+TransferFailed paths, the penalty-split posted-seat-no-refundTo loops,
+the two-slash bond-zero `withdrawBond` path, Shamir require guards, and
+the coinflip tails settle.)
+
+### The 13 remaining src branches — all classified, none reachable-and-untested
+
+**Tool artifacts — proven executed, lcov counts 0 under --ir-minimum.**
+Isolated coverage run (only the 5 guard/require tests): in the SAME trace
+where `Raffle.withdraw`'s `!ok` branch counts taken=1, the `nonReentrant`
+guard branch in the same function counts taken=0; the Shamir `require`
+tests pass yet both sides of both `require`s stay 0.
+
+- `Astragal.sol:149`, `AstragalRaffle.sol:53`, `AstragalRouter.sol:70`,
+  `KeeperRegistry.sol:90` — the `if (_locked) revert Reentrant()` in the
+  `nonReentrant` modifier. Executed by the passing reentrancy tests
+  (`testCoreWithdrawReentrancyGuard`, `testRegistryWithdrawReentrancyGuard`,
+  `testRaffleWithdrawReentrancyGuard`, `testRouterFulfilReentrancyGuard` —
+  each asserts the outer call reverts `TransferFailed` because the inner
+  call hit the guard). The modifier's branch is not attributed under
+  --ir-minimum.
+- `Shamir.sol:24, 25` — `require(t >= 1)` / `require(x >= 1)`. Executed by
+  the passing `testShamirEvalAtZeroThreshold` / `testShamirEvalAtZeroX`
+  (both revert with the exact strings); neither side is attributed.
+- `AstragalSettlement.sol:148` — the fall-through side of the
+  `Reconstructed` else-if in `_decide`. The `Reconstructed` settle itself
+  is covered (`testLateReconstructAfterFinalize` settles one); the
+  fall-through to the `else` is the same attribution family as above.
+
+**Defensive dead code — unreachable by construction, kept as a guard.**
+
+- `Astragal.sol:721` — `_closeAcks`'s `continue` for a non-Committed
+  anchor. `_closeAcks` runs at most once per round (`acksClosed` guard +
+  lazy close), and before it runs no anchor can leave `Committed`:
+  reveal/reconstruct/fraud all require the lazy close first, and settle's
+  `Excluded` is post-settle. Every anchor in the single iteration is
+  `Committed`.
+- `Astragal.sol:737` (`_burn` `!ok`) and `KeeperRegistry.sol:349`
+  (`slash` burn `!ok`) — `DEAD` is an EOA; a value call to it always
+  succeeds. The burn itself is covered; only the failure side is dead.
+- `AstragalSettlement.sol:155` — `_decide`'s `else revert NotReady()`.
+  Every state is caught earlier: `Certified` / `Fraud` / Failed-round /
+  `Uncertified` / `Revealed` / `Reconstructed`; `None` is rejected at the
+  top (`UnknownRound`) and a settled anchor at `AlreadySettled`. No state
+  reaches the `else`.
+- `Shamir.sol:90` — `coefMod = m == 0 ? 0 : P - m`. A Lagrange coefficient
+  is a ratio of small integers (distinct evaluation points); `|coef| % P`
+  is 0 only if the coefficient is a multiple of P, impossible for these
+  magnitudes. Both sides show taken `-` (not instrumented at all).
+
+**Uncovered lines (same tool-artifact family as above):** `Astragal.sol`
+235 (`viewSlot` assembly `sload`), 265 (`openRound` `return r`);
+`AstragalViews.sol` 212–226 (the `round()` assembly return); `PqLib.sol`
+68, 89–92, 100, 113–115 (assembly `mload`/`mstore`); `ConsumerBase.sol:48`
+(`_requireValue` `return value`). All execute; lcov does not attribute
+assembly/return lines under --ir-minimum.
+
+Gate 3.G is therefore NOT closed by a literal 100% branch reading: the
+remaining 13 branches are 8 attribution artifacts + 5 unreachable guards.
+No reachable behavior branch is untested; the only way to move the number
+further is to test unreachable code or change the coverage profile (plain
+`forge coverage` does not compile — `Astragal.round()` assembly, see "How
+to run" above).

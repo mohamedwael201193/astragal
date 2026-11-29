@@ -30,8 +30,6 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
     let visible = true;
     let last = 0;
     let settled: HTMLCanvasElement | null = null;
-    const CELL = 9;
-    const cols = 32;
 
     // Knucklebone silhouette path (same shape as Bone.tsx, scaled to canvas).
     const bonePath = new Path2D(
@@ -51,18 +49,39 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       draw(0, still ? 1 : 0);
     };
 
+    // Geometry: the byte cells pack into a grid that FILLS the bone's
+    // interior bbox (path x 18..82, y 6..94), centred on the canvas.
+    // cols/rows derive from the byte count and the interior aspect, so
+    // every byte lands inside the silhouette instead of a 3-row band
+    // above it (the first version's bug: fixed 32x3 grid at 9px).
+    const geom = () => {
+      const s = Math.min(W / 110, H / 110);
+      const ix = W / 2 - 50 * s;
+      const iy = H / 2 - 50 * s;
+      const iw = 64 * s;
+      const ih = 88 * s;
+      const cols = Math.max(1, Math.round(Math.sqrt(bytes.length * iw / ih)));
+      const rows = Math.ceil(bytes.length / cols);
+      const cell = Math.min(iw / cols, ih / rows);
+      const gw = cols * cell;
+      const gh = rows * cell;
+      return { s, ix, iy, cols, rows, cell, ox: W / 2 - gw / 2, oy: H / 2 - gh / 2 };
+    };
+
     const cellAt = (i: number) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      return { x: 14 + col * CELL, y: 14 + row * CELL };
+      const g = geom();
+      const col = i % g.cols;
+      const row = Math.floor(i / g.cols);
+      return { x: g.ox + col * g.cell + g.cell / 2, y: g.oy + row * g.cell + g.cell / 2 };
     };
 
     function draw(now: number, progress: number) {
       ctx.clearRect(0, 0, W, H);
       const t = now / 1000;
+      const g = geom();
+      const s = g.s;
       // Bone outline, scaled to fit.
       ctx.save();
-      const s = Math.min(W / 110, H / 110);
       ctx.translate(W / 2 - 50 * s, H / 2 - 50 * s);
       ctx.scale(s, s);
       ctx.strokeStyle = 'rgba(184,115,31,0.55)';
@@ -70,13 +89,17 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       ctx.stroke(bonePath);
       ctx.restore();
       const scatter = progress;
-      const rows = Math.ceil(bytes.length / cols);
       for (let i = 0; i < bytes.length; i++) {
         const { x, y } = cellAt(i);
-        // Only draw cells inside the bone silhouette (sampled in bone space).
-        const bx = ((x - (W / 2 - 50 * s)) / s) * 1;
-        const by = ((y - (H / 2 - 50 * s)) / s) * 1;
-        if (!ctx.isPointInPath(bonePath, bx, by)) continue;
+        // Only draw cells inside the bone silhouette. isPointInPath
+        // tests the point against the CURRENT transform, so reset to
+        // identity first — under the DPR transform the test shrank
+        // 2x and rejected every cell.
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const inside = ctx.isPointInPath(bonePath, (x - g.ix) / s, (y - g.iy) / s);
+        ctx.restore();
+        if (!inside) continue;
         const v = bytes[i];
         const dx = x - W / 2;
         const dy = y - H / 2;
@@ -93,10 +116,9 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
           : v > 200
             ? `rgba(47,125,109,${alpha})`
             : `rgba(184,115,31,${alpha})`;
-        const sz = hot ? CELL - 1 : CELL - 3;
+        const sz = hot ? g.cell - 1 : g.cell - 2;
         ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
       }
-      void rows;
     }
 
     const loop = (now: number) => {
@@ -124,7 +146,7 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       const mx = e.clientX - r.left;
       const my = e.clientY - r.top;
       let best = -1;
-      let bestD = 12;
+      let bestD = geom().cell * 0.75;
       for (let i = 0; i < bytes.length; i++) {
         const { x, y } = cellAt(i);
         const d = Math.hypot(mx - x, my - y);

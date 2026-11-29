@@ -133,6 +133,14 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-card { background: var(--ag-card); border: 1px solid var(--ag-line); border-radius: 20px; padding: 24px; }
 .ag-grid { display: grid; gap: 16px; }
 @media (min-width: 900px) { .ag-grid--2 { grid-template-columns: 1fr 1fr; } .ag-grid--3 { grid-template-columns: repeat(3, 1fr); } }
+/* Hero: single column on phones (the ByteField artefact stacks below the
+   copy), two columns from 860px. The first version kept 1.15fr/0.85fr at
+   every width, crushing the copy to ~190px on a 390px viewport. */
+.ag-hero { display: grid; gap: 40px; padding-block: 56px 40px; align-items: center; }
+@media (min-width: 860px) { .ag-hero { grid-template-columns: 1.15fr 0.85fr; } }
+/* Live strip: 2x2 on phones, 4 across from 860px. */
+.ag-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 28px; }
+@media (min-width: 860px) { .ag-strip { grid-template-columns: repeat(4, 1fr); } }
 .ag-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ag-table th, .ag-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ag-line); vertical-align: top; }
 .ag-table th { color: var(--ag-slate); font-weight: 650; }

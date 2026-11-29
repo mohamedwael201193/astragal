@@ -29,7 +29,7 @@ export default function Roll() {
       {/* 1 — Artefact hero */}
       <section style={{ position: 'relative', overflow: 'hidden' }}>
         <Lattice variant="paper" />
-        <div className="ag-wrap" style={{ position: 'relative', display: 'grid', gridTemplateColumns: '1.15fr 0.85fr', gap: 40, paddingBlock: '56px 40px', alignItems: 'center' }}>
+        <div className="ag-wrap ag-hero" style={{ position: 'relative' }}>
           <div>
             <Rise as="h1" className="ag-h1" text="Roll the beacon QoreChain promised." />
             <p className="ag-lead" style={{ marginTop: 20 }}>
@@ -67,7 +67,7 @@ export default function Roll() {
 
       {/* 2 — Live big-number strip */}
       <section aria-label="Beacon numbers" style={{ borderBlock: '1px solid var(--ag-line)' }}>
-        <div className="ag-wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, paddingBlock: 28 }}>
+        <div className="ag-wrap ag-strip">
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
               <Count to={data.rivals.outsideBRequestCount} />

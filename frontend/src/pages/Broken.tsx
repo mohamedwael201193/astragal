@@ -1,3 +1,4 @@
+import { RouteMast } from '../components/RouteMast';
 import { useState } from 'react';
 import { PROOF_ADDR, PROOF_TX, Tag, shortHash, snapshot } from '../lib/labels';
 import { PEEK_SELECTOR, countOpcodes, decodePeek, rpcCall, type OpcodeCounts, type PeekResult } from '../lib/rpc';
@@ -50,8 +51,10 @@ export default function Broken() {
 
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
+      <RouteMast art="broken" variant="dead">
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Broken randomness on QoreChain</h1>
       <p className="ag-lead">Not a claim. An experiment you can re-run.</p>
+      </RouteMast>
 
       <section style={{ marginTop: 32 }}>
         <h2 className="ag-h2">A · The experiment</h2>

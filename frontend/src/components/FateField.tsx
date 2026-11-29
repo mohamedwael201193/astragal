@@ -70,7 +70,7 @@ export function FateField({
       let ring = 0;
       for (let r = 56; r <= maxR; r += ringStep, ring++) {
         const alpha = Math.max(0.04, 0.3 * (1 - r / maxR));
-        ctx.strokeStyle = ring === 2 ? 'rgba(92,194,171,0.45)' : `rgba(224,160,74,${alpha})`;
+        ctx.strokeStyle = ring === 2 ? 'rgba(92,194,171,0.45)' : `rgba(31,68,196,${alpha})`;
         ctx.lineWidth = ring === 2 ? 2 : 1;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -87,7 +87,7 @@ export function FateField({
       ctx.scale(s, s);
       ctx.fillStyle = 'rgba(34,28,21,0.5)';
       ctx.fill(bonePath);
-      ctx.strokeStyle = 'rgba(224,160,74,0.65)';
+      ctx.strokeStyle = 'rgba(31,68,196,0.65)';
       ctx.lineWidth = 2 / s;
       ctx.stroke(bonePath);
       ctx.restore();
@@ -107,11 +107,11 @@ export function FateField({
         const alpha = hot ? 1 : 0.25 + (v / 255) * 0.65;
         ctx.fillStyle = hot
           ? v > 200
-            ? '#5cc2ab'
-            : '#e0a04a'
+            ? '#17715c'
+            : '#1f44c4'
           : v > 200
             ? `rgba(92,194,171,${alpha})`
-            : `rgba(224,160,74,${alpha})`;
+            : `rgba(31,68,196,${alpha})`;
         ctx.beginPath();
         // Each peak overlaps its neighbours by half a band at the base,
         // so the range reads as one continuous ridge — separate triangles

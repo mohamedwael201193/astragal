@@ -1,3 +1,4 @@
+import { RouteMast } from '../components/RouteMast';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import labJson from '../data/lab.json';
@@ -494,8 +495,10 @@ export default function Verify() {
 
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
+      <RouteMast art="verify" scrollFill>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Verify a round</h1>
       <p className="ag-lead">Paste a round number or a receipt. Steps 1–6 run against the recorded round below; step 7 fetches drand live. Everything is recomputed in this browser — no trust in the server.</p>
+      </RouteMast>
       <form
         onSubmit={(e) => {
           e.preventDefault();

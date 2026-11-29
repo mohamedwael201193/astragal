@@ -1,3 +1,4 @@
+import { RouteMast } from '../components/RouteMast';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GuestFlow } from '../components/GuestFlow';
@@ -43,8 +44,10 @@ export default function Add() {
 
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
+      <RouteMast art="add" scrollFill>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Add your randomness</h1>
       <p className="ag-lead">Your key is made on this device and never leaves it.</p>
+      </RouteMast>
 
       <div role="tablist" aria-label="Contribution role" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap' }}>
         {(['guest', 'anchor', 'keeper'] as Tab[]).map((t) => (

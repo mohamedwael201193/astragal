@@ -1,3 +1,4 @@
+import { RouteMast } from '../components/RouteMast';
 import labJson from '../data/lab.json';
 import { AbPanel, type AbArm, type AbDemo } from '../components/AbPanel';
 import { PROOF_TX, Tag, shortHash } from '../lib/labels';
@@ -148,8 +149,10 @@ function ArmRow({ name, faultValue, controlValue }: { name: string; faultValue: 
 export default function Lab() {
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
+      <RouteMast art="proof">
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Lab</h1>
       <p className="ag-lead">Every attack is a mined transaction with an explicit gas limit — or it is not listed as done.</p>
+      </RouteMast>
 
       <section style={{ marginTop: 32 }} data-testid="lab-pair">
         <h2 className="ag-h2">A/B fault demo — the pair, mined</h2>

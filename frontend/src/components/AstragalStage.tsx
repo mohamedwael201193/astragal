@@ -15,9 +15,9 @@ import { AstragalArt } from './AstragalArt';
 const BLOCK_SECONDS = 1.5;
 
 const STEPS = [
-  { key: 'commit', name: 'Commit', text: 'Each hand seals a secret behind a hash and signs it with ML-DSA-87. Nobody, not even the relayer, can read it.' },
+  { key: 'commit', name: 'Commit', text: 'Each hand seals a secret behind a hash and signs it with ML-DSA-87.' },
   { key: 'ack', name: 'Acknowledge', text: 'The five keepers confirm they hold their shares of the anchor secret. The window closes on a quorum of four.' },
-  { key: 'reveal', name: 'Reveal', text: 'Secrets come out, guests first and anchors second. The contract checks each one against its sealed hash.' },
+  { key: 'reveal', name: 'Reveal', text: 'Secrets come out. The contract checks each one against its sealed hash.' },
   { key: 'recon', name: 'Reconstruct', text: 'If an anchor stays silent, three of five keepers rebuild its secret. Then the value is final and anyone can recompute it.' },
 ] as const;
 
@@ -32,7 +32,7 @@ export function AstragalStage() {
   useMotionValueEvent(scrollYProgress, 'change', (v) => setP(Math.min(1, Math.max(0, v))));
 
   const stepIdx = Math.min(3, Math.floor(p * 4));
-  const filled = Math.round(p * 32);
+  const filled = Math.min(32, Math.round(p * 36));
   const face = t.faces[stepIdx];
   const win = beacon.windows;
 

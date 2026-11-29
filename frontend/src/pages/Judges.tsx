@@ -1,3 +1,4 @@
+import { RouteMast } from '../components/RouteMast';
 import { useState, type ReactNode } from 'react';
 import { JudgeContribute } from '../components/JudgeContribute';
 import { SeatTable } from '../components/SeatTable';
@@ -139,6 +140,7 @@ export default function Judges() {
   };
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
+      <RouteMast art="proof">
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>For judges — 60 seconds</h1>
       <p className="ag-lead">
         Honest status: LIVE core deployed 29 Nov 2026 (<span className="ag-mono">{shortHash(LIVE_CORE)}</span>) —
@@ -153,6 +155,7 @@ export default function Judges() {
         QCAI run has happened. Everything below reads live when it exists — and says NOT RUN until then. Nothing here
         is hard-coded to pass.
       </p>
+      </RouteMast>
 
       <div style={{ marginTop: 24 }}>
       <JudgeContribute openRound={recordedRounds.rounds.find((r) => r.statusName === 'Open')?.round ?? null} />

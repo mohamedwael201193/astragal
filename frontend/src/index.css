@@ -1,32 +1,25 @@
-/* Astragal tokens — "Night ledger" (identity rebuild, 2026-11-29, user
-   verdict: the bone/cream scheme read as cream to his eye). Dark-first,
-   ONE identity in both colour schemes — there is no prefers-color-scheme
-   block anymore, on purpose. This supersedes plan §5.1's light bone
-   palette on the user's direct order. Dealt, not defaulted: warm
-   near-black ink ground, bone text, oxide fire, ochre gold, verdigris
-   only for verified/live. Never violet. Contrast (computed 2026-11-29):
-   bone/ground 15.03, bone/card 13.71, ochre/ground 8.18,
-   verdigris/ground 8.59, oxide/ground 5.30, oxide/card 4.84,
-   slate/ground 6.97, ink-on-ochre 8.18 — all AA (>= 4.5:1).
+/* Astragal tokens: cream paper, cobalt ink, vermilion for alerts, deep green
+   for verified/live. One identity, light-first, no prefers-color-scheme block.
+   Brand hue is cobalt (#1f44c4) on cream (#efe3cb); text is deep navy (#0f1a52).
    Prefix ag- throughout; this file coexists with Tailwind. */
 :root {
   --ag-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ag-gut: clamp(20px, 4vw, 56px);
-  --ag-paper: #17130e;
-  --ag-card: #221c15;
-  --ag-ink: #efe7d6;
-  --ag-ochre: #e0a04a;
-  --ag-verdigris: #5cc2ab;
-  --ag-oxide: #de6538;
-  --ag-slate: #a89e8a;
-  --ag-line: rgba(239, 231, 214, 0.16);
+  --ag-paper: #efe3cb;
+  --ag-card: #f6edd9;
+  --ag-ink: #0f1a52;
+  --ag-ochre: #1f44c4;
+  --ag-verdigris: #17715c;
+  --ag-oxide: #c23b22;
+  --ag-slate: #4d5578;
+  --ag-line: rgba(15, 26, 82, 0.16);
   /* Text on ochre: ink on the bright ochre is 8.18:1. */
-  --ag-ochre-ink: #17130f;
+  --ag-ochre-ink: #f6edd9;
   /* Text variants of the brand hues on the dark ground (all AA). */
-  --ag-ochre-text: #e0a04a;
-  --ag-verdigris-text: #5cc2ab;
+  --ag-ochre-text: #1f44c4;
+  --ag-verdigris-text: #17715c;
   /* The deeper stage surface (dark stage, receipt card). */
-  --ag-deep: #0e0c09;
+  --ag-deep: #e6d8bb;
 }
 * { box-sizing: border-box; }
 /* No global smooth scroll-behavior (C-6): it was Lenis's companion. With
@@ -374,9 +367,9 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
    Component links (nav, tab bar, buttons, sheet, marquee, footer) set
    their own colour and now always win. */
 :where(a, a:visited) { color: var(--ag-ochre-text); }
-:where(.ag-dark a, .ag-dark a:visited) { color: #e0a04a; }
+:where(.ag-dark a, .ag-dark a:visited) { color: #1f44c4; }
 .ag-dark { background: var(--ag-deep); color: var(--ag-ink); }
-.ag-dark .ag-card { background: var(--ag-paper); border-color: rgba(239, 231, 214, 0.14); color: var(--ag-ink); }
+.ag-dark .ag-card { background: var(--ag-paper); border-color: rgba(15, 26, 82, 0.14); color: var(--ag-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }
@@ -453,35 +446,80 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
   .ag-stage__ctas .ag-btn { flex: 1 1 100%; justify-content: center; }
 }
 
-/* Hero: text left, the astragal right. One screen, CTAs above the fold. */
-.ag-hero--stage { position: relative; overflow: hidden; min-height: calc(100svh - 96px); display: flex; align-items: center; padding-block: 24px; }
-.ag-hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(16px, 4vw, 64px); align-items: center; width: 100%; }
-.ag-hero--stage .ag-hero__content { text-align: left; }
-.ag-hero--stage .ag-h1 { font-size: clamp(52px, 7.4vw, 116px); }
-.ag-hero--stage .ag-hero__ledger { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; white-space: normal; }
-.ag-hero--stage .ag-lead { margin: 16px 0 0; }
-.ag-hero--stage .ag-hero__ctas { justify-content: flex-start; }
-.ag-hero__art { min-width: 0; }
-.ag-hero__art .ag-art { width: 100%; max-height: calc(100svh - 140px); }
+/* Hero: generated illustration full-bleed, headline over its cream sky, live ring in a labelled frame. */
+.ag-hero--stage { position: relative; overflow: hidden; min-height: calc(100svh - 82px); display: flex; align-items: flex-start; padding-block: clamp(28px, 6vh, 72px) 0; isolation: isolate; }
+.ag-hero__bg { position: absolute; inset: 0; z-index: -1; }
+.ag-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
+.ag-hero--stage .ag-hero__content { text-align: center; width: 100%; }
+.ag-hero--stage .ag-h1 { font-size: clamp(48px, 8vw, 128px); }
+.ag-hero--stage .ag-hero__ledger { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; color: var(--ag-slate); }
+.ag-hero--stage .ag-lead { margin: 14px auto 0; max-width: 36em; color: var(--ag-ink); }
+.ag-hero--stage .ag-hero__ctas { justify-content: center; margin-top: 18px; }
+.ag-hud { position: absolute; right: var(--ag-gut); bottom: clamp(16px, 4vh, 40px); width: clamp(190px, 17vw, 260px); margin: 0; background: color-mix(in srgb, var(--ag-paper) 88%, transparent); border: 1.5px solid var(--ag-ink); padding: 8px; }
+.ag-hud::before, .ag-hud::after { content: ""; position: absolute; width: 10px; height: 10px; border: 2px solid var(--ag-ink); }
+.ag-hud::before { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
+.ag-hud::after { bottom: -5px; right: -5px; border-left: 0; border-top: 0; }
+.ag-hud__ring .ag-art { width: 100%; height: auto; display: block; }
+.ag-hud__cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 11px; letter-spacing: 0.06em; border-top: 1.5px solid var(--ag-ink); padding-top: 6px; margin-top: 6px; }
+.ag-hud__tags { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 860px) {
-  .ag-hero--stage { padding-block: 16px 96px; align-items: flex-start; }
-  .ag-hero__grid { grid-template-columns: 1fr; gap: 8px; }
-  .ag-hero__art { order: -1; }
-  .ag-hero__art .ag-art { max-height: 34svh; }
-  .ag-hero--stage .ag-h1 { font-size: clamp(44px, 13vw, 64px); }
-  .ag-hero--stage .ag-lead { font-size: 16px; }
+  .ag-hero--stage { padding-block: 20px 0; min-height: calc(100svh - 82px); }
+  .ag-hero--stage .ag-h1 { font-size: clamp(40px, 12vw, 60px); }
+  .ag-hero--stage .ag-lead { font-size: 15px; }
+  .ag-hero--stage .ag-hero__ctas { gap: 8px; }
+  .ag-hero--stage .ag-hero__ctas .ag-btn { flex: 1 1 100%; min-height: 44px; padding-block: 10px; }
+  .ag-hud { left: var(--ag-gut); right: auto; bottom: 84px; width: 150px; padding: 6px; }
+  .ag-hud__cap { font-size: 10px; }
 }
 
+/* Inner-route masthead: heading, then a wide generated illustration with the live ring frame. */
+.ag-mast { display: block; }
+.ag-mast__banner { position: relative; margin: 28px 0 0; overflow: hidden; border: 1.5px solid var(--ag-ink); aspect-ratio: 21 / 8; background: var(--ag-deep); }
+.ag-mast__banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; display: block; will-change: transform; }
+.ag-hud--mast { width: clamp(120px, 14vw, 190px); right: 14px; bottom: 14px; }
 @media (max-width: 860px) {
-  .ag-stage__pin { padding-top: 92px; padding-bottom: 72px; grid-template-rows: minmax(0, 32svh) auto; gap: 14px; }
+  .ag-mast__banner { aspect-ratio: 4 / 3; margin-top: 18px; }
+  .ag-hud--mast { width: 112px; right: 8px; bottom: 8px; left: auto; }
+  .ag-hud--mast .ag-hud__cap { font-size: 9px; }
+  .ag-stage__pin { padding-top: 96px; padding-bottom: 72px; grid-template-rows: minmax(0, 32svh) auto; gap: 14px; }
   .ag-stage__art .ag-art { max-height: 29svh; }
-  .ag-stage__probe { display: none; }
-  .ag-stage__ctas { gap: 8px; }
+  .ag-stage__probe, .ag-stage__note { display: none; }
   .ag-stage__ctas .ag-btn { flex: 1 1 100%; min-height: 44px; padding-block: 10px; }
-  .ag-stage__note { display: none; }
-  .ag-hero__art .ag-art { max-height: 27svh; }
-  .ag-hero--stage .ag-lead { margin-top: 10px; font-size: 15px; }
-  .ag-hero--stage .ag-hero__ctas { gap: 8px; margin-top: 14px; }
-  .ag-hero--stage .ag-hero__ctas .ag-btn { flex: 1 1 100%; min-height: 44px; padding-block: 10px; }
-  .ag-hero--stage .ag-h1 { font-size: clamp(40px, 11vw, 56px); }
+}
+
+/* Hero v2: text left on cream, illustration fading in from the right (desktop); stacked on phones. */
+.ag-hero--stage { align-items: center; }
+.ag-hero__bg { left: auto; right: 0; width: 68%; }
+.ag-hero__bg img { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%); mask-image: linear-gradient(to right, transparent 0, #000 26%); object-position: 50% 100%; }
+.ag-hero--stage .ag-hero__content { text-align: left; max-width: 1240px; }
+.ag-hero--stage .ag-hero__content > * { max-width: 44%; }
+.ag-hero--stage .ag-h1 { font-size: clamp(48px, 6.6vw, 104px); }
+.ag-hero--stage .ag-hero__ledger { justify-content: flex-start; }
+.ag-hero--stage .ag-lead { margin-left: 0; }
+.ag-hero--stage .ag-hero__ctas { justify-content: flex-start; }
+.ag-hud { right: auto; left: var(--ag-gut); }
+.ag-hud--mast { left: auto; right: 14px; }
+@media (max-width: 860px) {
+  .ag-hero--stage { flex-direction: column; align-items: stretch; justify-content: flex-start; padding-bottom: 72px; }
+  .ag-hero__bg { position: relative; width: 100%; inset: auto; order: 2; aspect-ratio: 16 / 10; margin-top: 14px; z-index: 0; }
+  .ag-hero__bg img { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%); mask-image: linear-gradient(to bottom, transparent 0, #000 12%); }
+  .ag-hero--stage .ag-hero__content { text-align: center; }
+  .ag-hero--stage .ag-hero__content > * { max-width: none; }
+  .ag-hero--stage .ag-hero__ledger, .ag-hero--stage .ag-hero__ctas { justify-content: center; }
+  .ag-hud { left: auto; right: var(--ag-gut); bottom: 84px; width: 112px; }
+  .ag-hud--mast { width: 96px; right: 6px; bottom: 6px; }
+}
+
+.ag-hero--stage { align-items: flex-start; padding-top: clamp(40px, 12vh, 140px); }
+.ag-hero--stage .ag-hud { left: auto; right: var(--ag-gut); }
+@media (max-width: 860px) {
+  .ag-hero--stage { padding-top: 20px; }
+  .ag-hero--stage .ag-hud { right: var(--ag-gut); bottom: 92px; width: 96px; padding: 5px; }
+  .ag-hero--stage .ag-hud__cap { display: none; }
+}
+
+.ag-hud--mast .ag-tag { font-size: 10px; padding: 1px 6px; }
+@media (max-width: 860px) {
+  .ag-stage__pin { padding-top: 116px; }
+  .ag-hud--mast { width: 112px; }
 }

@@ -113,50 +113,37 @@ export default function Roll() {
 
   return (
     <main id="top">
-      {/* 1 — Fate Field hero: ONE visual world, full-bleed (design bar
-          D-1…D-9, 2026-11-29, six references). The beacon's 96 real bytes
-          drawn as a mountain landscape under a monumental knucklebone in
-          concentric beacon rings — data-as-landscape (ref 1), code as a
-          sacred figure (ref 2), one throw radiating outward (ref 6). The
-          image IS the argument (ref 4): fate, drawn in public. Huge type
-          over the artwork, one claim, one CTA pair, no caption under the
-          visual (taste rule 1 — the provenance lives in the FateField's
-          own readout line, H-3). The old hero failed the bar three ways:
-          the 150–300px ByteField mosaic read as a Venn diagram, the
-          generated photo was invisible under its veil (H-4, deleted), and
-          the throw strip pushed the CTAs below the fold (H-2, H-5). The
-          ledger below the hero still carries the three throws with tx
-          links; the mosaic anchor the reviewer passed (H-1) survives at
-          full-bleed scale — same 96 bytes, same hover-inspect. H-2 still
-          holds: the hero is exactly one screen (min-height 100svh minus
-          the nav), CTAs above the fold at 800px desktop / 844px mobile,
-          with bottom padding on phones so the fixed tab bar never covers
-          a CTA (the reviewer #5 item 7 sub-finding). */}
+      {/* 1 — Hero: a generated stipple illustration (public/art/hero.webp,
+          tagged Illustration) with the live round value drawn on top as a
+          labelled frame: the 32-byte ring is the only data layer. */}
       <section className="ag-hero ag-hero--stage">
-        <div className="ag-wrap ag-hero__grid">
-          <div className="ag-hero__content">
-            <p className="ag-mono ag-hero__ledger">
-              Diana testnet 9800 · round {beacon.round} finalized <Tag kind={beacon.source} title={beacon.source === 'LIVE' ? 'Read from the API on this visit' : 'Recorded snapshot, live read pending'} />
-            </p>
-            <Rise as="h1" className="ag-h1" text="Roll the beacon." immediate />
-            <p className="ag-lead">
-              BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
-              any contract, recompute it in your browser.
-            </p>
-            <div className="ag-hero__ctas">
-              <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
-                <span>Add your randomness</span>
-                <span className="ag-btn__arrow" aria-hidden>→</span>
-              </Link>
-              <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
-                <span>Verify a round</span>
-                <span className="ag-btn__arrow" aria-hidden>→</span>
-              </Link>
-            </div>
+        <picture className="ag-hero__bg" aria-hidden>
+          <source media="(max-width: 860px)" srcSet="/art/hero-sm.webp" />
+          <img src="/art/hero.webp" alt="" width={1920} height={1080} decoding="async" fetchPriority="high" />
+        </picture>
+        <div className="ag-wrap ag-hero__content">
+          <p className="ag-mono ag-hero__ledger">
+            Diana testnet 9800 · round {beacon.round} finalized <Tag kind={beacon.source} title={beacon.source === 'LIVE' ? 'Read from the API on this visit' : 'Recorded snapshot, live read pending'} /> <Tag kind="ILLUSTRATION" title="The backdrop is a generated illustration, not a measurement" />
+          </p>
+          <Rise as="h1" className="ag-h1" text="Roll the beacon." immediate />
+          <p className="ag-lead">
+            BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
+            any contract, recompute it in your browser.
+          </p>
+          <div className="ag-hero__ctas">
+            <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
+              <span>Add your randomness</span>
+              <span className="ag-btn__arrow" aria-hidden>→</span>
+            </Link>
+            <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
+              <span>Verify a round</span>
+              <span className="ag-btn__arrow" aria-hidden>→</span>
+            </Link>
           </div>
-          <div className="ag-hero__art">
+        </div>
+        <figure className="ag-hud" data-testid="hero-art">
+          <div className="ag-hud__ring">
             <AstragalArt
-              testId="hero-art"
               bytes={heroBytes}
               filled={32}
               face={heroThrow.faces[0]}
@@ -164,15 +151,17 @@ export default function Roll() {
               label={`Round ${beacon.round}'s 32-byte value drawn as a ring of 32 ticks around a knucklebone showing face ${heroThrow.faces[0]}.`}
             />
           </div>
-        </div>
+          <figcaption className="ag-mono ag-hud__cap">
+            <span>ROUND {beacon.round} · 32 BYTES</span>
+            <span>FACE {heroThrow.faces[0]}</span>
+          </figcaption>
+        </figure>
       </section>
 
       <AstragalStage />
 
       {/* Throws ledger — the three recorded RandProbe throws (H-2: below the
-          hero so the hero fits one screen; H-3: the mosaic provenance lives
-          in the FateField readout above AND here — the caption no longer
-          carries it). */}
+          hero so the hero fits one screen). */}
       <section className="ag-wrap" aria-label="Recorded throws">
         <ThrowLedger txs={snap.gap.snapTxs} />
       </section>

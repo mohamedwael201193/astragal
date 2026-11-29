@@ -1,3 +1,4 @@
+import { RouteMast } from '../components/RouteMast';
 import { Link } from 'react-router-dom';
 import { Tag, snapshot } from '../lib/labels';
 
@@ -53,8 +54,10 @@ export default function Compare() {
   ];
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
+      <RouteMast art="proof">
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Compare</h1>
       <p className="ag-lead">Different projects, different goals. Read-only counters below; the table is a short table, never a verdict on them.</p>
+      </RouteMast>
 
       <section className="ag-grid ag-grid--2" style={{ marginTop: 32 }}>
         <div className="ag-card">

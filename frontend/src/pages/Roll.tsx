@@ -76,13 +76,13 @@ export default function Roll() {
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
               <Count to={data.rivals.outsideBRequestCount} />
             </p>
-            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideB requests <Tag kind="RECORDED" title="Read 28 Nov 2026" /></p>
+            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideB requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
           </div>
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
               <Count to={data.rivals.outsideARequestCount} />
             </p>
-            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideA&apos;d requests <Tag kind="RECORDED" title="Read 28 Nov 2026" /></p>
+            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideA&apos;d requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
           </div>
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>

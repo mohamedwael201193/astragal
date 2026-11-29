@@ -29,7 +29,7 @@ const ROWS: Array<{ id: number; title: string; detail: ReactNode }> = [
   { id: 7, title: 'Tests: counts and coverage table', detail: 'RECORDED from COVERAGE.md / count-tests.mjs.' },
   { id: 8, title: 'QCAI Stage 1/2: ids, scores, triage link', detail: 'Scores are the auditor’s, never ours. QCAI is not fed into judging.' },
   { id: 9, title: 'Relayer health from /api/health', detail: 'Balance, window live, remaining blocks.' },
-  { id: 10, title: 'Run it yourself: node ops/reverify.mjs', detail: <>Read or download the real file: <a href="/ops/reverify.mjs">ops/reverify.mjs</a>. Expected last line shown; the receipt is reproducible.</> },
+  { id: 10, title: 'Run it yourself: node ops/reverify.mjs', detail: <>Read or download the real file: <a className="ag-tap" href="/ops/reverify.mjs">ops/reverify.mjs</a>. Expected last line shown; the receipt is reproducible.</> },
   { id: 11, title: 'A/B fault demo: three arms of the latest LIVE fault round + separate LIVE control round', detail: 'Judge 1 Dock 1 flip condition — LAB data never passes as the demo.' },
   { id: 12, title: 'Envelope availability: oldest recorded EnvelopeSealed log still served', detail: 'States the shipped availability mode honestly (chain logs, or chain calldata + mirror).' },
 ];

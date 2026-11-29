@@ -130,7 +130,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
   max-width: 1240px; margin-inline: auto;
 }
 .ag-nav__brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces Variable', Fraunces, serif; font-weight: 650; font-size: 20px; color: var(--ag-ink); text-decoration: none; padding-block: 8px; }
-.ag-nav__links { display: flex; gap: 4px; margin-left: auto; }
+.ag-nav__links { display: flex; gap: 8px; margin-left: auto; }
 .ag-nav__links a { padding: 12px; border-radius: 8px; color: var(--ag-ink); text-decoration: none; font-weight: 550; }
 .ag-nav__links a[aria-current="page"] { background: var(--ag-line); }
 .ag-nav__menu { display: inline-flex; margin-left: auto; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; background: none; border: 1px solid var(--ag-line); border-radius: 12px; color: var(--ag-ink); font: inherit; }
@@ -197,6 +197,10 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 28px; }
 @media (min-width: 860px) { .ag-strip { grid-template-columns: repeat(4, 1fr); } }
 .ag-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+/* C-15: table address links wrap mid-hash into 47px-wide, 37px-tall
+   slivers. Tables scroll horizontally on phones, so the links stay on
+   one line (with .ag-addr they are 44px+ tall). */
+.ag-table a { white-space: nowrap; }
 /* Swipe hint under horizontally scrolling tables; phones only. The tables
    scroll sideways, but nothing said so — on a phone the hidden columns
    (Compare's Astragal column, Broken's prevrandao) looked cut off. */

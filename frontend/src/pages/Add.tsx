@@ -168,7 +168,7 @@ export default function Add() {
 
           <section className="ag-card" aria-label="Step 3 — contribute">
             <h2 style={{ marginTop: 0 }}>3 · Contribute</h2>
-            <p>Round 2 finalized 29 Nov 2026. No round is open right now — rounds open when the operator opens them from the CLI; the next round will appear on <Link to="/">/</Link> when it opens. See <Link to="/judges">the judge checklist</Link> for the status.</p>
+            <p>Round 2 finalized 29 Nov 2026. No round is open right now — rounds open when the operator opens them from the CLI; the next round will appear on <Link className="ag-tap" to="/">Roll</Link> when it opens. See <Link className="ag-tap" to="/judges">the judge checklist</Link> for the status.</p>
             <p style={{ color: 'var(--ag-slate)' }}>
               When a round is open: one tap collects 2 seconds of touch/mouse jitter as extra input (progress ring;
               hashed into the CSPRNG draw, never replacing it), signs guestDigest with ML-DSA-87 in a Web Worker, and

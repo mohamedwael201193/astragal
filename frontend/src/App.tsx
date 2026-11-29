@@ -45,7 +45,7 @@ export function Footer() {
         </div>
         <div>
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Pages</p>
-          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Link to="/">Roll</Link>
             <Link to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Add your randomness</Link>
             <Link to="/verify" onMouseEnter={() => preloadRoute('/verify')} onFocus={() => preloadRoute('/verify')}>Verify a round</Link>
@@ -54,7 +54,7 @@ export function Footer() {
         </div>
         <div>
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Proof</p>
-          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Link to="/judges" onMouseEnter={() => preloadRoute('/judges')} onFocus={() => preloadRoute('/judges')}>For judges</Link>
             <Link to="/lab" onMouseEnter={() => preloadRoute('/lab')} onFocus={() => preloadRoute('/lab')}>Lab</Link>
             <Link to="/compare" onMouseEnter={() => preloadRoute('/compare')} onFocus={() => preloadRoute('/compare')}>Compare</Link>
@@ -62,7 +62,7 @@ export function Footer() {
         </div>
         <div>
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>App</p>
-          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Link to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Open the app</Link>
             <a href="https://github.com/mohamedwael201193/astragal">Source on GitHub</a>
             <a href="/ops/reverify.mjs">Run the receipt yourself</a>

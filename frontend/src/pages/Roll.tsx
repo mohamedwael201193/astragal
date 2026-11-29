@@ -132,7 +132,7 @@ export default function Roll() {
       <section className="ag-wrap" style={{ paddingBlock: 48 }} aria-label="Live round">
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <h2 className="ag-h2" style={{ margin: 0 }}>The round</h2>
-          <div role="tablist" aria-label="Instance" style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
+          <div role="tablist" aria-label="Instance" style={{ display: 'flex', gap: 12, marginLeft: 'auto' }}>
             <button data-testid="roll-tab-live" type="button" role="tab" aria-selected={roundTab === 'live'} className="ag-btn" style={{ minHeight: 44, padding: '10px 16px' }} onClick={() => setRoundTab('live')}>LIVE</button>
             <button data-testid="roll-tab-lab" type="button" role="tab" aria-selected={roundTab === 'lab'} className="ag-btn" style={{ minHeight: 44, padding: '10px 16px' }} onClick={() => setRoundTab('lab')}>LAB</button>
           </div>
@@ -144,7 +144,7 @@ export default function Roll() {
               <span className="ag-mono">{shortHash(r2.value)}</span>{' '}
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. No round is open right now.
             </>
           ) : (
@@ -173,13 +173,13 @@ export default function Roll() {
               Value <span className="ag-mono" title={r2.value}>{shortHash(r2.value)}</span> — {r2.guests} guest, 0
               anchors, guest-only round, <strong>not a strong round</strong> (isStrong=false: no anchor commits).
               The value is byte-identical to the local recompute from the secret. Finalize tx{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
             </p>
             <p style={{ color: 'var(--ag-slate)' }}>
               Round 1 failed — zero commits: the house guest held 0.05 QOR at commit time while commitGuest costs
               ~0.22 QOR. finalize() on a zero-participant round sets Failed, as specified. Finalize tx{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r1rec.txs.finalize)}>{shortHash(r1rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r1rec.txs.finalize)}>{shortHash(r1rec.txs.finalize)}</a>
               {' '}· block {r1rec.finalizeBlock?.toLocaleString()}.
             </p>
             <BoneTray
@@ -202,20 +202,20 @@ export default function Roll() {
               Guest: house guest{' '}
               {/* Address from evidence/rounds/2.json (guest) — the TEAM
                   house guest, in ops/accounts.json as house-guest. */}
-              <a className="ag-mono" href={EXPLORER_ADDR('0x463D25991dc1c4191a5EC8e93C87516FB1367F16')}>0x463D…7F16</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_ADDR('0x463D25991dc1c4191a5EC8e93C87516FB1367F16')}>0x463D…7F16</a>
               {' '}· committed + revealed. Keepers: 4 of 5 seats claimed, all TEAM (house keepers 1–4). Anchors: 0
               — no anchors participated; strong rounds need anchor commits.
             </p>
             <h3>What happened</h3>
             <p style={{ color: 'var(--ag-slate)' }}>
               Round 2: opened{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.open)}>{shortHash(r2rec.txs.open)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.open)}>{shortHash(r2rec.txs.open)}</a>
               {' '}· block {r2rec.openBlock.toLocaleString()} · commit{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.commitGuest!)}>{shortHash(r2rec.txs.commitGuest!)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.commitGuest!)}>{shortHash(r2rec.txs.commitGuest!)}</a>
               {' '}· reveal{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.revealGuest!)}>{shortHash(r2rec.txs.revealGuest!)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.revealGuest!)}>{shortHash(r2rec.txs.revealGuest!)}</a>
               {' '}· finalized{' '}
-              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. Round 1: opened block{' '}
               {r1rec.openBlock.toLocaleString()}, finalized Failed block {r1rec.finalizeBlock?.toLocaleString()}.
             </p>
@@ -314,7 +314,7 @@ export default function Roll() {
           <Shatter legacy="BLOCKHASH  0x0000…0000" steady={`ASTRAGAL — Round 2 finalized · value ${shortHash(r2.value)}`} />
         </div>
         <p style={{ color: 'var(--ag-slate)' }}>
-          <Link to="/broken">See the experiment</Link> — three mined transactions, decoded logs, and the five
+          <Link className="ag-tap" to="/broken">See the experiment</Link> — three mined transactions, decoded logs, and the five
           contracts that read the opcode.
         </p>
       </section>
@@ -401,7 +401,7 @@ PREVRANDAO    = 0xff..ff
           <div className="ag-card ag-dark" data-dark>
             <p className="ag-mono" style={{ marginTop: 0, color: '#a59e8f' }}>
               $ node{' '}
-              <a href="/ops/reverify.mjs">ops/reverify.mjs</a>
+              <a className="ag-tap" href="/ops/reverify.mjs">ops/reverify.mjs</a>
               {' '}— real output, 29 Nov 2026
             </p>
             <pre className="ag-mono" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>

@@ -71,10 +71,20 @@ const GAS = {
   // carried STALE limits — revealGuest 66,000 reverted OUT OF GAS live
   // in the first A/B fault round (round 6, tx 0x9346d33a…, gasUsed ==
   // limit), the same round-4 incident that forced GAS_REVEAL 66k -> 300k
-  // in the backend + guest-bot. Unused gas is refunded, so the safe
-  // bounds cost nothing extra.
+  // in the backend + guest-bot. Diana floors gasUsed at 50% of the limit,
+  // so unused gas is NOT refunded below the floor: a loose limit is
+  // charged, not free. reconstruct was 500,000 and both live reconstructs
+  // (round 9 tx 0x41309afe…, round 12 tx 0x7becfc4b…) were charged exactly
+  // the floor, 250,000 gas (0.0365625 QOR each). True cost measured
+  // 2026-11-29 (Builder 1 #7): eth_estimateGas at block 10958601, the
+  // parent block of the round-12 reconstruct, returns 80,384 gas
+  // (eth_call succeeds there). Halved to 250,000: floor charge 125,000,
+  // saving 0.01828125 QOR per reconstruct, 3.1x headroom over the measured
+  // cost. Live saving unproven until the next pair run shows a 125,000-gas
+  // reconstruct receipt. (The relayer path uses GAS_RECONSTRUCT 88,000 —
+  // only 9.5% headroom over the measured 80,384; see THREAT_MODEL §4.3.)
   openRound: 363000n, closeAcks: 200000n, finalize: 300000n,
-  settleAnchor: 300000n, reconstruct: 500000n,
+  settleAnchor: 300000n, reconstruct: 250000n,
   commitAnchor: 682000n, ack: 319000n, postShare: 82500n,
   revealAnchor: 300000n, commitGuest: 297000n, revealGuest: 300000n,
 };

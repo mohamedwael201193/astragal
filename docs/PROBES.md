@@ -64,7 +64,7 @@ Gate 0.G requires a verdict for every probe.
 | Independence status at launch | TEAM-HEAVY (4 TEAM seats, seat 5 free), shown identically everywhere; R17 fails on mismatch | J1-02 |
 | Funding-trace failure | UNTRACED, never OUTSIDE | J1-03 |
 | Cadence | Idle 60 min, burst 20 min; windows never shortened to save gas | Plan §2.12 |
-| Spend cap | 350 QOR total from the main test wallet without asking the user; ledger in `ops/spend.json` | Plan §0.3 rule 11; spent so far 0 QOR |
+| Spend cap | 350 QOR total from the main test wallet without asking the user; ledger in `ops/spend.json` | Plan §0.3 rule 11; spent 7.26862163575 QOR (2026-11-29, Phase 6 deploys) |
 
 ## Probe spend ledger
 
@@ -72,3 +72,30 @@ Gate 0.G requires a verdict for every probe.
 |---|---|
 | Read-only RPC/eth_call probes (P9, P18, P21, P24, chain checks) | 0 |
 | **Total** | **0 / 350 cap; probe sub-cap 8 QOR untouched** |
+
+## Phase 6 deployment (2026-11-29, Builder 1; source commit a505e33, frozen ABI gate 2.G)
+
+Deployer `0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd` (`qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus` — hrp is `qor`, NOT `qore`; a `qore1…` address is a wrong-checksum phantom that returns `window: null`). Broad EVM window opened for the deployer (no `allowedTargets`: a scoped window refuses contract creation): Cosmos tx `91225578D315655F5A50CA047A9561695F9729D562CD1C17A8F42FF58FF66E3C`, 17,280 blocks / 500 txs / 20 QOR. (A pre-existing window from the probe era was still live with 4 txs left — the new window supersedes it.)
+
+Deploy order per env: PqLib → Shamir → KeeperRegistry (core address predicted from deployer nonce +4, asserted after deploy) → AstragalSettlement → Astragal core → AstragalViews → AstragalRouter → AstragalRaffle → AstragalDice → ExampleCoinFlip → AstragalSponsor (operator = deployer, INTERIM — re-deploy with operator=relayer once the relayer account exists, Phase 6 step 1; drip 0.07 QOR, max/account 0.07 QOR). Sponsor funded 1 QOR per env (full 12 QOR with the funding step). Every deploy verified: runtime keccak matches the frozen artifact (see the two findings below) + cross-checks `precompiles()` lowercase pair, `REG.astragal() == core`, `N,T,A = 5,3,4`. Full record: `contracts/deployments/diana.json` (`deploy.mjs --check` green, 22/22).
+
+| Contract | LAB address | LIVE address |
+|---|---|---|
+| PqLib | `0xb5b2420f0e753df2b20afa2b67e2348064bb2c9e` | `0xa2bb1d908fcf7be9716c579355d8dee26b42128f` |
+| Shamir | `0x394e143083119cbb7c6c5b460932db2c7716d662` | `0x03bed9c4cd1a6b7837e49e786f871697cdb0574e` |
+| KeeperRegistry | `0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7` | `0xf837f71c4b1af661ff4781cdf4331efe1200a9e3` |
+| AstragalSettlement | `0xc7beacba9c64e4b5891cbc654abbd169c9845b5d` | `0x4206d3247bce0c80ef6b4a69493234b3606e4254` |
+| Astragal (core) | `0xb248744b951409a1a0c5be4b5587b056a7765747` (tx `0xa726a512…afb2fd`, block 10948329) | `0xd800512a7a9437d5645102310f84c5d6a4c09a74` (tx `0x43eccf21…93140a`, block 10948424) |
+| AstragalViews | `0x5af4eb84654db3051ad453b10b0aa941a4dc7049` | `0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d` |
+| AstragalRouter | `0xb1b3d4a7d4b8d90696660640a355a11d747e3954` | `0x48e0209f8a1a47788c0a789fb068d35c7773866e` |
+| AstragalRaffle | `0xdb6c601603fae37e2403bc5ea489a68b4a5a23c2` | `0x8f18559273e9810e0895a7756101773af373e4d7` |
+| AstragalDice | `0xb344c556f7f354450ed9b7a092dc76feadf7dad9` | `0x8603be2412967e7247a52fe33756073555d8a1b0` |
+| ExampleCoinFlip | `0xaf44673a3b83ac021d3eade30d8038a60659eb9d` | `0xd3f1acd71811b73b73d7aac9ce2db31ac7991b2e` |
+| AstragalSponsor | `0x7b5a26e31bd86f2cbfe21e4ce5614a38dc1f9daa` | `0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080` |
+
+Costs: LAB 2.224199104 QOR, LIVE 2.224192084 QOR. Orphaned attempts (verifier bugs, redeployed clean): first LAB PqLib `0x95a47c…` (0.088304287 QOR) + second LAB attempt PqLib/Shamir/Registry (0.473159407 QOR) — both in `ops/spend.json`. Ledger total after deploy: **7.26862163575 / 350 QOR**.
+
+Findings (both now handled in `contracts/script/deploy.mjs` + `recover-deploy.mjs`):
+1. **Library self-address patch:** a library's artifact `deployedBytecode` starts with `PUSH20` + 20 zero bytes; the on-chain runtime has the library's OWN deployed address there (tx input is byte-identical to the artifact — the patch happens at deployment). Artifact keccak ≠ on-chain keccak for libraries by exactly those 20 bytes. `diana.json` records both.
+2. **Immutables in deployed code:** constructor immutables are embedded at `immutableReferences` positions (zeros in the artifact). Code comparison must MASK those ranges on both sides; values are verified via public getters instead (`precompiles()`, `N/T/A`, cross-links) — the plan's rule, now implemented.
+3. **Core creation needs explicit gas:** `eth_estimateGas` refuses above ~5M (P7 simulation cap); the core deploys with explicit 6,000,000 gas (used 4,808,662 LAB / 4,808,674 LIVE).

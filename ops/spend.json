@@ -26,8 +26,82 @@
       "tx": "0x2e19513ccbe465325e7accac1751c0488fc1346ab89b84e6661d3fcb7ff92632",
       "qor": "1.170000",
       "ts": "2026-11-29T02:54:14.864Z"
+    },
+    {
+      "probe": "P6-deploy-lab",
+      "purpose": "orphaned PqLib deploy (first LAB attempt aborted on the library self-address keccak check; redeployed clean in the retry)",
+      "address": "0x95a47cb5eff04135214fe4ee00af1d595407a13b",
+      "tx": "0x288010e1420d1d0e058899b2a79f2df0992a8be17cc602c828a967885b2f69e9",
+      "costQor": 0.088304287,
+      "at": "2026-11-29T04:00:28.000Z"
+    },
+    {
+      "probe": "P6-deploy-lab",
+      "purpose": "orphaned LAB attempt 2 (aborted on Registry immutable keccak check — immutables are embedded in deployed code, verifier fixed to mask them; redeployed clean in the retry)",
+      "contracts": [
+        {
+          "name": "PqLib",
+          "address": "0xbb53cc41727be49b2401a3eeddbc2be7afc1b57b",
+          "tx": "0x5997c239ec39dfa16706ba971fe170f4c555a52d9b0ed001585121445a3c60e1",
+          "costQor": 0.088304287
+        },
+        {
+          "name": "Shamir",
+          "address": "0xd8006ad439874ee21a3cfb4f292afd3355a960c5",
+          "tx": "0xaab453a6881454b258789da8b050152d60a946e543dcec5f5cf68a12d7d6dd99",
+          "costQor": 0.08445294
+        },
+        {
+          "name": "KeeperRegistry",
+          "address": "0xb7d43c94066bf18c8ab77b95922252091a188112",
+          "tx": "0xab4625e4723f676d7c8ed7476881977ec73868f6d362cb76ff2b78feb3a9dd4d",
+          "costQor": 0.30040218
+        }
+      ],
+      "costQor": 0.473159407,
+      "at": "2026-11-29T04:01:54.000Z"
+    },
+    {
+      "probe": "P6-deploy-lab",
+      "purpose": "phase6-deploy-lab",
+      "txs": [
+        "0xa726a512d0972de56123e6486a6b40e9a0f973cc2801bda1fa15d64c66afb2fd",
+        "0x97a2024057e9a9d074f56b0c58720c87badb8e958ae0770fb43508ef00016fa5",
+        "0xbd117c226f4604dc7127f5fd640e09b69bd66d65c2d5b1a4f0ed01e1285ae97d",
+        "0xd02dcba65de8f2c67150600ca0d24eeef9288a64e7226911ebef46ed1e9bdd57",
+        "0x50625b61b9dc3a41bb9dd6442808817e23c63fd84d8cb856bcfcadd40d0913b1",
+        "0x7dbd2accedbc300e947c186b7b6fe42245c799d66a4b0295743ea7f78de3fad6",
+        "0xc5c938465c4c648bd53694d9e1ff05bf008eb892b9d437c018190cb3852adc16",
+        "0x024bb2d7819e85dea705b6c0aa08a23206259a1aefc7cabe3f21910a964a74df",
+        "0xc856e34bfad767f3e89dfb5e53ce82ee89d1d48ef219294c193e5445f4e87ee9",
+        "0x49fb19540fe29c09070bda3132bcb38cfffe65366619338679a8271e6e5a99e0",
+        "0xac43a6ba139b878b92b48536539d09f63bdbd624eaeb9c3beb2d6106e48b4bfb"
+      ],
+      "sponsorFundTx": "0x83bd5c6ada85b7a1b80fbbe47cdc69164b539baa73ff19ec90ed6214d16a7348",
+      "costQor": 2.224199104,
+      "at": "2026-11-29T04:04:28.870Z"
+    },
+    {
+      "probe": "P6-deploy-live",
+      "purpose": "phase6-deploy-live",
+      "txs": [
+        "0x8a1d9d6d554a148b9e3bfcabf39c2bf171a3289d471ea14c6544e5a67528d6ee",
+        "0x4dff6548611994a2bfb575d3d279dd98363537d47571088ec75e134de9ccbe97",
+        "0xb253a41aec167b68a4b443171a04c21ae6b329a01de7e33cd2edfa13f1481f84",
+        "0xa9414a5d8451c1908de9fb12a2811d3deab8c0f52ed2cfb7f527af03fd744e1e",
+        "0x43eccf21c76f2be916e66fb4059b5aa06cfa5679dd071914bf60a51a3b93140a",
+        "0x449d1e3fcd78ab5ab8d609d5d41ddf31cc9b6fe7435835a19e6ebabbab1650c1",
+        "0x75a1fc2bcede248c4c74134505f59b7952f0b6cc31e271f9e7126cbcddacf3ba",
+        "0xcd79b17f670c50af8a03e83500e7b6a1fd074a74b7dfb3f7bea8eedd172778c9",
+        "0xcf9a92060862e497c0619d8fed186f7473c4dd647843ea205e139e972138e63e",
+        "0xb629d79021ed6a6cd887ea992cc9fc07f813a25e707784689aea4839a3d58e70",
+        "0x1b17bd1643b57083737dce164778ecfe9e7c24ba9f70fa19f100f9ea32c64046"
+      ],
+      "sponsorFundTx": "0x2b19c81e3b4da78e335f8be0ff1cf27c362bd09253a15553b6e87980a5328652",
+      "costQor": 2.224192084,
+      "at": "2026-11-29T04:05:09.463Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 2.25876675375
+  "totalDrawnQor": 7.26862163575
 }

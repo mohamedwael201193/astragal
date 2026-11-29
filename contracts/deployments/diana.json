@@ -1,0 +1,394 @@
+{
+  "lab": {
+    "env": "lab",
+    "deployedAt": "2026-11-29T04:02:19.937Z",
+    "deployer": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+    "chainId": 9800,
+    "rpc": "https://evm-testnet.qore.host",
+    "explorer": "https://explore.qore.network",
+    "sourceCommit": "a505e3308e27ac2edeabcefe288cff462c35f7b8",
+    "recovered": true,
+    "recoveryNote": "Deploy txs succeeded 2026-11-29 ~04:02 UTC; diana.json write died on a BigInt (fixed in deploy.mjs). This record was rebuilt from chain state, not from the log.",
+    "contracts": {
+      "Astragal": {
+        "address": "0xb248744b951409a1a0c5be4b5587b056a7765747",
+        "deployTx": "0xa726a512d0972de56123e6486a6b40e9a0f973cc2801bda1fa15d64c66afb2fd",
+        "block": 10948329,
+        "gasUsed": 4808662,
+        "costQor": "0.703266817",
+        "artifactDeployedKeccak": "0x7c63bdb525c3c1a80ab3439bdceda5f9cc6bebe356ec0f2bd62435ea42b39bcd",
+        "deployedBytecodeKeccak": "0x5de4016b31ade9e4224bd1657629c8c08ba7c66da5be96acde3d5987b6d2ba47",
+        "constructorArgs": {
+          "a": 4,
+          "ackBlocks": 8,
+          "anchorBond": "20000000000000000 wei (0.020 QOR)",
+          "commitBlocks": 12,
+          "keeperSlash": "50000000000000000 wei (0.050 QOR)",
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "maxAnchors": 8,
+          "maxEnvelopeBytes": 4096,
+          "maxGuests": 16,
+          "n": 5,
+          "openGap": 4,
+          "reconBlocks": 8,
+          "reconPenaltyBps": 1000,
+          "registry": "0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7",
+          "revealBlocks": 8,
+          "settlement": "0xc7beacba9c64e4b5891cbc654abbd169c9845b5d",
+          "settlerBps": 1000,
+          "t": 3,
+          "verifyPc": "0x0000000000000000000000000000000000000a01"
+        }
+      },
+      "AstragalDice": {
+        "address": "0xb344c556f7f354450ed9b7a092dc76feadf7dad9",
+        "deployTx": "0x97a2024057e9a9d074f56b0c58720c87badb8e958ae0770fb43508ef00016fa5",
+        "block": 10948337,
+        "gasUsed": 865879,
+        "costQor": "0.126634804",
+        "artifactDeployedKeccak": "0x502e6962dc9e1deef5a0e7eb340e1d236f06fc1782ac1ea8fe9232f6acfbc7ce",
+        "deployedBytecodeKeccak": "0x834971ac4f9e6126200d233545eec866ec15349c74ba0f8c7d6bdb38802184a2",
+        "constructorArgs": {
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "verifyPc": "0x0000000000000000000000000000000000000a01",
+          "views": "0x5af4eb84654db3051ad453b10b0aa941a4dc7049"
+        }
+      },
+      "AstragalRaffle": {
+        "address": "0xdb6c601603fae37e2403bc5ea489a68b4a5a23c2",
+        "deployTx": "0xbd117c226f4604dc7127f5fd640e09b69bd66d65c2d5b1a4f0ed01e1285ae97d",
+        "block": 10948335,
+        "gasUsed": 1396698,
+        "costQor": "0.204267083",
+        "artifactDeployedKeccak": "0xd51acc937f155673351ea5efc0ce20a7947633fee55b6f8ace9d579fdec362ce",
+        "deployedBytecodeKeccak": "0xf94240a432a6f14278b35e772b3a209f797df06aba6ba81aabb80f3da02c535d",
+        "constructorArgs": {
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "verifyPc": "0x0000000000000000000000000000000000000a01",
+          "views": "0x5af4eb84654db3051ad453b10b0aa941a4dc7049"
+        }
+      },
+      "AstragalRouter": {
+        "address": "0xb1b3d4a7d4b8d90696660640a355a11d747e3954",
+        "deployTx": "0xd02dcba65de8f2c67150600ca0d24eeef9288a64e7226911ebef46ed1e9bdd57",
+        "block": 10948333,
+        "gasUsed": 1082259,
+        "costQor": "0.158280379",
+        "artifactDeployedKeccak": "0x77e1eaa12eb16f31c371f8fc0952524074c66b7f129b097d461894e84be22013",
+        "deployedBytecodeKeccak": "0xe7dc595fddd213bd70c7b3d8b830a125a86574b12f24eacb34b44ee899f362ee",
+        "constructorArgs": {
+          "core": "0xb248744b951409a1a0c5be4b5587b056a7765747",
+          "feeRateWeiPerGas": 1000,
+          "minLead": 4,
+          "views": "0x5af4eb84654db3051ad453b10b0aa941a4dc7049"
+        }
+      },
+      "AstragalSettlement": {
+        "address": "0xc7beacba9c64e4b5891cbc654abbd169c9845b5d",
+        "deployTx": "0x50625b61b9dc3a41bb9dd6442808817e23c63fd84d8cb856bcfcadd40d0913b1",
+        "block": 10948327,
+        "gasUsed": 959165,
+        "costQor": "0.140277881",
+        "artifactDeployedKeccak": "0xac6b5d0f0365b7db9ee61c0861e1681f68eb3fe25e9eab3b05342cc559a64777",
+        "deployedBytecodeKeccak": "0xd6969c41114f260dba10b8657138a43cd377cccdf638dea0e0d0ef07c9dab03b",
+        "constructorArgs": {
+          "core": "0xb248744b951409a1a0c5be4b5587b056a7765747",
+          "n": 5,
+          "reconPenaltyBps": 1000,
+          "registry": "0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7",
+          "settlerBps": 1000,
+          "t": 3
+        }
+      },
+      "AstragalSponsor": {
+        "address": "0x7b5a26e31bd86f2cbfe21e4ce5614a38dc1f9daa",
+        "deployTx": "0x7dbd2accedbc300e947c186b7b6fe42245c799d66a4b0295743ea7f78de3fad6",
+        "block": 10948341,
+        "gasUsed": 313269,
+        "costQor": "0.045815591",
+        "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628",
+        "deployedBytecodeKeccak": "0x80a629fe2214f3a78baa915e13e492a7333255a7ce7d3cfb5920fb647780f828",
+        "constructorArgs": {
+          "dripQor": "0.07",
+          "maxPerAccountQor": "0.07",
+          "operator": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+          "operatorNote": "INTERIM deployer — re-deploy with operator=relayer once the relayer account exists (Phase 6 step 1)"
+        }
+      },
+      "AstragalViews": {
+        "address": "0x5af4eb84654db3051ad453b10b0aa941a4dc7049",
+        "deployTx": "0xc5c938465c4c648bd53694d9e1ff05bf008eb892b9d437c018190cb3852adc16",
+        "block": 10948331,
+        "gasUsed": 1969365,
+        "costQor": "0.288019631",
+        "artifactDeployedKeccak": "0x6ec2784ad9ad2cac4fb152ed9e01ff3915494e5fe185924dae2bef0ebd04e3b2",
+        "deployedBytecodeKeccak": "0xd81848bfe2e9e7fc00f73294de1d16a4f7eed38be732d0d232aaa1a07ba7334d",
+        "constructorArgs": {
+          "core": "0xb248744b951409a1a0c5be4b5587b056a7765747"
+        }
+      },
+      "ExampleCoinFlip": {
+        "address": "0xaf44673a3b83ac021d3eade30d8038a60659eb9d",
+        "deployTx": "0x024bb2d7819e85dea705b6c0aa08a23206259a1aefc7cabe3f21910a964a74df",
+        "block": 10948339,
+        "gasUsed": 555133,
+        "costQor": "0.081188201",
+        "artifactDeployedKeccak": "0xf187cc8d807f338a92ce7ea0c85eeca0855a002a1d481f42a58c88e7eb977763",
+        "deployedBytecodeKeccak": "0x7d4407a01e13a3b2d4ae34d0d593c6bfce986d55ffcba84db2c7acfed4d03ea9",
+        "constructorArgs": {
+          "minLead": 4,
+          "views": "0x5af4eb84654db3051ad453b10b0aa941a4dc7049"
+        }
+      },
+      "KeeperRegistry": {
+        "address": "0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7",
+        "deployTx": "0xc856e34bfad767f3e89dfb5e53ce82ee89d1d48ef219294c193e5445f4e87ee9",
+        "block": 10948326,
+        "gasUsed": 2054032,
+        "costQor": "0.300402180",
+        "artifactDeployedKeccak": "0xb49fcdcb9d883b0e234e45774dac5936aa5fb3e5f1e6de05c3e2027016baad57",
+        "deployedBytecodeKeccak": "0xb2da98304f69f90fb1bb9f1f178aa12906c5080e27adccbe13256472819d69bb",
+        "constructorArgs": {
+          "a": 4,
+          "astragal": "0xb248744b951409a1a0c5be4b5587b056a7765747",
+          "epochBlocks": 300,
+          "genesis": 10948320,
+          "keeperBondQor": "0.100",
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "n": 5,
+          "settlerBps": 1000,
+          "t": 3,
+          "verifyPc": "0x0000000000000000000000000000000000000a01"
+        }
+      },
+      "PqLib": {
+        "address": "0xb5b2420f0e753df2b20afa2b67e2348064bb2c9e",
+        "deployTx": "0x49fb19540fe29c09070bda3132bcb38cfffe65366619338679a8271e6e5a99e0",
+        "block": 10948322,
+        "gasUsed": 603790,
+        "costQor": "0.088304287",
+        "artifactDeployedKeccak": "0x939c42c3f68f8f361b4d93543b9a5a29783d63ab59d14b252d5c03762da4c02f",
+        "deployedBytecodeKeccak": "0x45e08b5ecbc31dc872fccbcd367372093845bcf4865c954ba8553af1c6867bf8"
+      },
+      "Shamir": {
+        "address": "0x394e143083119cbb7c6c5b460932db2c7716d662",
+        "deployTx": "0xac43a6ba139b878b92b48536539d09f63bdbd624eaeb9c3beb2d6106e48b4bfb",
+        "block": 10948324,
+        "gasUsed": 577456,
+        "costQor": "0.084452940",
+        "artifactDeployedKeccak": "0xc9b668b714eb4ce1457247d1af6d0b1620946a631e92c02bab2749333cc54fc8",
+        "deployedBytecodeKeccak": "0xc1eb2a83fb644dea08d04476f2fc98fc198df0775ec88d108ee54e4d854c1a49"
+      }
+    },
+    "libraries": {
+      "PqLib": "0xb5b2420f0e753df2b20afa2b67e2348064bb2c9e",
+      "Shamir": "0x394e143083119cbb7c6c5b460932db2c7716d662"
+    },
+    "sponsorFund": {
+      "tx": "0x83bd5c6ada85b7a1b80fbbe47cdc69164b539baa73ff19ec90ed6214d16a7348",
+      "block": 10948343,
+      "amountQor": "1.000"
+    },
+    "totalDeployCostQor": "2.224199104",
+    "crossChecks": {
+      "precompilesLowercase": true,
+      "registryAstragalLink": true,
+      "nta": true
+    }
+  },
+  "live": {
+    "env": "live",
+    "deployedAt": "2026-11-29T04:05:09.389Z",
+    "deployer": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+    "chainId": 9800,
+    "rpc": "https://evm-testnet.qore.host",
+    "explorer": "https://explore.qore.network",
+    "sourceCommit": "a505e3308e27ac2edeabcefe288cff462c35f7b8",
+    "contracts": {
+      "PqLib": {
+        "address": "0xa2bb1d908fcf7be9716c579355d8dee26b42128f",
+        "deployTx": "0x8a1d9d6d554a148b9e3bfcabf39c2bf171a3289d471ea14c6544e5a67528d6ee",
+        "block": 10948417,
+        "gasUsed": 603790,
+        "costQor": "0.088304287",
+        "artifactDeployedKeccak": "0x939c42c3f68f8f361b4d93543b9a5a29783d63ab59d14b252d5c03762da4c02f",
+        "deployedBytecodeKeccak": "0x72341f6118d43b634dad245b12a4ccca2234845df920ab1a9af213a709613d39"
+      },
+      "Shamir": {
+        "address": "0x03bed9c4cd1a6b7837e49e786f871697cdb0574e",
+        "deployTx": "0x4dff6548611994a2bfb575d3d279dd98363537d47571088ec75e134de9ccbe97",
+        "block": 10948418,
+        "gasUsed": 577456,
+        "costQor": "0.084452940",
+        "artifactDeployedKeccak": "0xc9b668b714eb4ce1457247d1af6d0b1620946a631e92c02bab2749333cc54fc8",
+        "deployedBytecodeKeccak": "0xbc5585499d2ef60b4ef928e0a099aff1fe186e2a8c57564ccdb44077a170a4fe"
+      },
+      "KeeperRegistry": {
+        "address": "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3",
+        "deployTx": "0xb253a41aec167b68a4b443171a04c21ae6b329a01de7e33cd2edfa13f1481f84",
+        "block": 10948420,
+        "gasUsed": 2054020,
+        "costQor": "0.300400425",
+        "artifactDeployedKeccak": "0xb49fcdcb9d883b0e234e45774dac5936aa5fb3e5f1e6de05c3e2027016baad57",
+        "deployedBytecodeKeccak": "0xacad2862a21f8bd70393706402b0692fef26bc81323c2dea425ae53ab9dba1ab",
+        "constructorArgs": {
+          "verifyPc": "0x0000000000000000000000000000000000000a01",
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "astragal": "0xd800512A7A9437D5645102310F84c5D6a4c09a74",
+          "n": 5,
+          "t": 3,
+          "a": 4,
+          "genesis": 10948415,
+          "epochBlocks": 2400,
+          "keeperBondQor": "1.000",
+          "settlerBps": 1000
+        }
+      },
+      "AstragalSettlement": {
+        "address": "0x4206d3247bce0c80ef6b4a69493234b3606e4254",
+        "deployTx": "0xa9414a5d8451c1908de9fb12a2811d3deab8c0f52ed2cfb7f527af03fd744e1e",
+        "block": 10948422,
+        "gasUsed": 959141,
+        "costQor": "0.140274371",
+        "artifactDeployedKeccak": "0xac6b5d0f0365b7db9ee61c0861e1681f68eb3fe25e9eab3b05342cc559a64777",
+        "deployedBytecodeKeccak": "0xf252905a80cc09af3ea9002053f1589d2ba5a927f15fa7fd678a05dd1bd54898",
+        "constructorArgs": {
+          "core": "0xd800512A7A9437D5645102310F84c5D6a4c09a74",
+          "registry": "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3",
+          "t": 3,
+          "n": 5,
+          "reconPenaltyBps": 1000,
+          "settlerBps": 1000
+        }
+      },
+      "Astragal": {
+        "address": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+        "deployTx": "0x43eccf21c76f2be916e66fb4059b5aa06cfa5679dd071914bf60a51a3b93140a",
+        "block": 10948424,
+        "gasUsed": 4808674,
+        "costQor": "0.703268572",
+        "artifactDeployedKeccak": "0x7c63bdb525c3c1a80ab3439bdceda5f9cc6bebe356ec0f2bd62435ea42b39bcd",
+        "deployedBytecodeKeccak": "0xb70d05fa36386d9cabfaac5af15c3998989f3d3483276699e9dbaae2b7ea9905",
+        "constructorArgs": {
+          "verifyPc": "0x0000000000000000000000000000000000000a01",
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "registry": "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3",
+          "settlement": "0x4206d3247bce0c80ef6b4a69493234b3606e4254",
+          "n": 5,
+          "t": 3,
+          "a": 4,
+          "commitBlocks": 100,
+          "ackBlocks": 60,
+          "revealBlocks": 30,
+          "reconBlocks": 40,
+          "openGap": 30,
+          "anchorBond": "200000000000000000 wei (0.200 QOR)",
+          "keeperSlash": "500000000000000000 wei (0.500 QOR)",
+          "reconPenaltyBps": 1000,
+          "settlerBps": 1000,
+          "maxAnchors": 8,
+          "maxGuests": 64,
+          "maxEnvelopeBytes": 4096
+        }
+      },
+      "AstragalViews": {
+        "address": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+        "deployTx": "0x449d1e3fcd78ab5ab8d609d5d41ddf31cc9b6fe7435835a19e6ebabbab1650c1",
+        "block": 10948426,
+        "gasUsed": 1969353,
+        "costQor": "0.288017876",
+        "artifactDeployedKeccak": "0x6ec2784ad9ad2cac4fb152ed9e01ff3915494e5fe185924dae2bef0ebd04e3b2",
+        "deployedBytecodeKeccak": "0x78d9275b605c0d79f86ec62c243c41ecba1c5af5324d9058484880efbc0e8139",
+        "constructorArgs": {
+          "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74"
+        }
+      },
+      "AstragalRouter": {
+        "address": "0x48e0209f8a1a47788c0a789fb068d35c7773866e",
+        "deployTx": "0x75a1fc2bcede248c4c74134505f59b7952f0b6cc31e271f9e7126cbcddacf3ba",
+        "block": 10948427,
+        "gasUsed": 1082247,
+        "costQor": "0.158278624",
+        "artifactDeployedKeccak": "0x77e1eaa12eb16f31c371f8fc0952524074c66b7f129b097d461894e84be22013",
+        "deployedBytecodeKeccak": "0x188306870ef958b37c581f97596f2744538edc7147b3bd8a8ed005a3b81d63df",
+        "constructorArgs": {
+          "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+          "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+          "feeRateWeiPerGas": 1000,
+          "minLead": 40
+        }
+      },
+      "AstragalRaffle": {
+        "address": "0x8f18559273e9810e0895a7756101773af373e4d7",
+        "deployTx": "0xcd79b17f670c50af8a03e83500e7b6a1fd074a74b7dfb3f7bea8eedd172778c9",
+        "block": 10948429,
+        "gasUsed": 1396698,
+        "costQor": "0.204267083",
+        "artifactDeployedKeccak": "0xd51acc937f155673351ea5efc0ce20a7947633fee55b6f8ace9d579fdec362ce",
+        "deployedBytecodeKeccak": "0x492187f57cf73b557905537f04404456256d63a5d3a5582388f5e361cf145fbe",
+        "constructorArgs": {
+          "verifyPc": "0x0000000000000000000000000000000000000a01",
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d"
+        }
+      },
+      "AstragalDice": {
+        "address": "0x8603be2412967e7247a52fe33756073555d8a1b0",
+        "deployTx": "0xcf9a92060862e497c0619d8fed186f7473c4dd647843ea205e139e972138e63e",
+        "block": 10948430,
+        "gasUsed": 865879,
+        "costQor": "0.126634804",
+        "artifactDeployedKeccak": "0x502e6962dc9e1deef5a0e7eb340e1d236f06fc1782ac1ea8fe9232f6acfbc7ce",
+        "deployedBytecodeKeccak": "0x0642954306ef8bb60aab32e38f6dbe86d8f8ab8ec8d98870077c0e46b6e64e48",
+        "constructorArgs": {
+          "verifyPc": "0x0000000000000000000000000000000000000a01",
+          "keysPc": "0x0000000000000000000000000000000000000a02",
+          "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d"
+        }
+      },
+      "ExampleCoinFlip": {
+        "address": "0xd3f1acd71811b73b73d7aac9ce2db31ac7991b2e",
+        "deployTx": "0xb629d79021ed6a6cd887ea992cc9fc07f813a25e707784689aea4839a3d58e70",
+        "block": 10948431,
+        "gasUsed": 555133,
+        "costQor": "0.081188201",
+        "artifactDeployedKeccak": "0xf187cc8d807f338a92ce7ea0c85eeca0855a002a1d481f42a58c88e7eb977763",
+        "deployedBytecodeKeccak": "0x9865ac55e384ec2749741c69c9a0eb6db7e77e31faeb7d6196e582d527eb9348",
+        "constructorArgs": {
+          "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+          "minLead": 40
+        }
+      },
+      "AstragalSponsor": {
+        "address": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
+        "deployTx": "0x1b17bd1643b57083737dce164778ecfe9e7c24ba9f70fa19f100f9ea32c64046",
+        "block": 10948433,
+        "gasUsed": 313269,
+        "costQor": "0.045815591",
+        "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628",
+        "deployedBytecodeKeccak": "0x80a629fe2214f3a78baa915e13e492a7333255a7ce7d3cfb5920fb647780f828",
+        "constructorArgs": {
+          "operator": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+          "operatorNote": "INTERIM deployer — re-deploy with operator=relayer once the relayer account exists (Phase 6 step 1)",
+          "dripQor": "0.07",
+          "maxPerAccountQor": "0.07"
+        }
+      }
+    },
+    "libraries": {
+      "PqLib": "0xa2bb1d908fcf7be9716c579355d8dee26b42128f",
+      "Shamir": "0x03bed9c4cd1a6b7837e49e786f871697cdb0574e"
+    },
+    "sponsorFund": {
+      "tx": "0x2b19c81e3b4da78e335f8be0ff1cf27c362bd09253a15553b6e87980a5328652",
+      "block": 10948435,
+      "amountQor": "1.000"
+    },
+    "totalDeployCostQor": "2.224192084",
+    "crossChecks": {
+      "precompilesLowercase": true,
+      "registryAstragalLink": true,
+      "nta": true
+    }
+  }
+}

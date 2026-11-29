@@ -1,0 +1,35 @@
+{
+  "probe": "P6",
+  "ranAt": "2026-11-29T05:00:47.423Z",
+  "head": "10950721",
+  "windowTx": "178BA60444B62B2D00DA6887AF14BB3A1CFB5B84CB8A9AE109C6F407331C4E21",
+  "harness": {
+    "address": "0xd857910962c0731d7ca6f387f3165fb19d4534e3",
+    "deployTx": "0xe66b35964dded323f799e757862d97ff852ecf74268db77d30063d2afad23e85",
+    "block": "10950722",
+    "gasUsed": "1000000",
+    "costQor": 0.14625,
+    "linkedPqLib": "0xa2bb1d908fcf7be9716c579355d8dee26b42128f"
+  },
+  "inputs": {
+    "commitTx": "0x62c37658a39a46067c5071a6be7e2b185f61d1106e10493e34c8d809a815fd6d",
+    "round": "2",
+    "guest": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+    "secretCommit": "0xe6028a6a4081f6d35c91c72869bcd8a5fde49d3732826f2729fbcfcda2eb9542",
+    "deadline": "10950151",
+    "sigBytes": 4627,
+    "pkBytes": 2592,
+    "msgBytes": 99,
+    "digest": "0x8ae96acb1853605dbb20e580ee68f12dbba094b330f6e8d706395cba20b8fd43"
+  },
+  "results": {
+    "verifyRealSig": true,
+    "verifyTamperedMsg": false,
+    "estimateGasVerify": "53000",
+    "estimateGasKeyStatus": "53000",
+    "minGasVerifyRealSig": 315130,
+    "minGasKeyStatus": 42527,
+    "estimateGasNote": "eth_estimateGas returns a constant 53000 for both calls (even a 1-byte sig) — a node-side floor, NOT a measurement. The binary-search minima above are the measured costs."
+  },
+  "note": "estimateGas on a view via eth_estimateGas; the on-chain commitGuest receipt gasUsed was 750,000 (receipt-floored at 50% of the 1,500,000 limit — the limit, not the cost). The verify() estimate is the precompile-call cost inside PqLib.verify."
+}

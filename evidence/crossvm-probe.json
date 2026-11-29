@@ -1,0 +1,11 @@
+{
+  "probe": "P3",
+  "ranAt": "2026-11-29T04:58:31.009Z",
+  "target": "0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0",
+  "snapCalldata": "0xa77d38fa",
+  "broadcast": {
+    "error": "failed to decode the transaction (source and target VM must differ: invalid cross-VM message) (tx 66BADAEAF2231231308893417AD4A3B77C4968AD05FAC460E25B4CB34EB0D510)"
+  },
+  "tx": null,
+  "ethGetLogs": null
+}

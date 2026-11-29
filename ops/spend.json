@@ -177,8 +177,19 @@
       "costQor": 0.15,
       "at": "2026-11-29T04:55:32.162Z",
       "note": "Fee 150000 uqor, gas_used 218263, height 10950507, event pqc_evm_window_opened. Window: 17280 blocks / 500 txs / 20 QOR, 16 targets, expiry 10967787."
+    },
+    {
+      "probe": "P6-pqcVerify-gas",
+      "purpose": "broad deployer window open + PqLibHarness deploy (linked to LIVE PqLib)",
+      "txs": [
+        "178BA60444B62B2D00DA6887AF14BB3A1CFB5B84CB8A9AE109C6F407331C4E21",
+        "0xe66b35964dded323f799e757862d97ff852ecf74268db77d30063d2afad23e85"
+      ],
+      "costQor": 0.29625,
+      "at": "2026-11-29T05:00:47Z",
+      "note": "Window fee 0.15 QOR; harness deploy gasUsed 1000000 (receipt-floored at 50% of the 2M limit \u2014 limit set too loose, overpaid ~2x), cost 0.14625 QOR. Harness 0xd857910962c0731d7ca6f387f3165fb19d4534e3."
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 8.183161646
+  "totalDrawnQor": 8.479411646
 }

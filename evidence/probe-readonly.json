@@ -1,0 +1,100 @@
+{
+  "ranAt": "2026-11-29T04:59:08.068Z",
+  "p5": {
+    "round2SpanLogs": {
+      "fromBlock": 10949135,
+      "toBlock": 10949332,
+      "count": 5
+    },
+    "openRound": {
+      "gasUsed": "74491",
+      "logs": 1,
+      "block": "10949135"
+    },
+    "commitGuest": {
+      "gasUsed": "750000",
+      "logs": 1,
+      "block": "10949158"
+    },
+    "revealGuest": {
+      "gasUsed": "250000",
+      "logs": 1,
+      "block": "10949240"
+    },
+    "finalize": {
+      "gasUsed": "57776",
+      "logs": 2,
+      "block": "10949332"
+    },
+    "range5000": {
+      "fromBlock": 10945000,
+      "toBlock": 10950000,
+      "count": 8
+    },
+    "range100k": {
+      "fromBlock": 10850000,
+      "toBlock": 10950000,
+      "count": null,
+      "error": "Missing or invalid parameters.\nDouble check you have provided the correct parameters.\n\nURL: https://evm-testnet.qore.host\nRequest body: {\"method\":\"eth_getLogs\",\"params\":[{\"address\":\"0xd800512a7a9437d5"
+    }
+  },
+  "p8": {
+    "randProbeSnaps": {
+      "fromBlock": 10943817,
+      "toBlock": 10943819,
+      "count": 3,
+      "ageBlocks": "6839",
+      "ageHoursApprox": "2.0"
+    },
+    "round2Reread": {
+      "count": 5,
+      "ageBlocks": "1326"
+    },
+    "lowestHeightWindow": {
+      "fromBlock": 8790799,
+      "toBlock": 8790899,
+      "count": 0,
+      "error": null,
+      "note": "empty is expected: the core did not exist then; this tests the call, not retention"
+    }
+  },
+  "p25": {
+    "5req/s": {
+      "n": 10,
+      "intervalMs": 200,
+      "sent": 10,
+      "errors": 0,
+      "maxMs": 97,
+      "stoppedAtFirstError": false,
+      "wallMs": 2008
+    },
+    "10req/s": {
+      "n": 10,
+      "intervalMs": 100,
+      "sent": 10,
+      "errors": 0,
+      "maxMs": 1,
+      "stoppedAtFirstError": false,
+      "wallMs": 1006
+    },
+    "15req/s": {
+      "n": 10,
+      "intervalMs": 67,
+      "sent": 10,
+      "errors": 0,
+      "maxMs": 0,
+      "stoppedAtFirstError": false,
+      "wallMs": 718
+    },
+    "20req/s": {
+      "n": 10,
+      "intervalMs": 50,
+      "sent": 10,
+      "errors": 0,
+      "maxMs": 50,
+      "stoppedAtFirstError": false,
+      "wallMs": 565
+    }
+  },
+  "head": "10950658"
+}

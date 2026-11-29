@@ -1,0 +1,28 @@
+{
+  "round": 1,
+  "network": "diana-testnet",
+  "chainId": 9800,
+  "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+  "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+  "openBlock": 10948874,
+  "commitEnd": 10948974,
+  "ackEnd": 10949034,
+  "revealEnd": 10949064,
+  "reconEnd": 10949104,
+  "txs": {
+    "open": "0xbf7dce80503ba3b2b82423b48aa31e0214ccddfaeec5b289501c080e07107524",
+    "finalize": "0x90c8cf37a4b54be0c53d217c3cfb2cd71f155b27662567eb4a3e79ee71f35f00"
+  },
+  "blocks": {
+    "open": 10948874,
+    "finalize": 10949096
+  },
+  "status": 3,
+  "statusName": "Failed",
+  "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "ready": false,
+  "anchorsIncluded": 0,
+  "guestsIncluded": 0,
+  "cause": "Zero commits: the house guest held 0.05 QOR at commit time (registration + three window opens had burned its 0.5 QOR float) while commitGuest costs ~0.22 QOR; the top-up to 1.5 QOR landed at block 10948979, 5 blocks after commitEnd 10948974. finalize() on a zero-participant round sets Failed — the contract behaved as specified.",
+  "fix": "first-round.mjs now funds the guest to 1.5 QOR (threshold 1.0 QOR) and reuses a live EVM window from ops/guest-window.json instead of re-opening it (~0.15 QOR per open). Round 2 runs the full flow on the same guest (balance 1.5 QOR, window live until ~10966151)."
+}

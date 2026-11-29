@@ -1,0 +1,36 @@
+{
+  "round": 2,
+  "network": "diana-testnet",
+  "chainId": 9800,
+  "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+  "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+  "deployer": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+  "guest": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+  "guestQor1": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+  "guestRegisterTx": null,
+  "guestWindowTx": "7AA44ED2BE5FAC586BF47D3C7235D368079C26A77827E0CF59B3EC28C6954867",
+  "openBlock": 10949135,
+  "commitEnd": 10949235,
+  "ackEnd": 10949295,
+  "revealEnd": 10949325,
+  "reconEnd": 10949365,
+  "txs": {
+    "open": "0x2820b8c312fda40416fd04ab0155c70e18cfdfe453957e80e665106d510f7565",
+    "commitGuest": "0x62c37658a39a46067c5071a6be7e2b185f61d1106e10493e34c8d809a815fd6d",
+    "revealGuest": "0xb270088f7b2e0ea95eeb6e93b33baa0f4c11987236b689b0e7c5e0c4e1645bf1",
+    "finalize": "0x97532ce65e7b98ae31fac0e4f9bbb47b2c6d942159d86277ce718c6dc6d57eb8"
+  },
+  "blocks": {
+    "open": 10949135,
+    "commitGuest": 10949158,
+    "revealGuest": 10949240,
+    "finalize": 10949332
+  },
+  "value": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
+  "expectedValue": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
+  "valueOk": true,
+  "anchorsIncluded": 0,
+  "guestsIncluded": 1,
+  "isStrong": false,
+  "note": "GUEST-ONLY round (no anchor commits): proves the LIVE deployment end to end. NOT a strong round (isStrong=false); the house committee holds 4/4 seats but no anchors participated \u2014 strong rounds need anchor commits (Phase 7/driver work)."
+}

@@ -1,0 +1,9 @@
+{
+  "txHash": "7AA44ED2BE5FAC586BF47D3C7235D368079C26A77827E0CF59B3EC28C6954867",
+  "openedHeight": 10948871,
+  "blocks": 17280,
+  "maxTxs": 10,
+  "txsUsed": 2,
+  "account": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+  "note": "Opened by first-round run 2026-11-29 ~04:15 UTC (sync-mode broadcast returned height 0; inclusion height fetched from /cosmos/tx/v1beta1/txs). Valid until ~10966151. spending_rules REST does not know this account, so this file is the source of truth."
+}

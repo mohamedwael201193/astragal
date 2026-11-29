@@ -6,7 +6,7 @@ import {Vm} from "forge-std/Vm.sol";
 import {RandProbe} from "../../src/probe/RandProbe.sol";
 
 /// @title RandProbeTest
-/// @notice Foundry guard for the P1 probe artifact (Judge 2 C-3 lesson: the
+/// @notice Foundry guard for the P1 probe artifact (review C-3 lesson: the
 ///      deployed contract must match the repo artifact — this test pins the
 ///      artifact's behavior in CI). The live proof stays the mined snaps
 ///      (P1 PASS, 2026-11-29); this test pins snap/peek/event layout.

@@ -9,11 +9,11 @@ copied verbatim except the changes listed in the changelog below.
 
 ## Changelog (spec-1 vs the plan's Spec 2)
 
-- **J1-01 (Judge 1): evmnet everywhere.** §2.10 and §5.2 disagreed (evmnet vs
+- **J1-01 (review): evmnet everywhere.** §2.10 and §5.2 disagreed (evmnet vs
   the BLS12-381 beacon). Decision: **drand evmnet only**, in every reference — spec, proto,
   contracts, frontend `/verify` panel, README, video. The BLS12-381 beacon is
   never used.
-- **DOCK 1 (Judge 1 / critic): A/B demo control is genuinely independent.**
+- **DOCK 1 (review): A/B demo control is genuinely independent.**
   §2.17 rewritten: the fault demo is a PAIR of LIVE rounds (fault round +
   independent control round where the same anchor cooperates and reveals),
   plus a LAB-only secret-reuse byte check. The old three-arm recompute is
@@ -600,7 +600,7 @@ Funding trace: first inbound native transfer to the address (REST tx search on `
 
 ## 2.17 Live A/B fault demo (A3) — independent control round, not a tautology
 
-> **DOCK 1 design (Judge 1 / critic).** The v2 plan's control arm was rebuilt
+> **DOCK 1 design (review).** The v2 plan's control arm was rebuilt
 > from the preimage of X's commitment — which IS X's secret. That is a
 > correctness proof relabelled as a counterfactual, and it does not flip the
 > dock. This section replaces it with a genuinely independent control.

@@ -188,7 +188,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
    z-index 1). The h1 is monumental (clamp 64–148px, 10vw — one line at
    1280px, two on a phone). Mobile bottom padding is 96px on purpose: the
    fixed tab bar (~52px + safe-area) covers the viewport's bottom edge, and
-   Judge 2 #5 caught it covering ~22px of the second hero CTA at first
+   the reviewer #5 caught it covering ~22px of the second hero CTA at first
    paint — the CTAs now end well above it. */
 .ag-hero--field { position: relative; overflow: hidden; min-height: calc(100svh - 96px); padding-block: 32px 24px; }
 .ag-hero__content { position: relative; z-index: 1; text-align: center; }

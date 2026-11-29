@@ -186,7 +186,7 @@
         "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
       },
       "cause": null,
-      "note": "A/B pair FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). Full tx set in evidence/rounds/9.json; independently recomputed by Judge 1 (10/10 checks PASS)."
+      "note": "A/B pair FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). Full tx set in evidence/rounds/9.json; independently recomputed by the reviewer (10/10 checks PASS)."
     },
     {
       "round": 10,
@@ -230,7 +230,7 @@
         "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
       },
       "cause": null,
-      "note": "A/B pair CONTROL arm: anchor reveals normally. Full tx set in evidence/rounds/11.json; independently recomputed by Judge 1 (10/10 checks PASS)."
+      "note": "A/B pair CONTROL arm: anchor reveals normally. Full tx set in evidence/rounds/11.json; independently recomputed by the reviewer (10/10 checks PASS)."
     },
     {
       "round": 12,

@@ -275,7 +275,7 @@ describe('relayer gas limits (Builder 2 #2 audit, 2026-11-29)', () => {
   });
 });
 
-describe('lastFinalizedRound (Judge 2 #7, 2026-11-29)', () => {
+describe('lastFinalizedRound (review #7, 2026-11-29)', () => {
   // Regression: /api/health reported `lastRound` (the latest round
   // NUMBER) as lastFinalizedRound. Live case that exposed it: round 14
   // Failed (zero commits, openBlock 10958850, value null) while 13/12/11

@@ -41,7 +41,7 @@ J1-19) because every fix was a one-round hand catch-up. The process now:
   `rounds.json`, in the established record shape. It NEVER modifies an
   existing entry, never guesses a tx hash (`txs: {}`, `finalizeBlock: null`
   — the API does not report them), and leaves `valueOk: null` on
-  script-added rounds (no chain re-verification — that is reverify/Judge 1).
+  script-added rounds (no chain re-verification — that is reverify/the reviewer).
 - When it runs: as the frontend `prebuild` step (`frontend/package.json`),
   so every `npm run build` — including the Vercel build — syncs first and
   the deployed snapshot is current as of that deploy by construction.

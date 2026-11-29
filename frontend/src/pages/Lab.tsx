@@ -11,7 +11,7 @@ import { PROOF_TX, Tag, shortHash } from '../lib/labels';
  * so the copy cannot go stale again when the standing pair supersedes. The
  * FIRST pair (fault round 9 + control round 11) is archived in
  * evidence/rounds/9.json + 11.json; the standing pair superseded it. Every
- * receipt status 1, Judge 1 recomputed all 10 checks PASS from chain
+ * receipt status 1, the reviewer recomputed all 10 checks PASS from chain
  * txs/logs. It is imported as data, not refetched as if it were live: the
  * page labels it RECORDED.
  *
@@ -239,7 +239,7 @@ export default function Lab() {
             <li>The two values differ — each round used fresh secrets.</li>
             <li>The same secret x is included in both rounds’ values.</li>
             <li>Recompute equals treatment in both rounds; dropping the anchor’s term changes the value in both rounds.</li>
-            <li>Judge 1 independently recomputed all 10 checks PASS from chain txs/logs.</li>
+            <li>the reviewer independently recomputed all 10 checks PASS from chain txs/logs.</li>
             <li>Team-run, disclosed: house anchor, house guest, TEAM keepers, TEAM driver — no OUTSIDE anchor yet.</li>
           </ul>
         </div>

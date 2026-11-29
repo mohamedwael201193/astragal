@@ -25,7 +25,7 @@ export interface AbDemo {
 }
 
 /**
- * AbPanel — the A/B fault demo (plan §2.17, Judge 1 Dock 1 flip condition).
+ * AbPanel — the A/B fault demo (plan §2.17, the reviewer Dock 1 flip condition).
  *
  * - Primary demo runs on the REAL deployment (LIVE), not LAB.
  * - The three arms are a CORRECTNESS recomputation, labelled as such.

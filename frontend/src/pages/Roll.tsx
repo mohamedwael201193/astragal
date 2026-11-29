@@ -122,12 +122,12 @@ export default function Roll() {
           generated photo was invisible under its veil (H-4, deleted), and
           the throw strip pushed the CTAs below the fold (H-2, H-5). The
           ledger below the hero still carries the three throws with tx
-          links; the mosaic anchor Judge 2 passed (H-1) survives at
+          links; the mosaic anchor the reviewer passed (H-1) survives at
           full-bleed scale — same 96 bytes, same hover-inspect. H-2 still
           holds: the hero is exactly one screen (min-height 100svh minus
           the nav), CTAs above the fold at 800px desktop / 844px mobile,
           with bottom padding on phones so the fixed tab bar never covers
-          a CTA (Judge 2 #5 item 7 sub-finding). */}
+          a CTA (the reviewer #5 item 7 sub-finding). */}
       <section className="ag-hero ag-hero--field">
         <FateField bytes={artefactBytes} txs={snap.gap.snapTxs} />
         <div className="ag-wrap ag-hero__content">

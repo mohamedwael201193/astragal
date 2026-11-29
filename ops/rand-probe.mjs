@@ -1,4 +1,4 @@
-// ops/rand-probe.mjs — RandProbe deploy + record (Judge 2 C-3 / C-4).
+// ops/rand-probe.mjs — RandProbe deploy + record (the reviewer C-3 / C-4).
 //
 //   node ops/rand-probe.mjs --deploy [--snaps 3] [--env <path>]
 //   node ops/rand-probe.mjs --check --address 0x...

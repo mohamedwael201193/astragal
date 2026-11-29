@@ -73,11 +73,11 @@ test('roll: round card CTAs navigate', async ({ page }) => {
 });
 
 test('roll: hero fits one screen — CTAs + mosaic above the fold (H-2)', async ({ page }) => {
-  // Judge 2 #4 H-2: CTAs were below the fold at both widths (desktop CTA
+  // the reviewer #4 H-2: CTAs were below the fold at both widths (desktop CTA
   // bottom 1287 > 800px; mobile 1236 > 844px). The hero must fit ONE
   // screen: the lowest CTA bottom and the FateField canvas bottom both sit
   // inside the viewport, at 1280x800 desktop and 390x844 mobile.
-  // Judge 2 #5 item 7 sub-finding: at 390px the fixed tab bar covered the
+  // the reviewer #5 item 7 sub-finding: at 390px the fixed tab bar covered the
   // bottom ~22px of the second hero CTA at first paint — so on mobile the
   // CTAs must also clear the tab bar's top edge, not just the viewport.
   for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {

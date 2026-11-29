@@ -90,7 +90,7 @@ const server = createServer(async (req, res) => {
   const path = url.pathname;
   try {
     // ---- reverify script -------------------------------------------------
-    // Judge 1 review item 3 / J1-08: /ops/reverify.mjs must be SERVED as the
+    // review J1-08: /ops/reverify.mjs must be SERVED as the
     // script, not the SPA fallback. The frontend copy
     // (frontend/public/ops/reverify.mjs) is Builder 3's and uncommitted, so
     // the Vercel site still returns SPA HTML for it. The backend serves the

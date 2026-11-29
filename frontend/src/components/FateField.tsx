@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react';
  *   triangular peak; its height is the byte value. The peaks ARE the bytes.
  *
  * Hover a peak to read its byte (the ByteField hover-inspect, at
- * full-bleed scale — the anchor Judge 2 passed in H-1, not a new one).
+ * full-bleed scale — the anchor the reviewer passed in H-1, not a new one).
  * Draw-on-demand only: one draw on mount/resize/probe, no perpetual loop,
  * no scroll handler (C-6 — the old ByteField scroll-scatter cost all 63
  * long frames). Reduced motion needs nothing: nothing animates; hover is

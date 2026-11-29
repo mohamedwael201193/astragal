@@ -73,7 +73,7 @@ export async function health() {
   // reads run CONCURRENTLY (was sequential: head -> balance -> window ->
   // lastRound, ~4x the slowest call). Each read fails soft to null so
   // health never 500s on one slow dependency. lastFinalizedRound is the
-  // latest round whose status is Finalized (Judge 2 #7: NOT the latest
+  // latest round whose status is Finalized (review #7: NOT the latest
   // round number — round 14 Failed while 13 was Finalized, and health
   // wrongly reported 14); it shares the 30 s round cache with /api/rounds.
   const warnings = [];

@@ -18,7 +18,7 @@
  * - `finalizeBlock` / `txs` are NOT in the API response, so new records get
  *   `finalizeBlock: null` and `txs: {}` — null, never guessed.
  * - `valueOk` is null for script-added rounds: the script does not re-verify
- *   a value against the chain (that is ops/reverify.mjs / Judge 1's job).
+ *   a value against the chain (that is ops/reverify.mjs / the reviewer's job).
  *   The frontend renders null honestly ("has not been recomputed yet").
  * - `cause` is set only for the zero-commit Failed shape the API proves
  *   (anchorCount 0, guestCount 0, value null), in the same words as rounds

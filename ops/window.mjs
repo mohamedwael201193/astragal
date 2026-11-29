@@ -1,4 +1,4 @@
-// EVM window open / renewal (Spec 6.3, P2). Wired 2026-11-29 (Judge 2 C-3):
+// EVM window open / renewal (Spec 6.3, P2). Wired 2026-11-29 (the reviewer C-3):
 // the stub refused with "wire in Phase 4"; the SDK is installed now, so this
 // opens a real window via EthNativeSigner + openEvmWindowMsg (hybrid-signed).
 //

@@ -36,7 +36,7 @@ must say so. The classification is computed, not asserted (R17/R20).
 
 - The user's second identity / second wallet (same person, same team).
 - A team member's "personal" account funded by the deployer.
-- Judge 1 (or any reviewer) operating a seat — it would end their
+- A reviewer operating a seat — it would end their
   independence as a reviewer.
 - A volunteer whose bond the team fronts "and they pay back later".
 - A fresh account the team creates and hands over.
@@ -68,7 +68,7 @@ wants the deeper role.
 ### Path C — outside GUEST (weakest; does not flip alone)
 
 A volunteer plays guest in a round. Cheap (no bond) but the guest seat
-is not the independence the judge named — the anchor is the committer
+is not the independence a reviewer asked for — the anchor is the committer
 whose abort is staged. A guest adds colour, not the flip. Do not present
 it as the flip.
 
@@ -107,7 +107,7 @@ it as the flip.
 - 1 Dec: fresh A/B pair with the outside anchor (rounds 12/13 or later);
   archive evidence/rounds/N.json; update seats.json (class OUTSIDE,
   fundingGroup independent); reverify R19/R20 pass with the new pair.
-- 2 Dec: Judge 1 re-review of the outside pair. Buffer: none — any slip
+- 2 Dec: Independent re-review of the outside pair. Buffer: none — any slip
   kills the flip for this deadline.
 
 ## 6. Draft ask (copy-paste; the USER sends it, not an agent)
@@ -116,7 +116,7 @@ it as the flip.
 > track: a randomness beacon where an anchor commits a secret, keepers
 > ack it, and if the anchor aborts the keepers reconstruct it on chain
 > (live on Diana testnet, rounds 9 + 11, all txs public). Our A/B demo
-> pair is fully team-run, and the judges rightly want one round with an
+> pair is fully team-run, and reviewers rightly want one round with an
 > OUTSIDE anchor — someone independent, own keys, own funding — to prove
 > the abort isn't staged.
 >
@@ -136,14 +136,13 @@ it as the flip.
       OUTSIDE with an independent fundingGroup; R20 passes.
 - [ ] A fresh pair ran with that anchor in the seat (fault via
       reconstruct + control via reveal), archived in evidence/rounds/.
-- [ ] R19 passes on the new pair; Judge 1 independently recomputes it.
+- [ ] R19 passes on the new pair; A reviewer independently recomputes it.
 - [ ] The volunteer's keys were never in team hands (no secrets dir,
       no seed in any chat, log, or file).
 
 ## 8. Fallback (if no volunteer by 30 Nov EOD)
 
 Stop chasing it. The honest record is: mechanism proven (rounds 9/11,
-Judge 1 recompute 10/10), independence absent, Works 19, total 82 — a
-tie with the leaders, not a win. Do not manufacture an outsider, do not
+an independent recompute 10/10), independence absent. Do not manufacture an outsider, do not
 relabel, do not run a "volunteer" the team operates. The outside anchor
 remains the single highest-value next step for any follow-on round.

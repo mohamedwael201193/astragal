@@ -12,9 +12,18 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const [step, setStep] = useState(0);
-  useMotionValueEvent(scrollYProgress, 'change', (p) =>
-    setStep(Math.min(steps.length - 1, Math.floor(p * (steps.length + 0.0001)))),
-  );
+  // C-6: this fired setStep on EVERY scroll-progress change, so each
+  // scroll frame re-rendered the story (and framer re-animated the four
+  // step rows) even when the active step had not changed. The step only
+  // moves when the computed index moves.
+  const stepRef = useRef(0);
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    const next = Math.min(steps.length - 1, Math.floor(p * (steps.length + 0.0001)));
+    if (next !== stepRef.current) {
+      stepRef.current = next;
+      setStep(next);
+    }
+  });
   const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
   return (
     <section ref={ref} className="ag-story" id="story" aria-label="Four moves, one value">

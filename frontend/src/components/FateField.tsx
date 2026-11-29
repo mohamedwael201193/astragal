@@ -41,7 +41,9 @@ export function FateField({
     if (!cv || !wrap) return;
     const ctx = cv.getContext('2d')!;
     const touch = matchMedia('(pointer: coarse)').matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
+    // C-6: a phone never needs a retina canvas for a faint sky — DPR 1
+    // quarters the pixels the one draw paints (was 1.5 on touch).
+    const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1 : 2);
     let W = 0;
     let H = 0;
 
@@ -61,9 +63,12 @@ export function FateField({
 
       // Beacon rings: one throw radiating fate outward. Faint on purpose —
       // the rings are the sky, not the subject; the type sits over them.
+      // C-6: fewer, wider-spaced rings on a narrow screen — the sky
+      // reads the same with ~10 rings instead of ~14.
       const maxR = Math.hypot(W, H) * 0.75;
+      const ringStep = W < 600 ? 64 : 46;
       let ring = 0;
-      for (let r = 56; r <= maxR; r += 46, ring++) {
+      for (let r = 56; r <= maxR; r += ringStep, ring++) {
         const alpha = Math.max(0.04, 0.3 * (1 - r / maxR));
         ctx.strokeStyle = ring === 2 ? 'rgba(92,194,171,0.45)' : `rgba(224,160,74,${alpha})`;
         ctx.lineWidth = ring === 2 ? 2 : 1;
@@ -156,8 +161,14 @@ export function FateField({
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
-    cv.addEventListener('pointermove', onMove);
-    cv.addEventListener('pointerleave', onLeave);
+    // C-6: touch has no hover — the pointermove redraw (a full canvas
+    // repaint per move) buys nothing on a phone. The same bytes live in
+    // the ThrowLedger below, focusable, with the same readout. Desktop
+    // keeps hover-inspect.
+    if (!touch) {
+      cv.addEventListener('pointermove', onMove);
+      cv.addEventListener('pointerleave', onLeave);
+    }
     return () => {
       ro.disconnect();
       cv.removeEventListener('pointermove', onMove);

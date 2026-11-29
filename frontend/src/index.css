@@ -310,3 +310,16 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
   .ag-dot { animation: none; }
   .ag-btn::before, .ag-btn__arrow { transition: none; }
 }
+
+/* C-6 (mobile scroll 26.8 fps @4x CPU): the fixed full-screen grain
+   layer repaints on every scroll frame on a phone, and the two infinite
+   marquees + the translucent tab bar add paint per frame. On coarse
+   pointers the grain is off, the tickers render as a static wrapped
+   list (the same treatment as reduced-motion — every record stays
+   visible and clickable), and the tab bar is a solid card colour.
+   Desktop is untouched: the grain + tickers still animate there. */
+@media (pointer: coarse) {
+  body::before { display: none; }
+  .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+  .ag-tabbar { background: var(--ag-card); }
+}

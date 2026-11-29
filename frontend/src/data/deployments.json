@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-11-29T04:59:21.829Z",
+  "source": "contracts/deployments/diana.json",
+  "sourceCommit": "a505e3308e27ac2edeabcefe288cff462c35f7b8",
+  "chainId": 9800,
+  "network": "diana-testnet",
+  "rpc": "https://evm-testnet.qore.host",
+  "explorer": "https://explore.qore.network",
+  "deployer": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+  "contracts": {
+    "pqlib": {
+      "address": "0xa2bb1d908fcf7be9716c579355d8dee26b42128f",
+      "deployTx": "0x8a1d9d6d554a148b9e3bfcabf39c2bf171a3289d471ea14c6544e5a67528d6ee",
+      "block": 10948417
+    },
+    "shamir": {
+      "address": "0x03bed9c4cd1a6b7837e49e786f871697cdb0574e",
+      "deployTx": "0x4dff6548611994a2bfb575d3d279dd98363537d47571088ec75e134de9ccbe97",
+      "block": 10948418
+    },
+    "registry": {
+      "address": "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3",
+      "deployTx": "0xb253a41aec167b68a4b443171a04c21ae6b329a01de7e33cd2edfa13f1481f84",
+      "block": 10948420
+    },
+    "settlement": {
+      "address": "0x4206d3247bce0c80ef6b4a69493234b3606e4254",
+      "deployTx": "0xa9414a5d8451c1908de9fb12a2811d3deab8c0f52ed2cfb7f527af03fd744e1e",
+      "block": 10948422
+    },
+    "astragal": {
+      "address": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "deployTx": "0x43eccf21c76f2be916e66fb4059b5aa06cfa5679dd071914bf60a51a3b93140a",
+      "block": 10948424
+    },
+    "views": {
+      "address": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+      "deployTx": "0x449d1e3fcd78ab5ab8d609d5d41ddf31cc9b6fe7435835a19e6ebabbab1650c1",
+      "block": 10948426
+    },
+    "router": {
+      "address": "0x48e0209f8a1a47788c0a789fb068d35c7773866e",
+      "deployTx": "0x75a1fc2bcede248c4c74134505f59b7952f0b6cc31e271f9e7126cbcddacf3ba",
+      "block": 10948427
+    },
+    "raffle": {
+      "address": "0x8f18559273e9810e0895a7756101773af373e4d7",
+      "deployTx": "0xcd79b17f670c50af8a03e83500e7b6a1fd074a74b7dfb3f7bea8eedd172778c9",
+      "block": 10948429
+    },
+    "dice": {
+      "address": "0x8603be2412967e7247a52fe33756073555d8a1b0",
+      "deployTx": "0xcf9a92060862e497c0619d8fed186f7473c4dd647843ea205e139e972138e63e",
+      "block": 10948430
+    },
+    "coinflip": {
+      "address": "0xd3f1acd71811b73b73d7aac9ce2db31ac7991b2e",
+      "deployTx": "0xb629d79021ed6a6cd887ea992cc9fc07f813a25e707784689aea4839a3d58e70",
+      "block": 10948431
+    },
+    "sponsor": {
+      "address": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
+      "deployTx": "0x1b17bd1643b57083737dce164778ecfe9e7c24ba9f70fa19f100f9ea32c64046",
+      "block": 10948433
+    }
+  },
+  "lab": {
+    "deployedAt": "2026-11-29T04:02:19.937Z",
+    "contracts": {
+      "astragal": {
+        "address": "0xb248744b951409a1a0c5be4b5587b056a7765747",
+        "deployTx": "0xa726a512d0972de56123e6486a6b40e9a0f973cc2801bda1fa15d64c66afb2fd",
+        "block": 10948329
+      },
+      "dice": {
+        "address": "0xb344c556f7f354450ed9b7a092dc76feadf7dad9",
+        "deployTx": "0x97a2024057e9a9d074f56b0c58720c87badb8e958ae0770fb43508ef00016fa5",
+        "block": 10948337
+      },
+      "raffle": {
+        "address": "0xdb6c601603fae37e2403bc5ea489a68b4a5a23c2",
+        "deployTx": "0xbd117c226f4604dc7127f5fd640e09b69bd66d65c2d5b1a4f0ed01e1285ae97d",
+        "block": 10948335
+      },
+      "router": {
+        "address": "0xb1b3d4a7d4b8d90696660640a355a11d747e3954",
+        "deployTx": "0xd02dcba65de8f2c67150600ca0d24eeef9288a64e7226911ebef46ed1e9bdd57",
+        "block": 10948333
+      },
+      "settlement": {
+        "address": "0xc7beacba9c64e4b5891cbc654abbd169c9845b5d",
+        "deployTx": "0x50625b61b9dc3a41bb9dd6442808817e23c63fd84d8cb856bcfcadd40d0913b1",
+        "block": 10948327
+      },
+      "sponsor": {
+        "address": "0x7b5a26e31bd86f2cbfe21e4ce5614a38dc1f9daa",
+        "deployTx": "0x7dbd2accedbc300e947c186b7b6fe42245c799d66a4b0295743ea7f78de3fad6",
+        "block": 10948341
+      },
+      "views": {
+        "address": "0x5af4eb84654db3051ad453b10b0aa941a4dc7049",
+        "deployTx": "0xc5c938465c4c648bd53694d9e1ff05bf008eb892b9d437c018190cb3852adc16",
+        "block": 10948331
+      },
+      "coinflip": {
+        "address": "0xaf44673a3b83ac021d3eade30d8038a60659eb9d",
+        "deployTx": "0x024bb2d7819e85dea705b6c0aa08a23206259a1aefc7cabe3f21910a964a74df",
+        "block": 10948339
+      },
+      "registry": {
+        "address": "0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7",
+        "deployTx": "0xc856e34bfad767f3e89dfb5e53ce82ee89d1d48ef219294c193e5445f4e87ee9",
+        "block": 10948326
+      },
+      "pqlib": {
+        "address": "0xb5b2420f0e753df2b20afa2b67e2348064bb2c9e",
+        "deployTx": "0x49fb19540fe29c09070bda3132bcb38cfffe65366619338679a8271e6e5a99e0",
+        "block": 10948322
+      },
+      "shamir": {
+        "address": "0x394e143083119cbb7c6c5b460932db2c7716d662",
+        "deployTx": "0xac43a6ba139b878b92b48536539d09f63bdbd624eaeb9c3beb2d6106e48b4bfb",
+        "block": 10948324
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "network": "diana-testnet",
   "ok": true,
   "instance": "live",
-  "asOfBlock": 10950356,
+  "asOfBlock": 10950607,
   "epoch": 0,
   "seats": [
     {
@@ -12,8 +12,8 @@
       "bond": "1000000000000000000",
       "kemKeyHash": "0x962840ef9ced00a428d88f239a20308ab8e07d88f56eda3010faa26a30208943",
       "kemPinOk": true,
-      "fundedBy": null,
-      "fundingGroup": null,
+      "fundedBy": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+      "fundingGroup": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
       "activeFromEpoch": 0,
       "leaveEpoch": 0
     },
@@ -24,8 +24,8 @@
       "bond": "1000000000000000000",
       "kemKeyHash": "0x91340c7fc6c829c18cae63052a79c70ab3013d8d89f7a4507e07d03cc1b0e3cd",
       "kemPinOk": true,
-      "fundedBy": null,
-      "fundingGroup": null,
+      "fundedBy": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+      "fundingGroup": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
       "activeFromEpoch": 0,
       "leaveEpoch": 0
     },
@@ -36,8 +36,8 @@
       "bond": "1000000000000000000",
       "kemKeyHash": "0x795fe926c09b4ab77e81d139c67fd4c02e68c47068f34709817bad91aadf04f0",
       "kemPinOk": true,
-      "fundedBy": null,
-      "fundingGroup": null,
+      "fundedBy": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+      "fundingGroup": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
       "activeFromEpoch": 0,
       "leaveEpoch": 0
     },
@@ -48,8 +48,8 @@
       "bond": "1000000000000000000",
       "kemKeyHash": "0xd3c29131d0a8a9447387b6fbc35f27f1e3ba4a69a6e59fadc14cc30809761353",
       "kemPinOk": true,
-      "fundedBy": null,
-      "fundingGroup": null,
+      "fundedBy": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+      "fundingGroup": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
       "activeFromEpoch": 0,
       "leaveEpoch": 0
     },

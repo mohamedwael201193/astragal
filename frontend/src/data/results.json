@@ -54,5 +54,62 @@
     "runtimeKeccak": "0xe76be3afdd0749359c4833844c69296e954c89d356daaeaec537b8bd1b492c50",
     "snapEventTopic": "0x44688aa6f4aa48e23235b3a6542e17587068c74c89f7bfa958019d55976388ce",
     "explorer": "https://explore.qore.network/address/0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0"
-  }
+  },
+  "txs": [
+    {
+      "hash": "0xbf7dce80503ba3b2b82423b48aa31e0214ccddfaeec5b289501c080e07107524",
+      "status": 1,
+      "round": 1,
+      "kind": "open"
+    },
+    {
+      "hash": "0x90c8cf37a4b54be0c53d217c3cfb2cd71f155b27662567eb4a3e79ee71f35f00",
+      "status": 1,
+      "round": 1,
+      "kind": "finalize"
+    },
+    {
+      "hash": "0x2820b8c312fda40416fd04ab0155c70e18cfdfe453957e80e665106d510f7565",
+      "status": 1,
+      "round": 2,
+      "kind": "open"
+    },
+    {
+      "hash": "0x62c37658a39a46067c5071a6be7e2b185f61d1106e10493e34c8d809a815fd6d",
+      "status": 1,
+      "round": 2,
+      "kind": "commitGuest"
+    },
+    {
+      "hash": "0xb270088f7b2e0ea95eeb6e93b33baa0f4c11987236b689b0e7c5e0c4e1645bf1",
+      "status": 1,
+      "round": 2,
+      "kind": "revealGuest"
+    },
+    {
+      "hash": "0x97532ce65e7b98ae31fac0e4f9bbb47b2c6d942159d86277ce718c6dc6d57eb8",
+      "status": 1,
+      "round": 2,
+      "kind": "finalize"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 2,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
+      "valueOk": true
+    }
+  ],
+  "cosmosTxs": [
+    "2BAEDD6381BC888A78AAADCA8BC0054122E4C73292E37B5738526EB54A8637E7",
+    "31EED736A121FC4E461A40B0401465AC78020A447B6A491C702D1D8A914F63E3",
+    "E8F4225DD2E2BA8CA1C0B37CA4537740F6A936226A47CBAA080C93C82C90907B",
+    "9641986528179D2B3599075333915ACB3C0428216B47F0F55D10AED261066971",
+    "C571C34186D2E3D15A8D18CFA8FEFA27F2EC7AB60ED4AE1998829E6C94F81798",
+    "854B28DE62001EFA1EA2D1EC2D47A18ADAC595AA7BF5135A7C59B8D4E6D16AF9",
+    "4FB805863A7024A65ED85368F7948F605267C87E8FE879DDCF36F67005EC4B07",
+    "BA8567DC668DB6C4E43A527929570444CAD2D71BA49C373D584C7E64525D4A42"
+  ]
 }

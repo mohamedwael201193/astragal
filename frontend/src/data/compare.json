@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-11-29T04:59:21.829Z",
+  "source": "frontend/src/data/snapshot.json rivals (read dates from the snapshot)",
+  "rows": [
+    {
+      "name": "OutsideB house",
+      "address": "0x09331e1a478456cebb031c31c07f54d53e91b362",
+      "metric": "requestCount()",
+      "value": 41,
+      "readAt": "2026-11-29"
+    },
+    {
+      "name": "OutsideA",
+      "address": "0xb6EAFf4a525E711Cb90bf9DD57c389390a748386",
+      "metric": "requestCount()",
+      "value": 103,
+      "readAt": "2026-11-29"
+    },
+    {
+      "name": "OutsideC VEGAS",
+      "address": "0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e",
+      "metric": "pot QOR",
+      "value": 65,
+      "readAt": "2026-11-28"
+    }
+  ]
+}

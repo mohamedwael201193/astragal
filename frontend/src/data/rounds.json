@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-29T04:59:21.829Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json",
+  "rounds": [
+    {
+      "round": 1,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10948874,
+      "finalizeBlock": 10949096,
+      "txs": {
+        "open": "0xbf7dce80503ba3b2b82423b48aa31e0214ccddfaeec5b289501c080e07107524",
+        "finalize": "0x90c8cf37a4b54be0c53d217c3cfb2cd71f155b27662567eb4a3e79ee71f35f00"
+      },
+      "cause": "Zero commits: the house guest held 0.05 QOR at commit time (registration + three window opens had burned its 0.5 QOR float) while commitGuest costs ~0.22 QOR; the top-up to 1.5 QOR landed at block 10948979, 5 blocks after commitEnd 10948974. finalize() on a zero-participant round sets Failed — the contract behaved as specified.",
+      "note": null
+    },
+    {
+      "round": 2,
+      "statusName": "Failed",
+      "value": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
+      "valueOk": true,
+      "ready": false,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10949135,
+      "finalizeBlock": 10949332,
+      "txs": {
+        "open": "0x2820b8c312fda40416fd04ab0155c70e18cfdfe453957e80e665106d510f7565",
+        "commitGuest": "0x62c37658a39a46067c5071a6be7e2b185f61d1106e10493e34c8d809a815fd6d",
+        "revealGuest": "0xb270088f7b2e0ea95eeb6e93b33baa0f4c11987236b689b0e7c5e0c4e1645bf1",
+        "finalize": "0x97532ce65e7b98ae31fac0e4f9bbb47b2c6d942159d86277ce718c6dc6d57eb8"
+      },
+      "cause": null,
+      "note": "GUEST-ONLY round (no anchor commits): proves the LIVE deployment end to end. NOT a strong round (isStrong=false); the house committee holds 4/4 seats but no anchors participated — strong rounds need anchor commits (Phase 7/driver work)."
+    }
+  ]
+}

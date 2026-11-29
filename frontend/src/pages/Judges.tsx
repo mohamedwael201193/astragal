@@ -68,7 +68,7 @@ export default function Judges() {
         const rec = recordedRounds.rounds.find((r) => r.round === 2)!;
         out = !r2
           ? 'FAIL — live read returned no round 2.'
-          : r2.value.toLowerCase() !== rec.value.toLowerCase()
+          : r2.value.toLowerCase() !== (rec.value ?? '').toLowerCase()
             ? `FAIL — live value ${r2.value} != recorded ${rec.value}.`
             : `LIVE — round 2 value ${shortHash(r2.value)} (ready), matches evidence/rounds/2.json; the local recompute from the secret was byte-identical (valueOk=true).`;
       } else if (id === 4) {

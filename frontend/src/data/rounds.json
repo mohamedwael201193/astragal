@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T04:59:21.829Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json",
+  "generatedAt": "2026-11-29T07:55:34.000Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json + live /api/rounds as-of block 10957773, 2026-11-29",
   "rounds": [
     {
       "round": 1,
@@ -40,6 +40,185 @@
       },
       "cause": null,
       "note": "GUEST-ONLY round (no anchor commits): proves the LIVE deployment end to end. NOT a strong round (isStrong=false); the house committee holds 4/4 seats but no anchors participated — strong rounds need anchor commits (Phase 7/driver work)."
+    },
+    {
+      "round": 3,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10950534,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Failed with zero participants (anchorCount 0, guestCount 0). Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 4,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10951490,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Failed: 1 guest committed, 0 included. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 5,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10954116,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Failed with zero participants (anchorCount 0, guestCount 0). Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 6,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10955244,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Failed: 1 anchor + 1 guest committed, 0 included. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 7,
+      "status": 1,
+      "statusName": "Open",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10955708,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Open per live /api/rounds — never finalized; the anchor is unresolved (unresolved=1). Commit window ended block 10955808 and reveal window ended 10955898, so no new commits are possible. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 8,
+      "status": 1,
+      "statusName": "Open",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10956037,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Open per live /api/rounds — never finalized; the anchor is unresolved (unresolved=1). Commit window ended block 10956137 and reveal window ended 10956227, so no new commits are possible. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 9,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10956305,
+      "finalizeBlock": 10956505,
+      "txs": {
+        "open": "0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6",
+        "commitAnchor": "0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94",
+        "commitGuest": "0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5",
+        "revealGuest": "0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4",
+        "reconstruct": "0x41309afef56e29076aaf8bcedf2935300113a1523ea185e936f3f909cc70d5ab",
+        "finalize": "0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1"
+      },
+      "cause": null,
+      "note": "Fault round of the A/B pair — the anchor aborted, the keepers reconstructed its secret, the round finalized. Full step-by-step txs in frontend/src/data/lab.json; value recomputed independently by Judge 1 from chain txs/logs."
+    },
+    {
+      "round": 10,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10956349,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Failed with zero participants (anchorCount 0, guestCount 0). Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+    },
+    {
+      "round": 11,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10956539,
+      "finalizeBlock": 10956733,
+      "txs": {
+        "open": "0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0",
+        "commitAnchor": "0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b",
+        "commitGuest": "0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658",
+        "revealGuest": "0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547",
+        "revealAnchor": "0xc8974f28c3466dba63d4d38d13d710ab69625d3eaaa2a2815e038265bbf240e9",
+        "finalize": "0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331"
+      },
+      "cause": null,
+      "note": "Control round of the A/B pair — the anchor cooperated and revealed itself, no reconstruction needed. Full step-by-step txs in frontend/src/data/lab.json; value recomputed independently by Judge 1 from chain txs/logs."
     }
   ]
 }

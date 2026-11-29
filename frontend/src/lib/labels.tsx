@@ -57,8 +57,41 @@ export const snapshot: Snapshot = snapshotJson;
  */
 export type Deployments = typeof deploymentsJson;
 export const deployments: Deployments = deploymentsJson;
-export type RecordedRounds = typeof roundsJson;
-export const recordedRounds: RecordedRounds = roundsJson;
+/** One recorded round. Unknown tx hashes / blocks are null — never a
+ *  guessed hash. Rounds 3–11 were added 2026-11-29 from live /api/rounds
+ *  (statuses + open blocks verified, not copied from a report); rounds 9
+ *  and 11 carry their full step txs from frontend/src/data/lab.json.
+ *  `status` is omitted where the entry predates the field (round 2). */
+export interface RecordedRound {
+  round: number;
+  status?: number;
+  statusName: string;
+  value: string | null;
+  valueOk: boolean | null;
+  ready: boolean;
+  guestsIncluded: number;
+  anchorsIncluded: number;
+  isStrong: boolean;
+  openBlock: number;
+  finalizeBlock: number | null;
+  txs: {
+    open: string | null;
+    finalize: string | null;
+    commitAnchor?: string | null;
+    commitGuest?: string | null;
+    revealGuest?: string | null;
+    revealAnchor?: string | null;
+    reconstruct?: string | null;
+  };
+  cause: string | null;
+  note: string | null;
+}
+export interface RecordedRounds {
+  generatedAt: string;
+  source: string;
+  rounds: RecordedRound[];
+}
+export const recordedRounds: RecordedRounds = roundsJson as unknown as RecordedRounds;
 export type RecordedSeats = typeof seatsJson;
 export const recordedSeatsData: RecordedSeats = seatsJson;
 

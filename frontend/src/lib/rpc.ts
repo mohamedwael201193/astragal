@@ -158,8 +158,10 @@ export interface LiveChainState {
   keepers: string[];
 }
 
-/** Status names confirmed by evidence/rounds/*.json (statusName fields). */
-export const ROUND_STATUS_NAME: Record<number, string> = { 2: 'Finalized', 3: 'Failed' };
+/** Status names confirmed by evidence/rounds/*.json (statusName fields)
+ *  and the Status enum in contracts/src/interfaces/IAstragal.sol
+ *  (None 0, Open 1, Finalized 2, Failed 3). */
+export const ROUND_STATUS_NAME: Record<number, string> = { 0: 'None', 1: 'Open', 2: 'Finalized', 3: 'Failed' };
 
 /**
  * Read the whole live chain state the site displays: every round's

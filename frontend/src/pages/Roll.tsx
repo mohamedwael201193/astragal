@@ -30,7 +30,7 @@ export default function Roll() {
   const r2live = chain.data?.rounds.find((r) => r.id === 2) ?? null;
   const r2 = r2live
     ? { statusName: r2live.statusName, value: r2live.value, ready: r2live.ready, guests: r2live.guests, strong: r2live.strong }
-    : { statusName: r2rec.statusName, value: r2rec.value, ready: r2rec.ready, guests: r2rec.guestsIncluded, strong: r2rec.isStrong ? 1 : 0 };
+    : { statusName: r2rec.statusName, value: r2rec.value ?? '', ready: r2rec.ready, guests: r2rec.guestsIncluded, strong: r2rec.isStrong ? 1 : 0 };
   const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
   const artefactBytes = snapshotArtefactBytes(snap.gap.snapTxs.map((t) => t.tx));
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
@@ -147,7 +147,7 @@ export default function Roll() {
               <span className="ag-mono">{shortHash(r2.value)}</span>{' '}
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. No round is open right now.
             </>
           ) : (
@@ -176,13 +176,13 @@ export default function Roll() {
               Value <span className="ag-mono" title={r2.value}>{shortHash(r2.value)}</span> — {r2.guests} guest, 0
               anchors, guest-only round, <strong>not a strong round</strong> (isStrong=false: no anchor commits).
               The value is byte-identical to the local recompute from the secret. Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
             </p>
             <p style={{ color: 'var(--ag-slate)' }}>
               Round 1 failed — zero commits: the house guest held 0.05 QOR at commit time while commitGuest costs
               ~0.22 QOR. finalize() on a zero-participant round sets Failed, as specified. Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r1rec.txs.finalize)}>{shortHash(r1rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r1rec.txs.finalize ?? '')}>{shortHash(r1rec.txs.finalize ?? '')}</a>
               {' '}· block {r1rec.finalizeBlock?.toLocaleString()}.
             </p>
             <BoneTray
@@ -212,13 +212,13 @@ export default function Roll() {
             <h3>What happened</h3>
             <p style={{ color: 'var(--ag-slate)' }}>
               Round 2: opened{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.open)}>{shortHash(r2rec.txs.open)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.open ?? '')}>{shortHash(r2rec.txs.open ?? '')}</a>
               {' '}· block {r2rec.openBlock.toLocaleString()} · commit{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.commitGuest!)}>{shortHash(r2rec.txs.commitGuest!)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.commitGuest ?? '')}>{shortHash(r2rec.txs.commitGuest ?? '')}</a>
               {' '}· reveal{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.revealGuest!)}>{shortHash(r2rec.txs.revealGuest!)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.revealGuest ?? '')}>{shortHash(r2rec.txs.revealGuest ?? '')}</a>
               {' '}· finalized{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. Round 1: opened block{' '}
               {r1rec.openBlock.toLocaleString()}, finalized Failed block {r1rec.finalizeBlock?.toLocaleString()}.
             </p>

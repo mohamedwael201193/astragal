@@ -19,7 +19,8 @@ contract PqBaseHarness is PqBase {
 }
 
 /// @notice Exposes the AstragalConsumerBase R1/R3/R4 helpers no shipped
-///      consumer calls (_pickRound, _requireValue, _requireNotFailed).
+///      consumer calls (_pickRound, _requireValue, _requireNotFailed,
+///      _requireStrongValue).
 contract ConsumerHarness is AstragalConsumerBase {
     constructor(address beacon, uint32 minLead) AstragalConsumerBase(beacon, minLead) {}
 
@@ -34,12 +35,17 @@ contract ConsumerHarness is AstragalConsumerBase {
     function requireNotFailed(uint64 r) external view {
         _requireNotFailed(r);
     }
+
+    function requireStrongValue(uint64 r) external view returns (bytes32) {
+        return _requireStrongValue(r);
+    }
 }
 
 /// @title HelpersTest
 /// @notice Closes the coverage gaps for the base-class helpers
 ///      (PqBase.precompiles, AstragalConsumerBase _pickRound/_requireValue/
-///      _requireNotFailed) that no shipped consumer exercises.
+///      _requireNotFailed/_requireStrongValue) that no shipped consumer
+///      exercises.
 contract HelpersTest is AstragalTestBase {
     ConsumerHarness internal harness;
 
@@ -101,5 +107,27 @@ contract HelpersTest is AstragalTestBase {
         core.finalize(failed);
         vm.expectRevert(AstragalConsumerBase.RoundFailed.selector);
         harness.requireNotFailed(failed);
+    }
+
+    function testRequireStrongValue() public {
+        (uint64 r, bytes32 value) = _finalizedRound();
+        assertEq(harness.requireStrongValue(r), value);
+    }
+
+    function testRequireStrongValueNotStrong() public {
+        // Guest-only finalized round: no anchor included → not strong.
+        claimSeats(4);
+        address guest = makeAddr("helperGuestOnly");
+        uint64 r = openRound();
+        commitGuest(r, guest, 1111);
+        (, uint64 commitEnd, uint64 ackEnd, uint64 revealEnd,) = timingOf(r);
+        rollTo(commitEnd);
+        core.revealGuest(r, guest, 1111);
+        rollTo(ackEnd);
+        core.closeAcks(r);
+        rollTo(revealEnd);
+        core.finalize(r);
+        vm.expectRevert(AstragalConsumerBase.NotStrong.selector);
+        harness.requireStrongValue(r);
     }
 }

@@ -213,19 +213,26 @@ export async function readLiveChain(views: string, registry: string): Promise<Li
 }
 
 /**
- * Judges row 1: every LIVE contract must have code. Where the deployment
- * record carries a runtimeKeccak it is compared (keccak256 of the code);
- * diana.json records none (only artifactDeployedKeccak), so today this
- * checks presence only — and says so in the result, never claiming a
- * keccak match it did not perform.
+ * Judges row 1: every LIVE contract must have code, and the keccak of
+ * the code on chain must equal the keccak recorded at deploy time.
+ * diana.json records deployedBytecodeKeccak for every live contract —
+ * keccak256 of the on-chain code at deploy (deploy.mjs verifyCode) —
+ * surfaced in deployments.json as runtimeKeccak by gen-live-data.mjs,
+ * so this compares for real and reports how many contracts were
+ * compared. artifactDeployedKeccak is a different hash by design
+ * (immutables + linked-library addresses are baked into deployed code)
+ * and is never compared against on-chain code. A contract with no
+ * recorded runtimeKeccak is counted in `compared` as 0 for it — the
+ * caller must not claim a match it did not perform.
  */
 export async function verifyDeployment(
   contracts: Record<string, { address: string; runtimeKeccak?: string | null }>,
-): Promise<{ total: number; withCode: number; mismatches: string[]; noCode: string[] }> {
+): Promise<{ total: number; withCode: number; compared: number; mismatches: string[]; noCode: string[] }> {
   const names = Object.keys(contracts);
   const mismatches: string[] = [];
   const noCode: string[] = [];
   let withCode = 0;
+  let compared = 0;
   for (const name of names) {
     const c = contracts[name];
     const code = await rpcCall('eth_getCode', [c.address, 'latest']);
@@ -234,9 +241,12 @@ export async function verifyDeployment(
       continue;
     }
     withCode++;
-    if (c.runtimeKeccak && keccak256(code as `0x${string}`).toLowerCase() !== c.runtimeKeccak.toLowerCase()) {
-      mismatches.push(name);
+    if (c.runtimeKeccak) {
+      compared++;
+      if (keccak256(code as `0x${string}`).toLowerCase() !== c.runtimeKeccak.toLowerCase()) {
+        mismatches.push(name);
+      }
     }
   }
-  return { total: names.length, withCode, mismatches, noCode };
+  return { total: names.length, withCode, compared, mismatches, noCode };
 }

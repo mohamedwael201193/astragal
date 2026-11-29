@@ -366,7 +366,7 @@
         "gasUsed": 313269,
         "costQor": "0.045815591",
         "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628",
-        "deployedBytecodeKeccak": "0x80a629fe2214f3a78baa915e13e492a7333255a7ce7d3cfb5920fb647780f828",
+        "deployedBytecodeKeccak": "0xe8e1199fe766a011070da7417245f5aa3b245cc983529e557df86729de17773d",
         "constructorArgs": {
           "operator": "0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE",
           "operatorNote": "relayer (re-deployed 2026-11-29, Phase 6 step 1 unblocked)",

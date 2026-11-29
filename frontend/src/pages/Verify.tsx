@@ -341,12 +341,19 @@ export default function Verify() {
           next[0] = { verdict: 'fail', text: `FAIL — no code at: ${v.noCode.join(', ')}.` };
         } else if (v.mismatches.length > 0) {
           next[0] = { verdict: 'fail', text: `FAIL — runtime keccak mismatch: ${v.mismatches.join(', ')}.` };
-        } else {
+        } else if (v.compared < v.total) {
           next[0] = {
             verdict: 'info',
             text:
-              `PARTIAL — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak NOT compared ` +
-              `(diana.json records artifactDeployedKeccak, not the on-chain runtime keccak). Same check as /judges row 1.`,
+              `PARTIAL — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak compared for ` +
+              `${v.compared}/${v.total} (the rest carry no recorded keccak). Same check as /judges row 1.`,
+          };
+        } else {
+          next[0] = {
+            verdict: 'pass',
+            text:
+              `PASS — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak matches the recorded ` +
+              `deploy-time keccak for ${v.compared}/${v.total} (diana.json deployedBytecodeKeccak). Same check as /judges row 1.`,
           };
         }
         return next;

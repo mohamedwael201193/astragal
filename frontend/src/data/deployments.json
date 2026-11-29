@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T04:59:21.829Z",
+  "generatedAt": "2026-11-29T15:16:58.330Z",
   "source": "contracts/deployments/diana.json",
   "sourceCommit": "a505e3308e27ac2edeabcefe288cff462c35f7b8",
   "chainId": 9800,
@@ -11,57 +11,79 @@
     "pqlib": {
       "address": "0xa2bb1d908fcf7be9716c579355d8dee26b42128f",
       "deployTx": "0x8a1d9d6d554a148b9e3bfcabf39c2bf171a3289d471ea14c6544e5a67528d6ee",
-      "block": 10948417
+      "block": 10948417,
+      "runtimeKeccak": "0x72341f6118d43b634dad245b12a4ccca2234845df920ab1a9af213a709613d39",
+      "artifactDeployedKeccak": "0x939c42c3f68f8f361b4d93543b9a5a29783d63ab59d14b252d5c03762da4c02f"
     },
     "shamir": {
       "address": "0x03bed9c4cd1a6b7837e49e786f871697cdb0574e",
       "deployTx": "0x4dff6548611994a2bfb575d3d279dd98363537d47571088ec75e134de9ccbe97",
-      "block": 10948418
+      "block": 10948418,
+      "runtimeKeccak": "0xbc5585499d2ef60b4ef928e0a099aff1fe186e2a8c57564ccdb44077a170a4fe",
+      "artifactDeployedKeccak": "0xc9b668b714eb4ce1457247d1af6d0b1620946a631e92c02bab2749333cc54fc8"
     },
     "registry": {
       "address": "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3",
       "deployTx": "0xb253a41aec167b68a4b443171a04c21ae6b329a01de7e33cd2edfa13f1481f84",
-      "block": 10948420
+      "block": 10948420,
+      "runtimeKeccak": "0xacad2862a21f8bd70393706402b0692fef26bc81323c2dea425ae53ab9dba1ab",
+      "artifactDeployedKeccak": "0xb49fcdcb9d883b0e234e45774dac5936aa5fb3e5f1e6de05c3e2027016baad57"
     },
     "settlement": {
       "address": "0x4206d3247bce0c80ef6b4a69493234b3606e4254",
       "deployTx": "0xa9414a5d8451c1908de9fb12a2811d3deab8c0f52ed2cfb7f527af03fd744e1e",
-      "block": 10948422
+      "block": 10948422,
+      "runtimeKeccak": "0xf252905a80cc09af3ea9002053f1589d2ba5a927f15fa7fd678a05dd1bd54898",
+      "artifactDeployedKeccak": "0xac6b5d0f0365b7db9ee61c0861e1681f68eb3fe25e9eab3b05342cc559a64777"
     },
     "astragal": {
       "address": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "deployTx": "0x43eccf21c76f2be916e66fb4059b5aa06cfa5679dd071914bf60a51a3b93140a",
-      "block": 10948424
+      "block": 10948424,
+      "runtimeKeccak": "0xb70d05fa36386d9cabfaac5af15c3998989f3d3483276699e9dbaae2b7ea9905",
+      "artifactDeployedKeccak": "0x7c63bdb525c3c1a80ab3439bdceda5f9cc6bebe356ec0f2bd62435ea42b39bcd"
     },
     "views": {
       "address": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
       "deployTx": "0x449d1e3fcd78ab5ab8d609d5d41ddf31cc9b6fe7435835a19e6ebabbab1650c1",
-      "block": 10948426
+      "block": 10948426,
+      "runtimeKeccak": "0x78d9275b605c0d79f86ec62c243c41ecba1c5af5324d9058484880efbc0e8139",
+      "artifactDeployedKeccak": "0x6ec2784ad9ad2cac4fb152ed9e01ff3915494e5fe185924dae2bef0ebd04e3b2"
     },
     "router": {
       "address": "0x48e0209f8a1a47788c0a789fb068d35c7773866e",
       "deployTx": "0x75a1fc2bcede248c4c74134505f59b7952f0b6cc31e271f9e7126cbcddacf3ba",
-      "block": 10948427
+      "block": 10948427,
+      "runtimeKeccak": "0x188306870ef958b37c581f97596f2744538edc7147b3bd8a8ed005a3b81d63df",
+      "artifactDeployedKeccak": "0x77e1eaa12eb16f31c371f8fc0952524074c66b7f129b097d461894e84be22013"
     },
     "raffle": {
       "address": "0x8f18559273e9810e0895a7756101773af373e4d7",
       "deployTx": "0xcd79b17f670c50af8a03e83500e7b6a1fd074a74b7dfb3f7bea8eedd172778c9",
-      "block": 10948429
+      "block": 10948429,
+      "runtimeKeccak": "0x492187f57cf73b557905537f04404456256d63a5d3a5582388f5e361cf145fbe",
+      "artifactDeployedKeccak": "0xd51acc937f155673351ea5efc0ce20a7947633fee55b6f8ace9d579fdec362ce"
     },
     "dice": {
       "address": "0x8603be2412967e7247a52fe33756073555d8a1b0",
       "deployTx": "0xcf9a92060862e497c0619d8fed186f7473c4dd647843ea205e139e972138e63e",
-      "block": 10948430
+      "block": 10948430,
+      "runtimeKeccak": "0x0642954306ef8bb60aab32e38f6dbe86d8f8ab8ec8d98870077c0e46b6e64e48",
+      "artifactDeployedKeccak": "0x502e6962dc9e1deef5a0e7eb340e1d236f06fc1782ac1ea8fe9232f6acfbc7ce"
     },
     "coinflip": {
       "address": "0xd3f1acd71811b73b73d7aac9ce2db31ac7991b2e",
       "deployTx": "0xb629d79021ed6a6cd887ea992cc9fc07f813a25e707784689aea4839a3d58e70",
-      "block": 10948431
+      "block": 10948431,
+      "runtimeKeccak": "0x9865ac55e384ec2749741c69c9a0eb6db7e77e31faeb7d6196e582d527eb9348",
+      "artifactDeployedKeccak": "0xf187cc8d807f338a92ce7ea0c85eeca0855a002a1d481f42a58c88e7eb977763"
     },
     "sponsor": {
       "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
       "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
-      "block": 10952258
+      "block": 10952258,
+      "runtimeKeccak": "0xe8e1199fe766a011070da7417245f5aa3b245cc983529e557df86729de17773d",
+      "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628"
     }
   },
   "lab": {

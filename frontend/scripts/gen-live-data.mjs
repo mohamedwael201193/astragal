@@ -25,9 +25,14 @@
  * Shapes are the ones ops/reverify.mjs reads — the file is the contract:
  *   deployments.json: flat lowercase `contracts` map (LIVE env) + `lab`
  *     nested the same way. R1 reads contracts[name].address and, ONLY if
- *     present, .runtimeKeccak — diana.json records NO runtimeKeccak
- *     (only artifactDeployedKeccak / deployedBytecodeKeccak), so none is
- *     emitted: R1 then checks code presence, never an invented hash.
+ *     present, .runtimeKeccak — diana.json records deployedBytecodeKeccak
+ *     (keccak256 of the on-chain code at deploy time, via deploy.mjs
+ *     verifyCode) for every live contract, and it is emitted here as
+ *     runtimeKeccak, so R1 compares the fresh eth_getCode keccak against
+ *     it for real. artifactDeployedKeccak is emitted alongside for
+ *     transparency: it differs from the runtime keccak by design
+ *     (immutables + linked-library addresses are baked into deployed
+ *     code) and is never compared against on-chain code.
  *   compare.json: rows each carry readAt (R21 fails undated rows).
  *   lab.json: rows: [] — no LAB/LIVE attack receipts exist yet (honest
  *     empty, not a fabricated row).
@@ -72,7 +77,16 @@ const pickContracts = (env) => {
   for (const [name, c] of Object.entries(diana[env].contracts)) {
     const key = KEYMAP[name];
     if (!key) throw new Error(`no lowercase key mapped for contract ${name}`);
-    out[key] = { address: c.address, deployTx: c.deployTx ?? null, block: c.block ?? null };
+    out[key] = {
+      address: c.address,
+      deployTx: c.deployTx ?? null,
+      block: c.block ?? null,
+      // diana.json's deployedBytecodeKeccak IS the on-chain runtime
+      // keccak at deploy time (verifyCode returns keccak256(code)) —
+      // surface it under the name R1 and verifyDeployment read.
+      runtimeKeccak: c.deployedBytecodeKeccak ?? null,
+      artifactDeployedKeccak: c.artifactDeployedKeccak ?? null,
+    };
   }
   return out;
 };

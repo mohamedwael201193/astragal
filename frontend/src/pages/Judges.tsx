@@ -27,7 +27,7 @@ import { readLiveChain, verifyDeployment } from '../lib/rpc';
  * moved to 13. Round 2 survives below only as labelled history.
  */
 const ROWS: Array<{ id: number; title: string; detail: ReactNode }> = [
-  { id: 1, title: 'Contracts have code; runtime keccak256 equals deployments/diana.json', detail: 'Reads code at each deployment address and compares the hash.' },
+  { id: 1, title: 'Contracts have code; on-chain runtime keccak256 equals the recorded deploy-time keccak', detail: 'Reads code at each deployment address and compares its keccak with the keccak recorded at deploy time (diana.json deployedBytecodeKeccak).' },
   { id: 2, title: 'precompiles() returns the lowercase pair; immutables equal it', detail: 'pqcVerify 0x…0a01, pqcKeyStatus 0x…0a02, lowercase in source.' },
   { id: 3, title: 'Latest finalized LIVE round recomputes in the browser', detail: 'Same code as /verify and ops/reverify.mjs.' },
   { id: 4, title: 'Seat table: class, bond, first funder, funding group, KEM-key pin', detail: 'TEAM / TEAM-FUNDED / OUTSIDE / UNTRACED; counts of outside seats and independent funding groups.' },
@@ -74,16 +74,22 @@ export default function Judges() {
     try {
       let out: string;
       if (id === 1) {
-        // Code presence at all 11 LIVE addresses. The keccak comparison
-        // needs a recorded runtimeKeccak — diana.json records none, so
-        // this reports PARTIAL, never a PASS it did not earn.
+        // Code presence at all 11 LIVE addresses + a real keccak
+        // comparison: deployments.json carries runtimeKeccak for every
+        // live contract (diana.json deployedBytecodeKeccak, keccak of
+        // the on-chain code at deploy time). A PASS here means the code
+        // on chain today is byte-identical to the code recorded at
+        // deploy; a contract with no recorded keccak is never counted
+        // as compared.
         const v = await verifyDeployment(deployments.contracts);
         out =
           v.noCode.length > 0
             ? `FAIL — no code at: ${v.noCode.join(', ')}`
             : v.mismatches.length > 0
               ? `FAIL — runtime keccak mismatch: ${v.mismatches.join(', ')}`
-              : `PARTIAL — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak NOT compared (diana.json records artifactDeployedKeccak, not the on-chain runtime keccak).`;
+              : v.compared < v.total
+                ? `PARTIAL — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak compared for ${v.compared}/${v.total} (the rest carry no recorded keccak).`
+                : `PASS — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak matches the recorded deploy-time keccak for ${v.compared}/${v.total}.`;
       } else if (id === 3) {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const r = live.rounds.find((x) => x.id === latestFinId);

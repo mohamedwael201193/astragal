@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(join(ROOT, 'contracts', 'package.json'));
-const { createPublicClient, createWalletClient, http } = require('viem');
+const { createPublicClient, createWalletClient, http, keccak256 } = require('viem');
 const { privateKeyToAccount } = require('viem/accounts');
 const { deriveEvmAccount, hexToBech32 } = require('@qorechain/sdk');
 
@@ -95,7 +95,12 @@ diana.live.contracts.AstragalSponsor = {
   gasUsed: Number(rc.gasUsed),
   costQor: deployCostQor.toFixed(9),
   artifactDeployedKeccak: old.artifactDeployedKeccak,
-  deployedBytecodeKeccak: old.deployedBytecodeKeccak,
+  // Never copy the old deployedBytecodeKeccak: the re-deployed code
+  // differs by its operator immutable, so its keccak differs too (the
+  // 2026-11-29 re-deploy copied the old value and the live record then
+  // disagreed with eth_getCode until corrected by hand). Record the
+  // keccak of the code actually at the new address.
+  deployedBytecodeKeccak: keccak256(await c.getCode({ address: sponsor })),
   constructorArgs: { operator: RELAYER, operatorNote: 'relayer (re-deployed 2026-11-29, Phase 6 step 1 unblocked)', dripQor: '0.07', maxPerAccountQor: '0.07' },
   supersedes: { address: OLD_SPONSOR, deployTx: old.deployTx, note: 'operator was the deployer (INTERIM); still holds its 1 QOR (no withdraw; drip-only 0.07/account)' },
 };

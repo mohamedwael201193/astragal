@@ -161,6 +161,13 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
   }
 }
 
+/* Hero bone (H-2): the mosaic must fit one screen with the CTAs — the
+   520px bone made the hero ~1.7 screens tall (CTA bottom 1287 at an 800px
+   viewport). 240px desktop / 200px phone keeps the whole bone and the CTAs
+   above the fold. */
+.ag-hero-bone { width: 100%; max-width: 240px; margin-inline: auto; }
+@media (max-width: 860px) { .ag-hero-bone { max-width: 200px; } }
+
 /* Live strip: 2x2 on phones, 4 across from 860px. */
 .ag-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 28px; }
 @media (min-width: 860px) { .ag-strip { grid-template-columns: repeat(4, 1fr); } }

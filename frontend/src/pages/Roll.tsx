@@ -36,26 +36,28 @@ export default function Roll() {
           Hero-full pass (2026-11-29): the monument alone still read as a
           void on a flat field, so the hero now has a generated, text-free,
           palette-locked backdrop (public/hero-bg.webp, knucklebones on
-          parchment, 64KB) veiled in paper, and a throws ledger — the three
-          recorded RandProbe throws, interactive, real data only. */}
+          parchment, 64KB) veiled in paper. The throws ledger sits directly
+          BELOW the hero (its own section) — H-2: the hero must fit ONE
+          screen (CTAs above the fold at 800px desktop / 844px mobile), so
+          the ledger, the 520px bone and the 3-line caption could not stay
+          inside it. The hero is the backdrop + the bone + the CTAs; the
+          ledger is the first thing under it. */}
       <section className="ag-hero-bg">
-        <div className="ag-wrap" style={{ paddingBlock: '56px 40px', textAlign: 'center' }}>
+        <div className="ag-wrap" style={{ paddingBlock: '32px 24px', textAlign: 'center' }}>
           <p className="ag-mono" style={{ color: 'var(--ag-slate)', margin: '0 0 20px' }}>
             ASTRAGAL · DIANA TESTNET 9800 · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
           </p>
-          <Rise as="h1" className="ag-h1" text="Roll the beacon QoreChain promised." />
-          <p className="ag-lead" style={{ margin: '20px auto 0' }}>
-            On QoreChain, BLOCKHASH is 0 inside real transactions. Astragal is a many-party, post-quantum beacon:
-            add entropy from a phone, read the round value from any contract, recompute it in your browser.
+          <Rise as="h1" className="ag-h1" text="Roll the beacon." />
+          <p className="ag-lead" style={{ margin: '20px auto 0', maxWidth: '40em' }}>
+            BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
+            any contract, recompute it in your browser.
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}>
+          <div className="ag-hero-bone" style={{ display: 'flex', justifyContent: 'center', marginTop: 24 }}>
             <ByteField bytes={artefactBytes} label="96 bytes from three recorded RandProbe snapshot transactions." />
           </div>
-          <p style={{ color: 'var(--ag-slate)', margin: '24px auto 0', maxWidth: 560 }}>
-            The mosaic is the proof: 96 bytes from three mined transactions, each one returning BLOCKHASH 0.
+          <p style={{ color: 'var(--ag-slate)', margin: '32px auto 0', maxWidth: 560 }}>
             Hover a cell to read its byte. When the first LIVE round finalizes, this field shows its real 32-byte value.
           </p>
-          <ThrowLedger txs={snap.gap.snapTxs} />
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 28 }}>
             <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
               <span>Add your randomness</span>
@@ -67,6 +69,13 @@ export default function Roll() {
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* Throws ledger — the three recorded RandProbe throws (H-2: below the
+          hero so the hero fits one screen; H-3: the mosaic provenance lives
+          here now, in the ledger line — the caption no longer carries it). */}
+      <section className="ag-wrap" aria-label="Recorded throws">
+        <ThrowLedger txs={snap.gap.snapTxs} />
       </section>
 
       {/* 2 — Live big-number strip */}

@@ -17,7 +17,7 @@ export function ThrowLedger({ txs }: { txs: Array<{ block: number; tx: string }>
     <div className="ag-card" style={{ textAlign: 'left', margin: '32px auto 0', maxWidth: 720 }}>
       <p className="ag-mono" style={{ margin: '0 0 4px', color: 'var(--ag-slate)' }}>
         <Tag kind="RECORDED" title="Recorded snapshot — three mined RandProbe transactions" />{' '}
-        three recorded throws — one per snap tx
+        three recorded throws — one per snap tx · the mosaic above is 96 bytes from the same three transactions
       </p>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {txs.map((t, row) => (

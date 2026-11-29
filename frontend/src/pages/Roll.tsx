@@ -22,6 +22,10 @@ export default function Roll() {
   const artefactBytes = snapshotArtefactBytes();
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
   const [roundTab, setRoundTab] = useState<'live' | 'lab'>('live');
+  // C-34: the tickers pause on hover, but a touch screen has no hover — the
+  // PQ links are a moving target on a phone. This button stops both
+  // tickers so the links can be tapped.
+  const [tickersPaused, setTickersPaused] = useState(false);
 
   return (
     <main id="top">
@@ -187,9 +191,14 @@ export default function Roll() {
         <div className="ag-wrap">
           <Rise as="h2" className="ag-h2" text="The chain keeps the receipts." />
           <p className="ag-lead">Real records, clickable. Nothing here is a mock.</p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 20 }}>
+            <button data-testid="roll-marquee-pause" type="button" className="ag-btn" aria-pressed={tickersPaused} onClick={() => setTickersPaused((p) => !p)}>
+              <span>{tickersPaused ? 'Resume the tickers' : 'Pause the tickers'}</span>
+            </button>
+          </div>
         </div>
         <div className="ag-marquee" style={{ marginTop: 28 }}>
-          <div className="ag-marquee__track">
+          <div className="ag-marquee__track" style={{ animationPlayState: tickersPaused ? 'paused' : undefined }}>
             {[...snap.gap.snapTxs, ...snap.gap.snapTxs].map((t, i) => (
               <a key={i} className="ag-marquee__item ag-mono" href={EXPLORER_TX(t.tx)}>
                 RandProbe snap · block {t.block.toLocaleString()} · {shortHash(t.tx)}
@@ -198,7 +207,7 @@ export default function Roll() {
           </div>
         </div>
         <div className="ag-marquee" style={{ marginTop: 12 }}>
-          <div className="ag-marquee__track">
+          <div className="ag-marquee__track" style={{ animationPlayState: tickersPaused ? 'paused' : undefined }}>
             {[
               { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
               { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
@@ -301,7 +310,7 @@ BLOCKHASH(n-2) = 0x00..00
 PREVRANDAO    = 0xff..ff
 # three mined txs, blocks 10891083 / 85 / 87`}
               </pre>
-              <p style={{ marginBottom: 0 }}><Link to="/broken">Run it yourself</Link></p>
+              <p style={{ marginBottom: 0 }}><Link className="ag-tap" to="/broken">Run it yourself</Link></p>
             </div>
           </div>
         </div>
@@ -345,7 +354,7 @@ SKIP R21 no compare.json yet
         <div style={{ marginTop: 20 }}>
           <SeatTable seats={[]} source="snapshot" />
         </div>
-        <p><Link to="/judges">Full seat table on /judges</Link></p>
+        <p><Link className="ag-tap" to="/judges">Full seat table on /judges</Link></p>
       </section>
 
       <ExpandingCta />

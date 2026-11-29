@@ -93,6 +93,9 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
   font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
   border: 1px solid var(--ag-ink); background: transparent; color: var(--ag-ink);
   transition: color 0.35s var(--ag-ease);
+  /* C-32: a button's label + arrow never wrap — the nav-sheet CTA's arrow
+     wrapped to a clipped second line (scrollH 98 vs clientH 49). */
+  white-space: nowrap;
 }
 .ag-btn::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
@@ -124,7 +127,7 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
   display: flex; align-items: center; gap: 20px; width: 100%;
   max-width: 1240px; margin-inline: auto;
 }
-.ag-nav__brand { display: flex; align-items: center; gap: 10px; font-family: Fraunces, serif; font-weight: 650; font-size: 20px; color: var(--ag-ink); text-decoration: none; }
+.ag-nav__brand { display: flex; align-items: center; gap: 10px; font-family: Fraunces, serif; font-weight: 650; font-size: 20px; color: var(--ag-ink); text-decoration: none; padding-block: 8px; }
 .ag-nav__links { display: flex; gap: 4px; margin-left: auto; }
 .ag-nav__links a { padding: 12px; border-radius: 999px; color: var(--ag-ink); text-decoration: none; font-weight: 550; }
 .ag-nav__links a[aria-current="page"] { background: var(--ag-line); }
@@ -133,7 +136,11 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 /* Marquee */
 .ag-marquee { overflow: hidden; border-block: 1px solid var(--ag-line); padding: 14px 0; }
 .ag-marquee__track { display: flex; gap: 12px; width: max-content; animation: ag-marq 42s linear infinite; }
-.ag-marquee:hover .ag-marquee__track { animation-play-state: paused; }
+/* C-34: the tickers pause on hover AND on keyboard focus — but neither
+   helps a touch screen (no hover). The proof section has a real Pause
+   button (roll-marquee-pause) that sets animation-play-state on the
+   tracks; without it the PQ links are a moving target on a phone. */
+.ag-marquee:hover .ag-marquee__track, .ag-marquee:focus-within .ag-marquee__track { animation-play-state: paused; }
 @keyframes ag-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ag-marquee__item {
   display: inline-flex; gap: 8px; align-items: center; white-space: nowrap;
@@ -225,8 +232,17 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
    label at 390px (C-8). */
 .ag-sheet__link { font-family: Fraunces, serif; font-size: 40px; color: var(--ag-ink); text-decoration: none; padding: 10px 0; }
 /* Footer links: a real tap target, not a bare text line (touch targets, C-minor);
-   ink, not the browser-default blue — the footer is bone, not a document. */
-.ag-footlinks a { padding-block: 6px; color: var(--ag-ink); }
+   ink, not the browser-default blue — the footer is bone, not a document.
+   C-15: 12px block padding puts the footer rows at ~49px (>= 44). */
+.ag-footlinks a { padding-block: 12px; color: var(--ag-ink); }
+
+/* Touch targets (C-15): every standalone tap target is >= 44px. Inline
+   links inside a sentence stay inline (WCAG excepts them); links that
+   stand on their own line or in a table cell get real padding instead.
+   .ag-addr: mono address/hash links (15px line) -> 45px. .ag-tap: prose
+   links that stand alone in their paragraph (22px line) -> 46px. */
+.ag-addr { display: inline-block; padding-block: 15px; }
+.ag-tap { display: inline-block; padding-block: 12px; }
 .ag-story { min-height: 300vh; }
 #story { scroll-margin-top: 100px; }
 .ag-story__pin { position: sticky; top: 0; min-height: 100vh; display: flex; align-items: center; }

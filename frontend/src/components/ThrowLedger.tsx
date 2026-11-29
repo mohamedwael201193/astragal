@@ -32,7 +32,7 @@ export function ThrowLedger({ txs }: { txs: Array<{ block: number; tx: string }>
               borderTop: row === 0 ? 'none' : '1px solid var(--ag-line)',
             }}
           >
-            <span style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 40px)', gap: 8 }}>
+            <span style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 44px)', gap: 8 }}>
               {throws[row].faces.map((face, i) => (
                 <Bone
                   key={i}
@@ -48,7 +48,7 @@ export function ThrowLedger({ txs }: { txs: Array<{ block: number; tx: string }>
               <strong>{throws[row].faces.join(' · ')}</strong> — {throws[row].venus ? 'Venus' : 'not Venus'} · block{' '}
               {t.block.toLocaleString()}
               <br />
-              <a className="ag-mono" href={EXPLORER_TX(t.tx)} target="_blank" rel="noreferrer" style={{ overflowWrap: 'anywhere' }}>
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(t.tx)} target="_blank" rel="noreferrer" style={{ overflowWrap: 'anywhere' }}>
                 {t.tx.slice(0, 12)}…{t.tx.slice(-6)}
               </a>
             </span>

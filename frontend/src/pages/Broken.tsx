@@ -55,11 +55,20 @@ export default function Broken() {
 
       <section style={{ marginTop: 32 }}>
         <h2 className="ag-h2">A · The experiment</h2>
-        <p>
-          RandProbe <a className="ag-mono" href={EXPLORER_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>{' '}
-          (deploy tx <a className="ag-mono" href={EXPLORER_TX(snap.gap.randProbeDeployTx)}>{shortHash(snap.gap.randProbeDeployTx)}</a>){' '}
-          <Tag kind="RECORDED" title="Mined transactions, 28 Nov 2026 reads" />
-        </p>
+        {/* C-15: the contract + deploy-tx links stand on their own lines
+            with real padding (>= 44px) instead of sitting inline in the
+            sentence at 15px. */}
+        <div style={{ display: 'grid', gap: 4 }}>
+          <span>
+            RandProbe{' '}
+            <a className="ag-mono ag-addr" href={EXPLORER_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>
+          </span>
+          <span>
+            deploy tx{' '}
+            <a className="ag-mono ag-addr" href={EXPLORER_TX(snap.gap.randProbeDeployTx)}>{shortHash(snap.gap.randProbeDeployTx)}</a>{' '}
+            <Tag kind="RECORDED" title="Mined transactions, 28 Nov 2026 reads" />
+          </span>
+        </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="ag-table">
             <thead>
@@ -68,7 +77,7 @@ export default function Broken() {
             <tbody>
               {snap.gap.snapTxs.map((t) => (
                 <tr key={t.tx}>
-                  <td><a className="ag-mono" href={EXPLORER_TX(t.tx)}>{shortHash(t.tx)}</a></td>
+                  <td><a className="ag-mono ag-addr" href={EXPLORER_TX(t.tx)}>{shortHash(t.tx)}</a></td>
                   <td className="ag-num">{t.block.toLocaleString()}</td>
                   <td className="ag-mono">0x00…00</td>
                   <td className="ag-mono">0xff…ff</td>
@@ -126,7 +135,7 @@ export default function Broken() {
                 return (
                   <tr key={s.addr} data-testid={`broken-scan-row-${s.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}`}>
                     <td>{s.name}</td>
-                    <td><a className="ag-mono" href={EXPLORER_ADDR(s.addr)}>{shortHash(s.addr)}</a></td>
+                    <td><a className="ag-mono ag-addr" href={EXPLORER_ADDR(s.addr)}>{shortHash(s.addr)}</a></td>
                     <td>{s.use}</td>
                     <td>
                       {!st && '—'}

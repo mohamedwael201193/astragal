@@ -1,21 +1,140 @@
-import { AbPanel, type AbDemo } from '../components/AbPanel';
-import { Tag } from '../lib/labels';
+import labJson from '../data/lab.json';
+import { AbPanel, type AbArm, type AbDemo } from '../components/AbPanel';
+import { EXPLORER_TX, Tag, shortHash } from '../lib/labels';
 
 /**
- * /lab — attacks and the A/B panel (plan §5.2, §2.17). One card per attack
- * row (A1–A24 in the full build; none mined yet — honest empty state), plus
- * the A/B panel per the Judge 1 Dock 1 flip condition: LIVE fault round +
- * separate LIVE control round; LAB only in its own labelled section.
+ * /lab — the A/B fault pair + the attack lab (plan §5.2, §2.17).
+ *
+ * J1-13: the pair display is real now. lab.json is the static record of
+ * the finalized LIVE-instance rounds 9 (fault) and 11 (control), generated
+ * 2026-11-29T07:28:14Z — 28 rows, every receipt status 1, Judge 1
+ * recomputed all 10 checks PASS from chain txs/logs. It is imported as
+ * data, not refetched as if it were live: the page labels it RECORDED.
+ *
+ * Honest labelling, on every line that describes the pair: EVERY actor in
+ * both rounds is team-run — house anchor, house guest, TEAM keepers, TEAM
+ * driver. The control anchor is the TEAM house anchor; NO outside anchor
+ * exists yet. The fault/control mechanism itself is genuinely independent
+ * (fresh secrets per round, values differ, fault via reconstruction /
+ * control via reveal) — the comparison below proves it.
  */
-const EMPTY_DEMO: AbDemo = {
-  faultRound: null,
-  faultRoundTxs: { reconstruct: '', finalize: '' },
-  treatment: null,
-  controlRecompute: null,
-  drop: null,
-  controlRound: null,
+const HOUSE_ANCHOR = '0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d';
+const HOUSE_GUEST = '0x463D25991dc1c4191a5EC8e93C87516FB1367F16';
+
+type LabRow = { label: string; txHash: string; status: number; block: number };
+const ROWS = labJson.rows as LabRow[];
+const faultRows = ROWS.filter((r) => r.label.startsWith('fault:'));
+const controlRows = ROWS.filter((r) => r.label.startsWith('control:'));
+const txOf = (label: string) => ROWS.find((r) => r.label === label)?.txHash ?? '';
+const LATEST_BLOCK = Math.max(...ROWS.map((r) => r.block));
+
+const STEP_LABELS: Record<string, string> = {
+  openRound: 'Open round',
+  commitAnchor: 'Commit anchor',
+  commitGuest: 'Commit guest',
+  revealGuest: 'Reveal guest',
+  ack: 'Ack',
+  closeAcks: 'Close acks',
+  postShare: 'Post share',
+  reconstruct: 'Reconstruct',
+  revealAnchor: 'Reveal anchor',
+  finalize: 'Finalize',
+  settleAnchor: 'Settle anchor',
+};
+
+function stepLabel(label: string): string {
+  const parts = label.split(':');
+  const key = parts[1];
+  if ((key === 'ack' || key === 'postShare') && parts[2]) {
+    return `${STEP_LABELS[key]} — ${parts[2].replace('seat', 'seat ')}`;
+  }
+  return STEP_LABELS[key] ?? key;
+}
+
+function Timeline({ title, rows, note }: { title: string; rows: LabRow[]; note: string }) {
+  return (
+    <div className="ag-card">
+      <h3 style={{ marginTop: 0 }}>{title}</h3>
+      <p style={{ color: 'var(--ag-slate)' }}>{note}</p>
+      <ol style={{ listStyle: 'none', padding: 0, margin: '16px 0 0', display: 'grid', gap: 10 }}>
+        {rows.map((r) => (
+          <li
+            key={r.label}
+            style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', alignItems: 'baseline' }}
+          >
+            <span style={{ minWidth: 132 }}>{stepLabel(r.label)}</span>
+            <a className="ag-mono" href={EXPLORER_TX(r.txHash)} title={r.txHash}>
+              {shortHash(r.txHash)}
+            </a>
+            <span style={{ color: 'var(--ag-slate)' }}>
+              block {r.block.toLocaleString()} · status {r.status}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+const arm = (label: string, includedTerms: string, value: string, note: string): AbArm => ({
+  label,
+  includedTerms,
+  value,
+  note,
+});
+
+const REAL_DEMO: AbDemo = {
+  faultRound: labJson.faultRound,
+  faultRoundTxs: { reconstruct: txOf('fault:reconstruct'), finalize: txOf('fault:finalize') },
+  treatment: arm(
+    'Treatment — fault round 9, anchor reconstructed',
+    'Anchor term (reconstructed) + guest term',
+    labJson.fault.arms.treatment,
+    'The finalized value of round 9 — the anchor’s term as reconstructed by the keepers.',
+  ),
+  controlRecompute: arm(
+    'Control recompute — same secret, recomputed',
+    'Same terms, recomputed from the reconstructed secret',
+    labJson.fault.arms.recompute,
+    'Byte-identical to the treatment — reconstruction returned exactly the committed secret.',
+  ),
+  drop: arm(
+    'Drop — value without the anchor',
+    'Guest term only — the anchor’s term dropped',
+    labJson.fault.arms.drop,
+    'Differs from the treatment — the anchor’s term matters; dropping it changes the value.',
+  ),
+  controlRound: {
+    round: labJson.controlRound,
+    anchor: HOUSE_ANCHOR,
+    anchorClass: 'TEAM',
+    value: labJson.control.value,
+    tx: txOf('control:finalize'),
+  },
   labFaultRound: null,
 };
+
+function ArmRow({ name, faultValue, controlValue }: { name: string; faultValue: string; controlValue: string }) {
+  return (
+    <li style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', alignItems: 'baseline' }}>
+      <span style={{ minWidth: 108 }}>
+        <strong>{name}</strong>
+      </span>
+      <span>
+        fault 9{' '}
+        <span className="ag-mono" title={faultValue}>
+          {shortHash(faultValue)}
+        </span>
+      </span>
+      <span>
+        control 11{' '}
+        <span className="ag-mono" title={controlValue}>
+          {shortHash(controlValue)}
+        </span>
+      </span>
+    </li>
+  );
+}
 
 export default function Lab() {
   return (
@@ -23,20 +142,103 @@ export default function Lab() {
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Lab</h1>
       <p className="ag-lead">Every attack is a mined transaction with an explicit gas limit — or it is not listed as done.</p>
 
-      <section style={{ marginTop: 32 }}>
-        <h2 className="ag-h2">A/B fault demo</h2>
+      <section style={{ marginTop: 32 }} data-testid="lab-pair">
+        <h2 className="ag-h2">A/B fault demo — the pair, mined</h2>
+        <p>
+          <Tag kind="RECORDED" title="Static record of finalized LIVE-instance rounds 9 + 11" /> Fault round 9 +
+          control round 11, from <span className="ag-mono">frontend/src/data/lab.json</span> (generated{' '}
+          {labJson.generatedAt}, latest block in the record {LATEST_BLOCK.toLocaleString()}). 28 rows, every receipt
+          status 1.
+        </p>
+        <p>
+          <strong>Team-run, disclosed:</strong> every actor in both rounds is team-run — house anchor{' '}
+          <span className="ag-mono">{shortHash(HOUSE_ANCHOR)}</span>, house guest{' '}
+          <span className="ag-mono">{shortHash(HOUSE_GUEST)}</span>, TEAM keepers (seats 1–4), TEAM driver. The
+          control anchor is the TEAM house anchor. No OUTSIDE anchor exists yet — the pair proves the fault/control
+          mechanism, not outside participation.
+        </p>
         <div style={{ marginTop: 16 }}>
-          <AbPanel demo={EMPTY_DEMO} />
+          <AbPanel demo={REAL_DEMO} source="recorded" />
+        </div>
+
+        <h3 style={{ marginTop: 40 }}>Fault round 9 — the abort, step by step</h3>
+        <div style={{ marginTop: 16 }}>
+          <Timeline
+            title="Round 9 timeline — anchor aborted, keepers reconstructed"
+            rows={faultRows}
+            note="The anchor committed, never revealed, and the keepers reconstructed its secret from the posted shares. Every tx links to the explorer in bare-hex form."
+          />
+        </div>
+
+        <h3 style={{ marginTop: 40 }}>Control round 11 — the separate round, step by step</h3>
+        <div style={{ marginTop: 16 }}>
+          <Timeline
+            title="Round 11 timeline — anchor cooperated and revealed"
+            rows={controlRows}
+            note="A separate LIVE-instance round with fresh secrets. The anchor revealed itself, so no reconstruction was needed — and no post-share step exists. Same guest, same keepers, same driver: team-run, as disclosed above."
+          />
+        </div>
+
+        <h3 style={{ marginTop: 40 }}>A/B comparison — treatment vs recompute vs drop</h3>
+        <div className="ag-card">
+          <p style={{ marginTop: 0 }}>
+            One arm per row, both rounds side by side. Full values are shown in the panel above (fault round) and in
+            the control card; short hashes here, full value on hover.
+          </p>
+          <ul style={{ listStyle: 'none', padding: 0, margin: '16px 0 0', display: 'grid', gap: 10 }}>
+            <ArmRow name="Treatment" faultValue={labJson.fault.arms.treatment} controlValue={labJson.control.arms.treatment} />
+            <ArmRow name="Recompute" faultValue={labJson.fault.arms.recompute} controlValue={labJson.control.arms.recompute} />
+            <ArmRow name="Drop" faultValue={labJson.fault.arms.drop} controlValue={labJson.control.arms.drop} />
+          </ul>
+          <p>
+            Round 9 — recompute == treatment:{' '}
+            <strong style={{ color: 'var(--ag-verdigris-text)' }}>
+              {labJson.fault.arms.recomputeEqualsTreatment ? 'IDENTICAL, byte for byte' : 'DIFFERENT — investigate'}
+            </strong>
+            {' '}· drop differs:{' '}
+            <strong>{labJson.fault.arms.dropDiffers ? 'YES' : 'NO — investigate'}</strong>
+          </p>
+          <p>
+            Round 11 — recompute == treatment:{' '}
+            <strong style={{ color: 'var(--ag-verdigris-text)' }}>
+              {labJson.control.arms.recomputeEqualsTreatment ? 'IDENTICAL, byte for byte' : 'DIFFERENT — investigate'}
+            </strong>
+            {' '}· drop differs:{' '}
+            <strong>{labJson.control.arms.dropDiffers ? 'YES' : 'NO — investigate'}</strong>
+          </p>
+          <p style={{ marginBottom: 0 }}>
+            Pair — values differ (fresh secrets per round):{' '}
+            <strong>{labJson.pair.valuesDiffer ? 'YES' : 'NO'}</strong> · secret included in both rounds:{' '}
+            <strong>{labJson.pair.xIncludedInBoth ? 'YES' : 'NO'}</strong> · fault via{' '}
+            <strong>{labJson.pair.faultVia}</strong> · control via <strong>{labJson.pair.controlVia}</strong>
+          </p>
+        </div>
+
+        <h3 style={{ marginTop: 40 }}>Pair verdict</h3>
+        <div className="ag-card">
+          <p style={{ marginTop: 0 }}>
+            Pair ok: <strong style={{ color: labJson.pair.ok ? 'var(--ag-verdigris-text)' : 'var(--ag-oxide)' }}>{labJson.pair.ok ? 'TRUE' : 'FALSE'}</strong>
+          </p>
+          <ul style={{ marginBottom: 0, display: 'grid', gap: 8 }}>
+            <li>Fault round 9 finalized with value {shortHash(labJson.fault.value)} — via reconstruction.</li>
+            <li>Control round 11 finalized with value {shortHash(labJson.control.value)} — via reveal.</li>
+            <li>The two values differ — each round used fresh secrets.</li>
+            <li>The same secret x is included in both rounds’ values.</li>
+            <li>Recompute equals treatment in both rounds; dropping the anchor’s term changes the value in both rounds.</li>
+            <li>Judge 1 independently recomputed all 10 checks PASS from chain txs/logs.</li>
+            <li>Team-run, disclosed: house anchor, house guest, TEAM keepers, TEAM driver — no OUTSIDE anchor yet.</li>
+          </ul>
         </div>
       </section>
 
       <section style={{ marginTop: 48 }}>
         <h2 className="ag-h2">Attacks</h2>
         <p>
-          <Tag kind="SNAPSHOT" title="Attack lab runs in Phase 3/6" /> No attack has been mined yet. The lab runs
-          A1–A24 (forged signature, legacy account, wrong share, inconsistent dealing, keeper withholding, replay
-          across rounds and instances, and more) — each with its mined tx, explorer link, status, a Re-check button
-          that re-reads the receipt, and the reproduce command{' '}
+          <Tag kind="SNAPSHOT" title="Attack lab runs in Phase 3/6" /> The first mined fault is the A/B pair above:
+          round 9’s anchor aborted and the keepers reconstructed its secret. No A1–A24 attack row has been mined yet.
+          The lab runs A1–A24 (forged signature, legacy account, wrong share, inconsistent dealing, keeper withholding,
+          replay across rounds and instances, and more) — each with its mined tx, explorer link, status, a Re-check
+          button that re-reads the receipt, and the reproduce command{' '}
           <code className="ag-mono">node contracts/lab/attacks.mjs --only A6</code>.
         </p>
         {/* C-13(b): the second paragraph promised "Rows A17/A18 carry the

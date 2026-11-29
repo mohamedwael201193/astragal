@@ -34,7 +34,7 @@ export interface AbDemo {
  * - Until a LIVE fault round exists: honest empty state, no staged values.
  * - LAB fault rounds live in their own labelled section below.
  */
-export function AbPanel({ demo }: { demo: AbDemo }) {
+export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'recorded' }) {
   const [recomputed, setRecomputed] = useState<string | null>(null);
   // A real browser recomputation over the displayed arm values (not a
   // static string): hash the three arms and re-check treatment ==
@@ -73,8 +73,15 @@ export function AbPanel({ demo }: { demo: AbDemo }) {
   return (
     <div>
       <p>
-        <Tag kind="LIVE" title="Read from the LIVE deployment on this visit" /> Fault round #{demo.faultRound} — an
-        anchor aborted after committing; keepers reconstructed its secret; the round finalized.
+        <Tag
+          kind={source === 'recorded' ? 'RECORDED' : 'LIVE'}
+          title={
+            source === 'recorded'
+              ? 'Static record of finalized rounds 9 + 11 — not a live read on this visit'
+              : 'Read from the LIVE deployment on this visit'
+          }
+        />{' '}
+        Fault round #{demo.faultRound} — an anchor aborted after committing; keepers reconstructed its secret; the round finalized.
       </p>
       <p style={{ maxWidth: 720 }}>
         Because the anchor committed to <span className="ag-mono">secretCommit = H(X, round, s)</span> and

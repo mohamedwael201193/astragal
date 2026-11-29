@@ -23,7 +23,7 @@ function ScrollToTop() {
 
 export function Footer() {
   // J1-07: the finalized-round line is derived from rounds.json, never
-  // hard-coded — it went stale at round 2 while round 11 finalized.
+  // hard-coded — it went stale at round 2 while round 13 finalized.
   const latestFinalized = [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized');
   return (
     <footer style={{ borderTop: '1px solid var(--ag-line)' }}>

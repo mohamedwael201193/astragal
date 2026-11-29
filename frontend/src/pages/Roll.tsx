@@ -11,6 +11,8 @@ import { Story } from '../components/Story';
 import { EXPLORER_ADDR, EXPLORER_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
 import { hexToBytes, snapshotArtefactBytes, throwOf } from '../lib/throw';
+import labJson from '../data/lab.json';
+import ownJson from '../data/own.json';
 
 const PHASES = ['Commit', 'Ack + guest reveal', 'Anchor reveal', 'Reconstruct', 'Final'];
 
@@ -25,21 +27,53 @@ export default function Roll() {
   // values immediately and flips the tags to LIVE when the read lands —
   // never a spinner, never a denial of deployments that exist.
   const chain = useLiveChain();
-  const r2rec = recordedRounds.rounds.find((r) => r.round === 2)!;
-  const r1rec = recordedRounds.rounds.find((r) => r.round === 1)!;
-  const r2live = chain.data?.rounds.find((r) => r.id === 2) ?? null;
-  const r2 = r2live
-    ? { statusName: r2live.statusName, value: r2live.value, ready: r2live.ready, guests: r2live.guests, strong: r2live.strong }
-    : { statusName: r2rec.statusName, value: r2rec.value ?? '', ready: r2rec.ready, guests: r2rec.guestsIncluded, strong: r2rec.isStrong ? 1 : 0 };
-  const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
-  // J1-07: the open-round line is derived, never hard-coded — live chain
-  // read when it lands, recorded rounds.json (through 11) otherwise.
-  // Rounds 7/8 are Open (never finalized); 11 is the latest Finalized.
+  // J1-07: the rounds and seats come from the recorded data files AND a
+  // live eth_call read (useLiveChain). The page renders the RECORDED
+  // values immediately and flips the tags to LIVE when the read lands —
+  // never a spinner, never a denial of deployments that exist.
+  // R3-1: the ledger features the LATEST finalized round, derived from
+  // the same latestFinalized the strip uses. The old code looked up
+  // round 2 specifically (find(r => r.round === 2)), so the ledger froze
+  // at Round 2 while the chain moved on to Round 13. Round 2 survives
+  // below only as labelled history (first finalized LIVE round).
   const allRounds = chain.data
     ? chain.data.rounds.map((r) => ({ id: r.id, statusName: r.statusName }))
     : recordedRounds.rounds.map((r) => ({ id: r.round, statusName: r.statusName }));
   const openRoundIds = allRounds.filter((r) => r.statusName === 'Open').map((r) => r.id);
   const latestFinalized = [...allRounds].reverse().find((r) => r.statusName === 'Finalized');
+  // Recorded round for the latest finalized id; falls back to the last
+  // finalized recorded round if the live read lists none (cannot happen
+  // with the committed data — rounds 2, 7, 8, 9, 11, 12, 13 finalized).
+  const latestFinId =
+    latestFinalized?.id ??
+    [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized')?.round;
+  const latestRec = recordedRounds.rounds.find((r) => r.round === latestFinId)!;
+  const latestLive = chain.data?.rounds.find((r) => r.id === latestFinId) ?? null;
+  // The value/status upgrade to the live read when it lands; the
+  // participant counts are the recorded round's own record (rounds.json),
+  // which the live /api/rounds snapshot agrees with for round 13.
+  const latest = {
+    id: latestRec.round,
+    statusName: latestLive?.statusName ?? latestRec.statusName,
+    value: latestLive?.value ?? latestRec.value ?? '',
+    ready: latestLive?.ready ?? latestRec.ready,
+    guests: latestLive?.guests ?? latestRec.guestsIncluded,
+    anchors: latestRec.anchorsIncluded,
+    strong: latestRec.isStrong,
+  };
+  const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
+  // History, labelled as history: the first finalized LIVE round (2) and
+  // the failed first round (1). Never presented as current.
+  const firstFinRec = recordedRounds.rounds.find((r) => r.round === 2)!;
+  const firstRec = recordedRounds.rounds.find((r) => r.round === 1)!;
+  // The A/B pair this round belongs to, if any (lab.json is the record —
+  // never hard-coded: the pair changed from 9/11 to 12/13, J1-16).
+  const pairRole =
+    latest.id === labJson.faultRound ? 'fault' : latest.id === labJson.controlRound ? 'control' : null;
+  // The house guest + house anchor are the team-run actors (own.json =
+  // ops/accounts.json verbatim); their addresses are stable across rounds.
+  const houseGuest = ownJson.accounts.find((a) => a.role === 'house-guest')!.address;
+  const houseAnchor = ownJson.accounts.find((a) => a.role === 'house-anchor')!.address;
   const artefactBytes = snapshotArtefactBytes(snap.gap.snapTxs.map((t) => t.tx));
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
   // C-26: the Dice card lists the last throws — these are them, the
@@ -133,9 +167,12 @@ export default function Roll() {
           </div>
         </div>
         <p className="ag-wrap" style={{ color: 'var(--ag-slate)', paddingBottom: 20, marginTop: 0 }}>
-          Counts are addresses and reads, not people. Astragal rounds: Round 2 finalized 29 Nov 2026 — value{' '}
-          <span className="ag-mono">{shortHash(r2.value)}</span>, 1 guest, 0 anchors (guest-only, not a strong
-          round). Round 1 failed with zero commits. <Link className="ag-tap" to="/judges">See the judge checklist</Link>.
+          Counts are addresses and reads, not people. Astragal rounds: Round {latest.id} finalized 29 Nov 2026 — value{' '}
+          <span className="ag-mono">{shortHash(latest.value)}</span>, {latest.guests} guest, {latest.anchors} anchor
+          {latest.anchors === 1 ? '' : 's'}, {latest.strong ? 'a strong round' : 'guest-only, not a strong round'}.
+          Round {firstFinRec.round} was the first finalized LIVE round (guest-only, {firstFinRec.guestsIncluded} guest,{' '}
+          {firstFinRec.anchorsIncluded} anchors); Round {firstRec.round} {firstRec.statusName.toLowerCase()} with zero commits.{' '}
+          <Link className="ag-tap" to="/judges">See the judge checklist</Link>.
         </p>
       </section>
 
@@ -151,12 +188,12 @@ export default function Roll() {
         <p role="status" style={{ color: 'var(--ag-slate)', marginTop: 12 }}>
           {roundTab === 'live' ? (
             <>
-              LIVE instance · Round 2 finalized 29 Nov 2026 — value{' '}
-              <span className="ag-mono">{shortHash(r2.value)}</span>{' '}
+              LIVE instance · Round {latest.id} finalized 29 Nov 2026 — value{' '}
+              <span className="ag-mono">{shortHash(latest.value)}</span>{' '}
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
-              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}.{' '}
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
+              {' '}· block {latestRec.finalizeBlock?.toLocaleString()}.{' '}
               {openRoundIds.length > 0
                 ? `${openRoundIds.length === 1 ? `Round ${openRoundIds[0]} is` : `Rounds ${openRoundIds.join(' and ')} are`} still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
                 : 'No round is open right now.'}
@@ -175,31 +212,41 @@ export default function Roll() {
         <div className="ag-phasebar" style={{ marginTop: 24 }} aria-label="Round phases">
           {PHASES.map((p, i) => (
             <div key={p} style={{ flex: 1 }}>
-              <div className="ag-phase"><i style={{ width: r2.statusName === 'Finalized' ? '100%' : '0%' }} /></div>
+              <div className="ag-phase"><i style={{ width: latest.statusName === 'Finalized' ? '100%' : '0%' }} /></div>
               <p style={{ fontSize: 13, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
             </div>
           ))}
         </div>
         <div className="ag-grid ag-grid--2" style={{ marginTop: 28 }}>
           <div className="ag-card">
-            <h3 style={{ marginTop: 0 }}>Round 2 finalized <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} /></h3>
+            <h3 style={{ marginTop: 0 }}>Round {latest.id} finalized <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} /></h3>
             <p>
-              Value <span className="ag-mono" title={r2.value}>{shortHash(r2.value)}</span> — {r2.guests} guest, 0
-              anchors, guest-only round, <strong>not a strong round</strong> (isStrong=false: no anchor commits).
-              The value is byte-identical to the local recompute from the secret. Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
-              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
+              Value <span className="ag-mono" title={latest.value}>{shortHash(latest.value)}</span> — {latest.guests} guest,{' '}
+              {latest.anchors} anchor{latest.anchors === 1 ? '' : 's'},{' '}
+              {latest.strong ? (
+                <>a <strong>strong round</strong> (isStrong=true: the anchor committed and revealed).</>
+              ) : (
+                <>guest-only round, <strong>not a strong round</strong> (isStrong=false: no anchor commits).</>
+              )}{' '}
+              {latestRec.valueOk ? 'The value is byte-identical to the local recompute from the secret.' : 'The value has not been recomputed locally yet.'}{' '}
+              Finalize tx{' '}
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
+              {' '}· block {latestRec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
             </p>
             <p style={{ color: 'var(--ag-slate)' }}>
-              Round 1 failed — zero commits: the house guest held 0.05 QOR at commit time while commitGuest costs
-              ~0.22 QOR. finalize() on a zero-participant round sets Failed, as specified. Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r1rec.txs.finalize ?? '')}>{shortHash(r1rec.txs.finalize ?? '')}</a>
-              {' '}· block {r1rec.finalizeBlock?.toLocaleString()}.
+              {latestRec.txs.revealAnchor
+                ? 'The anchor committed and revealed itself, in the enforced order (guests first, anchors second); no reconstruction was needed.'
+                : 'The anchor never revealed; keepers reconstructed its secret.'}{' '}
+              {pairRole === 'control'
+                ? `Round ${latest.id} is the A/B pair's control arm — the full pair, fault round ${labJson.faultRound} + control round ${labJson.controlRound}, is on /lab.`
+                : pairRole === 'fault'
+                  ? `Round ${latest.id} is the A/B pair's fault arm — the anchor aborted after committing and keepers reconstructed its secret; the full pair, fault round ${labJson.faultRound} + control round ${labJson.controlRound}, is on /lab.`
+                  : 'The A/B fault/control pair is on /lab.'}
             </p>
             <BoneTray
               currentThrow={recordedThrow}
               phase="finalized"
-              caption="Throw derived from the first recorded RandProbe tx — the bones show how a throw is read from value bytes. The LIVE round value above is the real round-2 value."
+              caption={`Throw derived from the first recorded RandProbe tx — the bones show how a throw is read from value bytes. The LIVE round value above is the real round-${latest.id} value.`}
               byteNote={(i) => `byte #${i} of the recorded tx hash · 0x${hexToBytes(snap.gap.snapTxs[0].tx)[i].toString(16).padStart(2, '0')} · face ${recordedThrow.faces[i]}`}
             />
             {/* Real gap between the two buttons: the first version separated
@@ -214,24 +261,43 @@ export default function Roll() {
             <h3 style={{ marginTop: 0 }}>Who is in this round</h3>
             <p>
               Guest: house guest{' '}
-              {/* Address from evidence/rounds/2.json (guest) — the TEAM
-                  house guest, in ops/accounts.json as house-guest. */}
-              <a className="ag-mono ag-addr" href={EXPLORER_ADDR('0x463D25991dc1c4191a5EC8e93C87516FB1367F16')}>0x463D…7F16</a>
-              {' '}· committed + revealed. Keepers: 4 of 5 seats claimed, all TEAM (house keepers 1–4). Anchors: 0
-              — no anchors participated; strong rounds need anchor commits.
+              {/* Addresses from frontend/src/data/own.json (house-guest /
+                  house-anchor) — the TEAM house actors, stable across
+                  rounds; the round record (rounds.json) carries the
+                  counts, not the addresses. */}
+              <a className="ag-mono ag-addr" href={EXPLORER_ADDR(houseGuest)}>{shortHash(houseGuest)}</a>
+              {' '}· committed + revealed. Anchor: house anchor{' '}
+              <a className="ag-mono ag-addr" href={EXPLORER_ADDR(houseAnchor)}>{shortHash(houseAnchor)}</a>
+              {' '}· committed + revealed. Keepers: 4 of 5 seats claimed, all TEAM (house keepers 1–4). Anchors: {latest.anchors}
+              {latest.strong
+                ? ' — this round is strong (isStrong=true: the anchor committed and revealed).'
+                : ' — no anchors participated; strong rounds need anchor commits.'}
             </p>
             <h3>What happened</h3>
             <p style={{ color: 'var(--ag-slate)' }}>
-              Round 2: opened{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.open ?? '')}>{shortHash(r2rec.txs.open ?? '')}</a>
-              {' '}· block {r2rec.openBlock.toLocaleString()} · commit{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.commitGuest ?? '')}>{shortHash(r2rec.txs.commitGuest ?? '')}</a>
-              {' '}· reveal{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.revealGuest ?? '')}>{shortHash(r2rec.txs.revealGuest ?? '')}</a>
+              Round {latest.id}: opened{' '}
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.open ?? '')}>{shortHash(latestRec.txs.open ?? '')}</a>
+              {' '}· block {latestRec.openBlock.toLocaleString()}
+              {([
+                ['commit anchor', latestRec.txs.commitAnchor],
+                ['commit guest', latestRec.txs.commitGuest],
+                ['reveal guest', latestRec.txs.revealGuest],
+                ['reveal anchor', latestRec.txs.revealAnchor],
+                ['reconstruct', latestRec.txs.reconstruct],
+                ['settle anchor', latestRec.txs.settleAnchor],
+              ] as Array<[string, string | null | undefined]>)
+                .filter((s): s is [string, string] => !!s[1])
+                .map(([label, h]) => (
+                  <span key={label}>
+                    {' '}· {label}{' '}
+                    <a className="ag-mono ag-addr" href={EXPLORER_TX(h)}>{shortHash(h)}</a>
+                  </span>
+                ))}
               {' '}· finalized{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
-              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. Round 1: opened block{' '}
-              {r1rec.openBlock.toLocaleString()}, finalized Failed block {r1rec.finalizeBlock?.toLocaleString()}.
+              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
+              {' '}· block {latestRec.finalizeBlock?.toLocaleString()}. Round {firstFinRec.round} was the first
+              finalized LIVE round: opened block {firstFinRec.openBlock.toLocaleString()}, finalized block{' '}
+              {firstFinRec.finalizeBlock?.toLocaleString()}.
             </p>
           </div>
         </div>
@@ -341,7 +407,7 @@ export default function Roll() {
         <Rise as="h2" className="ag-h2" text="The old randomness is already broken." />
         <p className="ag-lead">Scroll — the legacy value falls apart. The beacon value holds.</p>
         <div style={{ marginTop: 28 }}>
-          <Shatter legacy="BLOCKHASH  0x0000…0000" steady={`ASTRAGAL — Round 2 finalized · value ${shortHash(r2.value)}`} />
+          <Shatter legacy="BLOCKHASH  0x0000…0000" steady={`ASTRAGAL — Round ${latest.id} finalized · value ${shortHash(latest.value)}`} />
         </div>
         <p style={{ color: 'var(--ag-slate)' }}>
           <Link className="ag-tap" to="/broken">See the experiment</Link> — three mined transactions, decoded logs, and the five

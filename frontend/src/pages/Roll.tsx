@@ -158,7 +158,7 @@ export default function Roll() {
               <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
               {' '}· block {r2rec.finalizeBlock?.toLocaleString()}.{' '}
               {openRoundIds.length > 0
-                ? `Rounds ${openRoundIds.join(' and ')} are still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
+                ? `${openRoundIds.length === 1 ? `Round ${openRoundIds[0]} is` : `Rounds ${openRoundIds.join(' and ')} are`} still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
                 : 'No round is open right now.'}
             </>
           ) : (

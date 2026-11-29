@@ -8,6 +8,13 @@
 > into `frontend/` once Builder 1 creates the repo.
 > Every number below is RECORDED from the plan (28 Nov 2026 reads) or labelled
 > as a placeholder until a LIVE round exists. Nothing here is guessed.
+>
+> **Identity rebuild, 2026-11-29 (user verdict + parent harsh review #1):**
+> the user opened the live site and judged the design and images very bad.
+> The palette (§4), the hero (§6.1), the bones (§5), the shatter (§5) and the
+> CTA band (§6.7) were rebuilt from scratch — see
+> `design/IDENTITY_REBUILD_2026-11-29.md`. Plan §5.1 is superseded on the
+> user's direct order wherever this brief says so.
 
 ## 1. Core mechanism
 
@@ -37,10 +44,14 @@ called **"Venus"**. The hero is built from real artefact bytes, not decoration:
 
 - **Hero artefact bytes (RECORDED, plan §1.2):** the three RandProbe snapshot
   transactions that proved `BLOCKHASH = 0` inside real mined transactions on
-  Diana — `0x2c30ac13…` (block 10,891,083), `0x0ce5c4e7…` (10,891,085),
-  `0xe03be123…` (10,891,087) — plus the probe contract
-  `0xfe36505abe761a523cd8c4c6b1eb732f8f5b79c8`. The ByteField packs these real
-  tx-hash bytes inside the bone silhouette; hovering a cell shows its exact
+  Diana — `0x22bceb21…` (block 10,943,817), `0x38eaa753…` (10,943,818),
+  `0x98e30cab…` (10,943,819) — plus the probe contract
+  `0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0`. The old numbers (blocks
+  10,891,083/85/87, probe `0xfe36505a…`) were the SUPERSEDED RandProbe
+  deployment's snaps (Builder 1, verified live from Diana RPC 2026-11-29).
+  The FateField draws these real
+  tx-hash bytes as a full-bleed world — a mountain landscape under a
+  monumental knucklebone in beacon rings; hovering a peak shows its exact
   byte hex. Once a LIVE round finalizes, the hero upgrades to that round's real
   32-byte value (LIVE, "as of block N"); until then the recorded tx bytes are
   shown and labelled RECORDED — never a made-up value.
@@ -54,7 +65,7 @@ called **"Venus"**. The hero is built from real artefact bytes, not decoration:
   1,568 B; committee N = 5, threshold T = 3, ack quorum A = 4; round ≈ 230
   blocks (≈ 5.5 min); ack window 60 blocks; OutsideB house
   `0x09331e1a478456cebb031c31c07f54d53e91b362` `requestCount() = 41`; OutsideA
-  `0xb6EAFf4a525E711Cb90bf9DD57c389390a748386` `requestCount() = 85`;
+  `0xb6EAFf4a525E711Cb90bf9DD57c389390a748386` `requestCount() = 103` (re-read live 29 Nov 2026);
   OutsideC VEGAS raffle `0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e`, pot 65 QOR,
   draws with `blockhash(storedFutureBlock)` = always 0.
 
@@ -70,22 +81,30 @@ called **"Venus"**. The hero is built from real artefact bytes, not decoration:
    separate dashboard — `/` Roll IS the landing page and the live round view
    in one (see §7).
 
-## 4. Existing brand lock (from plan §5.1 — the frozen spec, NOT guessed)
+## 4. Brand lock — "Night ledger" (identity rebuild, 2026-11-29 — SUPERSEDES plan §5.1)
 
-Do NOT reuse Pocket Drop's stone-and-obsidian look. Pocket Drop is the
-reference for *ease and quality of presentation only* (same calm editorial
-layout, same honesty chips, same app-shell ease); Astragal's identity is bone,
-ochre and verdigris.
+The user opened the live site himself (2026-11-29) and judged the design and
+images very bad. The plan §5.1 bone/cream palette read as cream to his eye —
+so the palette below REPLACES §5.1 on his direct order (documented here, in
+the commit message and in `design/IDENTITY_REBUILD_2026-11-29.md`). Dark-first,
+ONE identity in both colour schemes (no prefers-color-scheme split): warm
+near-black ink ground, bone text, oxide fire, ochre gold, verdigris only for
+verified/live. Do NOT reuse Pocket Drop's stone-and-obsidian look, and do NOT
+drift back to cream. Pocket Drop is the reference for *ease and quality of
+presentation only* (same calm editorial layout, same honesty chips, same
+app-shell ease).
 
-| Token | Light | Dark | Use |
+| Token | Value | Use | Contrast (text on ground / card) |
 |---|---|---|---|
-| `--ag-paper` | `#EFE8D8` (bone) | `#14110E` | page ground |
-| `--ag-card` | `#F7F2E6` | `#1D1914` | cards |
-| `--ag-ink` | `#17130F` | `#F1EAD9` | text |
-| `--ag-ochre` | `#B8731F` | `#E0A04A` | accent, primary buttons (< 5–10% of viewport) |
-| `--ag-verdigris` | `#2F7D6D` | `#5CC2AB` | LIVE, pass |
-| `--ag-oxide` | `#A8432F` | `#E27A63` | fail, forfeit |
-| `--ag-slate` | `#6B655A` | `#A59E8F` | RECORDED, muted |
+| `--ag-paper` | `#17130E` | page ground | — |
+| `--ag-card` | `#221C15` | cards | — |
+| `--ag-deep` | `#0E0C09` | dark stage (deeper than the ground) | — |
+| `--ag-ink` | `#EFE7D6` (bone) | text | 15.03 / 13.71 |
+| `--ag-ochre` | `#E0A04A` | accent, primary buttons | 8.18 / 7.47 |
+| `--ag-verdigris` | `#5CC2AB` | LIVE, pass | 8.59 / 7.84 |
+| `--ag-oxide` | `#DE6538` | fail, forfeit | 5.30 / 4.84 |
+| `--ag-slate` | `#A89E8A` | RECORDED, muted | 6.97 / 6.36 |
+| `--ag-ochre-ink` | `#17130F` | text on ochre fills | 8.18 (on ochre) |
 
 - **Type:** self-hosted via `@fontsource-variable/*` (no runtime Google Fonts,
   CSP `font-src 'self'`): **Fraunces** (headings, variable, soft),
@@ -104,25 +123,53 @@ ochre and verdigris.
 shatters while the beacon holds.**
 
 - **BoneTray:** four SVG bones; each bone's face is derived from specific
-  bytes of the round value. Hovering a bone highlights those bytes in the
-  ByteField and shows `byte # · 0xHEX · face N`. Clicking a bone re-rolls the
-  tumble (ILLUSTRATION mode only; a LIVE round's throw never re-rolls).
-- **Shatter:** scrolling past the legacy-vs-beacon contrast scatters the
-  `BLOCKHASH = 0x0000…0000` string (dark, brittle card) while the beacon value
-  card (ochre, steady) holds — `useScroll` + `useTransform`, transform/opacity
-  only.
-- **Lattice:** bone-coloured triangular lattice drifts on scroll, parts around
-  the pointer, click shockwaves (max 4 rings) — adapted from patterns.md with
-  the Astragal palette (ochre edges on paper, verdigris on dark).
-- **Follower cursor:** desktop `(pointer: fine)` only, spring ring, 1.9× over
-  links/buttons, polarity flip over `[data-dark]`.
+  bytes of the round value. Hovering a bone shows `byte # · 0xHEX · face N`.
+  (No click-to-re-roll: a LIVE round's throw never re-rolls, and a recorded
+  throw is a fact, not a toy.) The bones were redrawn 2026-11-29 (parent
+  harsh review #1): the first path was a figure-8 whose pips read as the
+  digit "8" and whose face number clipped at y=97 — the new path is one
+  elongated body with a shallow waist and the number inside at y=88.
+- **Shatter (redrawn 2026-11-29):** the legacy `BLOCKHASH = 0x0000…0000`
+  string renders WHOLE at every scroll position (struck-through in oxide,
+  dimmed) while a fracture line draws across it on scroll (SVG stroke-draw).
+  The first version scattered the string in fragments — mid-scroll the
+  fragments overlapped the heading and were illegible by design (parent
+  harsh review #1). The beacon value card (ochre, steady) holds.
+- **Fate Field hero (design bar, 2026-11-29 — supersedes the throw strip):**
+  the three recorded throws live in the ledger below the hero with tx links;
+  the hero itself is the FateField canvas (see §6.1). The throw strip (three
+  recorded throws as a wide row under the hero bone, static display bones)
+  is DELETED with the strip hero — it pushed the CTAs below the fold (H-2)
+  and competed with the mosaic (D-1/D-6). `Bone` has no `interactive` prop
+  anymore: every bone on the site is interactive.
+- **Deleted (identity audit 2026-11-29, not a tweak):** the triangular
+  Lattice (Pocket Drop's hero visual, literally), the follower cursor ring
+  and the magnetic buttons (the mouse-follow stack — Coldread's clone tell),
+  Lenis smooth scroll (native scroll now). If a section, animation or colour
+  reads as "Pocket Drop with different words", it is a FAIL and must be rebuilt.
 
 ## 6. Section arc — landing `/` (7 sections, SKILL.md §3)
 
-1. **Artefact Hero** — asymmetric editorial: H1 "Roll the beacon QoreChain
-   promised." (2–8 words, Rise) + 1–2 line plain lead + max 2 verb-first CTAs
-   ("Add your randomness" → `/add`, "Verify a round" → `/verify`) + live
-   status line + BoneTray/ByteField hero artefact. Fills first viewport.
+1. **Artefact Hero — the Fate Field** (design bar D-1…D-9, 2026-11-29, six
+   references — supersedes the centred-monument strip hero): ONE visual
+   world, full-bleed — the FateField canvas draws the 96 real bytes as a
+   mountain landscape under a monumental knucklebone in concentric beacon
+   rings (data-as-landscape, code-as-sacred-figure, one throw radiating
+   outward). Over it: ledger line (ASTRAGAL · DIANA TESTNET 9800 ·
+   COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4) + H1 "Roll the beacon."
+   (700-weight Fraunces, clamp 64–148px — one line desktop, two on a phone)
+   + 1–2 line plain lead + max 2 verb-first CTAs ("Add your randomness" →
+   `/add`, "Verify a round" → `/verify`). The canvas's own readout chip
+   (bottom-left, aria-live) carries the provenance + the hover inspection
+   ("96 bytes from three mined transactions — hover a peak to read its
+   byte." / "byte #43 · 0x55 · tx 2 · block 10,943,818"). NO photograph (the
+   hero-bg.webp knucklebone backdrop was the image the user judged very bad
+   — deleted, not regenerated; the hero is the work, not a mood), NO caption
+   under the visual (taste rule 1 — the readout chip is the ledger line,
+   H-3). Fits ONE screen: exactly 100svh minus the nav, CTAs above the fold
+   at 800px desktop / 844px mobile, with bottom padding on phones so the
+   fixed tab bar never covers a CTA (Judge 2 #5 item 7 — e2e hero-fit test
+   asserts CTA bottom ≤ tab-bar top − 8px on mobile).
 2. **Live Big-Number Strip** — 3–5 tabular-nums counters (Count on view):
    latest round value (short), contributors in latest round, outside seats,
    raffle QOR paid, attacks refused — each with LIVE / RECORDED / SNAPSHOT
@@ -132,19 +179,24 @@ shatters while the beacon holds.**
    Acks → Reveal → Reconstruct → Finalize. 4 steps + scaleY progress bar.
    Mobile collapses to single active step.
 4. **Threat Shatter / Before-After** — dark card: legacy `BLOCKHASH = 0`
-   (three recorded snap txs, RECORDED) shatters on scroll; ochre card: steady
-   beacon value + "abort changes nothing".
+   (three recorded snap txs, RECORDED) struck-through with a fracture line
+   drawing across it on scroll; ochre card: steady beacon value + "abort
+   changes nothing".
 5. **Interactive Contrast Stage (dark, full-bleed)** — live SVG stroke-drawn
    diagram of the round lifecycle + terminal log of real events + "Open a
    round" CTA. Text-free generated texture only if needed; no stock art.
 6. **Proof Wall / Dual Marquee** — two opposing marquees of clickable real
    records (RandProbe txs, OutsideB/OutsideA counters, raffle payouts, lab
    refusals) + editorial test-count sentence + compact stack list.
-7. **Checklist & Receipt + Expanding Inset CTA** — left: 4 verification
-   actions with self-drawing SVG checks; right: staggered mono CLI receipt
-   (`node ops/reverify.mjs` expected last line) + pass total. Then expanding
-   ochre inset CTA ("Add your randomness") → minimal 3-column footer with
-   scope disclaimer ("Testnet. Diana 9800. No real value.").
+7. **Checklist & Receipt + Ochre CTA band** — left: 4 verification actions
+   with self-drawing SVG checks, under "The record, check by check." (the
+   old "Sixty seconds to certain." overclaimed against the receipt's own
+   "1 passed · 0 failed · 20 skipped"); right: mono CLI receipt
+   (`node ops/reverify.mjs` expected last line — the file is served at
+   `/ops/reverify.mjs`, linked) + pass total. Then the ochre band with the
+   Venus throw as large Fraunces numerals ("1 · 3 · 4 · 6", stated once)
+   → four-column footer (brand + copyright/year/status, Pages, Proof, App)
+   with scope disclaimer ("Testnet. Diana 9800. No real value.").
 
 ## 7. Navigation & routes — PLAN Spec 5.2 governs (ROUTE CORRECTION 2026-11-29)
 
@@ -243,12 +295,12 @@ What this changes in the frontend design:
 ### 8.3 Judge 1 interim — other findings built into the frontend
 
 - **J1-01 (MAJOR) — evmnet everywhere.** Plan §2.10 says drand mixing is
-  **evmnet**; §5.2 `/verify` step 7 says quicknet. The frontend uses ONE:
+  **evmnet**; §5.2 `/verify` step 7 said the BLS12-381 beacon. The frontend uses ONE:
   **evmnet** (BN254). Every frontend reference — `/verify` step 7 panel, CSP
   `connect-src` (drand evmnet endpoint only), `/compare` copy, README — says
   evmnet and verifies/labels it as CLASSICAL. The `/verify` drand panel
   fetches the **evmnet** round and shows `mixed = sha256(value || randomness)`
-  with the §2.10 quantum caveat; no quicknet URL, string, or label appears
+  with the §2.10 quantum caveat; no BLS12-381-beacon URL, string, or label appears
   anywhere in the frontend. (Check `/verify` copy character by character at
   port time; this is the exact spot the inconsistency lived.)
 - **J1-02 (MAJOR) — launch is TEAM-HEAVY, labelled as such.** Launch runs 4
@@ -303,9 +355,11 @@ makes sense unchanged, the design failed; redo from the true object.
 
 ## 11. Motion & performance budget
 
-Lenis smooth scroll (`?nolenis` flag for Playwright), pinned story, shatter,
-dual marquee, SVG stroke-draw, follower cursor, count-ups, magnetic buttons —
-all per patterns.md. Compositor-only (transform/opacity/clip-path); canvas DPR
+Native scroll (Lenis REMOVED 2026-11-29 — the identity audit), pinned story,
+shatter-as-fracture, dual marquee, SVG stroke-draw, count-ups — all per
+patterns.md, re-implemented in own code. Follower cursor, magnetic buttons
+and the Lattice are DELETED (the mouse-follow stack was Coldread's clone
+tell). Compositor-only (transform/opacity/clip-path); canvas DPR
 capped (1.5 background, 2 hero); touch redraws throttled ~30fps; all canvas
 loops paused off-screen / when `document.hidden`; settled offscreen cache for
 the hero bytefield. `prefers-reduced-motion: reduce` → `<MotionConfig

@@ -170,7 +170,7 @@ export default function Roll() {
           Counts are addresses and reads, not people. Astragal rounds: Round {latest.id} finalized 29 Nov 2026 — value{' '}
           <span className="ag-mono">{shortHash(latest.value)}</span>, {latest.guests} guest, {latest.anchors} anchor
           {latest.anchors === 1 ? '' : 's'}, {latest.strong ? 'a strong round' : 'guest-only, not a strong round'}.
-          Round {firstFinRec.round} was the first finalized LIVE round (guest-only, {firstFinRec.guestsIncluded} guest,{' '}
+          Round {firstFinRec.round} was the earliest finalized LIVE round (guest-only, {firstFinRec.guestsIncluded} guest,{' '}
           {firstFinRec.anchorsIncluded} anchors); Round {firstRec.round} {firstRec.statusName.toLowerCase()} with zero commits.{' '}
           <Link className="ag-tap" to="/judges">See the judge checklist</Link>.
         </p>

@@ -4,12 +4,12 @@ Source: `~/workspace/astragal-judge1/JUDGE1_INTERIM_2026-11-29.md`
 (2026-11-29). These decisions are binding on the build; each is
 implemented in code/spec, not just noted.
 
-## J1-01 MAJOR — evmnet vs quicknet inconsistency (FIXED: evmnet everywhere)
+## J1-01 MAJOR — evmnet vs BLS12-381-beacon inconsistency (FIXED: evmnet everywhere)
 
-§2.10 says drand **evmnet**; §5.2 `/verify` step 7 said **quicknet**.
+§2.10 says drand **evmnet**; §5.2 `/verify` step 7 said **the BLS12-381 beacon**.
 Decision: **evmnet only, in every reference** — spec, proto (`drand.ts`),
 contracts (`AstragalDrandMix`, only if P18 passes), frontend `/verify`
-panel, README, video. Quicknet (BLS12-381) is never used: the `0x...0f`
+panel, README, video. The BLS12-381 beacon is never used: the `0x...0f`
 precompile is unproven on Diana and evmnet (BN254) is the beacon whose
 on-chain verification is already proven on Diana (OutsideA tx).
 `SPEC.md` §2.10/§5.2 text uses evmnet; any "quicknet" string in the repo

@@ -360,18 +360,23 @@
         }
       },
       "AstragalSponsor": {
-        "address": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
-        "deployTx": "0x1b17bd1643b57083737dce164778ecfe9e7c24ba9f70fa19f100f9ea32c64046",
-        "block": 10948433,
+        "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+        "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+        "block": 10952258,
         "gasUsed": 313269,
         "costQor": "0.045815591",
         "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628",
         "deployedBytecodeKeccak": "0x80a629fe2214f3a78baa915e13e492a7333255a7ce7d3cfb5920fb647780f828",
         "constructorArgs": {
-          "operator": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
-          "operatorNote": "INTERIM deployer — re-deploy with operator=relayer once the relayer account exists (Phase 6 step 1)",
+          "operator": "0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE",
+          "operatorNote": "relayer (re-deployed 2026-11-29, Phase 6 step 1 unblocked)",
           "dripQor": "0.07",
           "maxPerAccountQor": "0.07"
+        },
+        "supersedes": {
+          "address": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
+          "deployTx": "0x1b17bd1643b57083737dce164778ecfe9e7c24ba9f70fa19f100f9ea32c64046",
+          "note": "operator was the deployer (INTERIM); still holds its 1 QOR (no withdraw; drip-only 0.07/account)"
         }
       }
     },
@@ -380,8 +385,8 @@
       "Shamir": "0x03bed9c4cd1a6b7837e49e786f871697cdb0574e"
     },
     "sponsorFund": {
-      "tx": "0x2b19c81e3b4da78e335f8be0ff1cf27c362bd09253a15553b6e87980a5328652",
-      "block": 10948435,
+      "tx": "0x8ce60a241fe230d00612f32156116dbf0a39f7758d251f09dd2d3c01050a632e",
+      "block": 10952263,
       "amountQor": "1.000"
     },
     "totalDeployCostQor": "2.224192084",

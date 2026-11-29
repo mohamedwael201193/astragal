@@ -10,8 +10,8 @@ copied verbatim except the changes listed in the changelog below.
 ## Changelog (spec-1 vs the plan's Spec 2)
 
 - **J1-01 (Judge 1): evmnet everywhere.** §2.10 and §5.2 disagreed (evmnet vs
-  quicknet). Decision: **drand evmnet only**, in every reference — spec, proto,
-  contracts, frontend `/verify` panel, README, video. Quicknet (BLS12-381) is
+  the BLS12-381 beacon). Decision: **drand evmnet only**, in every reference — spec, proto,
+  contracts, frontend `/verify` panel, README, video. The BLS12-381 beacon is
   never used.
 - **DOCK 1 (Judge 1 / critic): A/B demo control is genuinely independent.**
   §2.17 rewritten: the fault demo is a PAIR of LIVE rounds (fault round +

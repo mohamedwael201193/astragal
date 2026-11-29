@@ -39,7 +39,7 @@
     },
     {
       "probe": "P6-deploy-lab",
-      "purpose": "orphaned LAB attempt 2 (aborted on Registry immutable keccak check \u2014 immutables are embedded in deployed code, verifier fixed to mask them; redeployed clean in the retry)",
+      "purpose": "orphaned LAB attempt 2 (aborted on Registry immutable keccak check — immutables are embedded in deployed code, verifier fixed to mask them; redeployed clean in the retry)",
       "contracts": [
         {
           "name": "PqLib",
@@ -187,9 +187,20 @@
       ],
       "costQor": 0.29625,
       "at": "2026-11-29T05:00:47Z",
-      "note": "Window fee 0.15 QOR; harness deploy gasUsed 1000000 (receipt-floored at 50% of the 2M limit \u2014 limit set too loose, overpaid ~2x), cost 0.14625 QOR. Harness 0xd857910962c0731d7ca6f387f3165fb19d4534e3."
+      "note": "Window fee 0.15 QOR; harness deploy gasUsed 1000000 (receipt-floored at 50% of the 2M limit — limit set too loose, overpaid ~2x), cost 0.14625 QOR. Harness 0xd857910962c0731d7ca6f387f3165fb19d4534e3."
+    },
+    {
+      "probe": "sponsor-redeploy",
+      "purpose": "re-deploy AstragalSponsor with operator=relayer (Phase 6 step 1)",
+      "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+      "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+      "oldAddress": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
+      "fundTx": "0x8ce60a241fe230d00612f32156116dbf0a39f7758d251f09dd2d3c01050a632e",
+      "costQor": 0.045815591,
+      "note": "Gas only. The 1 QOR funding is a transfer into the new sponsor (usable for drips), not spend; the old sponsor still holds its 1 QOR (no withdraw; drip-only).",
+      "at": "2026-11-29T05:38:19.323Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 8.479411646
+  "totalDrawnQor": 8.525227237
 }

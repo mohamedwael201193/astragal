@@ -59,10 +59,10 @@ services:
         value: "0x48e0209f8a1a47788c0a789fb068d35c7773866e"
       - key: ROUTER_LAB
         value: "0xb1b3d4a7d4b8d90696660640a355a11d747e3954"
-      # SPONSOR operator is still the INTERIM deployer (Phase 6 note) —
-      # re-deploy with operator=relayer once the relayer account exists.
+      # SPONSOR operator is the relayer since 2026-11-29 (re-deploy; the old
+      # deployer-operated sponsor 0xd572e10a… still holds its 1 QOR).
       - key: SPONSOR_CONTRACT
-        value: "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080"
+        value: "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667"
       # RELAYER_SECP_KEY: SECRET — set in the Render dashboard only.
       - key: ALLOWED_ORIGINS
         value: "https://astragal-ten.vercel.app"

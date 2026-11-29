@@ -155,6 +155,24 @@ const server = createServer(async (req, res) => {
       if (!checkLimit(res, 'read', ip)) return;
       return send(res, 200, { ok: true, ...(await stats()) }, CACHE_MIRROR);
     }
+    // Read-only: the relayer gas limits this deploy actually runs with.
+    // Lets anyone verify a limit change landed without sending a tx
+    // (Builder 2 #2, 2026-11-29 — the GAS_RECONSTRUCT audit). No secrets.
+    if (req.method === 'GET' && path === '/api/gas-limits') {
+      if (!checkLimit(res, 'read', ip)) return;
+      return send(res, 200, { ok: true, gasLimits: {
+        GAS_COMMIT_GUEST: config.GAS_COMMIT_GUEST,
+        GAS_COMMIT_ANCHOR: config.GAS_COMMIT_ANCHOR,
+        GAS_ACK: config.GAS_ACK,
+        GAS_REVEAL: config.GAS_REVEAL,
+        GAS_FINALIZE: config.GAS_FINALIZE,
+        GAS_SETTLE: config.GAS_SETTLE,
+        GAS_OPEN: config.GAS_OPEN,
+        GAS_CLOSE_ACKS: config.GAS_CLOSE_ACKS,
+        GAS_POST_SHARE: config.GAS_POST_SHARE,
+        GAS_RECONSTRUCT: config.GAS_RECONSTRUCT,
+      } }, CACHE_NONE);
+    }
     // ---- proxy ------------------------------------------------------------
     if (path === '/rpc' && req.method === 'POST') {
       if (!checkLimit(res, 'proxy', ip)) return;

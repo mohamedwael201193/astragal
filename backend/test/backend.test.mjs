@@ -198,8 +198,7 @@ describe('P19 funding trace (2026-11-29 real run)', () => {
   });
 });
 
-describe('relay jobs (P15: 202 + status polling)', () => {
-  it('createJob starts pending with a 32-hex id; getJob finds it, unknown ids are null', async () => {
+describe('relay jobs (P15: 202 + status polling)', () => {  it('createJob starts pending with a 32-hex id; getJob finds it, unknown ids are null', async () => {
     const { createJob, getJob } = await import('../src/jobs.mjs');
     const job = createJob('commit-anchor', 'round 99 anchor 0x1111');
     expect(job.status).toBe('pending');
@@ -233,5 +232,45 @@ describe('relay jobs (P15: 202 + status polling)', () => {
     await runRelayJob(a, async () => ({ txHash: '0x1', blockNumber: 1, gasUsed: '1' }));
     expect(getJob(a.id).status).toBe('mined');
     expect(getJob(b.id).status).toBe('pending');
+  });
+});
+
+describe('relayer gas limits (Builder 2 #2 audit, 2026-11-29)', () => {
+  // Measured binding costs on Diana (live receipts + eth_estimateGas
+  // replays at parent blocks, rounds 2/7/9/12/13). Binding cost =
+  // max(execution cost, EIP-7623 calldata floor). If a limit is ever
+  // lowered below 1.5x its measured cost, this fails — the GAS_FINALIZE
+  // 49,500 incident (two OOG reverts, 0.0144 QOR burned).
+  const MEASURED = {
+    GAS_COMMIT_GUEST: 271812, // r12 receipt; calldata floor 209,340
+    GAS_COMMIT_ANCHOR: 608499, // r12 receipt; calldata floor 517,820
+    GAS_ACK: 267662, // RELAYER path (relayer is not the keeper, so
+    // _requireSig runs: keeper-path estimate is the 207,420 calldata
+    // floor, non-keeper 267,662; keeper-sent receipts charge the floor)
+    GAS_REVEAL: 78300, // revealGuest; revealAnchor is cheaper (67,257)
+    GAS_FINALIZE: 55129, // Finalized path; Failed path is 29,693
+    GAS_SETTLE: 192265, // r7 forfeited-anchor path; r12 path is 125,401
+    GAS_OPEN: 290903, // first-freeze-of-epoch; frozen-epoch opens 74,491
+    GAS_CLOSE_ACKS: 38937, // 1 anchor; _closeAcks loops over anchorCount
+    GAS_POST_SHARE: 63153, // r12 receipts = estimate
+    GAS_RECONSTRUCT: 80384, // r12 + r9 estimates (4 posted shares)
+  };
+  // EIP-7623-style calldata floors the LIMIT itself must clear: a tx
+  // with a limit below its floor is refused before execution
+  // ("insufficient gas for floor data gas cost").
+  const CALLDATA_FLOOR = { GAS_COMMIT_GUEST: 209340, GAS_COMMIT_ANCHOR: 517820, GAS_ACK: 207420 };
+  it('every limit holds >=50% headroom over its measured binding cost', async () => {
+    const { config } = await import('../src/config.mjs');
+    for (const [k, cost] of Object.entries(MEASURED)) {
+      expect(config[k], `${k} limit ${config[k]} vs measured ${cost}`).toBeGreaterThanOrEqual(Math.ceil(cost * 1.5));
+    }
+  });
+  it('every limit clears its calldata floor', async () => {
+    const { config } = await import('../src/config.mjs');
+    for (const [k, floor] of Object.entries(CALLDATA_FLOOR)) expect(config[k]).toBeGreaterThan(floor);
+  });
+  it('reconstruct matches the runner limit (one number for both paths)', async () => {
+    const { config } = await import('../src/config.mjs');
+    expect(config.GAS_RECONSTRUCT).toBe(250000);
   });
 });

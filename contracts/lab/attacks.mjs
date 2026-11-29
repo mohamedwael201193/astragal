@@ -81,12 +81,22 @@ const GAS = {
   // (eth_call succeeds there). Halved to 250,000: floor charge 125,000,
   // saving 0.01828125 QOR per reconstruct, 3.1x headroom over the measured
   // cost. Live saving unproven until the next pair run shows a 125,000-gas
-  // reconstruct receipt. (The relayer path uses GAS_RECONSTRUCT 88,000 —
-  // only 9.5% headroom over the measured 80,384; see THREAT_MODEL §4.3.)
-  openRound: 363000n, closeAcks: 200000n, finalize: 300000n,
+  // reconstruct receipt. (The relayer path now also uses 250,000 — Builder
+  // 2 #2 raised GAS_RECONSTRUCT 88,000 -> 250,000 the same day; the 9.5%
+  // headroom is closed. The relayer audit also raised the matching
+  // backend limits — openRound 500,000, commitAnchor 1,000,000,
+  // commitGuest 450,000, postShare 100,000 — and the runner follows here
+  // because it pays for the same calls at the same measured costs
+  // (openRound max 290,903, commitAnchor 608,499, commitGuest 271,812,
+  // postShare 63,153; all <50% headroom before). Runner ack stays
+  // 319,000: the runner sends acks FROM the keeper (skips _requireSig;
+  // binding cost is the 207,420 calldata floor), while the relayer's
+  // GAS_ACK is 450,000 because the relayer is not the keeper (+60,242
+  // ML-DSA verify, binding cost 267,662). See THREAT_MODEL §4.3.)
+  openRound: 500000n, closeAcks: 200000n, finalize: 300000n,
   settleAnchor: 300000n, reconstruct: 250000n,
-  commitAnchor: 682000n, ack: 319000n, postShare: 82500n,
-  revealAnchor: 300000n, commitGuest: 297000n, revealGuest: 300000n,
+  commitAnchor: 1000000n, ack: 319000n, postShare: 100000n,
+  revealAnchor: 300000n, commitGuest: 450000n, revealGuest: 300000n,
 };
 const BOND_VIEW_ABI = [
   { type: 'function', name: 'ANCHOR_BOND', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },

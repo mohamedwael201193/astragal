@@ -39,7 +39,7 @@ export function Nav() {
     <>
       <motion.header className={`ag-nav ${pill ? 'is-pill' : ''}`} layout transition={{ type: 'spring', stiffness: 300, damping: 34 }}>
         <div className="ag-nav__inner">
-          <Link to="/" className="ag-nav__brand" aria-label="Astragal home">
+          <Link data-testid="nav-brand" to="/" className="ag-nav__brand" aria-label="Astragal home">
             <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden>
               <path
                 d="M50 6 C66 6 78 16 80 30 C82 44 74 50 74 50 C74 50 82 56 80 70 C78 84 66 94 50 94 C34 94 22 84 20 70 C18 56 26 50 26 50 C26 50 18 44 20 30 C22 16 34 6 50 6 Z"
@@ -53,12 +53,13 @@ export function Nav() {
             <>
               <nav className="ag-nav__links" aria-label="Sections">
                 {LINKS.map(([label, href]) => (
-                  <NavLink key={href} to={href} end={href === '/'}>
+                  <NavLink data-testid={`nav-${label.toLowerCase()}`} key={href} to={href} end={href === '/'}>
                     {label}
                   </NavLink>
                 ))}
                 <span style={{ position: 'relative' }}>
                   <button
+                    data-testid="nav-proof"
                     type="button"
                     aria-expanded={proofOpen}
                     aria-haspopup="true"
@@ -70,7 +71,7 @@ export function Nav() {
                   {proofOpen && (
                     <span style={{ position: 'absolute', top: '100%', right: 0, background: 'var(--ag-card)', border: '1px solid var(--ag-line)', borderRadius: 14, padding: 6, display: 'flex', flexDirection: 'column', minWidth: 170, boxShadow: '0 12px 32px rgba(23,19,15,0.16)' }}>
                       {PROOF_LINKS.map(([label, href]) => (
-                        <NavLink key={href} to={href} onClick={() => setProofOpen(false)} style={{ padding: '10px 12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ag-ink)' }}>
+                        <NavLink data-testid={`nav-proof-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} key={href} to={href} onClick={() => setProofOpen(false)} style={{ padding: '10px 12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ag-ink)' }}>
                           {label}
                         </NavLink>
                       ))}
@@ -82,7 +83,7 @@ export function Nav() {
                 <i className="ag-dot" aria-hidden /> Diana testnet · 9800
               </span>
               <Magnetic>
-                <Link className="ag-btn ag-btn--primary" style={{ minHeight: 40, padding: '8px 16px' }} to="/add">
+                <Link data-testid="nav-cta" className="ag-btn ag-btn--primary" style={{ minHeight: 40, padding: '8px 16px' }} to="/add">
                   <span>Add your randomness</span>
                   <span className="ag-btn__arrow" aria-hidden>→</span>
                 </Link>
@@ -90,7 +91,7 @@ export function Nav() {
             </>
           )}
           {isMobile && (
-            <button className="ag-nav__menu" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
+            <button data-testid="nav-menu" className="ag-nav__menu" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
               ☰
             </button>
           )}
@@ -106,6 +107,7 @@ export function Nav() {
             transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
           >
             <button
+              data-testid="nav-sheet-close"
               type="button"
               onClick={() => setOpen(false)}
               style={{ alignSelf: 'flex-end', background: 'none', border: '1px solid var(--ag-line)', borderRadius: 12, padding: '10px 16px', font: 'inherit', minHeight: 44 }}
@@ -114,12 +116,12 @@ export function Nav() {
             </button>
             {[...LINKS, ...PROOF_LINKS].map(([label, href], i) => (
               <motion.div key={href} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
-                <Link to={href} onClick={() => setOpen(false)}>
+                <Link data-testid={`nav-sheet-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} to={href} onClick={() => setOpen(false)}>
                   {label}
                 </Link>
               </motion.div>
             ))}
-            <Link className="ag-btn ag-btn--primary" to="/add" onClick={() => setOpen(false)} style={{ marginTop: 16, alignSelf: 'flex-start' }}>
+<Link data-testid="nav-sheet-cta" className="ag-btn ag-btn--primary" to="/add" onClick={() => setOpen(false)} style={{ marginTop: 16, alignSelf: 'flex-start' }}>
               <span>Add your randomness</span>
             </Link>
           </motion.div>
@@ -128,11 +130,11 @@ export function Nav() {
       {/* Mobile bottom tab bar — rendered ONLY on the mobile breakpoint. */}
       {isMobile && (
         <nav className="ag-tabbar" aria-label="Primary">
-          <NavLink to="/" end>Roll</NavLink>
-          <NavLink to="/add">Add</NavLink>
-          <NavLink to="/verify">Verify</NavLink>
-          <NavLink to="/broken">Broken</NavLink>
-          <NavLink to="/judges">Proof</NavLink>
+          <NavLink data-testid="tabbar-roll" to="/" end>Roll</NavLink>
+          <NavLink data-testid="tabbar-add" to="/add">Add</NavLink>
+          <NavLink data-testid="tabbar-verify" to="/verify">Verify</NavLink>
+          <NavLink data-testid="tabbar-broken" to="/broken">Broken</NavLink>
+          <NavLink data-testid="tabbar-proof" to="/judges">Proof</NavLink>
         </nav>
       )}
     </>

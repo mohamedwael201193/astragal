@@ -18,12 +18,17 @@ export function SignReviewSheet({
   raw,
   onConfirm,
   onCancel,
+  hideConfirm,
 }: {
   title: string;
   rows: ReviewRow[];
   raw: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** When there is nothing to sign (e.g. no open round), the confirm
+   *  button is hidden entirely — a "Sign and send" that signs nothing is
+   *  a fake action. The sheet is then review-only with a Close button. */
+  hideConfirm?: boolean;
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
@@ -72,11 +77,13 @@ export function SignReviewSheet({
           </button>
         </details>
         <div style={{ display: 'flex', gap: 12, marginTop: 20 }}>
-          <button type="button" className="ag-btn ag-btn--primary" data-testid="confirm-approve" ref={confirmRef} onClick={onConfirm}>
-            <span>Sign and send</span>
-          </button>
-          <button type="button" className="ag-btn" onClick={onCancel}>
-            <span>Cancel</span>
+          {!hideConfirm && (
+            <button type="button" className="ag-btn ag-btn--primary" data-testid="confirm-approve" ref={confirmRef} onClick={onConfirm}>
+              <span>Sign and send</span>
+            </button>
+          )}
+          <button type="button" className="ag-btn" data-testid="review-close" onClick={onCancel}>
+            <span>{hideConfirm ? 'Close' : 'Cancel'}</span>
           </button>
         </div>
       </div>

@@ -41,7 +41,7 @@ export default function Judges() {
       </p>
 
       <div style={{ marginTop: 24 }}>
-        <JudgeContribute openRound={null} onOpenRound={() => undefined} />
+        <JudgeContribute openRound={null} />
       </div>
 
       <ol style={{ listStyle: 'none', padding: 0, marginTop: 32, display: 'grid', gap: 12 }}>
@@ -54,7 +54,7 @@ export default function Judges() {
                 <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>{row.detail}</p>
                 {results[row.id] && <p role="status" style={{ margin: '8px 0 0' }}>{results[row.id]}</p>}
               </div>
-              <button type="button" className="ag-btn" onClick={() => run(row.id)}>
+              <button data-testid={`judges-run-${row.id}`} type="button" className="ag-btn" onClick={() => run(row.id)}>
                 <span>Run</span>
               </button>
             </div>

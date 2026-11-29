@@ -28,6 +28,17 @@ export function hexToBytes(hex: string): Uint8Array {
   return out;
 }
 
+export function bytesToHex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** SHA-256 of bytes, as lowercase hex — the browser recompute primitive
+ *  (/verify step 7 mix, receipt check, /lab arm recompute). */
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes.buffer as ArrayBuffer);
+  return bytesToHex(new Uint8Array(digest));
+}
+
 /** The hero's RECORDED artefact bytes: the three RandProbe snap tx hashes
  *  (plan §1.2). Until a LIVE round finalizes, the ByteField packs these. */
 export function snapshotArtefactBytes(): Uint8Array {

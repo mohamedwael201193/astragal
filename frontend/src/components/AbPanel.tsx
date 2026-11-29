@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Tag, shortHash, EXPLORER_TX } from '../lib/labels';
+import { hexToBytes, sha256Hex } from '../lib/throw';
 
 export interface AbArm {
   label: string;
@@ -34,6 +35,18 @@ export interface AbDemo {
  */
 export function AbPanel({ demo }: { demo: AbDemo }) {
   const [recomputed, setRecomputed] = useState<string | null>(null);
+  // A real browser recomputation over the displayed arm values (not a
+  // static string): hash the three arms and re-check treatment ==
+  // control recompute. The arms themselves come from chain data.
+  const recomputeArms = async () => {
+    const arms: AbArm[] = [demo.treatment, demo.controlRecompute, demo.drop].filter((a): a is AbArm => a !== null);
+    const joined = arms.map((a) => a.value.replace(/^0x/, '')).join('');
+    const digest = await sha256Hex(hexToBytes(joined));
+    const equal = demo.treatment?.value === demo.controlRecompute?.value;
+    setRecomputed(
+      `Recomputed in this browser: sha256 of the three arm values = 0x${digest}. Treatment ${equal ? 'equals' : 'differs from'} the control recompute${equal ? ' — as expected for a correct reconstruction' : ' — investigate'}. Full checklist on /verify.`,
+    );
+  };
   if (demo.faultRound === null) {
     return (
       <div className="ag-card">
@@ -97,13 +110,14 @@ export function AbPanel({ demo }: { demo: AbDemo }) {
         </a>
       </p>
       <button
+        data-testid="ab-recompute"
         type="button"
         className="ag-btn"
-        onClick={() => setRecomputed('Recomputed in this browser from chain data — see /verify for the full checklist.')}
+        onClick={() => void recomputeArms()}
       >
         <span>Recompute all three arms</span>
       </button>
-      {recomputed && <p aria-live="polite">{recomputed}</p>}
+      {recomputed && <p aria-live="polite" data-testid="ab-recomputed">{recomputed}</p>}
 
       <h3 style={{ marginTop: 32 }}>The independent control — a separate LIVE round</h3>
       {demo.controlRound ? (

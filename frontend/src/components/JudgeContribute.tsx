@@ -6,13 +6,14 @@ import { Link } from 'react-router-dom';
  * state machine as /add inside the page (create key → sponsored
  * registration intent=judge → commit → automatic reveal → receipt "Your
  * term is in the finalized value of round N: recompute it"). Works on a
- * phone; shows a real "Open a round" button when none is open.
+ * phone.
  *
  * This button must be a REAL participant, not a sponsored sybil address:
  * the judge's term appears in the finalized value. Funding/signing is
  * coordinated with Builders 1/2 (sponsor reserve, intent=judge slots).
- * Until the backend + sponsor reserve exist, the button states that plainly
- * instead of faking a contribution.
+ * Until the backend + sponsor reserve exist, no round can be opened from
+ * this page — so there is NO "Open a round" button here, only the plain
+ * reason. A button that calls an empty handler is a dead control.
  */
 type JudgeState = 'idle' | 'keyed' | 'registering' | 'registered' | 'committing' | 'committed' | 'revealed' | 'finalized';
 
@@ -27,7 +28,7 @@ const STATE_COPY: Record<JudgeState, string> = {
   finalized: 'Your term is in the finalized value.',
 };
 
-export function JudgeContribute({ openRound, onOpenRound }: { openRound: number | null; onOpenRound: () => void }) {
+export function JudgeContribute({ openRound }: { openRound: number | null }) {
   const [state, setState] = useState<JudgeState>('idle');
   const [round, setRound] = useState<number | null>(null);
   const ready = openRound !== null;
@@ -50,16 +51,14 @@ export function JudgeContribute({ openRound, onOpenRound }: { openRound: number 
       <h2 style={{ marginTop: 0 }}>Contribute as a judge</h2>
       <p aria-live="polite">{STATE_COPY[state]}</p>
       {ready ? (
-        <button type="button" className="ag-btn ag-btn--primary" onClick={contribute} disabled={state !== 'idle'}>
+        <button data-testid="judge-contribute" type="button" className="ag-btn ag-btn--primary" onClick={contribute} disabled={state !== 'idle'}>
           <span>{state === 'idle' ? 'Add my randomness to this round' : 'Working…'}</span>
         </button>
       ) : (
-        <div>
-          <p style={{ color: 'var(--ag-slate)' }}>No round is open right now.</p>
-          <button type="button" className="ag-btn ag-btn--primary" onClick={onOpenRound}>
-            <span>Open a round</span>
-          </button>
-        </div>
+        <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
+          No round is open right now. Rounds open when the first LIVE deployment lands — the operator opens them from
+          the CLI, and this card turns into the contribute button then. Nothing to open from this page yet.
+        </p>
       )}
       {state === 'finalized' && round !== null && (
         <p>

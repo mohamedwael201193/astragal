@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import labJson from '../src/data/lab.json';
+import { readFileSync } from 'node:fs';
+
+// lab.json via fs, not a JSON import: Playwright's ESM loader rejects
+// bare JSON imports ("needs an import attribute of type: json").
+const labJson = JSON.parse(
+  readFileSync(new URL('../src/data/lab.json', import.meta.url), 'utf-8'),
+) as { faultRound: number; controlRound: number; rows: unknown[] };
 
 // Click matrix (user order 2026-11-29): every route, every control,
 // desktop AND mobile. A control passes when it does its real action and

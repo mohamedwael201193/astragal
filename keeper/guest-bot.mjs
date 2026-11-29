@@ -65,7 +65,10 @@ async function main() {
             const j = await res.json();
             log({ event: 'guest-revealed', round: last, txHash: j.txHash, status: res.status });
           } catch {
-            const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'revealGuest', args: [BigInt(last), account.address, BigInt(s)], gas: 66000n, gasPrice: await gasPrice13(), type: 'legacy' });
+            // Direct reveal fallback: 300,000 gas, NOT 66,000 — a relayed
+            // revealGuest with a 66,000 limit reverted out-of-gas live
+            // 2026-11-29 (round 4, tx 0x550975df..., gasUsed == limit).
+            const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'revealGuest', args: [BigInt(last), account.address, BigInt(s)], gas: 300000n, gasPrice: await gasPrice13(), type: 'legacy' });
             log({ event: 'guest-revealed-direct', round: last, txHash: hash });
           }
           delete state.secrets[last];

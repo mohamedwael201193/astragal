@@ -39,7 +39,7 @@ const schema = z.object({
   GAS_COMMIT_GUEST: z.coerce.number().int().default(297000),
   GAS_COMMIT_ANCHOR: z.coerce.number().int().default(682000),
   GAS_ACK: z.coerce.number().int().default(319000),
-  GAS_REVEAL: z.coerce.number().int().default(66000),
+  GAS_REVEAL: z.coerce.number().int().default(300000), // was 66,000: a relayed revealGuest with a 66,000 limit reverted out-of-gas live 2026-11-29 (round 4, tx 0x550975df..., gasUsed == limit). True cost is unmeasured (eth_estimateGas window had passed); 300,000 is the safe bound — same order as GAS_COMMIT_GUEST (commit measured 271,668 gas live). Also used by revealAnchor (heavier; its true cost is still unmeasured) and dice play (shares the constant; split GAS_DICE if dice overpays).
   GAS_FINALIZE: z.coerce.number().int().default(49500),
   GAS_SETTLE: z.coerce.number().int().default(209000),
   GAS_OPEN: z.coerce.number().int().default(363000),

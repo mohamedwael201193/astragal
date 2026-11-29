@@ -1,0 +1,132 @@
+{
+  "suite": "live-suite Q14/Q15",
+  "network": "diana-testnet",
+  "chainId": 9800,
+  "runner": {
+    "evm": "0xa01E27C6014076C3fbAd10aEE98f5715519D9c82",
+    "qor1": "qor15q0z03spgpmv87adzzhwnr6hz4gem8yzn7ccvx"
+  },
+  "guest": {
+    "evm": "0xeE8FB958e07102B6fC35A74a04F243B8438e2fEb",
+    "qor1": "qor1a68mjk8qwyptdlp45a9qfujrhppcutlt870y4y"
+  },
+  "envs": {
+    "live": {
+      "q14": {
+        "env": "LIVE",
+        "consumer": "0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097",
+        "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+        "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+        "router": "0x48e0209f8a1a47788c0a789fb068d35c7773866e",
+        "round": 27,
+        "timing": {
+          "openBlock": 10982616,
+          "commitEnd": 10982716,
+          "ackEnd": 10982776,
+          "revealEnd": 10982806,
+          "reconEnd": 10982846
+        },
+        "txs": {
+          "openRound": "0x0f2119814c0399be4b73a3255ee6e8adff87c3584e62f16f292186416fb7e81e",
+          "commitGuest": "0x452d7a3ba54d2f219c2996237af119107cf257180223c056169b20361f873fb8",
+          "revealGuest": "0x89a54899de719bcf1e58186d0fd27c825ff6abb0acdbe3113202a9d364b14b0f",
+          "finalize": "0x469a69656ab35ffcc423c2a51848a60d4b4834ca93c7fd9ac17ee8515c424930"
+        },
+        "blocks": {
+          "openRound": 10982616,
+          "commitGuest": 10982620,
+          "revealGuest": 10982717,
+          "finalize": 10982807
+        },
+        "request": {
+          "id": 4,
+          "round": 27,
+          "tag": "0x777597c7685f66985c380e3f3853968a3e7234e7abdc4a73040d9895d7daed8f",
+          "callbackGas": 150000,
+          "feeWei": "150000000",
+          "tx": "0xd71b33e03c40d0cd0b201bfde1b15147446bbab1db2af4ad929bbc504303fc2c",
+          "block": 10982619
+        },
+        "finalize": {
+          "tx": "0x469a69656ab35ffcc423c2a51848a60d4b4834ca93c7fd9ac17ee8515c424930",
+          "block": 10982807,
+          "status": 2,
+          "ready": true,
+          "value": "0xe112f132a5da0b42706942e352e4a9aa1b250262f7983a9e3cef23cf7f2cf4a2",
+          "expectedValue": "0xe112f132a5da0b42706942e352e4a9aa1b250262f7983a9e3cef23cf7f2cf4a2",
+          "valueOk": true,
+          "anchorsIncluded": 0,
+          "guestsIncluded": 1,
+          "isStrong": false
+        },
+        "fulfil": {
+          "tx": "0xedc11329a5e6b757910e642362e7871a897dd01822cae83f17d4a3166ba2e7ff",
+          "block": 10982808,
+          "result": "0x5990fe23e84c13f9003286b155c07719d5485e1c45a6ae8ab39e225120141d94",
+          "derived": "0x5990fe23e84c13f9003286b155c07719d5485e1c45a6ae8ab39e225120141d94",
+          "callbackOk": true,
+          "consumerCallback": {
+            "lastId": 4,
+            "lastResult": "0x5990fe23e84c13f9003286b155c07719d5485e1c45a6ae8ab39e225120141d94",
+            "gotCallback": true
+          },
+          "separation": {
+            "otherTagDerivesDifferent": true,
+            "otherConsumerDerivesDifferent": true
+          },
+          "fulfilOk": true,
+          "withdraw": {
+            "tx": "0x1400065145a5ce21efec857a105ff27d8137e43f853777fc3304b383aee14863",
+            "block": 10982809,
+            "amountWei": "200000000"
+          }
+        },
+        "note": "GUEST-ONLY round (no anchors, no seats acked): proves the router fulfil end to end. NOT a strong round (isStrong=false); strong rounds need the house committee."
+      },
+      "q15": {
+        "env": "LIVE",
+        "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+        "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+        "round": 28,
+        "timing": {
+          "openBlock": 10982810,
+          "commitEnd": 10982910,
+          "ackEnd": 10982970,
+          "revealEnd": 10983000,
+          "reconEnd": 10983040
+        },
+        "txs": {
+          "openRound": "0x0a7696b2a7a2d4561026ce7ec841698e69e5368722c486ccda80b57b82639972",
+          "finalize": "0xd755f216d652d93b2bb2317db543d0541f7a2bde327ba43cb12d14580700da6c"
+        },
+        "blocks": {
+          "openRound": 10982810,
+          "finalize": 10983003
+        },
+        "expiredAttemptValidSig": {
+          "tx": "0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7",
+          "block": 10982811,
+          "status": "reverted",
+          "gasUsed": "750000",
+          "deadline": 10982799,
+          "headAtSigning": 10982809,
+          "preCallRevertData": "0x203d82d8",
+          "postCallAtMinedBlockRevertData": "0x203d82d8",
+          "postCallExpired": true,
+          "expiredSelector": "0x203d82d8"
+        },
+        "expiredAttemptGarbageSig": {
+          "tx": "0x986da68bd0235e43cb1a9783edfc54fbcc0303346b5db5ad95148c57e7fc9a76",
+          "block": 10982812,
+          "status": "reverted",
+          "gasUsed": "750000",
+          "deadline": 10982799,
+          "preCallRevertData": "0x203d82d8",
+          "expiredSelector": "0x203d82d8"
+        },
+        "finalStatus": 3
+      },
+      "completedAt": "2026-11-29T18:09:24.368Z"
+    }
+  }
+}

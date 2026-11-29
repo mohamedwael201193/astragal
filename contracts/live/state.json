@@ -1,14 +1,22 @@
 {
   "runner": {
-    "evm": "0xC1b0A5768E2ABe86e264B87D3e26Cc40d7a6f89B",
-    "qor1": "qor1cxc22a5w92lgdcnyhp7nufkvgrt6d7ymp47jt6"
+    "evm": "0xa01E27C6014076C3fbAd10aEE98f5715519D9c82",
+    "qor1": "qor15q0z03spgpmv87adzzhwnr6hz4gem8yzn7ccvx"
   },
   "guest": {
-    "evm": "0xD788Ba95524b69eF7827fA38eccC234fdD4f120a",
-    "qor1": "qor167yt492jfd5777p8lguwenprflw57ys2ntwy7u"
+    "evm": "0xeE8FB958e07102B6fC35A74a04F243B8438e2fEb",
+    "qor1": "qor1a68mjk8qwyptdlp45a9qfujrhppcutlt870y4y"
   },
-  "window": null,
-  "consumers": {},
+  "window": {
+    "txHash": "3334BE61B1C87BD2E8B2F1A8B71885B74050DBFD4EB94977A151B56948587ED2",
+    "openedHeight": 10982013,
+    "blocks": 17280,
+    "maxTxs": 500,
+    "txsUsed": 0
+  },
+  "consumers": {
+    "live": "0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097"
+  },
   "labSeats": {},
   "rounds": {}
 }

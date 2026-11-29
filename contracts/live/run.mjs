@@ -408,7 +408,7 @@ async function runQ14(envName) {
 
   // Router request via the consumer, bound to THIS round (checked).
   const tag = `0x${randomBytes(32).toString('hex')}`;
-  const callbackGas = 50000;
+  const callbackGas = 150000;
   const fee = await publicClient.readContract({ address: env.router, abi: routerAbi, functionName: 'quote', args: [callbackGas] });
   const reqTx = await runnerWallet.writeContract({
     address: consumer, abi: consumerAbi, functionName: 'requestVia',

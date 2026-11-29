@@ -303,8 +303,19 @@
       "costQor": 0.78411835125,
       "note": "Per-account gas from receipts (30 txs): anchor 0.43719638625, guest 0.123364215, keeper seat 1 (0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6) 0.05588987625, seat 2 (0xAE188b1763d7affE39E68224e495aBb58008C6A1) 0.05588987625, seat 3 (0x3b353FF621B8eFdFFAE410d661a338b077adf2BC) 0.05588987625, seat 4 (0x07BeBBE48C33bF51a724dD6b2eeA11EC7ae1C5fE) 0.05588812125; total 0.78411835125. Bonds 0.4 out, 0.38 refunded via the runner withdraw() txs 0xc4d006c3... (fault, block 10958638) + 0x6db57b75... (control, block 10958874) — balance reconciliation exact (anchor 1.27704323625 -> 0.81984685, delta -0.45719638625 = gas 0.43719638625 + net bond 0.02). Excludes bonds (net bond cost 0.02 = 10% recon penalty on fault round 12).",
       "at": "2026-11-29T08:19:14.236Z"
+    },
+    {
+      "probe": "live-suite-q14-q15",
+      "purpose": "live-suite-live-q14-q15",
+      "env": "LIVE",
+      "costQor": 0.458583548,
+      "breakdownQor": {
+        "evmGas": "0.458583548",
+        "cosmosFees": "0.000000000"
+      },
+      "at": "2026-11-29T18:09:24.369Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 10.111475797
+  "totalDrawnQor": 10.570059345
 }

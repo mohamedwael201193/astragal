@@ -83,17 +83,31 @@ async function main() {
       // Reveal phase: submit revealAnchor in [ackEnd, revealEnd).
       if (head >= ackEnd && head < revealEnd) {
         const { s, seed, shareCommits } = state.secrets[last];
+        // Erase the secrets ONLY after a successful receipt. Any failure (425 "window
+        // not open yet" from the relayer, non-JSON/5xx, network drop, reverted tx)
+        // retries while head < revealEnd; the head >= revealEnd branch below is the
+        // only failure erase point.
+        let revealTx = null;
         try {
-          const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'revealAnchor', args: [BigInt(last), account.address, BigInt(s), seed, shareCommits], gas: 150000n, gasPrice: await gasPrice13(), type: 'legacy' });
-          log({ event: 'anchor-revealed', round: last, txHash: hash });
+          revealTx = await wallet.writeContract({ ...ASTRAGAL, functionName: 'revealAnchor', args: [BigInt(last), account.address, BigInt(s), seed, shareCommits], gas: 150000n, gasPrice: await gasPrice13(), type: 'legacy' });
         } catch (e) {
-          // Try the relayer as fallback.
+          // Fallback: the relayer.
           try {
             const res = await fetch(`${apiUrl}/api/reveal/anchor`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ round: last, anchor: account.address, secret: `0x${BigInt(s).toString(16).padStart(64, '0')}`, seed, shareCommits }) });
             const j = await res.json();
-            log({ event: 'anchor-revealed-via-relay', round: last, txHash: j.txHash, status: res.status });
+            log({ event: 'anchor-reveal-via-relay', round: last, txHash: j.txHash ?? null, status: res.status });
+            if (res.ok && j.txHash) revealTx = j.txHash.startsWith('0x') ? j.txHash : `0x${j.txHash}`;
           } catch (e2) { log({ event: 'reveal-failed', round: last, error: String(e2?.message ?? e2).slice(0, 120) }); }
         }
+        let confirmed = false;
+        if (revealTx) {
+          try {
+            const rc = await publicClient.waitForTransactionReceipt({ hash: revealTx, timeout: 60_000 });
+            confirmed = rc.status === 'success';
+            log({ event: confirmed ? 'anchor-revealed' : 'anchor-reveal-reverted', round: last, txHash: revealTx });
+          } catch (e3) { log({ event: 'reveal-receipt-failed', round: last, error: String(e3?.message ?? e3).slice(0, 120) }); }
+        }
+        if (!confirmed) { await sleep(3000); continue; }
         eraseRoundSecrets(state, last);
         await saveState(statePath, state);
         done++;

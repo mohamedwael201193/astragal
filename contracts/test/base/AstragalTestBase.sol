@@ -3,9 +3,9 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Astragal} from "../../src/Astragal.sol";
+import {AstragalSettlement} from "../../src/AstragalSettlement.sol";
 import {KeeperRegistry} from "../../src/KeeperRegistry.sol";
 import {Domains} from "../../src/libs/Domains.sol";
-import {PqLib} from "../../src/libs/PqLib.sol";
 import {Shamir} from "../../src/libs/Shamir.sol";
 import {IAstragal} from "../../src/interfaces/IAstragal.sol";
 import {MockPq} from "../mocks/MockPq.sol";
@@ -33,6 +33,7 @@ abstract contract AstragalTestBase is Test {
     MockPq internal verifyMock;
     MockPq internal keysMock;
     KeeperRegistry internal registry;
+    AstragalSettlement internal settlement;
     Astragal internal core;
 
     // keeper addresses by seat (1..N), 0 if unclaimed.
@@ -43,8 +44,9 @@ abstract contract AstragalTestBase is Test {
         vm.roll(100);
         verifyMock = new MockPq();
         keysMock = new MockPq();
-        // Predict the Astragal address (deployer nonce + 1: registry deploys first).
-        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+        // Predict the Astragal address (deployer nonce + 2: registry then
+        // settlement deploy first, core third).
+        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 2);
         registry = new KeeperRegistry(
             address(verifyMock),
             address(keysMock),
@@ -57,11 +59,13 @@ abstract contract AstragalTestBase is Test {
             KEEPER_BOND,
             1000 // SETTLER_BPS
         );
+        settlement = new AstragalSettlement(predicted, address(registry), T, N, 1000, 1000);
         core = new Astragal(
             Astragal.Params({
                 verifyPc: address(verifyMock),
                 keysPc: address(keysMock),
                 registry: address(registry),
+                settlement: address(settlement),
                 n: N,
                 t: T,
                 a: A,
@@ -80,6 +84,7 @@ abstract contract AstragalTestBase is Test {
             })
         );
         assertEq(address(core), predicted, "astragal address prediction");
+        assertEq(address(core.SETTLEMENT()), address(settlement), "settlement wiring");
     }
 
     // ---- keys + mock signatures ----
@@ -99,10 +104,34 @@ abstract contract AstragalTestBase is Test {
         keysMock.registerKey(who, 1, mockPk(who), true);
     }
 
+    /// @notice The 99-byte pqMessage for a digest, built locally (no library
+    ///      call). `PqLib.message` is an external library function since the
+    ///      P7 split, so calling it inside `mockSign` would emit a DELEGATECALL
+    ///      that consumes a pending `vm.expectRevert` when the signature is
+    ///      built inline in a guarded call. Format (Spec 3.4 / PqLib):
+    ///      "qorechain-msg-v1|qorechain-diana|0x" + 64 lowercase hex chars.
+    ///      `PqLib.t.sol` covers `PqLib.message` itself; the happy-path tests
+    ///      cover this copy (a wrong byte here fails every mock signature).
+    function _pqMessage(bytes32 digest) internal pure returns (bytes memory out) {
+        bytes memory prefix = bytes("qorechain-msg-v1|qorechain-diana|");
+        out = new bytes(99);
+        for (uint256 i; i < 33; i++) {
+            out[i] = prefix[i];
+        }
+        out[33] = "0";
+        out[34] = "x";
+        bytes16 alphabet = "0123456789abcdef";
+        for (uint256 i; i < 32; i++) {
+            uint8 b = uint8(digest[i]);
+            out[35 + 2 * i] = alphabet[b >> 4];
+            out[36 + 2 * i] = alphabet[b & 0x0f];
+        }
+    }
+
     /// @notice Build a mock 4,627-byte signature over a protocol digest for `who`.
     function mockSign(address who, bytes32 digest) internal pure returns (bytes memory sig) {
         bytes memory pk = mockPk(who);
-        bytes memory msgB = PqLib.message(digest);
+        bytes memory msgB = _pqMessage(digest);
         bytes32 h = keccak256(abi.encode(pk, msgB));
         sig = new bytes(4627);
         assembly ("memory-safe") {

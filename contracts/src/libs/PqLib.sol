@@ -55,7 +55,7 @@ library PqLib {
     /// @return valid True only if sizes are exact and the precompile returned exactly one word equal to 1.
     ///         Wrong sizes return false without calling the precompile.
     function verify(address verifyPc, bytes memory pk, bytes memory sig, bytes memory msgBytes)
-        internal
+        public
         view
         returns (bool valid)
     {
@@ -74,7 +74,7 @@ library PqLib {
     /// @param keysPc pqcKeyStatus precompile address (0x...0a02 on Diana).
     /// @param account Account to look up.
     /// @return st Decoded status; `st.ok` is false if anything about the call or the data is doubtful.
-    function keyStatus(address keysPc, address account) internal view returns (KeyStatus memory st) {
+    function keyStatus(address keysPc, address account) public view returns (KeyStatus memory st) {
         (bool success, bytes memory ret) = keysPc.staticcall(abi.encodeWithSignature("pqcKeyStatus(address)", account));
         if (!success) return st;
         uint256 n = ret.length;
@@ -125,7 +125,7 @@ library PqLib {
     /// @dev Layout: `qorechain-msg-v1|qorechain-diana|0x<64 lowercase hex chars>` (99 bytes).
     /// @param digest The 32-byte digest being signed.
     /// @return The message bytes passed to `pqcVerify`.
-    function message(bytes32 digest) internal pure returns (bytes memory) {
+    function message(bytes32 digest) public pure returns (bytes memory) {
         return bytes.concat(bytes(MSG_PREFIX), _hex(digest));
     }
 
@@ -147,7 +147,7 @@ library PqLib {
     /// @param account Account whose registry entry is read.
     /// @return code `KeyCheck.Ok` or the first failing rule.
     /// @return pk The registered key when `code == Ok`, else empty.
-    function checkKey(address keysPc, address account) internal view returns (KeyCheck code, bytes memory pk) {
+    function checkKey(address keysPc, address account) public view returns (KeyCheck code, bytes memory pk) {
         KeyStatus memory ks = keyStatus(keysPc, account);
         if (!ks.ok) return (KeyCheck.Unavailable, pk);
         if (!ks.registered) return (KeyCheck.NotRegistered, pk);

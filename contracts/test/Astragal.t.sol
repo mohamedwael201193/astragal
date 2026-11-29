@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Astragal} from "../src/Astragal.sol";
+import {AstragalSettlement} from "../src/AstragalSettlement.sol";
 import {KeeperRegistry} from "../src/KeeperRegistry.sol";
 import {PqBase} from "../src/PqBase.sol";
 import {Domains} from "../src/libs/Domains.sol";
@@ -168,15 +169,17 @@ contract AstragalTest is AstragalTestBase {
     function _deployFresh() internal returns (MockPqFresh memory m) {
         // New mocks so the fresh core is independent of the suite's committee.
         MockPq2 memory mocks = _deployMocks();
-        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 2);
         KeeperRegistry reg = new KeeperRegistry(
             address(mocks.verify), address(mocks.keys), predicted, N, T, A, 1, 300, KEEPER_BOND, 1000
         );
+        AstragalSettlement freshSettlement = new AstragalSettlement(predicted, address(reg), T, N, 1000, 1000);
         m.core = new Astragal(
             Astragal.Params({
                 verifyPc: address(mocks.verify),
                 keysPc: address(mocks.keys),
                 registry: address(reg),
+                settlement: address(freshSettlement),
                 n: N,
                 t: T,
                 a: A,
@@ -325,7 +328,7 @@ contract AstragalTest is AstragalTestBase {
         // Interpolation yields s1, which is NOT the committed secret -> Fraud.
         core.reconstruct(r, anchor, seats, 3333, shareCommitsArray(d));
         (,,,,,,, uint8 state) = core.anchorOf(r, anchor);
-        assertEq(state, uint8(Astragal.AnchorState.Fraud));
+        assertEq(state, uint8(IAstragal.AnchorState.Fraud));
         core.finalize(r);
         assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
         // Settle: full forfeit, 10% to the settler, 90% burned to DEAD.
@@ -354,7 +357,7 @@ contract AstragalTest is AstragalTestBase {
         core.closeAcks(r);
         (, bytes32 sharesRoot,,,,,, uint8 state) = core.anchorOf(r, anchor);
         sharesRoot;
-        assertEq(state, uint8(Astragal.AnchorState.Uncertified));
+        assertEq(state, uint8(IAstragal.AnchorState.Uncertified));
         // Reveal is forbidden for uncertified anchors.
         vm.expectRevert(Astragal.NotCertified.selector);
         core.revealAnchor(r, anchor, 2222, keccak256("seed-1"), new bytes32[](0));

@@ -69,6 +69,7 @@ contract CoverageTest is AstragalTestBase {
             verifyPc: address(verifyMock),
             keysPc: address(keysMock),
             registry: address(registry),
+            settlement: address(settlement),
             n: N,
             t: T,
             a: A,

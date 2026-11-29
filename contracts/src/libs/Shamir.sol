@@ -20,7 +20,7 @@ library Shamir {
     /// @param t Threshold (number of coefficients + 1); t >= 1.
     /// @param x Evaluation point, 1..255.
     /// @return y f(x) mod P.
-    function evalAt(uint256 s, bytes32 seed, uint8 t, uint8 x) internal pure returns (uint256 y) {
+    function evalAt(uint256 s, bytes32 seed, uint8 t, uint8 x) public pure returns (uint256 y) {
         require(t >= 1, "Shamir: t");
         require(x >= 1, "Shamir: x");
         // Horner from the top coefficient down: y = a_{t-1}; y = y*x + a_{t-2}; ... y = y*x + s.
@@ -41,11 +41,7 @@ library Shamir {
     /// @param ys Share values, each < P, same length as xs.
     /// @param sClaim Claimed secret.
     /// @return ok True iff the relation holds.
-    function checkInterpolation(uint8[] memory xs, uint256[] memory ys, uint256 sClaim)
-        internal
-        pure
-        returns (bool ok)
-    {
+    function checkInterpolation(uint8[] memory xs, uint256[] memory ys, uint256 sClaim) public pure returns (bool ok) {
         uint256 n = xs.length;
         if (n == 0 || n != ys.length) return false;
         if (sClaim >= P) return false;

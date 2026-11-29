@@ -51,6 +51,23 @@ copied verbatim except the changes listed in the changelog below.
   classifier reads). No digest changes (the funder is the submitter, not a
   signed field); the ABI changes, so this lands before the ABI freeze
   (gate 2.G).
+- **Amendment 2026-11-29 (P7, Builder 1):** Diana enforces the contract-size
+  limit at execution (proven: a 29,032 B filler reverted twice with explicit
+  gas, 7M and 8M, consuming the full limit; see `docs/PROBES.md` P7). The
+  monolithic core was 28,793 B and cannot deploy, so it is split:
+  `Astragal` (round engine + funds + claimables) + `AstragalSettlement`
+  (bond settlement; the core's `settleAnchor` forwards to it and emits
+  `BondSettled`, so the event emitter and the external settle behaviour are
+  unchanged) + linked libraries `Shamir` and `PqLib` (their functions are
+  now `public`, called by DELEGATECALL). Deploy order is registry,
+  settlement (with the core's predicted address), core (with the
+  settlement's address) — the core never deploys the settlement itself,
+  because that would embed its init code in the core's runtime and defeat
+  the split. After the split the core is 26,445 B, still 1,869 B over the
+  limit: the read-only views move out next (separate views contract). No
+  protocol-semantics change (the settlement decision is byte-identical to
+  the monolithic `settleAnchor`, proven by the unchanged 107-test suite);
+  the ABI changes, so this lands before the ABI freeze (gate 2.G).
 
 Terminology: MUST/SHOULD as in RFC 2119.
 
@@ -647,5 +664,6 @@ not run.
 - A/B demo: fault/control PAIR on LIVE (independent control round) + LAB-only secret-reuse byte check; three-arm recompute is a correctness check only (DOCK 1).
 - Cadence: idle 60 min, burst 20 min; windows are never shortened to save gas.
 - No predicted scores, no "first", no "unbiasable" in any public document.
-- Contract size split (registry + core) stays; consumers are separate contracts.
+- Contract size split (registry + core + settlement; Shamir/PqLib as linked
+  libraries; read views move out next) stays; consumers are separate contracts.
 - Repo `mohamedwael201193/astragal`, MIT, identity DEVMO, no AI/co-author text outside `AI_USAGE.md`.

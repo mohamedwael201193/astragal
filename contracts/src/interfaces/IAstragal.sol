@@ -17,6 +17,17 @@ interface IAstragal {
         Failed
     }
 
+    enum AnchorState {
+        None,
+        Committed,
+        Certified,
+        Uncertified,
+        Revealed,
+        Reconstructed,
+        Fraud,
+        Excluded
+    }
+
     event RoundOpened(
         uint64 indexed round,
         uint64 epoch,

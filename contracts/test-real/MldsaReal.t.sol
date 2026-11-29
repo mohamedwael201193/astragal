@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {AstragalTestBase} from "../test/base/AstragalTestBase.sol";
 import {Astragal} from "../src/Astragal.sol";
+import {AstragalSettlement} from "../src/AstragalSettlement.sol";
 import {KeeperRegistry} from "../src/KeeperRegistry.sol";
 import {Domains} from "../src/libs/Domains.sol";
 import {PqBase} from "../src/PqBase.sol";
@@ -32,7 +33,7 @@ contract MldsaRealTest is AstragalTestBase {
         // triples-registered RealPqMock instead of MockPq.
         verifyMock = new RealPqMock();
         keysMock = new MockPq();
-        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 2);
         registry = new KeeperRegistry(
             address(verifyMock),
             address(keysMock),
@@ -45,11 +46,13 @@ contract MldsaRealTest is AstragalTestBase {
             KEEPER_BOND,
             1000 // SETTLER_BPS
         );
+        settlement = new AstragalSettlement(predicted, address(registry), T, N, 1000, 1000);
         core = new Astragal(
             Astragal.Params({
                 verifyPc: address(verifyMock),
                 keysPc: address(keysMock),
                 registry: address(registry),
+                settlement: address(settlement),
                 n: N,
                 t: T,
                 a: A,

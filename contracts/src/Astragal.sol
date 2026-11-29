@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {PqBase} from "./PqBase.sol";
 import {KeeperRegistry} from "./KeeperRegistry.sol";
+import {AstragalSettlement} from "./AstragalSettlement.sol";
 import {Domains} from "./libs/Domains.sol";
 import {Shamir} from "./libs/Shamir.sol";
 import {IAstragal} from "./interfaces/IAstragal.sol";
@@ -22,6 +23,10 @@ contract Astragal is PqBase, IAstragal {
     address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
 
     KeeperRegistry public immutable REGISTRY;
+    /// @notice Bond settlement (P7 split: the monolithic core was 28,793 B
+    ///      and Diana enforces the contract-size limit). Deployed by this
+    ///      constructor; no owner/admin/setter.
+    AstragalSettlement public immutable SETTLEMENT;
     uint8 public immutable N;
     uint8 public immutable T;
     uint8 public immutable A;
@@ -37,17 +42,6 @@ contract Astragal is PqBase, IAstragal {
     uint8 public immutable MAX_ANCHORS;
     uint16 public immutable MAX_GUESTS;
     uint256 public immutable MAX_ENVELOPE_BYTES;
-
-    enum AnchorState {
-        None,
-        Committed,
-        Certified,
-        Uncertified,
-        Revealed,
-        Reconstructed,
-        Fraud,
-        Excluded
-    }
 
     struct Round {
         uint64 openBlock;
@@ -141,6 +135,8 @@ contract Astragal is PqBase, IAstragal {
     error TransferFailed();
     error Reentrant();
     error ReconstructFirst();
+    error NotSettlement();
+    error BadApply();
 
     modifier nonReentrant() {
         if (_locked) revert Reentrant();
@@ -155,6 +151,7 @@ contract Astragal is PqBase, IAstragal {
         address verifyPc;
         address keysPc;
         address registry;
+        address settlement;
         uint8 n;
         uint8 t;
         uint8 a;
@@ -174,6 +171,7 @@ contract Astragal is PqBase, IAstragal {
 
     constructor(Params memory p) PqBase(p.verifyPc, p.keysPc) {
         if (p.registry == address(0)) revert CommitteeNotReady();
+        if (p.settlement == address(0)) revert CommitteeNotReady();
         if (p.n == 0 || p.t == 0 || p.a == 0 || p.t > p.n || p.a < p.t || p.a > p.n) revert BadShareCommits();
         if (p.commitBlocks == 0 || p.ackBlocks == 0 || p.revealBlocks == 0 || p.reconBlocks == 0 || p.openGap == 0) {
             revert WrongWindow();
@@ -196,6 +194,12 @@ contract Astragal is PqBase, IAstragal {
         MAX_ANCHORS = p.maxAnchors;
         MAX_GUESTS = p.maxGuests;
         MAX_ENVELOPE_BYTES = p.maxEnvelopeBytes;
+        // The settlement is deployed separately (P7: deploying it here would
+        // embed its init code in this contract's runtime, defeating the
+        // split). Its address is predicted from the deployer nonce; the
+        // deploy script and the test base both deploy registry, settlement,
+        // core in that order.
+        SETTLEMENT = AstragalSettlement(p.settlement);
     }
 
     /// @notice Total round length in blocks: COMMIT + ACK + REVEAL + RECON.
@@ -710,6 +714,10 @@ contract Astragal is PqBase, IAstragal {
         emit RoundFinalized(r, rd.value, rd.anchorsIncluded, rd.guestsIncluded);
     }
 
+    /// @notice Settle one anchor's bond. The decision lives in the settlement
+    ///      contract (P7 split); this function runs the Open-round timing
+    ///      check + lazy ack close, then forwards and emits `BondSettled`
+    ///      (emitter stays this contract, so listeners are unchanged).
     function settleAnchor(uint64 r, address anchor) external nonReentrant {
         Round storage rd = _rounds[r];
         if (rd.openBlock == 0) revert UnknownRound();
@@ -718,56 +726,65 @@ contract Astragal is PqBase, IAstragal {
             if (block.number < reconEnd) revert NotReady();
             _closeAcksLazy(rd, r);
         }
+        (uint8 finalState, uint256 refunded, uint256 forfeited) = SETTLEMENT.settle(r, anchor, msg.sender);
+        emit BondSettled(r, anchor, finalState, refunded, forfeited);
+    }
+
+    /// @notice Settlement read API: the inputs `AstragalSettlement.settle`
+    ///      decides on. Public so the decision can be previewed off chain.
+    function settleRead(uint64 r, address anchor)
+        external
+        view
+        returns (
+            uint8 roundStatus,
+            uint8 state,
+            bool settled,
+            uint256 bond,
+            address refundTo,
+            uint8 postedMask,
+            uint8 ackedMask
+        )
+    {
+        Round storage rd = _rounds[r];
         Anchor storage an = _anchors[r][anchor];
-        if (an.state == AnchorState.None) revert UnknownRound();
+        roundStatus = uint8(rd.status);
+        state = uint8(an.state);
+        settled = an.settled;
+        bond = an.bond;
+        refundTo = an.refundTo;
+        postedMask = an.postedMask;
+        ackedMask = an.ackedMask;
+    }
+
+    /// @notice Apply a settlement decision. Only the settlement may call it;
+    ///      it runs inside the core's `settleAnchor` reentrancy lock. Marks
+    ///      the anchor settled before any payout or slash call.
+    function settleApply(
+        uint64 r,
+        address anchor,
+        address settler,
+        address[] calldata creditAccounts,
+        uint256[] calldata creditAmounts,
+        uint256 burnAmount,
+        uint8 withheldMask,
+        uint8 finalState
+    ) external {
+        if (msg.sender != address(SETTLEMENT)) revert NotSettlement();
+        if (creditAccounts.length != creditAmounts.length) revert BadApply();
+        Round storage rd = _rounds[r];
+        Anchor storage an = _anchors[r][anchor];
         if (an.settled) revert AlreadySettled();
-        // Mark settled before any payout or slash call (checks-effects-interactions).
         an.settled = true;
-        uint256 bond = an.bond;
-        uint256 refunded = 0;
-        uint256 forfeited = 0;
-        if (an.state == AnchorState.Certified) {
-            // Certified and never revealed: reconstruction failed (posted < T)
-            // forfeits the bond AND slashes every withholding acker — even
-            // when the round itself Failed (otherwise a round with no other
-            // contributors would let withholders escape slashing).
-            // A certified anchor with >= T shares posted must be reconstructed
-            // first (in-window, or late via reconstruct after finalize).
-            if (_popcount(an.postedMask) >= T) revert ReconstructFirst();
-            an.state = AnchorState.Excluded;
-            forfeited = bond;
-            _forfeit(bond);
-            uint8 withheld = an.ackedMask & uint8(~an.postedMask);
-            for (uint8 seat = 1; seat <= N; seat++) {
-                if ((withheld & uint8(1 << (seat - 1))) != 0) {
-                    REGISTRY.slash(rd.epoch, seat, KEEPER_SLASH, msg.sender);
-                }
-            }
-        } else if (an.state == AnchorState.Fraud) {
-            // Proven dealing fraud forfeits, even in a Failed round.
-            forfeited = bond;
-            _forfeit(bond);
-        } else if (rd.status == Status.Failed) {
-            // A Failed round refunds every remaining anchor in full.
-            refunded = bond;
-            _claimable[an.refundTo] += bond;
-        } else if (an.state == AnchorState.Uncertified) {
-            // Uncertified anchors are excluded and refunded in full.
-            refunded = bond;
-            _claimable[an.refundTo] += bond;
-        } else if (an.state == AnchorState.Revealed) {
-            refunded = bond;
-            _claimable[an.refundTo] += bond;
-        } else if (an.state == AnchorState.Reconstructed) {
-            uint256 penalty = (bond * RECON_PENALTY_BPS) / 10000;
-            refunded = bond - penalty;
-            _claimable[an.refundTo] += refunded;
-            forfeited = penalty;
-            _distributePenalty(an, penalty);
-        } else {
-            revert NotReady();
+        an.state = AnchorState(finalState);
+        for (uint256 i; i < creditAccounts.length; i++) {
+            _claimable[creditAccounts[i]] += creditAmounts[i];
         }
-        emit BondSettled(r, anchor, uint8(an.state), refunded, forfeited);
+        if (burnAmount > 0) _burn(burnAmount);
+        for (uint8 seat = 1; seat <= N; seat++) {
+            if ((withheldMask & uint8(1 << (seat - 1))) != 0) {
+                REGISTRY.slash(rd.epoch, seat, KEEPER_SLASH, settler);
+            }
+        }
     }
 
     /// @notice Pull out a claimable balance.
@@ -878,33 +895,6 @@ contract Astragal is PqBase, IAstragal {
         rd.certifiedMask = certifiedMask;
         rd.unresolved = unresolved;
         emit AcksClosed(r, certifiedMask, unresolved);
-    }
-
-    /// @notice Split a reconstruction penalty equally among the keepers that posted
-    ///      a valid share (credit to each seat's refundTo); rounding remainder burned.
-    function _distributePenalty(Anchor storage an, uint256 penalty) internal {
-        uint8 posted = _popcount(an.postedMask);
-        if (posted == 0 || penalty == 0) {
-            if (penalty > 0) _burn(penalty);
-            return;
-        }
-        uint256 per = penalty / posted;
-        uint256 distributed = 0;
-        for (uint8 seat = 1; seat <= N; seat++) {
-            if ((an.postedMask & uint8(1 << (seat - 1))) == 0) continue;
-            address refundTo = REGISTRY.seatRefundTo(seat);
-            if (refundTo == address(0)) continue;
-            _claimable[refundTo] += per;
-            distributed += per;
-        }
-        if (penalty > distributed) _burn(penalty - distributed);
-    }
-
-    /// @notice Forfeit a bond: SETTLER_BPS to the settler's claimable, rest burned.
-    function _forfeit(uint256 amount) internal {
-        uint256 settlerShare = (amount * SETTLER_BPS) / 10000;
-        if (settlerShare > 0) _claimable[msg.sender] += settlerShare;
-        if (amount > settlerShare) _burn(amount - settlerShare);
     }
 
     function _burn(uint256 amount) internal {

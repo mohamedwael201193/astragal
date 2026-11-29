@@ -202,9 +202,15 @@ export default function Verify() {
       }
       // Step 3 — anchor shares.
       if (rec.anchorsIncluded === 0) {
+        // R6-2: the parenthetical derives from the round's own counts.
+        // "guest-only" fits a round with guests but no anchors (round 2:
+        // 1 guest / 0 anchors); a round with no guests at all (rounds
+        // 1/14: 0 guests / 0 anchors) is a zero-commit round, not a
+        // guest-only one.
+        const label = rec.guestsIncluded === 0 ? 'zero-commit round' : 'guest-only round';
         steps[2] = {
           verdict: 'info',
-          text: `0 anchors included in round ${n} — no anchor shares exist to recompute (guest-only round).`,
+          text: `0 anchors included in round ${n} — no anchor shares exist to recompute (${label}).`,
         };
       } else {
         const pair = labPairFor(n);
@@ -249,9 +255,17 @@ export default function Verify() {
             `popcount ${acks.acks.length} >= ${snapshot.committee.a}.`,
         };
       } else if (rec.statusName === 'Failed') {
+        // R6-2 (same class as step 3): "zero commits" is a claim about
+        // the round's counts, not about being Failed — a future failed
+        // round WITH commits must not inherit it. Every recorded failed
+        // round today is 0 guests / 0 anchors, so the text is unchanged
+        // for all of them.
         steps[4] = {
           verdict: 'info',
-          text: `Round ${n} failed with zero commits — no acks exist to count.`,
+          text:
+            rec.guestsIncluded === 0 && rec.anchorsIncluded === 0
+              ? `Round ${n} failed with zero commits — no acks exist to count.`
+              : `Round ${n} failed — no ack set is recorded for it, so there is nothing to count.`,
         };
       } else {
         steps[4] = {
@@ -263,9 +277,19 @@ export default function Verify() {
       }
       // Step 6 — XOR value (recorded part; the live attempt below upgrades it).
       if (rec.statusName === 'Failed') {
+        // R6-2 (same class as step 3): the zero value is a claim about
+        // the recorded value, not about being Failed — round 14 records
+        // value null (the live API reports value null), not 0x00…00.
+        // Every other recorded failed round records the zero hash, so
+        // the text is unchanged for all of them.
+        const zeroValue = `0x${'00'.repeat(32)}`;
         steps[5] = {
           verdict: 'info',
-          text: `Round ${n} failed — value is 0x00…00; there is no value to check.`,
+          text: !rec.value
+            ? `Round ${n} failed — no value was recorded; there is nothing to check.`
+            : rec.value.toLowerCase() === zeroValue
+              ? `Round ${n} failed — value is 0x00…00; there is no value to check.`
+              : `Round ${n} failed — recorded value ${sh(rec.value)}; there is no finalized value to check.`,
         };
       } else if (rec.statusName === 'Open') {
         steps[5] = {

@@ -46,17 +46,29 @@ function bech32Encode(words) {
 }
 
 export async function health() {
+  // Instant-navigation rule (user standing order 2026-11-29): /api/health
+  // is the liveness probe the frontend hits on load, so its four chain
+  // reads run CONCURRENTLY (was sequential: head -> balance -> window ->
+  // lastRound, ~4x the slowest call). Each read fails soft to null so
+  // health never 500s on one slow dependency.
   const warnings = [];
-  const head = await headBlock().catch(() => null);
   const relayer = relayerAddress();
-  let balance = null;
-  let window = { live: false, reason: 'no relayer key configured' };
+  const [head, balance, window, lastFinalized] = await Promise.all([
+    headBlock().catch(() => null),
+    relayer ? relayerBalanceQor().catch(() => null) : null,
+    relayer
+      ? windowStatus(qor1From0x(relayer)).catch(() => ({ live: false, reason: 'window read failed' }))
+      : { live: false, reason: 'no relayer key configured' },
+    (async () => {
+      try {
+        const v = viewsFor('live');
+        if (!v) return null;
+        return Number(await publicClient.readContract({ ...v, functionName: 'lastRound' }));
+      } catch { return null; }
+    })(),
+  ]);
   if (relayer) {
-    balance = await relayerBalanceQor().catch(() => null);
     if (balance !== null && balance < config.RELAYER_LOW_BALANCE_QOR) warnings.push('relayer-balance');
-    try {
-      window = await windowStatus(qor1From0x(relayer));
-    } catch { window = { live: false, reason: 'window read failed' }; }
     if (!window.live) warnings.push('relayer-window');
     else if ((window.remainingBlocks ?? 0) < 8000 || (window.remainingTxs ?? 0) < 100) warnings.push('relayer-window');
   } else {
@@ -69,14 +81,6 @@ export async function health() {
     raffleLive: config.RAFFLE_LIVE || null, routerLive: config.ROUTER_LIVE || null,
     sponsor: config.SPONSOR_CONTRACT || null,
   };
-  let lastFinalized = null;
-  try {
-    const v = viewsFor('live');
-    if (v) {
-      const last = Number(await publicClient.readContract({ ...v, functionName: 'lastRound' }));
-      lastFinalized = last;
-    }
-  } catch { /* health must not fail on a contract read */ }
   return {
     network: 'diana-testnet', ok: warnings.length === 0, headBlock: head,
     relayer: relayer ? { address: relayer, balanceQor: balance } : null,

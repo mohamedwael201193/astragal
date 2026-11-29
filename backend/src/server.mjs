@@ -11,7 +11,7 @@ import { relay, anchorBondWei, registerDefaultAbis } from './relayer.mjs';
 import { publicClient, headBlock } from './chain.mjs';
 import { ASTRAGAL_ABI } from './abi/astragal.mjs';
 import { RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI } from './abi/others.mjs';
-import { roundSnapshot, latestRounds, roundLogs, envelopesFor, contractFor } from './round.mjs';
+import { roundSnapshot, latestRounds, roundLogs, envelopesFor, contractFor, viewsFor } from './round.mjs';
 import { seatTable } from './seats.mjs';
 import { proxyRest, proxyRpc } from './proxy.mjs';
 import { archiveRound, readArchive } from './archive.mjs';
@@ -24,11 +24,22 @@ const SPONSORED_PER_ROUND = 20;
 const JUDGE_RESERVE = 4;
 const sponsoredCounts = new Map(); // round -> { total, judge }
 
-function send(res, status, obj) {
+function send(res, status, obj, cacheControl) {
   const body = JSON.stringify({ network: 'diana-testnet', ...obj });
-  res.writeHead(status, { 'content-type': 'application/json' });
+  const headers = { 'content-type': 'application/json' };
+  // Instant-navigation rule (user standing order 2026-11-29): the frontend
+  // prefetches/caches route data, so cacheable GETs carry Cache-Control
+  // and stable shapes. Live data gets short max-age + SWR, never a
+  // spinner-forcing no-store; /api/health is the only no-cache read.
+  if (cacheControl) headers['cache-control'] = cacheControl;
+  res.writeHead(status, headers);
   res.end(body);
 }
+const CACHE_ROUND = 'public, max-age=5, stale-while-revalidate=25'; // server TTL 30 s
+const CACHE_SEATS = 'public, max-age=60, stale-while-revalidate=240'; // server TTL 5 min
+const CACHE_ARCHIVE = 'public, max-age=3600, immutable'; // finalized rounds never change
+const CACHE_MIRROR = 'public, max-age=10, stale-while-revalidate=50';
+const CACHE_NONE = 'no-cache';
 function cors(req, res) {
   const origin = req.headers.origin;
   const allowed = allowedOrigins();
@@ -70,47 +81,47 @@ const server = createServer(async (req, res) => {
     // ---- reads ------------------------------------------------------------
     if (req.method === 'GET' && path === '/api/health') {
       if (!checkLimit(res, 'read', ip)) return;
-      return send(res, 200, { ok: true, ...(await health()) });
+      return send(res, 200, { ok: true, ...(await health()) }, CACHE_NONE);
     }
     if (req.method === 'GET' && path === '/api/rounds') {
       if (!checkLimit(res, 'read', ip)) return;
       const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit') ?? 20)));
       const instance = url.searchParams.get('instance') ?? 'live';
-      return send(res, 200, { ok: true, rounds: await latestRounds(limit, instance) });
+      return send(res, 200, { ok: true, rounds: await latestRounds(limit, instance) }, CACHE_ROUND);
     }
     const roundMatch = path.match(/^\/api\/round\/(\d+)$/);
     if (req.method === 'GET' && roundMatch) {
       if (!checkLimit(res, 'read', ip)) return;
       const instance = url.searchParams.get('instance') ?? 'live';
-      return send(res, 200, { ok: true, ...(await roundSnapshot(Number(roundMatch[1]), instance)) });
+      return send(res, 200, { ok: true, ...(await roundSnapshot(Number(roundMatch[1]), instance)) }, CACHE_ROUND);
     }
     const archiveMatch = path.match(/^\/api\/round\/(\d+)\/archive$/);
     if (req.method === 'GET' && archiveMatch) {
       const instance = url.searchParams.get('instance') ?? 'live';
       const doc = await readArchive(Number(archiveMatch[1]), instance);
       if (!doc) return send(res, 404, { ok: false, error: { code: 'NotArchived', message: 'round not archived yet' } });
-      return send(res, 200, { ok: true, archive: doc });
+      return send(res, 200, { ok: true, archive: doc }, CACHE_ARCHIVE);
     }
     if (req.method === 'GET' && path === '/api/seats') {
       if (!checkLimit(res, 'read', ip)) return;
       const instance = url.searchParams.get('instance') ?? 'live';
-      return send(res, 200, { ok: true, ...(await seatTable(instance)) });
+      return send(res, 200, { ok: true, ...(await seatTable(instance)) }, CACHE_SEATS);
     }
     const envMatch = path.match(/^\/api\/envelopes\/(\d+)\/(0x[0-9a-fA-F]{40})$/);
     if (req.method === 'GET' && envMatch) {
       if (!checkLimit(res, 'read', ip)) return;
       const instance = url.searchParams.get('instance') ?? 'live';
       // Mirror only, never source of truth (Spec 2.6).
-      return send(res, 200, { ok: true, source: 'chain-logs-mirror', envelopes: await envelopesFor(Number(envMatch[1]), envMatch[2], instance) });
+      return send(res, 200, { ok: true, source: 'chain-logs-mirror', envelopes: await envelopesFor(Number(envMatch[1]), envMatch[2], instance) }, CACHE_MIRROR);
     }
     const abMatch = path.match(/^\/api\/lab\/ab\/(\d+)$/);
     if (req.method === 'GET' && abMatch) {
       if (!checkLimit(res, 'read', ip)) return;
-      return send(res, 200, { ok: true, ...(await abArms(Number(abMatch[1]))) });
+      return send(res, 200, { ok: true, ...(await abArms(Number(abMatch[1]))) }, CACHE_MIRROR);
     }
     if (req.method === 'GET' && path === '/api/stats') {
       if (!checkLimit(res, 'read', ip)) return;
-      return send(res, 200, { ok: true, ...(await stats()) });
+      return send(res, 200, { ok: true, ...(await stats()) }, CACHE_MIRROR);
     }
     // ---- proxy ------------------------------------------------------------
     if (path === '/rpc' && req.method === 'POST') {
@@ -308,13 +319,22 @@ async function abArms(roundId) {
 }
 
 async function stats() {
-  const c = contractFor('live');
-  if (!c) return { lastRound: 0, finalized: 0 };
-  const last = Number(await publicClient.readContract({ ...c, functionName: 'lastRound' }));
-  return { lastRound: last, headBlock: await headBlock() };
+  const v = viewsFor('live');
+  if (!v) return { lastRound: 0, finalized: 0 };
+  const [last, head] = await Promise.all([
+    publicClient.readContract({ ...v, functionName: 'lastRound' }).then(Number),
+    headBlock(),
+  ]);
+  return { lastRound: last, headBlock: head };
 }
 
 server.listen(config.PORT, config.HOST, () => {
   // Never log secrets; only presence + addresses.
   console.log(JSON.stringify({ service: 'astragal-backend', port: config.PORT, network: config.NETWORK, chainId: config.CHAIN_ID, relayEnabled: relayEnabled(), hasRelayerKey: hasRelayerKey() }));
+  // Instant-navigation rule (user standing order 2026-11-29): prime the
+  // server-side caches at boot so the first real navigation after a
+  // deploy/restart is a warm hit, not a ~3 s cold Diana round-trip.
+  // Fire-and-forget; a failed prime just means the first request is cold.
+  latestRounds(20, 'live').catch(() => {});
+  seatTable('live').catch(() => {});
 });

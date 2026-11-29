@@ -40,13 +40,15 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 /** The hero's RECORDED artefact bytes: the three RandProbe snap tx hashes
- *  (plan §1.2). Until a LIVE round finalizes, the ByteField packs these. */
-export function snapshotArtefactBytes(): Uint8Array {
-  const txs = [
-    '2c30ac13b9820f5d992e2a3d1ec7565b46f378c91ffbdbc75ca2b422c7e067b1',
-    '0ce5c4e7c7256e1d4800dd559d112ef9c1c85202e16e31469f76bfff7f180d58',
-    'e03be123795c30db968da64b447b0623e6ee8b5df9398785b38a4f8b21fb2ffc',
-  ];
+ *  (plan §1.2), taken from snapshot.json — the single source of truth.
+ *  The caller passes the hashes; this function packs them. It used to
+ *  hardcode three hashes here (0x2c30ac13… etc.) — those matched NO
+ *  recorded transaction anywhere in the repo (found 2026-11-29 while
+ *  building the Fate Field hero: the only copies were this function and
+ *  its test), so the mosaic was drawing bytes the site could not prove.
+ *  Never hardcode artefact data again — derive it from the snapshot. */
+export function snapshotArtefactBytes(txs: string[]): Uint8Array {
+  if (txs.length !== 3) throw new Error('snapshotArtefactBytes needs exactly 3 snap txs');
   const out = new Uint8Array(96);
   txs.forEach((t, k) => out.set(hexToBytes(t), k * 32));
   return out;

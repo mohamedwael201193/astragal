@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import snapshotJson from '../data/snapshot.json';
+import deploymentsJson from '../data/deployments.json';
+import roundsJson from '../data/rounds.json';
+import seatsJson from '../data/seats.json';
+import type { Seat } from '../components/SeatTable';
 
 export type TagKind = 'LIVE' | 'RECORDED' | 'ILLUSTRATION' | 'SNAPSHOT';
 
@@ -42,7 +46,71 @@ export function useLiveWithSnapshot<T>(snapshot: T, fetcher: () => Promise<T | n
 export type Snapshot = typeof snapshotJson;
 export const snapshot: Snapshot = snapshotJson;
 
-export const EXPLORER_TX = (hash: string) => `https://explore.qore.network/tx/${hash}`;
+/**
+ * Live deployments + rounds + seats (J1-07, Phase 6). These files are
+ * GENERATED from the repo's own live-chain records by
+ * scripts/gen-live-data.mjs (contracts/deployments/diana.json,
+ * evidence/rounds/*.json, ops/seats-claimed.json + ops/accounts.json) and
+ * committed — the site renders them on first paint and upgrades to a live
+ * eth_call read at runtime (src/lib/live.ts). The snapshot fallback must
+ * never be hours stale again.
+ */
+export type Deployments = typeof deploymentsJson;
+export const deployments: Deployments = deploymentsJson;
+export type RecordedRounds = typeof roundsJson;
+export const recordedRounds: RecordedRounds = roundsJson;
+export type RecordedSeats = typeof seatsJson;
+export const recordedSeatsData: RecordedSeats = seatsJson;
+
+/** LIVE / LAB contract addresses (Phase 6, source commit a505e33). */
+export const LIVE_CORE = deploymentsJson.contracts.astragal.address;
+export const LIVE_VIEWS = deploymentsJson.contracts.views.address;
+export const LIVE_REGISTRY = deploymentsJson.contracts.registry.address;
+export const LIVE_SPONSOR = deploymentsJson.contracts.sponsor.address;
+export const LAB_CORE = deploymentsJson.lab.contracts.astragal.address;
+export const LAB_VIEWS = deploymentsJson.lab.contracts.views.address;
+export const LAB_REGISTRY = deploymentsJson.lab.contracts.registry.address;
+
+/**
+ * Backend origin (C-23, Phase 6): the paid Render backend, live since
+ * 2026-11-29 (Builder 2). The frontend calls it for /api/health
+ * (Judges row 9) — rounds and seats come from eth_call reads instead, so
+ * the site keeps working if Render is down. The origin is also in
+ * vercel.json CSP connect-src (P-5).
+ */
+export const API_URL = 'https://astragal-api.onrender.com';
+
+/** The recorded seats as SeatTable rows. seats.json is the LIVE /api/seats
+ *  output (Builder 2, ops/seats.mjs → https://astragal-api.onrender.com):
+ *  bond is a wei string, fundedBy/fundingGroup are nullable, kemPinOk is
+ *  live-verified (true), and seat 5 is an EMPTY row (keeper null) that
+ *  the table skips — occupied seats only. */
+export function recordedSeats(): Seat[] {
+  const rows: (Seat | null)[] = seatsJson.seats.map((s) => {
+    if (s.keeper === null || s.class === 'EMPTY') return null;
+    const isTeam = s.class === 'TEAM' || s.class === 'TEAM-FUNDED';
+    return {
+      index: s.seat,
+      keeper: s.keeper,
+      klass: s.class as Seat['klass'],
+      bondQor: Number(BigInt(s.bond)) / 1e18,
+      firstFunder: s.fundedBy,
+      fundingGroup: s.fundingGroup ?? (isTeam ? 'team' : '—'),
+      kemKeyHash: s.kemKeyHash ?? '',
+      kemPinOk: s.kemPinOk,
+    };
+  });
+  return rows.filter((r): r is Seat => r !== null);
+}
+
+/** The explorer hex-decodes the path segment and 'x' is not a hex digit,
+ *  so a 0x-prefixed /tx/ URL errors before any lookup (parent harsh
+ *  review #1, Builder 1 verified: the hash itself is real — block
+ *  10943817, status 1, to the RandProbe — only the link was wrong).
+ *  Strip the 0x; the bare-hex form returns the explorer Transaction page.
+ *  This one change fixes every caller (AbPanel, ThrowLedger, Broken,
+ *  Roll marquee). EXPLORER_ADDR is untouched (not flagged). */
+export const EXPLORER_TX = (hash: string) => `https://explore.qore.network/tx/${hash.replace(/^0x/, '')}`;
 export const EXPLORER_ADDR = (addr: string) => `https://explore.qore.network/address/${addr}`;
 
 /** Shorten a hash/address the same way everywhere: 0x1234…abcd. */

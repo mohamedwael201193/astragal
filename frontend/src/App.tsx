@@ -81,12 +81,8 @@ export function Footer() {
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>App &amp; contact</p>
           <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Link to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Open the app</Link>
-            <a href="https://github.com/mohamedwael201193/astragal">Source on GitHub</a>
             <a href="https://build.qorechain.io">Build Before Q-Day — QoreChain</a>
             <a href="/ops/reverify.mjs">Run the receipt yourself</a>
-          </p>
-          <p style={{ color: 'var(--ag-slate)', margin: '16px 0 0' }}>
-            Questions about this build: open an issue on the repo.
           </p>
         </div>
       </div>

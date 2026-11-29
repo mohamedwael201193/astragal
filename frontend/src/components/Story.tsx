@@ -38,13 +38,12 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
                   </span>
                   <div style={{ flex: 1 }}>
                     <h3 style={{ margin: 0 }}>{h}</h3>
-                    <motion.p
-                      initial={false}
-                      animate={{ height: i === step ? 'auto' : 0, opacity: i === step ? 1 : 0, margin: 0, overflow: 'hidden' }}
-                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      {p}
-                    </motion.p>
+                    {/* C-6: the step paragraph used to animate height:'auto'
+                        (0.45s of LAYOUT per step change, on a 4x-throttled
+                        phone, inside a 300vh pin). The step switch is now
+                        instant — the row's opacity fade (compositor-only)
+                        is the transition. */}
+                    {i === step && <p style={{ margin: 0 }}>{p}</p>}
                   </div>
                 </div>
                 {i === step && <div style={{ marginTop: 16 }}>{preview(step)}</div>}

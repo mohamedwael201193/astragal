@@ -1,29 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { useScroll } from 'framer-motion';
 
 /**
  * ByteField — the hero artefact canvas. Packs real bytes (RECORDED: the
  * three RandProbe snap tx hashes; LIVE: a finalized round's 32-byte value
  * once one exists) as cells clipped inside a knucklebone silhouette
- * (Path2D). Hover inspects the exact byte hex; hero scroll scatters cells
- * along radial vectors. Settles to an offscreen cache when idle so CPU
- * stays near zero. Reduced motion: renders the settled field once.
+ * (Path2D). Hover inspects the exact byte hex. Settles to an offscreen
+ * cache when idle so CPU stays near zero.
  *
- * No fly-in, no perpetual loop (C-6 + drawImage race): the first version
- * flew cells in over ~1.4 s (each frame redrawing ~96 cells with
- * isPointInPath) and its reduced-motion path drew progress=1 — i.e. the
- * field SCATTERED, the opposite of settled. Cells now sit at their final
- * positions from first paint; the explaining interaction is hover-inspect
- * and scroll-scatter, not an entrance. Draws happen only on mount, resize,
- * scroll-progress change, and probe change. The settled cache is captured
- * only after a real draw (W/H > 0, progress 0, no probe) and is blitted
- * under an identity transform at 1:1 device pixels, never under the DPR
- * transform and never before content exists.
+ * No fly-in, no perpetual loop, NO scroll-scatter (C-6 + C-18): the first
+ * version flew cells in over ~1.4 s (each frame redrawing ~96 cells with
+ * isPointInPath); the C-fix version kept a scroll-scatter that redrew the
+ * whole canvas on every scrollYProgress change while the hero scrolled out
+ * — and the scatter pushed cells OUTSIDE the bone outline (C-18: the
+ * inside-test ran on the base position, the draw ran on the scattered one).
+ * The profile (2026-11-29, preview 4174) put ALL 63 long frames in the
+ * hero's scroll window. The scatter was decoration; the explaining
+ * interactions are hover-inspect here and the Shatter below. The field now
+ * draws once (mount/resize/probe) and serves the settled cache — the
+ * canvas costs nothing while scrolling.
  */
 export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end start'] });
   const [probe, setProbe] = useState<{ i: number; hex: string } | null>(null);
   const probeRef = useRef<{ i: number; hex: string } | null>(null);
 
@@ -32,7 +30,6 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
     const wrap = wrapRef.current;
     if (!cv || !wrap) return;
     const ctx = cv.getContext('2d')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const touch = matchMedia('(pointer: coarse)').matches;
     const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
     let W = 0;
@@ -70,7 +67,7 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       return { x: g.ox + col * g.cell + g.cell / 2, y: g.oy + row * g.cell + g.cell / 2 };
     };
 
-    function draw(progress: number) {
+    function draw() {
       if (!W || !H) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -84,13 +81,14 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       ctx.lineWidth = 2 / s;
       ctx.stroke(bonePath);
       ctx.restore();
-      const scatter = progress;
       for (let i = 0; i < bytes.length; i++) {
         const { x, y } = cellAt(i);
         // Only draw cells inside the bone silhouette. isPointInPath
         // tests the point against the CURRENT transform, so reset to
         // identity first — under the DPR transform the test shrank
-        // 2x and rejected every cell.
+        // 2x and rejected every cell. The test runs on the DRAWN
+        // position (C-18): with the scatter gone the drawn position
+        // is the base position, so no cell can escape the outline.
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         const inside = ctx.isPointInPath(bonePath, (x - g.ix) / s, (y - g.iy) / s);
@@ -98,12 +96,6 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (!inside) continue;
         const v = bytes[i];
-        const dx = x - W / 2;
-        const dy = y - H / 2;
-        // Final positions from first paint: no fly-in. Scroll scatters
-        // the field outward along the radial vectors (scatter 0..1).
-        const px = W / 2 + dx * (1 + scatter * 0.9);
-        const py = H / 2 + dy * (1 + scatter * 0.9);
         const hot = probeRef.current?.i === i;
         const alpha = 0.25 + (v / 255) * 0.65;
         ctx.fillStyle = hot
@@ -112,23 +104,22 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
             ? `rgba(47,125,109,${alpha})`
             : `rgba(184,115,31,${alpha})`;
         const sz = hot ? g.cell - 1 : g.cell - 2;
-        ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+        ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
       }
     }
 
     /** The only render path: serve the settled cache when idle, otherwise
      *  draw and cache the settled frame (only after a real draw). */
     const render = () => {
-      const p = still ? 0 : scrollYProgress.get();
-      if (settled && p === 0 && !probeRef.current && W > 0 && H > 0) {
+      if (settled && !probeRef.current && W > 0 && H > 0) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cv.width, cv.height);
         ctx.drawImage(settled, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         return;
       }
-      draw(p);
-      if (p === 0 && !probeRef.current && W > 0 && H > 0 && !settled) {
+      draw();
+      if (!probeRef.current && W > 0 && H > 0 && !settled) {
         settled = document.createElement('canvas');
         settled.width = cv.width;
         settled.height = cv.height;
@@ -179,19 +170,14 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
-    let unsub: (() => void) | undefined;
-    if (!still) {
-      unsub = scrollYProgress.on('change', render);
-      cv.addEventListener('pointermove', onMove);
-      cv.addEventListener('pointerleave', onLeave);
-    }
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerleave', onLeave);
     return () => {
-      unsub?.();
       ro.disconnect();
       cv.removeEventListener('pointermove', onMove);
       cv.removeEventListener('pointerleave', onLeave);
     };
-  }, [bytes, scrollYProgress]);
+  }, [bytes]);
 
   return (
     <div ref={wrapRef} style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', maxWidth: 520 }}>

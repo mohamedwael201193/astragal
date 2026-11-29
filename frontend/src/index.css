@@ -36,7 +36,12 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* No global smooth scroll-behavior (C-6): it was Lenis's companion. With
+   Lenis gone, `scroll-behavior: smooth` makes every programmatic scroll
+   (anchor jumps, capture scripts, the perf scroll loop) crawl — each new
+   scrollTo restarts the smooth animation, so the page barely advances and
+   the perf scripts measured a scroll stuck in the hero. Native instant
+   scroll for jumps; motion that explains lives in the components. */
 body {
   margin: 0;
   background: var(--ag-paper);
@@ -251,5 +256,4 @@ a, a:visited { color: var(--ag-ochre-text); }
   .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }
   .ag-dot { animation: none; }
   .ag-btn::before, .ag-btn__arrow { transition: none; }
-  html { scroll-behavior: auto; }
 }

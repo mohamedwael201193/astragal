@@ -173,7 +173,43 @@ export default function Roll() {
         </div>
       </section>
 
-      {/* 3 — Pinned scroll story */}
+      {/* 3 — Proof marquee (CL-1: receipts first — the judge reads the records before the mechanism) */}
+      <section style={{ paddingBlock: 56 }} aria-label="Proof records">
+        <div className="ag-wrap">
+          <Rise as="h2" className="ag-h2" text="The chain keeps the receipts." />
+          <p className="ag-lead">Real records, clickable. Nothing here is a mock.</p>
+        </div>
+        <div className="ag-marquee" style={{ marginTop: 28 }}>
+          <div className="ag-marquee__track">
+            {[...snap.gap.snapTxs, ...snap.gap.snapTxs].map((t, i) => (
+              <a key={i} className="ag-marquee__item ag-mono" href={EXPLORER_TX(t.tx)}>
+                RandProbe snap · block {t.block.toLocaleString()} · {shortHash(t.tx)}
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="ag-marquee" style={{ marginTop: 12 }}>
+          <div className="ag-marquee__track">
+            {[
+              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
+              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
+              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
+              { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
+              { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
+            ].concat([
+              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
+              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
+              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
+              { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
+              { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
+            ]).map((r, i) => (
+              <a key={i} className="ag-marquee__item ag-mono" href={r.href}>{r.label}</a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4 — Pinned scroll story */}
       <Story
         steps={[
           ['Commit', 'Guests and anchors commit to secrets with ML-DSA-87 signatures. Anchors deal Shamir shares sealed with ML-KEM-1024 to the five keepers.'],
@@ -197,7 +233,7 @@ export default function Roll() {
         )}
       />
 
-      {/* 4 — Shatter */}
+      {/* 5 — Shatter */}
       <section className="ag-wrap" style={{ paddingBlock: 56 }}>
         <Rise as="h2" className="ag-h2" text="The old randomness is already broken." />
         <p className="ag-lead">Scroll — the legacy value falls apart. The beacon value holds.</p>
@@ -210,7 +246,7 @@ export default function Roll() {
         </p>
       </section>
 
-      {/* 5 — Dark stage */}
+      {/* 6 — Dark stage */}
       <section className="ag-dark" data-dark style={{ paddingBlock: 72 }}>
         <div className="ag-wrap">
           <Rise as="h2" className="ag-h2" text="One value. Five keepers. No single party decides it." />
@@ -262,47 +298,11 @@ PREVRANDAO    = 0xff..ff
         </div>
       </section>
 
-      {/* 6 — Proof marquee */}
-      <section style={{ paddingBlock: 56 }} aria-label="Proof records">
-        <div className="ag-wrap">
-          <Rise as="h2" className="ag-h2" text="Every claim has a transaction." />
-          <p className="ag-lead">Real records, clickable. Nothing here is a mock.</p>
-        </div>
-        <div className="ag-marquee" style={{ marginTop: 28 }}>
-          <div className="ag-marquee__track">
-            {[...snap.gap.snapTxs, ...snap.gap.snapTxs].map((t, i) => (
-              <a key={i} className="ag-marquee__item ag-mono" href={EXPLORER_TX(t.tx)}>
-                RandProbe snap · block {t.block.toLocaleString()} · {shortHash(t.tx)}
-              </a>
-            ))}
-          </div>
-        </div>
-        <div className="ag-marquee" style={{ marginTop: 12 }}>
-          <div className="ag-marquee__track">
-            {[
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
-              { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
-              { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
-            ].concat([
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
-              { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
-              { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
-            ]).map((r, i) => (
-              <a key={i} className="ag-marquee__item ag-mono" href={r.href}>{r.label}</a>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 7 — Checklist & receipt */}
       <section className="ag-wrap" style={{ paddingBlock: 56 }}>
         <div className="ag-grid ag-grid--2">
           <div>
-            <Rise as="h2" className="ag-h2" text="Check it yourself." />
+            <Rise as="h2" className="ag-h2" text="Sixty seconds to certain." />
             <ul style={{ listStyle: 'none', padding: 0, marginTop: 24, display: 'grid', gap: 16 }}>
               {[
                 ['Open /judges', 'Twelve live reads. No hard-coded PASS.'],

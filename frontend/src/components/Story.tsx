@@ -17,10 +17,10 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
   );
   const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
   return (
-    <section ref={ref} className="ag-story" id="story" aria-label="How a round works">
+    <section ref={ref} className="ag-story" id="story" aria-label="Four moves, one value">
       <div className="ag-story__pin">
         <div className="ag-wrap">
-          <h2 className="ag-h2">How a round works</h2>
+          <h2 className="ag-h2">Four moves, one value</h2>
           <div style={{ marginTop: 24, height: 3, background: 'var(--ag-line)', borderRadius: 3, overflow: 'hidden' }}>
             <motion.div style={{ height: '100%', background: 'var(--ag-ochre)', scaleX: bar, transformOrigin: 'left' }} />
           </div>

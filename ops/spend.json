@@ -245,8 +245,17 @@
       "costQor": 0,
       "note": "Gas only. Top-ups are transfers to TEAM accounts, not spend; per-account Cosmos window fees are paid from each account balance (<0.01 QOR each, not itemised).",
       "at": "2026-11-29T06:48:39.312Z"
+    },
+    {
+      "probe": "A19-anchor-topup",
+      "purpose": "house-anchor-1-topup-1.5QOR",
+      "anchor": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "tx": "0x9f75036e899427b12303a3472ddd64dc59b7810749df95d910e5df602ac74b87",
+      "costQor": 0.00307125,
+      "note": "Gas only. The 1.5 QOR is a transfer to a TEAM account, not spend; 0.6 QOR sits locked in bonds of failed rounds 6/7/8 (recovery TBD — see final report).",
+      "at": "2026-11-29T07:16:26.463Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 8.528298487
+  "totalDrawnQor": 8.531369737
 }

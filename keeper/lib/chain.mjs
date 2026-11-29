@@ -33,10 +33,13 @@ export function walletFromSecrets(secrets) {
   return createWalletClient({ chain: diana, transport: http(EVM_RPC), account });
 }
 export async function headBlock() {
-  return Number(await publicClient.getBlockNumber());
+  // Via spaced(): a bare getBlockNumber timeout killed the A/B pair run
+  // 2026-11-29 (fault round 7, waiting for closeAcks — viem
+  // "The request took too long to respond", no retry, process exit).
+  return Number(await spaced(() => publicClient.getBlockNumber()));
 }
 export async function gasPrice13() {
-  const p = await publicClient.getGasPrice();
+  const p = await spaced(() => publicClient.getGasPrice());
   return (p * 13n) / 10n;
 }
 // 150 ms spacing + jitter retry (shared Cloudflare limit, pitfall 15).
@@ -47,7 +50,10 @@ export async function spaced(fn, retries = 4) {
     if (wait > 0) await sleep(wait);
     lastCall = Date.now();
     try { return await fn(); } catch (e) {
-      if (i === retries || !/1015|429|rate|timeout|fetch failed/i.test(String(e?.message ?? e))) throw e;
+      // viem timeouts read "The request took too long to respond ...
+      // Details: The request timed out." — neither contains "timeout",
+      // so match the actual phrasing too (else the retry never fires).
+      if (i === retries || !/1015|429|rate|timeout|timed out|took too long|fetch failed/i.test(String(e?.message ?? e))) throw e;
       await sleep(500 * 2 ** i * (0.5 + Math.random()));
     }
   }

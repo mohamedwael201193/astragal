@@ -413,18 +413,26 @@ async function main() {
     })));
     for (const { row } of ackResults) record(row);
 
-    // Close acks at ackEnd; X must be Certified (state 3).
+    // Close acks at ackEnd; X must be Certified (state 2).
     await waitUntilBlock(ackEnd, `${arm}:closeAcks`);
     const { row: closeRow } = await send(anchorWallet, {
       address: astragal, abi: ASTRAGAL_ABI, functionName: 'closeAcks',
       fnArgs: [BigInt(r)], gas: GAS.closeAcks, label: `${arm}:closeAcks`,
     });
     record(closeRow);
+    // anchorOf returns 8 SEPARATE values (frozen AstragalViews ABI), so
+    // viem hands back an array — `.state` is undefined. State is output
+    // [7]. And Certified is 2, not 3: AnchorState enum
+    // (IAstragal.sol:20-28) is None 0, Committed 1, Certified 2,
+    // Uncertified 3, Revealed 4, Reconstructed 5, Fraud 6, Excluded 7.
+    // The old check (state !== 3) killed fault round 8 live even though
+    // closeAcks had certified the anchor (ackedMask 15, state 2).
     const anchorState = await spaced(() => publicClient.readContract({
       ...VIEWS, functionName: 'anchorOf', args: [BigInt(r), anchorAcct.address],
     }));
-    if (Number(anchorState.state) !== 3) {
-      fail(`${arm}: anchor X not Certified after closeAcks (state=${anchorState.state}) — waited-for acks never arrived; refusing to proceed`);
+    const anchorStateNum = Number(anchorState[7] ?? anchorState.state);
+    if (anchorStateNum !== 2) {
+      fail(`${arm}: anchor X not Certified after closeAcks (state=${anchorStateNum}) — waited-for acks never arrived; refusing to proceed`);
     }
 
     let xSecretFromEvent;

@@ -1,0 +1,1453 @@
+{
+  "contract": "Astragal",
+  "source": "contracts/src/Astragal.sol",
+  "library": false,
+  "abi": [
+    {
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "p",
+          "type": "tuple",
+          "internalType": "struct Astragal.Params",
+          "components": [
+            {
+              "name": "verifyPc",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "keysPc",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "registry",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "settlement",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "n",
+              "type": "uint8",
+              "internalType": "uint8"
+            },
+            {
+              "name": "t",
+              "type": "uint8",
+              "internalType": "uint8"
+            },
+            {
+              "name": "a",
+              "type": "uint8",
+              "internalType": "uint8"
+            },
+            {
+              "name": "commitBlocks",
+              "type": "uint32",
+              "internalType": "uint32"
+            },
+            {
+              "name": "ackBlocks",
+              "type": "uint32",
+              "internalType": "uint32"
+            },
+            {
+              "name": "revealBlocks",
+              "type": "uint32",
+              "internalType": "uint32"
+            },
+            {
+              "name": "reconBlocks",
+              "type": "uint32",
+              "internalType": "uint32"
+            },
+            {
+              "name": "openGap",
+              "type": "uint32",
+              "internalType": "uint32"
+            },
+            {
+              "name": "anchorBond",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "keeperSlash",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "reconPenaltyBps",
+              "type": "uint16",
+              "internalType": "uint16"
+            },
+            {
+              "name": "settlerBps",
+              "type": "uint16",
+              "internalType": "uint16"
+            },
+            {
+              "name": "maxAnchors",
+              "type": "uint8",
+              "internalType": "uint8"
+            },
+            {
+              "name": "maxGuests",
+              "type": "uint16",
+              "internalType": "uint16"
+            },
+            {
+              "name": "maxEnvelopeBytes",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ]
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "A",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "ACK_BLOCKS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "ANCHOR_BOND",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "COMMIT_BLOCKS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "DEAD",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "KEEPER_SLASH",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "KEYS_PC",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "MAX_ANCHORS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "MAX_ENVELOPE_BYTES",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "MAX_GUESTS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "N",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "OPEN_GAP",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "RECON_BLOCKS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "RECON_PENALTY_BPS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "REGISTRY",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract KeeperRegistry"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "REVEAL_BLOCKS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "SETTLEMENT",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract AstragalSettlement"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "SETTLER_BPS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "T",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "VERIFY_PC",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "ack",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "anchorMask",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "deadline",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "sig",
+          "type": "bytes",
+          "internalType": "bytes"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "closeAcks",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "commitAnchor",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "shareCommits",
+          "type": "bytes32[]",
+          "internalType": "bytes32[]"
+        },
+        {
+          "name": "envelopesRoot",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "refundTo",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "deadline",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "sig",
+          "type": "bytes",
+          "internalType": "bytes"
+        },
+        {
+          "name": "envelopes",
+          "type": "bytes[]",
+          "internalType": "bytes[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "payable"
+    },
+    {
+      "type": "function",
+      "name": "commitGuest",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "guest",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "deadline",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "sig",
+          "type": "bytes",
+          "internalType": "bytes"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "finalize",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "openRound",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "postShare",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "y",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "shareCommits",
+          "type": "bytes32[]",
+          "internalType": "bytes32[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "precompiles",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "verifyPc",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "keysPc",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "pure"
+    },
+    {
+      "type": "function",
+      "name": "reconstruct",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "seats",
+          "type": "uint8[]",
+          "internalType": "uint8[]"
+        },
+        {
+          "name": "sClaim",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "shareCommits",
+          "type": "bytes32[]",
+          "internalType": "bytes32[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "revealAnchor",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "secret",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "seed",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "shareCommits",
+          "type": "bytes32[]",
+          "internalType": "bytes32[]"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "revealGuest",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "guest",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "secret",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "settleAnchor",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "settleApply",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "settler",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "creditAccounts",
+          "type": "address[]",
+          "internalType": "address[]"
+        },
+        {
+          "name": "creditAmounts",
+          "type": "uint256[]",
+          "internalType": "uint256[]"
+        },
+        {
+          "name": "burnAmount",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "withheldMask",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "finalState",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "settleRead",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "roundStatus",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "state",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "settled",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "bond",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "refundTo",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "postedMask",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "ackedMask",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "viewSlot",
+      "inputs": [
+        {
+          "name": "slot",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "withdraw",
+      "inputs": [],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "Acked",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "indexed": true,
+          "internalType": "uint8"
+        },
+        {
+          "name": "keeper",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "anchorMask",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "AcksClosed",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "certifiedMask",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "unresolved",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "AnchorCommitted",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "sharesRoot",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "envelopesRoot",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "refundTo",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "shareCommits",
+          "type": "bytes32[]",
+          "indexed": false,
+          "internalType": "bytes32[]"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "AnchorReconstructed",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "secret",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "AnchorRevealed",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "secret",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "BondSettled",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "finalState",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "refunded",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "forfeited",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "DealingFraudProven",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "interpolated",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "EnvelopeSealed",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "indexed": true,
+          "internalType": "uint8"
+        },
+        {
+          "name": "envelope",
+          "type": "bytes",
+          "indexed": false,
+          "internalType": "bytes"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "GuestCommitted",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "guest",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "GuestRevealed",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "guest",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "secret",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "RoundFailed",
+      "inputs": [
+        {
+          "name": "round",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "RoundFinalized",
+      "inputs": [
+        {
+          "name": "round",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "value",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "anchorsIncluded",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "guestsIncluded",
+          "type": "uint16",
+          "indexed": false,
+          "internalType": "uint16"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "RoundOpened",
+      "inputs": [
+        {
+          "name": "round",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "epoch",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "openBlock",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "commitEnd",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "ackEnd",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "revealEnd",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "reconEnd",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "SharePosted",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "indexed": true,
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "indexed": true,
+          "internalType": "uint8"
+        },
+        {
+          "name": "y",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "error",
+      "name": "AlreadyAcked",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "AlreadyCommitted",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "AlreadyRevealed",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "AlreadySettled",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadApply",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadEnvelopeRoot",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadEnvelopeSize",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadEnvelopes",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadKeyLength",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadMask",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadPrecompile",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadRefundTo",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadSeats",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadSecret",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadShare",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadShareCommits",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "BadSignature",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "CommitteeNotReady",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "EpochEnding",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "Expired",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InconsistentDealing",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "KeyUnavailable",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotCertified",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotPosted",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotReady",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotRegistered",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotSettlement",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NothingToWithdraw",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "PossessionNotProven",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "ReconstructFirst",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "Reentrant",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "TooManyAnchors",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "TooManyGuests",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "TooSoon",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "TransferFailed",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnknownRound",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnknownSeat",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnsupportedAlgo",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "WrongBond",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "WrongWindow",
+      "inputs": []
+    }
+  ],
+  "abiSha256": "5f88d551fd657096ba41996d7c91cf9c8f94f366133e996325396d2a39df925c",
+  "bytecodeKeccak": "0x46cce6f56eed3fc3724a7faa4f150ec30b6b465dc8b483d24bac3502ba219683",
+  "deployedBytecodeKeccak": "0x7c63bdb525c3c1a80ab3439bdceda5f9cc6bebe356ec0f2bd62435ea42b39bcd",
+  "deployedSizeBytes": 21972,
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
+}

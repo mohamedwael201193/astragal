@@ -97,6 +97,16 @@ copied verbatim except the changes listed in the changelog below.
   + `derive`). The old test passed only by a 1-bit coincidence for the old
   coinflip deployment address; the views deployment shifted that address by
   one nonce and exposed it.
+- **Gate 2.G ABI FREEZE 2026-11-29 (Builder 1):** the ABI is frozen at
+  source commit `cef4c4d` (solc 0.8.28, optimizer 200 runs, cancun).
+  `contracts/abi/*.json` (12 contracts/libraries) + `contracts/abi/FREEZE.json`
+  (sha256 per ABI, deployed-bytecode keccak, runtime sizes) are the canonical
+  export; `contracts/script/export-abi.mjs --check` fails on drift and
+  `scripts/sync-abi.mjs` copies the JSONs to `frontend/src/abi`,
+  `backend/src/abi`, `keeper/lib/abi`. Any ABI change from here needs a new
+  SPEC.md version, new vectors, re-sync and (if already deployed) a
+  re-deployment. Core ABI sha256 `5f88d551fd657096…`, Views `1d6b05bf7e4ae2da…`,
+  Registry `1e09d1c0ee740a10…` (full hashes in FREEZE.json).
 
 Terminology: MUST/SHOULD as in RFC 2119.
 

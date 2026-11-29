@@ -1,0 +1,134 @@
+{
+  "contract": "RandProbe",
+  "source": "contracts/src/probe/RandProbe.sol",
+  "library": false,
+  "abi": [
+    {
+      "type": "function",
+      "name": "peek",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "blockhash1",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "blockhash2",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "blockhash5",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "blockhash100",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "prevrandao",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "coinbase",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "basefee",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "chainid",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "snap",
+      "inputs": [],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "Snap",
+      "inputs": [
+        {
+          "name": "blockhash1",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "blockhash2",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "blockhash5",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "blockhash100",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "prevrandao",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "coinbase",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "basefee",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "chainid",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    }
+  ],
+  "abiSha256": "219197619514ab690d8c32efb9f502a3bf13f70c3db61b0ec6e2ef70580d95fc",
+  "bytecodeKeccak": "0x7b6bf57d600c08c54287be3423900aaa9982c24e13c5a89329fc5ebd0b7ecf91",
+  "deployedBytecodeKeccak": "0xe76be3afdd0749359c4833844c69296e954c89d356daaeaec537b8bd1b492c50",
+  "deployedSizeBytes": 422,
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
+}

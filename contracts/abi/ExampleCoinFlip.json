@@ -1,0 +1,227 @@
+{
+  "contract": "ExampleCoinFlip",
+  "source": "contracts/src/consumers/ExampleCoinFlip.sol",
+  "library": false,
+  "abi": [
+    {
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "beacon",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "minLead",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "MIN_LEAD",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "VIEWS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract IAstragalViews"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "flipOf",
+      "inputs": [
+        {
+          "name": "flipId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "player",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "round",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "internalType": "enum ExampleCoinFlip.FlipStatus"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "nextFlipId",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "openFlip",
+      "inputs": [
+        {
+          "name": "round",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "flipId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "settleFlip",
+      "inputs": [
+        {
+          "name": "flipId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "heads",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "FlipOpened",
+      "inputs": [
+        {
+          "name": "flipId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        },
+        {
+          "name": "player",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "round",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "FlipSettled",
+      "inputs": [
+        {
+          "name": "flipId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        },
+        {
+          "name": "heads",
+          "type": "bool",
+          "indexed": false,
+          "internalType": "bool"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "FlipVoided",
+      "inputs": [
+        {
+          "name": "flipId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "error",
+      "name": "NotEnoughLead",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotReady",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotStrong",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "RoundFailed",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "RoundNotOpen",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnknownFlip",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "WrongState",
+      "inputs": []
+    }
+  ],
+  "abiSha256": "bc41a984f8921659554f6e599a5517e2152be6ccbf1fe8850ab58603c91a3343",
+  "bytecodeKeccak": "0x0ec485f2d63def2514197443921f55112878f246ec3126d8f994416807139967",
+  "deployedBytecodeKeccak": "0xf187cc8d807f338a92ce7ea0c85eeca0855a002a1d481f42a58c88e7eb977763",
+  "deployedSizeBytes": 2313,
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
+}

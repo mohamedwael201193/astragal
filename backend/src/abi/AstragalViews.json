@@ -1,0 +1,688 @@
+{
+  "contract": "AstragalViews",
+  "source": "contracts/src/AstragalViews.sol",
+  "library": false,
+  "abi": [
+    {
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "core",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "CORE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract IAstragalCoreRead"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "anchorAtIndex",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "i",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "anchorOf",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "a",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "sharesRoot",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "refundTo",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "bond",
+          "type": "uint96",
+          "internalType": "uint96"
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "ackedMask",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "postedMask",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "state",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "anchorSettled",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "a",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "claimable",
+      "inputs": [
+        {
+          "name": "account",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "commitEndOf",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "derive",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "consumer",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "salt",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "digestAck",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "keeper",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "mask",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "deadline",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "digestAnchor",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "a",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "sharesRoot",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "envelopesRoot",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "refundTo",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "deadline",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "digestGuest",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "g",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "secretCommit",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "deadline",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "guestCommitOf",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "g",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "guestRevealed",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "g",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "isStrong",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "lastRound",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "openRoundFor",
+      "inputs": [
+        {
+          "name": "minLead",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "randomness",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "value",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "ready",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "requireRandomness",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "round",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "enum IAstragal.Status"
+        },
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        },
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        },
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "roundLength",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint32",
+          "internalType": "uint32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "sharePosted",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "a",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "posted",
+          "type": "bool",
+          "internalType": "bool"
+        },
+        {
+          "name": "y",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "status",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "enum IAstragal.Status"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "strength",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "timing",
+      "inputs": [
+        {
+          "name": "roundId",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "error",
+      "name": "NotReady",
+      "inputs": []
+    }
+  ],
+  "abiSha256": "1d6b05bf7e4ae2da86d5bf15cb33398f81d98a5902bcce30e0680017d7ff43b4",
+  "bytecodeKeccak": "0x2fd5812405ec44002392ed8b4921df51eef95480135e886e5977826756dc881b",
+  "deployedBytecodeKeccak": "0x6ec2784ad9ad2cac4fb152ed9e01ff3915494e5fe185924dae2bef0ebd04e3b2",
+  "deployedSizeBytes": 8885,
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
+}

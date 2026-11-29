@@ -1,0 +1,76 @@
+{
+  "contract": "Shamir",
+  "source": "contracts/src/libs/Shamir.sol",
+  "library": true,
+  "abi": [
+    {
+      "type": "function",
+      "name": "checkInterpolation",
+      "inputs": [
+        {
+          "name": "xs",
+          "type": "uint8[]",
+          "internalType": "uint8[]"
+        },
+        {
+          "name": "ys",
+          "type": "uint256[]",
+          "internalType": "uint256[]"
+        },
+        {
+          "name": "sClaim",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ok",
+          "type": "bool",
+          "internalType": "bool"
+        }
+      ],
+      "stateMutability": "pure"
+    },
+    {
+      "type": "function",
+      "name": "evalAt",
+      "inputs": [
+        {
+          "name": "s",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "seed",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "t",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "x",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "pure"
+    }
+  ],
+  "abiSha256": "ea81f65e358e364e955752ef32fa73bf92c8883ae55627e86d498f28633639df",
+  "bytecodeKeccak": "0xbc70c1d3a5178d0d6740136567ce8d2d3cf6d048d899206811fc1607b589571d",
+  "deployedBytecodeKeccak": "0xc9b668b714eb4ce1457247d1af6d0b1620946a631e92c02bab2749333cc54fc8",
+  "deployedSizeBytes": 2423,
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
+}

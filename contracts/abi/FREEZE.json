@@ -1,0 +1,86 @@
+{
+  "gate": "2.G",
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54",
+  "solc": "0.8.28+commit.7893614a",
+  "optimizer": {
+    "enabled": true,
+    "runs": 200
+  },
+  "evmVersion": "cancun",
+  "byteHash": "none",
+  "contracts": {
+    "KeeperRegistry": {
+      "abiSha256": "1e09d1c0ee740a10a74f2082d978908043021d91ab18ccb0d21c1f16f4b1bd92",
+      "deployedBytecodeKeccak": "0xb49fcdcb9d883b0e234e45774dac5936aa5fb3e5f1e6de05c3e2027016baad57",
+      "deployedSizeBytes": 9219,
+      "library": false
+    },
+    "Astragal": {
+      "abiSha256": "5f88d551fd657096ba41996d7c91cf9c8f94f366133e996325396d2a39df925c",
+      "deployedBytecodeKeccak": "0x7c63bdb525c3c1a80ab3439bdceda5f9cc6bebe356ec0f2bd62435ea42b39bcd",
+      "deployedSizeBytes": 21972,
+      "library": false
+    },
+    "AstragalSettlement": {
+      "abiSha256": "7995d16b7baeb334657e3984e0a93adefe4eedc3a4a3cee15e4fb6fdca043c88",
+      "deployedBytecodeKeccak": "0xac6b5d0f0365b7db9ee61c0861e1681f68eb3fe25e9eab3b05342cc559a64777",
+      "deployedSizeBytes": 4179,
+      "library": false
+    },
+    "AstragalViews": {
+      "abiSha256": "1d6b05bf7e4ae2da86d5bf15cb33398f81d98a5902bcce30e0680017d7ff43b4",
+      "deployedBytecodeKeccak": "0x6ec2784ad9ad2cac4fb152ed9e01ff3915494e5fe185924dae2bef0ebd04e3b2",
+      "deployedSizeBytes": 8885,
+      "library": false
+    },
+    "AstragalRouter": {
+      "abiSha256": "e3d01b84453d514ceb5d0d84a1bc50c72c0907f90d06a74554d856a4ece4f7da",
+      "deployedBytecodeKeccak": "0x77e1eaa12eb16f31c371f8fc0952524074c66b7f129b097d461894e84be22013",
+      "deployedSizeBytes": 4747,
+      "library": false
+    },
+    "AstragalRaffle": {
+      "abiSha256": "a8bc1f1ff759f8879c3d29700da90b25f1441e0e202133c1aed97d042ed6289e",
+      "deployedBytecodeKeccak": "0xd51acc937f155673351ea5efc0ce20a7947633fee55b6f8ace9d579fdec362ce",
+      "deployedSizeBytes": 6198,
+      "library": false
+    },
+    "AstragalDice": {
+      "abiSha256": "637fd58558c5aed57355e630fd7f8aea469f3d977a8c588164e436145b511669",
+      "deployedBytecodeKeccak": "0x502e6962dc9e1deef5a0e7eb340e1d236f06fc1782ac1ea8fe9232f6acfbc7ce",
+      "deployedSizeBytes": 3739,
+      "library": false
+    },
+    "ExampleCoinFlip": {
+      "abiSha256": "bc41a984f8921659554f6e599a5517e2152be6ccbf1fe8850ab58603c91a3343",
+      "deployedBytecodeKeccak": "0xf187cc8d807f338a92ce7ea0c85eeca0855a002a1d481f42a58c88e7eb977763",
+      "deployedSizeBytes": 2313,
+      "library": false
+    },
+    "AstragalSponsor": {
+      "abiSha256": "2d9f9bae041b5f873ee1e0d2aca1f288b0960c4f324e8f64f046237d964ef6de",
+      "deployedBytecodeKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628",
+      "deployedSizeBytes": 1194,
+      "library": false
+    },
+    "RandProbe": {
+      "abiSha256": "219197619514ab690d8c32efb9f502a3bf13f70c3db61b0ec6e2ef70580d95fc",
+      "deployedBytecodeKeccak": "0xe76be3afdd0749359c4833844c69296e954c89d356daaeaec537b8bd1b492c50",
+      "deployedSizeBytes": 422,
+      "library": false
+    },
+    "Shamir": {
+      "abiSha256": "ea81f65e358e364e955752ef32fa73bf92c8883ae55627e86d498f28633639df",
+      "deployedBytecodeKeccak": "0xc9b668b714eb4ce1457247d1af6d0b1620946a631e92c02bab2749333cc54fc8",
+      "deployedSizeBytes": 2423,
+      "library": true
+    },
+    "PqLib": {
+      "abiSha256": "c6dd562d526951e078148f1740895abdb1931f569047d2eab55c558bd5a24ba8",
+      "deployedBytecodeKeccak": "0x939c42c3f68f8f361b4d93543b9a5a29783d63ab59d14b252d5c03762da4c02f",
+      "deployedSizeBytes": 2545,
+      "library": true
+    }
+  }
+}

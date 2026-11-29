@@ -1,0 +1,191 @@
+{
+  "contract": "AstragalSettlement",
+  "source": "contracts/src/AstragalSettlement.sol",
+  "library": false,
+  "abi": [
+    {
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "core",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "registry",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "t",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "n",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "reconPenaltyBps",
+          "type": "uint16",
+          "internalType": "uint16"
+        },
+        {
+          "name": "settlerBps",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "CORE",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract IAstragalCore"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "N",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "RECON_PENALTY_BPS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "REGISTRY",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "contract KeeperRegistry"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "SETTLER_BPS",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint16",
+          "internalType": "uint16"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "T",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "settle",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "anchor",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "settler",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "finalState",
+          "type": "uint8",
+          "internalType": "uint8"
+        },
+        {
+          "name": "refunded",
+          "type": "uint256",
+          "internalType": "uint256"
+        },
+        {
+          "name": "forfeited",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "error",
+      "name": "AlreadySettled",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotCore",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "NotReady",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "ReconstructFirst",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnknownRound",
+      "inputs": []
+    }
+  ],
+  "abiSha256": "7995d16b7baeb334657e3984e0a93adefe4eedc3a4a3cee15e4fb6fdca043c88",
+  "bytecodeKeccak": "0x947e51fc6a16bb4146d4556ee122ca77e19e5c460201a1a203526b4945222bc9",
+  "deployedBytecodeKeccak": "0xac6b5d0f0365b7db9ee61c0861e1681f68eb3fe25e9eab3b05342cc559a64777",
+  "deployedSizeBytes": 4179,
+  "frozenAt": "2026-11-29T03:56:45.306Z",
+  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
+}

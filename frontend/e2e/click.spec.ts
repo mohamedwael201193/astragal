@@ -247,7 +247,7 @@ test('add: import rejects a bad phrase and accepts a valid one', async ({ page }
   await page.getByTestId('add-import-toggle').click();
   await page.getByTestId('add-import-text').fill('not a real phrase');
   await page.getByTestId('add-import-submit').click();
-  await expect(page.getByRole('alert')).toContainText('not a valid BIP39');
+  await expect(page.locator('[role=alert]').filter({ hasText: 'not a valid BIP39' })).toBeVisible();
   await page.getByTestId('add-import-text').fill('abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about');
   await page.getByTestId('add-import-submit').click();
   await expect(page.getByTestId('add-evm-address')).toBeVisible({ timeout: 30000 });

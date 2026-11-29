@@ -196,6 +196,18 @@ export function GuestFlow() {
   }, [identity, round]);
 
   /* ---- reveal automatically when the reveal window opens ---- */
+  /* After our own commit or reveal, re-read the round every 4 s for ~40 s so the
+     committed / revealed counts catch up with the chain (the backend snapshot
+     is cached for 30 s). Real reads only, no local guessing. */
+  const catchUpRound = useCallback(() => {
+    let n = 0;
+    const id = setInterval(() => {
+      n += 1;
+      readLatestRound().then(setRound).catch(() => undefined);
+      if (n >= 10) clearInterval(id);
+    }, 4000);
+  }, []);
+
   useEffect(() => {
     if (!identity || !round || !contribution || contribution.revealTx || busy) return;
     if (round.round !== contribution.round) return;
@@ -206,6 +218,7 @@ export function GuestFlow() {
     revealGuest(identity, contribution.round)
       .then(async (r) => {
         setFlowMsg({ kind: 'ok', text: `Revealed in round ${contribution.round}.`, tx: r.txHash });
+        catchUpRound();
         setContribution(await loadContribution(contribution.round, identity.evm));
       })
       .catch((e) => {
@@ -213,7 +226,7 @@ export function GuestFlow() {
         setFlowMsg({ kind: 'err', text: `The automatic reveal failed (${msg(e)}). The button below retries.` });
       })
       .finally(() => setBusy(null));
-  }, [identity, round, contribution, busy]);
+  }, [identity, round, contribution, busy, catchUpRound]);
 
   const createKey = useCallback(async () => {
     const phrase = await createMnemonic();
@@ -294,12 +307,13 @@ export function GuestFlow() {
         text: `Committed to round ${round.round}. The reveal opens at block ${round.commitEnd.toLocaleString()} and this page sends it automatically.`,
         tx: res.txHash,
       });
+      catchUpRound();
     } catch (e) {
       setFlowMsg({ kind: 'err', text: `Commit failed: ${msg(e)}` });
     } finally {
       setBusy(null);
     }
-  }, [identity, round]);
+  }, [identity, round, catchUpRound]);
 
   const doReveal = useCallback(async () => {
     if (!identity || !contribution) return;
@@ -309,12 +323,13 @@ export function GuestFlow() {
       const r = await revealGuest(identity, contribution.round);
       setContribution(await loadContribution(contribution.round, identity.evm));
       setFlowMsg({ kind: 'ok', text: `Revealed in round ${contribution.round}.`, tx: r.txHash });
+      catchUpRound();
     } catch (e) {
       setFlowMsg({ kind: 'err', text: `Reveal failed: ${msg(e)}` });
     } finally {
       setBusy(null);
     }
-  }, [identity, contribution]);
+  }, [identity, contribution, catchUpRound]);
 
   const doLab = useCallback(async () => {
     if (!identity) return;

@@ -91,7 +91,6 @@ the e2e run or `capture/stills.mjs` when added).
   machine + Web Worker ML-DSA (Phase 5 step 5); secret persisted BEFORE commit.
 - [ ] Replace the Judges/Lab “NOT RUN” stubs with live reads (12 rows, attack
   receipts, A/B LIVE fault round + LIVE control round).
-- [ ] Copy `design/IDENTITY_BRIEF.md` to `design/` in the repo; keep this
   prototype dir out of the repo (it is the scratch prototype, not the app).
 - [ ] Commits as DEVMO <72895329+mohamedwael201193@users.noreply.github.com>,
   author AND committer, no AI/co-author text outside AI_USAGE.md; push

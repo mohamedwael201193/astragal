@@ -1,11 +1,9 @@
 import { MotionConfig } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Lenis from 'lenis';
-import { StrictMode, useEffect } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
-import { Cursor } from './components/bits';
 import './fonts.css';
 import './index.css';
 
@@ -13,32 +11,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 15_000 } },
 });
 
-function SmoothScroll() {
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (new URLSearchParams(location.search).has('nolenis')) return;
-    const lenis = new Lenis({ lerp: 0.1, anchors: { offset: -80 } });
-    let r = 0;
-    const raf = (t: number) => {
-      lenis.raf(t);
-      r = requestAnimationFrame(raf);
-    };
-    r = requestAnimationFrame(raf);
-    return () => {
-      cancelAnimationFrame(r);
-      lenis.destroy();
-    };
-  }, []);
-  return null;
-}
-
+/* No Lenis, no cursor follower, no magnetic pull (identity audit,
+ * 2026-11-29): the smooth-scroll + mouse-follow stack was Pocket Drop's
+ * signature feel — the same ease the user caught on Coldread. Astragal
+ * scrolls natively; its motion explains the mechanism (pinned story,
+ * shatter, scroll-scatter), never the pointer. The `?nolenis` query param
+ * the capture scripts pass is now a harmless no-op. The `lenis` package
+ * stays listed in package.json (unused) until the lockfile is regenerated;
+ * it is not imported anywhere. */
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <SmoothScroll />
-          <Cursor />
           <App />
         </BrowserRouter>
       </QueryClientProvider>

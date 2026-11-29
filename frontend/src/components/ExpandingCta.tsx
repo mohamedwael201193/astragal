@@ -1,37 +1,43 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Rise } from './bits';
-import { Lattice } from './Lattice';
+import { BoneTray } from './BoneTray';
 
-/** Expanding inset CTA: ochre card grows marginInline 5% -> 0%, radius
- *  40 -> 0 on scroll, over a lattice canvas. */
+/** Closing band: a static ochre card with the Venus throw (identity audit,
+ *  2026-11-29). The first version grew marginInline 5% -> 0% and radius
+ *  40 -> 0 on scroll over a lattice canvas — a scroll-expansion effect
+ *  from the shared pattern library. No scroll animation now, no lattice:
+ *  the band is simply there, and the four bones on it are the Venus throw
+ *  (1 · 3 · 4 · 6, all faces differ) — the throw is the signature.
+ *
+ *  Text on the ochre band is ink (var(--ag-ochre-ink)): the old band
+ *  inherited .ag-dark's #f1ead9, which is 3.61:1 light / 1.88:1 dark
+ *  against ochre (C-2 — the headline and paragraph failed exactly like
+ *  the button did). The band is not .ag-dark anymore. */
 export function ExpandingCta() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start start'] });
-  const inset = useTransform(scrollYProgress, [0, 0.85], ['5%', '0%']);
-  const radius = useTransform(scrollYProgress, [0, 0.85], [40, 0]);
   return (
-    <section ref={ref} style={{ paddingBlock: 48 }}>
-      <motion.div
-        className="ag-dark"
-        style={{ marginInline: inset, borderRadius: radius, position: 'relative', overflow: 'hidden', background: 'var(--ag-ochre)' }}
-        data-dark
-      >
-        <div style={{ position: 'absolute', inset: 0 }}>
-          <Lattice variant="dark" spacing={30} intensity={0.9} scrollFollow={false} />
-        </div>
-        <div className="ag-wrap" style={{ position: 'relative', paddingBlock: 72, textAlign: 'center' }}>
+    <section style={{ paddingBlock: 48 }}>
+      <div style={{ borderRadius: 20, background: 'var(--ag-ochre)', color: 'var(--ag-ochre-ink)' }}>
+        <div className="ag-wrap" style={{ paddingBlock: 72, textAlign: 'center' }}>
+          <div
+            style={{ display: 'flex', justifyContent: 'center', '--ag-slate': 'var(--ag-ochre-ink)' } as CSSProperties}
+          >
+            <BoneTray
+              currentThrow={{ faces: [1, 3, 4, 6], venus: true }}
+              phase="finalized"
+              caption="Venus — all four faces differ. The throw is read from the round value, never chosen."
+            />
+          </div>
           <Rise as="h2" className="ag-h2" text="Add your randomness." />
           <p style={{ maxWidth: 560, margin: '16px auto 28px', fontSize: 18 }}>
             One tap from your phone. Your key never leaves this device, and your term is in the finalized value.
           </p>
-          <Link className="ag-btn" to="/add" style={{ borderColor: '#f1ead9', color: '#f1ead9' }}>
+          <Link className="ag-btn" to="/add" style={{ borderColor: 'var(--ag-ochre-ink)', color: 'var(--ag-ochre-ink)' }}>
             <span>Add your randomness</span>
             <span className="ag-btn__arrow" aria-hidden>→</span>
           </Link>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

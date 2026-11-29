@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Count, Magnetic, Rise, SvgCheck } from '../components/bits';
+import { Count, Rise, SvgCheck } from '../components/bits';
 import { BoneTray } from '../components/BoneTray';
 import { ByteField } from '../components/ByteField';
 import { ExpandingCta } from '../components/ExpandingCta';
-import { Lattice } from '../components/Lattice';
 import { SeatTable } from '../components/SeatTable';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
@@ -26,41 +25,44 @@ export default function Roll() {
 
   return (
     <main id="top">
-      {/* 1 — Artefact hero */}
-      <section style={{ position: 'relative', overflow: 'hidden' }}>
-        <Lattice variant="paper" />
-        <div className="ag-wrap ag-hero" style={{ position: 'relative' }}>
-          <div>
-            <Rise as="h1" className="ag-h1" text="Roll the beacon QoreChain promised." />
-            <p className="ag-lead" style={{ marginTop: 20 }}>
-              On QoreChain, BLOCKHASH is 0 inside real transactions. Astragal is a many-party, post-quantum beacon:
-              add entropy from a phone, read the round value from any contract, recompute it in your browser.
-            </p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
-              <Magnetic>
-                <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
-                  <span>Add your randomness</span>
-                  <span className="ag-btn__arrow" aria-hidden>→</span>
-                </Link>
-              </Magnetic>
-              <Magnetic>
-                <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
-                  <span>Verify a round</span>
-                  <span className="ag-btn__arrow" aria-hidden>→</span>
-                </Link>
-              </Magnetic>
-            </div>
-            <p className="ag-mono" style={{ marginTop: 24, color: 'var(--ag-slate)' }}>
-              <Tag kind={source === 'live' ? 'LIVE' : 'SNAPSHOT'} title={source === 'live' ? 'Live chain read' : 'Recorded snapshot — no LIVE round yet'} />{' '}
-              Diana testnet · EVM 9800 · committee 5 · threshold 3 · ack quorum 4
-            </p>
+      {/* 1 — Artefact hero: a centred monument, not a split marketing hero
+          (identity audit, 2026-11-29). The two-column headline-left /
+          artefact-right layout with a filled pill + outline pill CTA pair
+          was Pocket Drop's hero beat for beat — same rhythm, different
+          words. Astragal's hero is the bone itself, centred, with the
+          throw read off it as a ledger line. No lattice background (the
+          triangular mesh was Pocket Drop's hero visual, literally), no
+          magnetic buttons, no cursor follower. */}
+      <section>
+        <div className="ag-wrap" style={{ paddingBlock: '56px 40px', textAlign: 'center' }}>
+          <p className="ag-mono" style={{ color: 'var(--ag-slate)', margin: '0 0 20px' }}>
+            ASTRAGAL · DIANA TESTNET 9800 · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
+          </p>
+          <Rise as="h1" className="ag-h1" text="Roll the beacon QoreChain promised." />
+          <p className="ag-lead" style={{ margin: '20px auto 0' }}>
+            On QoreChain, BLOCKHASH is 0 inside real transactions. Astragal is a many-party, post-quantum beacon:
+            add entropy from a phone, read the round value from any contract, recompute it in your browser.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}>
+            <ByteField bytes={artefactBytes} label="96 bytes from three recorded RandProbe snapshot transactions." />
           </div>
-          <div>
-            <ByteField bytes={artefactBytes} label="Each cell is one byte of the three recorded RandProbe snapshot transactions." />
-            <p style={{ color: 'var(--ag-slate)', marginTop: 40, maxWidth: 420 }}>
-              Each cell is one byte of the three recorded RandProbe transactions that proved BLOCKHASH is 0. Hover a
-              cell to inspect its byte. When the first LIVE round finalizes, this field shows its real 32-byte value.
-            </p>
+          <p style={{ color: 'var(--ag-slate)', margin: '24px auto 0', maxWidth: 560 }}>
+            The mosaic is the proof: 96 bytes from three mined transactions, each one returning BLOCKHASH 0.
+            Hover a cell to read its byte. When the first LIVE round finalizes, this field shows its real 32-byte value.
+          </p>
+          <p className="ag-mono" style={{ marginTop: 20, color: 'var(--ag-slate)' }}>
+            <Tag kind={source === 'live' ? 'LIVE' : 'SNAPSHOT'} title={source === 'live' ? 'Live chain read' : 'Recorded snapshot — no LIVE round yet'} />{' '}
+            throw {recordedThrow.faces.join(' · ')} — {recordedThrow.venus ? 'Venus' : 'not Venus'} · first recorded RandProbe tx, block {snap.gap.snapTxs[0].block.toLocaleString()}
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 28 }}>
+            <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
+              <span>Add your randomness</span>
+              <span className="ag-btn__arrow" aria-hidden>→</span>
+            </Link>
+            <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
+              <span>Verify a round</span>
+              <span className="ag-btn__arrow" aria-hidden>→</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -104,8 +106,8 @@ export default function Roll() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <h2 className="ag-h2" style={{ margin: 0 }}>The round</h2>
           <div role="tablist" aria-label="Instance" style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
-            <button data-testid="roll-tab-live" type="button" role="tab" aria-selected={roundTab === 'live'} className="ag-btn" style={{ minHeight: 40, padding: '8px 16px' }} onClick={() => setRoundTab('live')}>LIVE</button>
-            <button data-testid="roll-tab-lab" type="button" role="tab" aria-selected={roundTab === 'lab'} className="ag-btn" style={{ minHeight: 40, padding: '8px 16px' }} onClick={() => setRoundTab('lab')}>LAB</button>
+            <button data-testid="roll-tab-live" type="button" role="tab" aria-selected={roundTab === 'live'} className="ag-btn" style={{ minHeight: 44, padding: '10px 16px' }} onClick={() => setRoundTab('live')}>LIVE</button>
+            <button data-testid="roll-tab-lab" type="button" role="tab" aria-selected={roundTab === 'lab'} className="ag-btn" style={{ minHeight: 44, padding: '10px 16px' }} onClick={() => setRoundTab('lab')}>LAB</button>
           </div>
         </div>
         {roundTab === 'lab' && (
@@ -117,24 +119,27 @@ export default function Roll() {
           {PHASES.map((p, i) => (
             <div key={p} style={{ flex: 1 }}>
               <div className="ag-phase"><i style={{ width: '0%' }} /></div>
-              <p style={{ fontSize: 12, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
+              <p style={{ fontSize: 13, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
             </div>
           ))}
         </div>
         <div className="ag-grid ag-grid--2" style={{ marginTop: 28 }}>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>No round is open</h3>
-            <p>Rounds open when the first LIVE deployment lands — the operator opens them from the CLI, and this card shows the live round then. A round takes about 4 minutes to finish.</p>
+            <p>Rounds open when the first LIVE deployment lands — the operator opens them from the CLI, and this card shows the live round then. A round takes about 5–6 minutes to finish.</p>
             <BoneTray
               currentThrow={recordedThrow}
               phase="finalized"
               caption="Throw derived from the first recorded RandProbe tx — the bones show how a throw is read from value bytes. No LIVE round exists yet."
               byteNote={(i) => `byte #${i} of the recorded tx hash · 0x${hexToBytes(snap.gap.snapTxs[0].tx)[i].toString(16).padStart(2, '0')} · face ${recordedThrow.faces[i]}`}
             />
-            <p style={{ marginTop: 16 }}>
-              <Link data-testid="roll-round-add" className="ag-btn ag-btn--primary" to="/add"><span>Add your randomness</span></Link>{' '}
+            {/* Real gap between the two buttons: the first version separated
+                them with a single space inside a <p>, so on a 390px phone
+                they wrapped with a 0px gap and touched (C-10). */}
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+              <Link data-testid="roll-round-add" className="ag-btn ag-btn--primary" to="/add"><span>Add your randomness</span></Link>
               <Link data-testid="roll-round-verify" className="ag-btn" to="/verify"><span>Verify this round</span></Link>
-            </p>
+            </div>
           </div>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Who is in this round</h3>
@@ -176,7 +181,7 @@ export default function Roll() {
         ]}
         preview={(step) => (
           <div className="ag-card" aria-live="polite">
-            <p className="ag-mono" style={{ color: 'var(--ag-ochre)' }}>step {step + 1} of 4</p>
+            <p className="ag-mono" style={{ color: 'var(--ag-ochre-text)' }}>step {step + 1} of 4</p>
             <p style={{ fontSize: 18 }}>
               {[
                 'secretCommit = H(anchor, round, s) — the commitment binds the secret before anyone sees it.',
@@ -209,23 +214,34 @@ export default function Roll() {
           <Rise as="h2" className="ag-h2" text="One value. Five keepers. No single party decides it." />
           <div className="ag-grid ag-grid--2" style={{ marginTop: 28 }}>
             <div className="ag-card">
-              <svg viewBox="0 0 400 220" style={{ width: '100%' }} role="img" aria-label="Round lifecycle diagram: phone commits, keepers ack, reveal, reconstruct, finalize">
-                <g stroke="#5CC2AB" strokeWidth="2" fill="none">
-                  <path d="M20 40 H120 M20 90 H120 M20 140 H120" strokeDasharray="1 1" pathLength={1}>
+              {/* Vertical 5-step flow (C-7): the first version laid three rows
+                  side by side with "reconstruct" and "finalize →" labels
+                  floating at x=300, where they ran off the 400-wide
+                  viewBox and were cut mid-glyph on the live page. One
+                  column, labels to the right of each node — every label
+                  ends well inside the viewBox on any viewport. */}
+              <svg viewBox="0 0 400 280" style={{ width: '100%' }} role="img" aria-label="Round lifecycle, five steps top to bottom: phone commits, keepers ack, reveal, reconstruct, finalize">
+                {/* Ochre path, verdigris end (identity audit): the first
+                    version drew the whole diagram in verdigris, so the
+                    dark stage read green — Pocket Drop's colour. Ochre is
+                    the beacon's path; verdigris marks only the verified
+                    final node. */}
+                <g stroke="#E0A04A" strokeWidth="2" fill="none">
+                  <path d="M60 46 V214" strokeDasharray="1 1" pathLength={1}>
                     <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.2s" fill="freeze" />
                   </path>
-                  <circle cx="200" cy="40" r="18" />
-                  <circle cx="200" cy="90" r="18" />
-                  <circle cx="200" cy="140" r="18" />
-                  <path d="M220 40 H300 M220 90 H300 M220 140 H300" />
-                  <circle cx="330" cy="90" r="26" />
+                  <circle cx="60" cy="30" r="16" />
+                  <circle cx="60" cy="80" r="16" />
+                  <circle cx="60" cy="130" r="16" />
+                  <circle cx="60" cy="180" r="16" />
+                  <circle cx="60" cy="230" r="16" fill="#5CC2AB" />
                 </g>
                 <g fill="#F1EAD9" fontSize="13" fontFamily="JetBrains Mono, monospace">
-                  <text x="20" y="30">phone commits</text>
-                  <text x="20" y="80">keepers ack</text>
-                  <text x="20" y="130">reveal</text>
-                  <text x="300" y="60">reconstruct</text>
-                  <text x="300" y="180">finalize →</text>
+                  <text x="90" y="35">1 · phone commits</text>
+                  <text x="90" y="85">2 · keepers ack (4 of 5)</text>
+                  <text x="90" y="135">3 · guests + anchors reveal</text>
+                  <text x="90" y="185">4 · reconstruct the secret</text>
+                  <text x="90" y="235">5 · finalize → value</text>
                 </g>
               </svg>
             </div>
@@ -300,13 +316,14 @@ PREVRANDAO    = 0xff..ff
             </ul>
           </div>
           <div className="ag-card ag-dark" data-dark>
-            <p className="ag-mono" style={{ marginTop: 0, color: '#a59e8f' }}>$ node ops/reverify.mjs — expected last line</p>
+            <p className="ag-mono" style={{ marginTop: 0, color: '#a59e8f' }}>$ node ops/reverify.mjs — real output, 29 Nov 2026</p>
             <pre className="ag-mono" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
-{`reverify: 0 rounds finalized yet.
-R1..R20: NOT RUN (no LIVE round)
-status: waiting for first LIVE round`}
+{`SKIP R19 no LAB fault rounds recorded yet
+SKIP R20 no seats.json yet
+SKIP R21 no compare.json yet
+1 passed, 0 failed, 20 skipped`}
             </pre>
-            <p style={{ color: '#a59e8f' }}>The receipt is honest about what does not exist yet. When the first round finalizes, this receipt turns green, line by line.</p>
+            <p style={{ color: '#a59e8f' }}>The real run: R16 passes (README hashes), the other 20 checks skip honestly — nothing is claimed that the chain doesn&apos;t show. When the first round finalizes, the SKIP lines turn into PASS lines.</p>
           </div>
         </div>
       </section>

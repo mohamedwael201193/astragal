@@ -1,5 +1,4 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export function Count({
   to,
@@ -56,63 +55,6 @@ export function Rise({
         ))}
       </span>
     </TagEl>
-  );
-}
-
-/** Spring magnetic pull on desktop mouse pointers only. */
-export function Magnetic({ children, strength = 0.28 }: { children: ReactNode; strength?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const still = useReducedMotion();
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  return (
-    <motion.span
-      ref={ref}
-      style={{ display: 'inline-block' }}
-      animate={pos}
-      transition={{ type: 'spring', stiffness: 220, damping: 16, mass: 0.4 }}
-      onPointerMove={(e) => {
-        if (still || e.pointerType !== 'mouse' || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        setPos({ x: (e.clientX - r.left - r.width / 2) * strength, y: (e.clientY - r.top - r.height / 2) * strength });
-      }}
-      onPointerLeave={() => setPos({ x: 0, y: 0 })}
-    >
-      {children}
-    </motion.span>
-  );
-}
-
-/** Desktop follower ring (system cursor remains visible). */
-export function Cursor() {
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.5 });
-  const [big, setBig] = useState(false);
-  const [on, setOn] = useState(false);
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setOn(true);
-    const mv = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      const t = e.target as HTMLElement;
-      setBig(!!t.closest('a,button,[data-cursor]'));
-      setDark(!!t.closest('[data-dark],.ag-dark'));
-    };
-    addEventListener('pointermove', mv, { passive: true });
-    return () => removeEventListener('pointermove', mv);
-  }, [x, y]);
-  if (!on) return null;
-  return (
-    <motion.div
-      className={`ag-cursor ${dark ? 'is-dark' : ''}`}
-      style={{ x: sx, y: sy }}
-      animate={{ scale: big ? 1.9 : 1 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-      aria-hidden
-    />
   );
 }
 

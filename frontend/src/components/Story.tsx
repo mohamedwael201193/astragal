@@ -1,10 +1,13 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState } from 'react';
 
-/** Pinned scroll story (~300vh, sticky viewport). Left: numbered steps +
- *  scaleY progress bar. Right: live preview keyed by step (passed as
- *  children). Single column below 860px (ag-story__grid); the pin still
- *  drives the steps. */
+/** Pinned scroll story (~300vh, sticky viewport). Single-column ledger
+ *  (identity audit, 2026-11-29): the first version split steps-left /
+ *  preview-card-right — the same two-column rhythm as the old hero and as
+ *  Pocket Drop's split layouts. Now the steps are ledger rows and the
+ *  preview is an exhibit strip under the active row, full width. The pin
+ *  and the scroll-driven step still explain the mechanism; the layout no
+ *  longer mirrors the hero. */
 export function Story({ steps, preview }: { steps: Array<[string, string]>; preview: (step: number) => React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -16,25 +19,25 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
   return (
     <section ref={ref} className="ag-story" id="story" aria-label="How a round works">
       <div className="ag-story__pin">
-        <div className="ag-wrap ag-story__grid">
-          <div>
-            <h2 className="ag-h2">How a round works</h2>
-            <div style={{ display: 'flex', gap: 16, marginTop: 24 }}>
-              <div style={{ position: 'relative', width: 3, background: 'var(--ag-line)', borderRadius: 3, alignSelf: 'stretch' }}>
-                <motion.div className="ag-story__bar" style={{ scaleY: bar, position: 'absolute', inset: 0 }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                {steps.map(([h, p], i) => (
-                  <motion.div
-                    key={h}
-                    className="ag-story__step"
-                    animate={{ opacity: i === step ? 1 : 0.28 }}
-                    aria-current={i === step ? 'step' : undefined}
-                  >
-                    <span className="ag-mono" style={{ color: 'var(--ag-ochre)' }}>
-                      {i + 1}
-                    </span>
-                    <h3 style={{ margin: '4px 0' }}>{h}</h3>
+        <div className="ag-wrap">
+          <h2 className="ag-h2">How a round works</h2>
+          <div style={{ marginTop: 24, height: 3, background: 'var(--ag-line)', borderRadius: 3, overflow: 'hidden' }}>
+            <motion.div style={{ height: '100%', background: 'var(--ag-ochre)', scaleX: bar, transformOrigin: 'left' }} />
+          </div>
+          <ol style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'grid' }}>
+            {steps.map(([h, p], i) => (
+              <motion.li
+                key={h}
+                className="ag-story__step"
+                animate={{ opacity: i === step ? 1 : 0.35 }}
+                aria-current={i === step ? 'step' : undefined}
+              >
+                <div style={{ display: 'flex', gap: 16, alignItems: 'baseline' }}>
+                  <span className="ag-mono" style={{ color: 'var(--ag-ochre-text)' }}>
+                    {i + 1}
+                  </span>
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ margin: 0 }}>{h}</h3>
                     <motion.p
                       initial={false}
                       animate={{ height: i === step ? 'auto' : 0, opacity: i === step ? 1 : 0, margin: 0, overflow: 'hidden' }}
@@ -42,12 +45,12 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
                     >
                       {p}
                     </motion.p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div>{preview(step)}</div>
+                  </div>
+                </div>
+                {i === step && <div style={{ marginTop: 16 }}>{preview(step)}</div>}
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

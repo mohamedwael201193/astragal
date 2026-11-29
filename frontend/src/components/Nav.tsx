@@ -1,7 +1,6 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Magnetic } from './bits';
 
 /** Single active chrome per breakpoint (patterns.md §4): matchMedia decides
  *  which chrome renders — desktop links OR mobile tab bar, never both in
@@ -23,8 +22,6 @@ const PROOF_LINKS: Array<[string, string]> = [
 ];
 
 export function Nav() {
-  const { scrollY } = useScroll();
-  const [pill, setPill] = useState(false);
   const [open, setOpen] = useState(false);
   const [proofOpen, setProofOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() => matchMedia('(max-width: 899px)').matches);
@@ -34,10 +31,14 @@ export function Nav() {
     mq.addEventListener('change', fn);
     return () => mq.removeEventListener('change', fn);
   }, []);
-  useMotionValueEvent(scrollY, 'change', (y) => setPill(y > 40));
   return (
     <>
-      <motion.header className={`ag-nav ${pill ? 'is-pill' : ''}`} layout transition={{ type: 'spring', stiffness: 300, damping: 34 }}>
+      {/* Static header (identity audit, 2026-11-29): the morphing pill that
+          shrank on scroll was a scroll-driven gimmick from the shared
+          pattern library — Pocket Drop's feel, not Astragal's. The header
+          is a plain bone bar now; the testnet chip left with it (the
+          testnet is stated in the hero ledger line and the footer). */}
+      <header className="ag-nav">
         <div className="ag-nav__inner">
           <Link data-testid="nav-brand" to="/" className="ag-nav__brand" aria-label="Astragal home">
             <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden>
@@ -64,14 +65,14 @@ export function Nav() {
                     aria-expanded={proofOpen}
                     aria-haspopup="true"
                     onClick={() => setProofOpen(!proofOpen)}
-                    style={{ background: 'none', border: 0, font: 'inherit', fontWeight: 550, padding: '8px 12px', cursor: 'pointer', color: 'var(--ag-ink)' }}
+                    style={{ background: 'none', border: 0, font: 'inherit', fontWeight: 550, padding: '12px', cursor: 'pointer', color: 'var(--ag-ink)' }}
                   >
                     Proof ▾
                   </button>
                   {proofOpen && (
                     <span style={{ position: 'absolute', top: '100%', right: 0, background: 'var(--ag-card)', border: '1px solid var(--ag-line)', borderRadius: 14, padding: 6, display: 'flex', flexDirection: 'column', minWidth: 170, boxShadow: '0 12px 32px rgba(23,19,15,0.16)' }}>
                       {PROOF_LINKS.map(([label, href]) => (
-                        <NavLink data-testid={`nav-proof-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} key={href} to={href} onClick={() => setProofOpen(false)} style={{ padding: '10px 12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ag-ink)' }}>
+                        <NavLink data-testid={`nav-proof-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} key={href} to={href} onClick={() => setProofOpen(false)} style={{ padding: '12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ag-ink)' }}>
                           {label}
                         </NavLink>
                       ))}
@@ -79,15 +80,10 @@ export function Nav() {
                   )}
                 </span>
               </nav>
-              <span className="ag-nav__net">
-                <i className="ag-dot" aria-hidden /> Diana testnet · 9800
-              </span>
-              <Magnetic>
-                <Link data-testid="nav-cta" className="ag-btn ag-btn--primary" style={{ minHeight: 40, padding: '8px 16px' }} to="/add">
-                  <span>Add your randomness</span>
-                  <span className="ag-btn__arrow" aria-hidden>→</span>
-                </Link>
-              </Magnetic>
+              <Link data-testid="nav-cta" className="ag-btn ag-btn--primary" style={{ minHeight: 44, padding: '10px 16px' }} to="/add">
+                <span>Add your randomness</span>
+                <span className="ag-btn__arrow" aria-hidden>→</span>
+              </Link>
             </>
           )}
           {isMobile && (
@@ -96,7 +92,7 @@ export function Nav() {
             </button>
           )}
         </div>
-      </motion.header>
+      </header>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -116,7 +112,7 @@ export function Nav() {
             </button>
             {[...LINKS, ...PROOF_LINKS].map(([label, href], i) => (
               <motion.div key={href} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
-                <Link data-testid={`nav-sheet-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} to={href} onClick={() => setOpen(false)}>
+                <Link data-testid={`nav-sheet-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} className="ag-sheet__link" to={href} onClick={() => setOpen(false)}>
                   {label}
                 </Link>
               </motion.div>

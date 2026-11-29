@@ -16,12 +16,13 @@ jobs:
         with: { node-version: 20 }
       - run: npm ci
         working-directory: keeper
-      - name: run driver 55 min
-        run: node driver.mjs --minutes 55 --relay ${{ vars.API_URL }} --astragal ${{ vars.ASTRAGAL_LIVE }}
+      - name: run driver 50 min
+        run: node driver.mjs --minutes 50 --relay ${{ vars.API_URL }} --astragal ${{ vars.ASTRAGAL_LIVE }} --views ${{ vars.VIEWS_LIVE }}
         working-directory: keeper
         timeout-minutes: 56
         env:
           ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}
+          VIEWS_LIVE: ${{ vars.VIEWS_LIVE }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: driver-log, path: keeper/driver-log.jsonl }

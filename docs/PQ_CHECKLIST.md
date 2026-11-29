@@ -29,10 +29,25 @@ not run (coordinator decision, ~150 QOR).
 | Q17 | Relayer secp256k1 key is broken by Shor — irrelevant to correctness: every relayed payload is authenticated by ML-DSA-87 or by a hash preimage; a broken relayer key can only spam/censor within its scoped window | `backend/src/relayer.mjs` (forwards signed payloads only); `contracts/src/Astragal.sol` (`_requireSig`, preimage reveals) | `contracts/test/attack/AttackLab.t.sol` A1 (forged commit → `BadSignature`), A24 (reveal blob by a different account succeeds) | Round-2: guest commit + reveal both authenticated on chain without trusting the relayer (txs `0x62c37658…`, `0xb270088f…`) |
 | Q18 | drand is CLASSICAL only, off chain (Mode B) by default; on-chain mixing (Mode C, `AstragalDrandMix`) exists ONLY if P18 passes (J1-05) | No Mode C code exists in the repo (J1-05: absent, not half-shipped); `SPEC.md §2.10` | N/A (no code to test) | P18 INFO (partial): evmnet beacon constants match; on-chain verify NOT yet run. Mode C stays absent until P18 passes |
 | Q19 | Domain tags are `keccak256` of the ASCII strings (`ASTRAGAL_SECRET_V1`, `ASTRAGAL_SHARE_V1`, `ASTRAGAL_COEF_V1`, `ASTRAGAL_TERM_V1`, `ASTRAGAL_OUT_V1`, `ASTRAGAL_DERIVE_V1`, `ASTRAGAL_GUEST_COMMIT_V1`, `ASTRAGAL_ANCHOR_COMMIT_V1`, `ASTRAGAL_ACK_V1`, `ASTRAGAL_SEAT_CLAIM_V1`, `ASTRAGAL_SEAT_LEAVE_V1`, `ASTRAGAL_RAFFLE_ENTRY_V1`, `ASTRAGAL_DICE_PLAY_V1`, `ASTRAGAL_MIX_V1`) | `contracts/src/libs/Domains.sol` | `contracts/test/Vectors.t.sol:testDigestVectors` (digests depend on the tags; a wrong tag fails every vector) | Round-2 recompute (J1-09) uses the same tags via `packages/proto` and matches the chain value |
-| Q20 | No hybrid-verify precompile and no ML-KEM precompile exist: a contract cannot check that an envelope decrypts (SPEC §2.7 dealing residue — priced, not eliminated) | `contracts/src/Astragal.sol` (envelopes treated as opaque bytes; `envelopesRoot` binds them, acks certify share-hash consistency) | `contracts/test/attack/AttackLab.t.sol` A6 (inconsistent dealing → `DealingFraudProven`, bond forfeited) | NOT YET live: no anchor dealing exists on chain. Owed with the A/B pair (A6/A9/A19 on LAB, then LIVE) |
+| Q20 | No hybrid-verify precompile and no ML-KEM precompile exist: a contract cannot check that an envelope decrypts (SPEC §2.7 dealing residue — priced, not eliminated) | `contracts/src/Astragal.sol` (envelopes treated as opaque bytes; `envelopesRoot` binds them, acks certify share-hash consistency) | `contracts/test/attack/AttackLab.t.sol` A6 (inconsistent dealing → `DealingFraudProven`, bond forfeited) | LIVE dealing exists since 2026-11-29: anchor dealing on chain in rounds 6 + 7 (commitAnchor `0x25cd4e9b…`, `0x37fb8851…`); the fault/reconstruct half is running now as the A/B pair (fault round 7). |
 
 ## Gaps (honest)
 
-- **No anchor has ever committed.** Q11, Q12, Q20 and the live halves of Q3/Q14/Q15 are unproven on chain until the first anchor round runs. That is the A/B pair (Dock 1) — it is the next proof item, not a waived requirement.
+- **Anchor commits exist on chain now (2026-11-29, A/B pair running).**
+  The first anchor commit landed in round 6 (`commitAnchor`
+  `0x25cd4e9b…`, block 10955247 — the round died on a stale 66k
+  revealGuest gas limit, see `contracts/lab/attacks.mjs` GAS note) and
+  again in round 7 (`0x37fb8851…`, block 10955726, fault arm of the
+  live A/B pair). Q11/Q12/Q20 and the live halves of Q3/Q14/Q15 are
+  proven when the pair completes (fault reconstruct + control reveal +
+  settle); until then they are in progress, not waived.
 - **`docs/THREAT_MODEL.md` does not exist yet** (SPEC §2.13 cites it). The stated limits live in SPEC §2.13/§2.11 and README for now; the THREAT_MODEL file is owed by Phase 8.
-- **QCAI Stage 1 has not run** (`docs/AUDIT.md` missing). It needs the dashboard and a ~150 QOR run — a coordinator decision, not a unilateral spend (see P13).
+- **QCAI Stage 1 has not run** (`docs/AUDIT.md` missing). Flatten prep
+  is DONE (`contracts/script/flatten.mjs --check` PASS — flat build ==
+  Foundry build; `--on-chain` PASS — flat == LIVE on-chain code, all 7
+  contracts; runbook `docs/QCAI_STAGE1_RUNBOOK.md`). The run itself is
+  a parent-browser step at dashboard.qorechain.io/audit
+  ("Ethereum (EVM/Solidity)" option; first audit each UTC day free,
+  testnet extras in test QOR). Funding authorized 2026-11-29 ~08:38 EET
+  (user: testnet QOR free to use) — no longer blocked on a spend
+  decision, only on the browser step (see P13).

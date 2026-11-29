@@ -158,14 +158,6 @@ export default function Roll() {
         </figure>
       </section>
 
-      <AstragalStage />
-
-      {/* Throws ledger — the three recorded RandProbe throws (H-2: below the
-          hero so the hero fits one screen). */}
-      <section className="ag-wrap" aria-label="Recorded throws">
-        <ThrowLedger txs={snap.gap.snapTxs} />
-      </section>
-
       {/* 2 — Live big-number strip */}
       <section aria-label="Beacon numbers" style={{ borderBlock: '1px solid var(--ag-line)' }}>
         <div className="ag-wrap ag-strip">
@@ -203,6 +195,15 @@ export default function Roll() {
           <Link className="ag-tap" to="/judges">See the judge checklist</Link>.
         </p>
       </section>
+
+      <AstragalStage />
+
+      {/* Throws ledger — the three recorded RandProbe throws (H-2: below the
+          hero so the hero fits one screen). */}
+      <section className="ag-wrap" aria-label="Recorded throws">
+        <ThrowLedger txs={snap.gap.snapTxs} />
+      </section>
+
 
       {/* Live round */}
       <section className="ag-wrap" style={{ paddingBlock: 48 }} aria-label="Live round">

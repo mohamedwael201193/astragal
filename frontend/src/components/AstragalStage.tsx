@@ -72,11 +72,15 @@ export function AstragalStage() {
                       </span>
                     )}
                   </div>
-                  <p>{s.text}</p>
                 </li>
               );
             })}
           </ol>
+          <div className="ag-stage__texts" aria-live="polite">
+            {STEPS.map((s, i) => (
+              <p key={s.key} className={i === stepIdx ? 'is-on' : ''} aria-hidden={i === stepIdx ? undefined : true}>{s.text}</p>
+            ))}
+          </div>
           <p className="ag-mono ag-stage__value" data-testid="stage-value">
             round {beacon.round} value 0x{[...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')}
           </p>

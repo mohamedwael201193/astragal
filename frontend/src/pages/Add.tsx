@@ -49,6 +49,12 @@ export default function Add() {
       <p className="ag-lead">Your key is made on this device and never leaves it.</p>
       </RouteMast>
 
+      <ol className="ag-flow" aria-label="The guest flow in three steps">
+        <li><span className="ag-flow__n">1</span> Make a key</li>
+        <li><span className="ag-flow__n">2</span> Register (free)</li>
+        <li><span className="ag-flow__n">3</span> Contribute</li>
+      </ol>
+
       <div role="tablist" aria-label="Contribution role" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap' }}>
         {(['guest', 'anchor', 'keeper'] as Tab[]).map((t) => (
           <button
@@ -83,7 +89,7 @@ node keeper/anchor.mjs reveal --round N`}
       )}
 
       {tab === 'keeper' && (
-        <div style={{ marginTop: 24, display: 'grid', gap: 16 }}>
+        <div style={{ marginTop: 24, display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' }}>
           <div className="ag-card">
             <h2 style={{ marginTop: 0 }}>Keeper</h2>
             <p>Requirements: PoP-proven ML-DSA-87 key, KEM key registered <strong>by CLI</strong>, seat claim, 1 QOR bond. Expected costs are the bond plus gas; the driver renews the EVM window.</p>

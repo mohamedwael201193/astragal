@@ -54,7 +54,7 @@ export default function Compare() {
   ];
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
-      <RouteMast art="proof">
+      <RouteMast art="compare" hud={false}>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Compare</h1>
       <p className="ag-lead">Different projects, different goals. Read-only counters below; the table is a short table, never a verdict on them.</p>
       </RouteMast>

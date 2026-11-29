@@ -9,15 +9,15 @@
   --ag-card: #f6edd9;
   --ag-ink: #0f1a52;
   --ag-ochre: #1f44c4;
-  --ag-verdigris: #17715c;
-  --ag-oxide: #c23b22;
+  --ag-verdigris: #126350;
+  --ag-oxide: #9f2d19;
   --ag-slate: #4d5578;
   --ag-line: rgba(15, 26, 82, 0.16);
   /* Text on ochre: ink on the bright ochre is 8.18:1. */
   --ag-ochre-ink: #f6edd9;
   /* Text variants of the brand hues on the dark ground (all AA). */
   --ag-ochre-text: #1f44c4;
-  --ag-verdigris-text: #17715c;
+  --ag-verdigris-text: #126350;
   /* The deeper stage surface (dark stage, receipt card). */
   --ag-deep: #e6d8bb;
 }
@@ -176,7 +176,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 /* Hero — Fate Field (design bar D-1…D-9, 2026-11-29): ONE visual world,
    full-bleed. The hero is exactly one screen: min-height 100svh minus the
    sticky nav (~72px: 20px padding + ~31px brand line + 1px border), so its
-   bottom edge lands on the viewport's bottom edge. The FateField canvas
+   bottom edge lands on the viewport's bottom edge. The Hero art layer
    fills it edge to edge; the type sits over the artwork (position relative,
    z-index 1). The h1 is monumental (clamp 64–148px, 10vw — one line at
    1280px, two on a phone). Mobile bottom padding is 96px on purpose: the
@@ -200,7 +200,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 }
 .ag-hero--field .ag-lead { margin: 16px auto 0; max-width: 40em; }
 .ag-hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
-/* FateField canvas: absolute, fills the hero. The readout chip is the
+/* Hero art layer: absolute, fills the hero. The readout chip is the
    hero's ledger line (H-3) — terminal microcopy over the mountains, bottom
    left, aria-live. On phones it sits 76px up so the fixed tab bar never
    covers it either. */
@@ -266,7 +266,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   display: none; padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--ag-card) 94%, transparent);
+  background: var(--ag-card);
   border-top: 1px solid var(--ag-line);
 }
 .ag-tabbar a { flex: 1; text-align: center; padding: 12px 4px 10px; font-size: 13px; font-weight: 600; color: var(--ag-ink); text-decoration: none; min-height: 52px; }
@@ -523,3 +523,43 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
   .ag-stage__pin { padding-top: 116px; }
   .ag-hud--mast { width: 112px; }
 }
+
+/* Body plates: engraved frames, mono labels, stipple rules (Add, Verify, Broken, Judges, Compare, Lab). */
+.ag-card { border: 1.5px solid var(--ag-ink); border-radius: 2px; position: relative; background: var(--ag-card); box-shadow: 4px 4px 0 var(--ag-line); }
+.ag-card::before, .ag-card::after { content: ""; position: absolute; width: 9px; height: 9px; border: 2px solid var(--ag-ochre); }
+.ag-card::before { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
+.ag-card::after { bottom: -5px; right: -5px; border-left: 0; border-top: 0; }
+.ag-card h2, .ag-card h3 { color: var(--ag-ink); }
+.ag-table th { font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ag-ink); border-bottom: 1.5px solid var(--ag-ink); }
+.ag-table td { border-bottom: 1px dashed var(--ag-line); }
+.ag-table tbody tr:hover { background: color-mix(in srgb, var(--ag-ochre) 7%, transparent); }
+main.ag-wrap > section > .ag-h2 { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; margin-bottom: 14px; background: radial-gradient(circle, var(--ag-ink) 1px, transparent 1.4px) 0 100% / 8px 4px repeat-x; }
+.ag-check__track { stroke: var(--ag-ink); stroke-opacity: 0.25; }
+textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-ink) !important; border-radius: 2px !important; background: var(--ag-card) !important; color: var(--ag-ink); }
+@media (max-width: 860px) { .ag-card { box-shadow: 3px 3px 0 var(--ag-line); padding: 18px; } }
+
+/* Obvious buttons and flow */
+.ag-btn { min-height: 48px; font-weight: 700; border-width: 2px; border-color: var(--ag-ink); border-radius: 3px; }
+.ag-btn--primary { border-color: var(--ag-ink); box-shadow: 3px 3px 0 var(--ag-ink); transition: transform 0.15s var(--ag-ease), box-shadow 0.15s var(--ag-ease); }
+.ag-btn--primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ag-ink); }
+.ag-btn--primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ag-ink); }
+.ag-btn:focus-visible { outline: 3px solid var(--ag-ochre); outline-offset: 3px; }
+.ag-btn:disabled { opacity: 1; background: transparent; color: var(--ag-slate); border-style: dashed; border-color: var(--ag-slate); box-shadow: none; cursor: not-allowed; }
+.ag-flow { list-style: none; display: flex; gap: 10px 22px; flex-wrap: wrap; margin: 22px 0 0; padding: 0; font-weight: 650; }
+.ag-flow li { display: inline-flex; align-items: center; gap: 8px; }
+.ag-flow li + li::before { content: ""; width: 22px; border-top: 2px dotted var(--ag-ink); margin-right: 4px; }
+.ag-flow__n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ag-ochre); color: var(--ag-ochre-ink); font-size: 14px; }
+@media (max-width: 860px) {
+  .ag-card .ag-btn--primary, .ag-card > .ag-btn { width: 100%; justify-content: center; }
+  .ag-flow li + li::before { display: none; }
+}
+.ag-mast__tag { position: absolute; left: 10px; bottom: 10px; }
+
+/* Stage copy never changes height: the four texts share one grid cell. */
+.ag-stage__texts { display: grid; margin-top: 12px; }
+.ag-stage__texts p { grid-area: 1 / 1; margin: 0; color: var(--ag-slate); font-size: 16px; max-width: 46ch; opacity: 0; transition: opacity 0.3s; }
+.ag-stage__texts p.is-on { opacity: 1; }
+.ag-stage__steps li:not(.is-on) p { display: none; }
+.ag-mast__banner { contain: paint; isolation: isolate; } .ag-mast__banner img, .ag-hero__bg img { pointer-events: none; }
+.ag-card { min-width: 0; } .ag-card pre { max-width: 100%; }
+@media (max-width: 860px) { .ag-hero--stage { min-height: 0; } .ag-hero__bg { margin-top: 18px; } }

@@ -140,7 +140,7 @@ export default function Judges() {
   };
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
-      <RouteMast art="proof">
+      <RouteMast art="judges" hud={false}>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>For judges — 60 seconds</h1>
       <p className="ag-lead">
         Honest status: LIVE core deployed 29 Nov 2026 (<span className="ag-mono">{shortHash(LIVE_CORE)}</span>) —

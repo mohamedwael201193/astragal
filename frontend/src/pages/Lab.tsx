@@ -149,7 +149,7 @@ function ArmRow({ name, faultValue, controlValue }: { name: string; faultValue: 
 export default function Lab() {
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
-      <RouteMast art="proof">
+      <RouteMast art="lab" hud={false}>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Lab</h1>
       <p className="ag-lead">Every attack is a mined transaction with an explicit gas limit — or it is not listed as done.</p>
       </RouteMast>

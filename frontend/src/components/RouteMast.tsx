@@ -21,9 +21,11 @@ export function RouteMast({
   art,
   variant = 'round',
   scrollFill = false,
+  hud = true,
   children,
 }: {
-  art: 'add' | 'verify' | 'broken' | 'proof';
+  art: 'add' | 'verify' | 'broken' | 'compare' | 'judges' | 'lab';
+  hud?: boolean;
   variant?: 'round' | 'dead';
   scrollFill?: boolean;
   children: ReactNode;
@@ -49,7 +51,7 @@ export function RouteMast({
           <source media="(max-width: 860px)" srcSet={`/art/${art}-sm.webp`} />
           <motion.img src={`/art/${art}.webp`} alt="" width={1920} height={1080} decoding="async" style={still ? undefined : { y, scale: 1.1 }} />
         </picture>
-        <div className="ag-hud ag-hud--mast">
+        {hud && <div className="ag-hud ag-hud--mast">
           <div className="ag-hud__ring">
             <AstragalArt
               bytes={bytes}
@@ -68,7 +70,8 @@ export function RouteMast({
               <Tag kind="ILLUSTRATION" title={dead ? 'Draws a measured fact' : 'The backdrop is a generated illustration'} />
             </span>
           </div>
-        </div>
+        </div>}
+        {!hud && <figcaption className="ag-mast__tag"><Tag kind="ILLUSTRATION" title="The picture is a generated illustration, not data" /></figcaption>}
       </figure>
     </header>
   );

@@ -12,11 +12,30 @@ jobs:
     timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
+      # Durable PAUSE (J1-15, Builder 1 #6): a committed ops/PAUSE file stops
+      # the run here, before npm ci or the driver start. The old mechanism
+      # was a local untracked file the fresh checkout never saw — round 10
+      # opened mid-pair while it existed on the builder's machine. Pause by
+      # committing an (empty) ops/PAUSE file; resume by removing it.
+      # See ops/PAUSE.md. The driver ALSO checks at startup (keeper/driver.mjs)
+      # so a pause committed mid-run stops new spend within one tick.
+      - name: pause check
+        id: pause
+        run: |
+          if [ -f ops/PAUSE ]; then
+            echo "paused=true" >> "$GITHUB_OUTPUT"
+            echo "PAUSED: ops/PAUSE is committed — driver run skipped. Remove the file to resume."
+          else
+            echo "paused=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.pause.outputs.paused != 'true'
         with: { node-version: 20 }
       - run: npm ci
+        if: steps.pause.outputs.paused != 'true'
         working-directory: keeper
       - name: run driver 50 min
+        if: steps.pause.outputs.paused != 'true'
         run: node driver.mjs --minutes 50 --relay ${{ vars.API_URL }} --astragal ${{ vars.ASTRAGAL_LIVE }} --views ${{ vars.VIEWS_LIVE }}
         working-directory: keeper
         timeout-minutes: 56
@@ -24,5 +43,5 @@ jobs:
           ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}
           VIEWS_LIVE: ${{ vars.VIEWS_LIVE }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.pause.outputs.paused != 'true'
         with: { name: driver-log, path: keeper/driver-log.jsonl }

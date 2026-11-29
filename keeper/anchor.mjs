@@ -29,6 +29,25 @@ const viewsAddr = (flag('--views') ?? process.env.VIEWS_LIVE ?? process.env.VIEW
 const VIEWS = { address: viewsAddr, abi: VIEWS_ABI };
 const ANCHOR_BOND = BigInt(process.env.ANCHOR_BOND_WEI ?? 200000000000000000n); // 0.2 QOR LIVE
 
+// P15: the relayer answers POST /api/commit/anchor with 202 + a job id now
+// (the receipt wait runs server-side in the background). Poll the job until
+// it mines or fails — a 202 is acceptance, NOT a mined commit. Throws on a
+// failed job or on timeout (the caller must not assume the commit landed).
+async function waitForRelayJob(jobId, timeoutMs = 120000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const res = await fetch(`${apiUrl}/api/jobs/${jobId}`);
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.job?.status === 'mined') return j.job.txHash;
+    if (res.ok && j.job?.status === 'failed') {
+      throw new Error(`relayer job ${jobId} failed: ${j.job.error?.code ?? '?'} ${j.job.error?.message ?? ''}`.slice(0, 300));
+    }
+    if (!res.ok && res.status !== 404) throw new Error(`job poll HTTP ${res.status}`);
+    if (Date.now() > deadline) throw new Error(`relayer job ${jobId} still pending after ${timeoutMs / 1000}s`);
+    await sleep(2000);
+  }
+}
+
 async function signMldsa(secrets, digest) {
   // ML-DSA-87 sign of the QoreSign message. @qorechain/pqc:
   // mldsa87.keygen(seed32: Uint8Array): KeyPair (sync),
@@ -122,7 +141,10 @@ async function main() {
         const res = await fetch(`${apiUrl}/api/commit/anchor`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ round: last, anchor: account.address, secretCommit: sc, shareCommits, envelopesRoot, refundTo: account.address, deadline, sig, envelopes }) });
         const j = await res.json();
         if (!res.ok) throw new Error(`relayer commit failed: ${JSON.stringify(j.error ?? j).slice(0, 200)}`);
-        log({ event: 'anchor-committed-via-relay', round: last, txHash: j.txHash });
+        // 202 = job accepted (P15): poll until the commit mines; 200 (?sync=1)
+        // carries the txHash directly.
+        const txHash = res.status === 202 ? await waitForRelayJob(j.jobId) : j.txHash;
+        log({ event: 'anchor-committed-via-relay', round: last, txHash, jobId: j.jobId ?? null });
       }
     } else { await sleep(3000); }
   }

@@ -197,3 +197,41 @@ describe('P19 funding trace (2026-11-29 real run)', () => {
     expect(parseFirstInbound({ txs: [] }, DEPLOYER_QOR1)).toBeNull();
   });
 });
+
+describe('relay jobs (P15: 202 + status polling)', () => {
+  it('createJob starts pending with a 32-hex id; getJob finds it, unknown ids are null', async () => {
+    const { createJob, getJob } = await import('../src/jobs.mjs');
+    const job = createJob('commit-anchor', 'round 99 anchor 0x1111');
+    expect(job.status).toBe('pending');
+    expect(job.id).toMatch(/^[0-9a-f]{32}$/);
+    expect(job.txHash).toBeNull();
+    expect(getJob(job.id)).toBe(job);
+    expect(getJob('0'.repeat(32))).toBeNull();
+  });
+  it('runRelayJob records a mined receipt from the send function', async () => {
+    const { createJob, runRelayJob } = await import('../src/jobs.mjs');
+    const job = createJob('commit-anchor', 'test mined');
+    const done = await runRelayJob(job, async () => ({ txHash: '0xabc', blockNumber: 123, gasUsed: '456' }));
+    expect(done.status).toBe('mined');
+    expect(done.txHash).toBe('0xabc');
+    expect(done.blockNumber).toBe(123);
+    expect(done.error).toBeNull();
+  });
+  it('runRelayJob records a failed job with the relay error code (nothing is thrown)', async () => {
+    const { createJob, runRelayJob } = await import('../src/jobs.mjs');
+    const { httpError } = await import('../src/errors.mjs');
+    const job = createJob('commit-anchor', 'test failed');
+    const done = await runRelayJob(job, async () => { throw httpError(422, 'SimulationReverted', 'simulation reverted: BadSignature()'); });
+    expect(done.status).toBe('failed');
+    expect(done.error.code).toBe('SimulationReverted');
+    expect(done.txHash).toBeNull();
+  });
+  it('jobs are independent: one mined job does not touch a pending one', async () => {
+    const { createJob, getJob, runRelayJob } = await import('../src/jobs.mjs');
+    const a = createJob('commit-anchor', 'a');
+    const b = createJob('commit-anchor', 'b');
+    await runRelayJob(a, async () => ({ txHash: '0x1', blockNumber: 1, gasUsed: '1' }));
+    expect(getJob(a.id).status).toBe('mined');
+    expect(getJob(b.id).status).toBe('pending');
+  });
+});

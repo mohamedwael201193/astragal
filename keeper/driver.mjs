@@ -134,6 +134,18 @@ async function main() {
   let lastOpenAt = 0;
   let burstLeft = 0;
   log({ event: 'driver-start', minutes, api: apiUrl, astragal: astragalAddr, views: viewsAddr, budget });
+  // Durable PAUSE (J1-15, Builder 1 #6): the old check lived inside the tick
+  // loop, AFTER the startup sweep — and the flag file itself was untracked,
+  // so a fresh Actions checkout never saw it (round 10 opened mid-pair
+  // while ops/PAUSE existed on the builder's machine). Now the flag is a
+  // COMMITTED file (ops/PAUSE, see ops/PAUSE.md) read at startup BEFORE any
+  // sweep or spend, and drive.yml skips the run entirely when it exists.
+  // A pause committed mid-run is still caught by the in-loop check below.
+  if (existsSync('ops/PAUSE') || existsSync('../ops/PAUSE')) {
+    log({ event: 'driver-paused', reason: 'ops/PAUSE exists at startup — no sweep, no rounds' });
+    await appendFile('driver-log.jsonl', JSON.stringify({ ts: new Date().toISOString(), paused: true }) + '\n').catch(() => {});
+    process.exit(0);
+  }
   // Startup sweep: close the handover gap from the previous run FIRST —
   // a round that went due while no driver was running is finalized now,
   // not after the next cadence tick.

@@ -9,6 +9,7 @@ import { rateLimit, clientIp } from './ratelimit.mjs';
 import { parseBody, commitGuestBody, commitAnchorBody, revealGuestBody, revealAnchorBody, ackBody, shareBody, reconstructBody, sponsorBody, raffleEnterBody, dicePlayBody, fulfilBody, idBody } from './validate.mjs';
 import { errorBody, httpError } from './errors.mjs';
 import { relay, anchorBondWei, registerDefaultAbis } from './relayer.mjs';
+import { createJob, getJob, jobPublic, runRelayJob } from './jobs.mjs';
 import { publicClient, headBlock } from './chain.mjs';
 import { ASTRAGAL_ABI } from './abi/astragal.mjs';
 import { RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI } from './abi/others.mjs';
@@ -141,6 +142,15 @@ const server = createServer(async (req, res) => {
       if (!checkLimit(res, 'read', ip)) return;
       return send(res, 200, { ok: true, ...(await abArms(Number(abMatch[1]))) }, CACHE_MIRROR);
     }
+    // P15: async relay-job status (202 + polling). 404 on an unknown id —
+    // including a job lost to a server restart (jobs are in-memory only).
+    const jobMatch = path.match(/^\/api\/jobs\/([0-9a-f]{32})$/);
+    if (req.method === 'GET' && jobMatch) {
+      if (!checkLimit(res, 'read', ip)) return;
+      const job = getJob(jobMatch[1]);
+      if (!job) return send(res, 404, { ok: false, error: { code: 'NotFound', message: 'unknown job id (it may predate a server restart)' } });
+      return send(res, 200, { ok: true, job: jobPublic(job) }, CACHE_NONE);
+    }
     if (req.method === 'GET' && path === '/api/stats') {
       if (!checkLimit(res, 'read', ip)) return;
       return send(res, 200, { ok: true, ...(await stats()) }, CACHE_MIRROR);
@@ -195,8 +205,17 @@ const server = createServer(async (req, res) => {
       const sharesRoot = sharesRootOf(b.shareCommits);
       const envelopesRoot = envelopesRootOf(b.envelopes);
       if (envelopesRoot.toLowerCase() !== b.envelopesRoot.toLowerCase()) throw httpError(400, 'BadEnvelopes', 'envelopesRoot does not match envelopes');
-      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'commitAnchor', args: [BigInt(b.round), b.anchor, b.secretCommit, b.shareCommits, b.envelopesRoot, b.refundTo, BigInt(b.deadline), b.sig, b.envelopes], value: anchorBondWei(), gas: config.GAS_COMMIT_ANCHOR });
-      return send(res, 200, { ok: true, sharesRoot, ...r });
+      const jobArgs = { address: c.address, abi: ASTRAGAL_ABI, functionName: 'commitAnchor', args: [BigInt(b.round), b.anchor, b.secretCommit, b.shareCommits, b.envelopesRoot, b.refundTo, BigInt(b.deadline), b.sig, b.envelopes], value: anchorBondWei(), gas: config.GAS_COMMIT_ANCHOR };
+      // P15: 202 + status polling by default — the receipt wait runs in the
+      // background instead of holding this request open. ?sync=1 keeps the
+      // old blocking 200 for scripts that need the txHash in one round trip.
+      if (url.searchParams.get('sync') === '1') {
+        const r = await relay(jobArgs);
+        return send(res, 200, { ok: true, sharesRoot, ...r });
+      }
+      const job = createJob('commit-anchor', `round ${b.round} anchor ${b.anchor}`);
+      runRelayJob(job, () => relay(jobArgs)); // no await: receipt wait is background
+      return send(res, 202, { ok: true, jobId: job.id, status: 'pending', poll: `/api/jobs/${job.id}`, sharesRoot });
     }
     if (path === '/api/reveal/guest' || path === '/api/reveal/anchor') {
       if (!checkLimit(res, 'reveal', ip)) return;

@@ -155,7 +155,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 
 /* Marquee — round-2 re-test R7-3: the tickers hard-clipped mid-item at
    both viewport edges (a half "RandProbe snap · block …" at the left
-   edge, a half "OutsideC VEGAS pot 65…" at the right). The track is
+   edge, a half "Public raffle contract pot 65…" at the right). The track is
    wider than the viewport by design, so items always cross the edges —
    the fix is an edge fade, not padding: the mask fades the outer 64px
    of each ticker to transparent, so an item dissolves out of view

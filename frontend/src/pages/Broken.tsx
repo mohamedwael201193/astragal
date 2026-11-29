@@ -3,11 +3,11 @@ import { PROOF_ADDR, PROOF_TX, Tag, shortHash, snapshot } from '../lib/labels';
 import { PEEK_SELECTOR, countOpcodes, decodePeek, rpcCall, type OpcodeCounts, type PeekResult } from '../lib/rpc';
 
 const SCAN = [
-  { name: 'OutsideC VEGAS', addr: '0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e', use: 'Yes — draws with blockhash(storedFutureBlock), which is always 0; pot 65 QOR', link: 'https://build.qorechain.io' },
-  { name: 'Quantum Flip', addr: '0x4a8de5795545fb081cb875e4ba8667290bb11c6f', use: 'Yes — coin flip, randomness pre-computable (disclosed)', link: 'https://build.qorechain.io' },
-  { name: 'QoreWitness AnchorRegistry v4', addr: '0xa1378d6558b32e1f8d37b68cf90e3c93839da365', use: 'Not randomness, a freshness bound', link: 'https://build.qorechain.io' },
-  { name: 'Peal Sealed Auction', addr: '0xd4a1196aebe17121db3d6c1d56b326575faf62b3', use: 'Uses the opcode, effect unknown', link: 'https://build.qorechain.io' },
-  { name: 'Steward', addr: '0xb0c44d0a628c4593314a5c3c113d27f2d1842a05', use: 'Uses PREVRANDAO, effect unknown', link: 'https://build.qorechain.io' },
+  { name: 'Public raffle contract', addr: '0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e', use: 'Yes — draws with blockhash(storedFutureBlock), which is always 0; pot 65 QOR', link: 'https://build.qorechain.io' },
+  { name: 'Public coin-flip contract', addr: '0x4a8de5795545fb081cb875e4ba8667290bb11c6f', use: 'Yes — coin flip, randomness pre-computable (disclosed)', link: 'https://build.qorechain.io' },
+  { name: 'Public anchor-registry contract', addr: '0xa1378d6558b32e1f8d37b68cf90e3c93839da365', use: 'Not randomness, a freshness bound', link: 'https://build.qorechain.io' },
+  { name: 'Public sealed-auction contract', addr: '0xd4a1196aebe17121db3d6c1d56b326575faf62b3', use: 'Uses the opcode, effect unknown', link: 'https://build.qorechain.io' },
+  { name: 'Public escrow-style contract', addr: '0xb0c44d0a628c4593314a5c3c113d27f2d1842a05', use: 'Uses PREVRANDAO, effect unknown', link: 'https://build.qorechain.io' },
 ];
 
 type ScanState = Record<string, { state: 'loading' } | { state: 'ok'; counts: OpcodeCounts } | { state: 'error'; message: string }>;

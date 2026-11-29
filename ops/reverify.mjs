@@ -306,7 +306,7 @@ async function main() {
     else PASS('R20', `OUTSIDE seats=${seatsData.counts?.outsideSeats} funding groups=${seatsData.counts?.independentFundingGroups} team=${seatsData.counts?.teamSeats}`);
   }
 
-  // R21: rival counter rows labelled with read date.
+  // R21: outside-contract counter rows labelled with read date.
   const compare = await readJson('frontend/src/data/compare.json');
   if (!compare?.rows) SKIP('R21', 'no compare.json yet');
   else {

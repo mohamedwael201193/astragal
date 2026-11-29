@@ -63,10 +63,10 @@ called **"Venus"**. The hero is built from real artefact bytes, not decoration:
 - **Supporting real numbers (RECORDED 28 Nov, re-read in Phase 0):**
   ML-DSA-87 public key 2,592 B, signature 4,627 B; ML-KEM-1024 public key
   1,568 B; committee N = 5, threshold T = 3, ack quorum A = 4; round ≈ 230
-  blocks (≈ 5.5 min); ack window 60 blocks; OutsideB house
-  `0x09331e1a478456cebb031c31c07f54d53e91b362` `requestCount() = 41`; OutsideA
+  blocks (≈ 5.5 min); ack window 60 blocks; commit-reveal house contract
+  `0x09331e1a478456cebb031c31c07f54d53e91b362` `requestCount() = 41`; an earlier provider hash-chain contract
   `0xb6EAFf4a525E711Cb90bf9DD57c389390a748386` `requestCount() = 103` (re-read live 29 Nov 2026);
-  OutsideC VEGAS raffle `0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e`, pot 65 QOR,
+  Public raffle contract raffle `0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e`, pot 65 QOR,
   draws with `blockhash(storedFutureBlock)` = always 0.
 
 ## 3. Audiences & jobs
@@ -186,7 +186,7 @@ shatters while the beacon holds.**
    diagram of the round lifecycle + terminal log of real events + "Open a
    round" CTA. Text-free generated texture only if needed; no stock art.
 6. **Proof Wall / Dual Marquee** — two opposing marquees of clickable real
-   records (RandProbe txs, OutsideB/OutsideA counters, raffle payouts, lab
+   records (RandProbe txs, an earlier commit-reveal contract/an earlier provider hash-chain contract counters, raffle payouts, lab
    refusals) + editorial test-count sentence + compact stack list.
 7. **Checklist & Receipt + Ochre CTA band** — left: 4 verification actions
    with self-drawing SVG checks, under "The record, check by check." (the
@@ -211,7 +211,7 @@ The plan's route map is the whole site:
 | `/broken` | Broken randomness | Section A: RandProbe addresses + 3 recorded snap txs with decoded logs (`blockhash = 0x00..00`, `prevrandao = 0xff..ff`), RECORDED; LIVE `eth_call` of `peek()` beside it ("eth_call is not a mined tx; the mined-tx evidence is the three rows above"); "Run it yourself" (`node ops/rand-probe.mjs`). Section B: scan table of the 5 contracts with LIVE client-side disassembly (`eth_getCode`, strip CBOR, count `0x40`/`0x44`), honest "randomness-dependent?" column. Section C: the official promise with quoted sources + bug-report link. Footer: "Floor, not a census… property of the chain's EVM context, not a bug of these teams. Offer: `IAstragal`." |
 | `/judges` | 60-second checklist | See §9. Seat table here too (row 4). |
 | `/lab` | Attacks + A/B panel | One card per attack row (id, plain-language attack, expected error, mined tx + explorer link, status, Re-check button, reproduce command); A/B panel per §8.1b (LIVE fault round + separate LIVE control round). |
-| `/compare` | Comparison | Table of plan §1.3 as responsive cards, each cell with source link + "last read" date; two LIVE counters by `eth_call` (`requestCount()` OutsideB house + OutsideA) under caption "different projects, different goals; read-only"; "What Astragal borrows or credits" list. |
+| `/compare` | Comparison | Table of plan §1.3 as responsive cards, each cell with source link + "last read" date; two LIVE counters by `eth_call` (`requestCount()` commit-reveal house contract + an earlier provider hash-chain contract) under caption "different projects, different goals; read-only"; "What Astragal borrows or credits" list. |
 
 - **ONE navigation only:** bottom tab bar on phones, top bar on desktop:
   **Roll, Add, Verify, Broken, Proof** (Proof opens a submenu with
@@ -236,7 +236,7 @@ The plan's route map is the whole site:
 
 File 24/25 verdicts sank the BEATS claim on two 1-point docks; both land on
 the frontend. Judge 1 interim (2026-11-29,
-`~/workspace/astragal-judge1/JUDGE1_INTERIM_2026-11-29.md`) tightened Dock 1
+an independent review) tightened Dock 1
 further — see §8.1b.
 
 ### 8.1a Dock 1 (plan §2.17 baseline)
@@ -350,7 +350,7 @@ no stock 3D renders, no tracked-uppercase eyebrows above every heading, no
 accent-coloured word per headline, no emoji icons in UI, no hype copy (never
 "seamless / effortless / next-gen / revolutionize / 10x"), no fake metrics, no
 fake partner tickers, no "first" / "only" / "unbiasable", no predicted scores.
-Competitor swap test: replace "Astragal" with "OutsideB" — if the page still
+Competitor swap test: replace "Astragal" with "an earlier commit-reveal contract" — if the page still
 makes sense unchanged, the design failed; redo from the true object.
 
 ## 11. Motion & performance budget
@@ -397,7 +397,7 @@ https://api.drand.sh` (drand **evmnet** only — J1-01; no quicknet endpoint);
 2. `/judges` Contribute-as-judge funding/signing: needs Builder 1/2 decision
    (sponsor reserve `intent=judge`, real participant not sybil).
 3. No LIVE round exists yet — hero + strip render the RECORDED snapshot
-   (RandProbe txs, 28 Nov rival counters) until Phase 6 deploys LIVE/LAB;
+   (RandProbe txs, 28 Nov outside-contract counters) until Phase 6 deploys LIVE/LAB;
    `snapshot.json` is the fallback by design.
 4. Heavy steps (npm ci / build / Playwright) are SEQUENCED across Astragal,
    Coldread, Regent — one heavy build at a time; report each heavy-step start

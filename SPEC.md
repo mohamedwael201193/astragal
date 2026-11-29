@@ -18,7 +18,7 @@ copied verbatim except the changes listed in the changelog below.
   independent control round where the same anchor cooperates and reveals),
   plus a LAB-only secret-reuse byte check. The old three-arm recompute is
   kept only as a correctly-labelled recompute check, not as the
-  counterfactual. See §2.17 and `docs/JUDGE1_FIXES.md`.
+  counterfactual. See §2.17.
 - **J1-02:** launch independence status is TEAM-HEAVY (4 TEAM seats, seat 5
   free); the computed status must be shown identically everywhere (§2.16).
 - **J1-03:** funding-trace failure classifies UNTRACED, never OUTSIDE (§2.16).
@@ -482,7 +482,7 @@ function.
 
 - **Mode A (default, pure post-quantum hash design):** `randomness(round)` as above. Everything the core claims is about Mode A.
 - **Mode B (optional, computed off chain, labelled CLASSICAL on every screen):** `mixed = sha256(value || drandRandomness(R))` where `R` is a drand **evmnet** round published after the round's reveal window (the keeper receipt stores `R`). The `/verify` panel fetches the round from `https://api.drand.sh/v2/beacons/evmnet/rounds/<R>` and checks it on chain-free math or by the Mode C contract.
-- **Mode C (optional, on chain, CLASSICAL; contract `AstragalDrandMix`, gated by probe P18):** drand **evmnet** (`bls-bn254-unchained-on-g1`, period 3 s, genesis `1727521075`, chain hash `04f1e9062b8a81f848fded9c12306733282b2727ecced50032187751166ec8c3`, fetch `https://api.drand.sh/v2/beacons/evmnet/info` and compare the public key byte for byte with the constant before compiling). BN254 pairing verification **works on Diana** (OutsideA tx `0x342a9903...8697`, 130,000 gas; our own P18 repeats it). Verification code is the MIT-licensed `randa-mu` BLS library, copied unmodified with its license from `github.com/randa-mu/bls-solidity` (and cross-checked against the copy in `github.com/hungraw/outsideA/tree/main/contracts/src/vendor/randa-mu`, which is the version proven on Diana), with credit in the README. Flow:
+- **Mode C (optional, on chain, CLASSICAL; contract `AstragalDrandMix`, gated by probe P18):** drand **evmnet** (`bls-bn254-unchained-on-g1`, period 3 s, genesis `1727521075`, chain hash `04f1e9062b8a81f848fded9c12306733282b2727ecced50032187751166ec8c3`, fetch `https://api.drand.sh/v2/beacons/evmnet/info` and compare the public key byte for byte with the constant before compiling). BN254 pairing verification **works on Diana** (an earlier provider hash-chain contract tx `0x342a9903...8697`, 130,000 gas; our own P18 repeats it). Verification code is the MIT-licensed `randa-mu` BLS library, copied unmodified with its license from `github.com/randa-mu/bls-solidity` (and cross-checked against the copy in `github.com/hungraw/outsideA/tree/main/contracts/src/vendor/randa-mu`, which is the version proven on Diana), with credit in the README. Flow:
   1. `request(round)`: requires `BEACON.status(round) == Finalized` and no earlier request; stores `drandRound = roundAt(block.timestamp) + DRAND_LEAD` with `DRAND_LEAD = 3` (so the chosen drand round is at least 6 s in the future of the call; a tx can land up to about 2 s after its block stamp and drand publishes 0.3-0.9 s after a round's time, so the margin is safe).
   2. `deliver(round, sig)`: anyone submits drand's 64-byte signature for `drandRound`; the contract verifies it (on-curve check first: an off-curve point makes the precompile burn all forwarded gas) and stores `mixed[round] = keccak256(abi.encode(DOM_MIX, chainid, this, round, value, sha256(sig)))`.
   3. `mixedRandomness(round) returns (bytes32, bool ready)`. Never reverts.
@@ -539,8 +539,8 @@ So Astragal's pure mode does not depend on any classical assumption beyond the h
 | `blockhash`/`prevrandao` | n/a | proposer | n/a | **constant 0 / constant** (measured) |
 | Plain commit-reveal / RANDAO | **yes** (last revealer) | no | hash only | possible, grindable |
 | Bonded RANDAO | no, costs a bond; honest failures bias too | no | hash only | possible |
-| House + user commit-reveal (OutsideB class) | house/user collusion chooses; silence gives a floor | house | hash only; ML-DSA on admin | deployed by OutsideB |
-| drand + provider hash chains (OutsideA class) | provider: 1 bit each; late value changes the result | providers, drand League | hash + classical BLS | deployed by OutsideA |
+| House + user commit-reveal (commit-reveal house class) | house/user collusion chooses; silence gives a floor | house | hash only; ML-DSA on admin | deployed by an earlier commit-reveal contract |
+| drand + provider hash chains (an earlier provider hash-chain contract class) | provider: 1 bit each; late value changes the result | providers, drand League | hash + classical BLS | deployed by an earlier provider hash-chain contract |
 | **Astragal** | no; costs a bond; **honest failures are bias-free** | no (committee of 5 bonded keepers, `T=3`, at least 3 targeted OUTSIDE) | commits/acks ML-DSA-87, shares ML-KEM-1024 | deployed in Phase 6 |
 | drand alone | n/a | 24+ operators (threshold BLS) | **no** (BLS predictable after a DL break) | via Mode C only |
 | Chain VRF / beacon | n/a | validators | depends | **not exposed** (promised, stubbed) |
@@ -558,10 +558,10 @@ So Astragal's pure mode does not depend on any classical assumption beyond the h
 | drand quantum analysis; wrong claims to avoid | 2.10 |
 | Academic prior art (Silk); novelty is on QoreChain | 2.7 item 6, README |
 | Name collision | name "Astragal" (50 GitHub hits for `in:name`, top 6 stars; 0 hits for `astragal qorechain`; absent from the 227 slugs) |
-| "First randomness primitive" claim is disprovable (OutsideB, OutsideA) | claim deleted; comparison table; credit (1.1-1.3) |
+| "First randomness primitive" claim is disprovable (an earlier commit-reveal contract, an earlier provider hash-chain contract) | claim deleted; comparison table; credit (1.1-1.3) |
 | The house runs both sides of the threshold path at launch | TEAM seats target <= 2 and shrink as outsiders arrive (seat rotation); at least 3 OUTSIDE seats targeted; funding trace per seat; computed independence status shown on `/`, `/judges`, README and video; reverify R17 fails if any document claims a status the chain does not show |
 | Works margin depends on uncommitted outside seats; guests are sybil-cheap | outside program; guests counted as "addresses, not people", sponsored vs self-funded split; judge button; raffle pays outsiders; consumers via router |
-| No independent consumer adoption | callback router with a OutsideA-compatible shape; example consumers; outreach to **active** teams |
+| No independent consumer adoption | callback router with a an earlier provider hash-chain contract-compatible shape; example consumers; outreach to **active** teams |
 | Envelope availability (logs may be pruned) | P5 measures; shipped mode stated on `/judges` and README; every finalized round archived in `evidence/rounds/`; `/api/envelopes` is a mirror, never the source of truth |
 | Relayer is a choke point | self-relay fallback, reconstruction covers anchors, guests dropped without penalty, reveal blob any account with a window may submit; relayer holds only a classical key scoped by a window |
 | Dice wagering and a `HOUSE` role | **removed**: no `bet()`, no house, no payable dice. Dice is free play. Raffle pot is funded by anyone, paid by the contract, no owner |
@@ -659,8 +659,8 @@ secret"):
 | **Recompute (X cooperates)** | the same terms with `X`'s term built from the preimage of `X`'s commitment (read from the reconstruct event, checked against `secretCommit`) | **identical to the chain value** (shown byte for byte) |
 | **Drop (what a scheme without reconstruction does)** | the terms without `X` | **different** (shown) |
 
-No claim is made about rival behaviour beyond their documentation (OutsideB:
-floor result on silence; OutsideA: the result changes when a value is late, per
+No claim is made about other contracts' behaviour beyond their documentation (an earlier commit-reveal contract:
+floor result on silence; an earlier provider hash-chain contract: the result changes when a value is late, per
 their README tables); those are cited, labelled "per their documentation",
 not run.
 

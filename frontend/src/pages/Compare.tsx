@@ -5,12 +5,12 @@ import { Tag, snapshot } from '../lib/labels';
  * /compare — the honest comparison (plan §1.3, A2). Table as responsive
  * cards, each cell with source link + "last read" date; two LIVE counters
  * read by eth_call under the caption "different projects, different goals;
- * read-only". Never "first". OutsideB measured the gap first — credited.
+ * read-only". Never "first". An earlier public contract measured the gap first — credited, without naming it here.
  */
 
 /** Read date derived from the snapshot's own capturedAt (UTC, no locale
  * variance), so the labels and the numbers they describe can never drift
- * apart again (C-22b): the counters render from snapshot.rivals, and the
+ * apart again (C-22b): the counters render from snapshot.outside, and the
  * dates render from the same file's capturedAt. */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function readDay(iso: string): string {
@@ -38,18 +38,18 @@ export default function Compare() {
   const snap = snapshot;
   const read = readDate(snap.capturedAt);
   const day = readDay(snap.capturedAt);
-  // Live outside use (C-22b): the OutsideA count AND the requester count are
-  // derived from snapshot.rivals, and the row's date from the same file's
+  // Live outside use (C-22b): the provider contract's count AND the requester count are
+  // derived from snapshot.outside, and the row's date from the same file's
   // capturedAt — never hardcoded. The 4 requesters were counted live
-  // 29 Nov 2026 from all 103 Requested events (OutsideA.sol: Requested(id,
-  // requester, round, tag)): 77/12/8/6 per address. On 28 Nov it was 85
+  // 29 Nov 2026 from all 103 Requested events (Requested(id,
+  // requester, round, tag) events): 77/12/8/6 per address. On 28 Nov it was 85
   // requests from exactly 2 addresses — the 85→103 growth added 2 new
   // requesters, so the old "exactly 2 addresses" is no longer true.
-  // The OutsideB cell is a frozen 28 Nov observation (27 of 35 mints from ten
+  // The commit-reveal house cell is a frozen 28 Nov observation (27 of 35 mints from ten
   // wallets in 13 minutes); totalMinted is still 35 live, so it stands.
   const ROWS: Array<[string, string, string, string]> = [
     ...BASE_ROWS,
-    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.rivals.outsideARequestCount} requests from ${snap.rivals.outsideARequesters} addresses`, 'unproven until Phase 7; reported with real numbers'],
+    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.outside.providerRequestCount} requests from ${snap.outside.providerRequesters} addresses`, 'unproven until Phase 7; reported with real numbers'],
   ];
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
@@ -58,19 +58,19 @@ export default function Compare() {
 
       <section className="ag-grid ag-grid--2" style={{ marginTop: 32 }}>
         <div className="ag-card">
-          <h2 style={{ marginTop: 0 }}>OutsideB house — requestCount()</h2>
-          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.rivals.outsideBRequestCount}</p>
+          <h2 style={{ marginTop: 0 }}>Commit-reveal house contract: requestCount()</h2>
+          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.outside.houseRequestCount}</p>
           <p style={{ color: 'var(--ag-slate)' }}>
             <Tag kind="RECORDED" title={`Read ${read}`} /> House{' '}
-            <span className="ag-mono">0x09331e…b362</span>. <Link to="/broken">Live counter reads by eth_call at deploy.</Link>
+            <span className="ag-mono">address in the Roll proof links</span>. <Link to="/broken">Live counter reads by eth_call at deploy.</Link>
           </p>
         </div>
         <div className="ag-card">
-          <h2 style={{ marginTop: 0 }}>OutsideA&apos;d — requestCount()</h2>
-          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.rivals.outsideARequestCount}</p>
+          <h2 style={{ marginTop: 0 }}>Provider hash-chain contract: requestCount()</h2>
+          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.outside.providerRequestCount}</p>
           <p style={{ color: 'var(--ag-slate)' }}>
             <Tag kind="RECORDED" title={`Read ${read}`} />{' '}
-            <span className="ag-mono">0xb6EAFf…386</span>, from {snap.rivals.outsideARequesters} addresses.
+            Address in the Roll proof links, from {snap.outside.providerRequesters} addresses.
           </p>
         </div>
       </section>
@@ -79,7 +79,7 @@ export default function Compare() {
       <div style={{ overflowX: 'auto', marginTop: 24 }}>
         <table className="ag-table">
           <thead>
-            <tr><th>Dimension</th><th>OutsideB (live)</th><th>OutsideA&apos;d (live)</th><th>Astragal (this plan)</th></tr>
+            <tr><th>Dimension</th><th>Commit-reveal house (live)</th><th>Provider hash-chain (live)</th><th>Astragal (this plan)</th></tr>
           </thead>
           <tbody>
             {ROWS.map(([d, s, q, a]) => (
@@ -99,11 +99,11 @@ export default function Compare() {
       <section style={{ marginTop: 32 }}>
         <h2 className="ag-h2">What Astragal borrows or credits</h2>
         <ul>
-          <li>OutsideB measured the gap first — independently measured earlier by OutsideB (Day-0 measurements, 24–25 Nov).</li>
-          <li>OutsideA&apos;d proved BN254 verification on Diana (deliverRound, block 10,905,957).</li>
+          <li>An earlier public commit-reveal contract measured the gap first (Day-0 measurements, 24–25 Nov).</li>
+          <li>An earlier public provider hash-chain contract proved BN254 verification on Diana (deliverRound, block 10,905,957).</li>
           <li>randa-mu BLS library, MIT.</li>
         </ul>
-        <p style={{ color: 'var(--ag-slate)' }}>OutsideC VEGAS is a live raffle whose draws read blockhash(storedFutureBlock) = always 0; pot {snap.rivals.outsideCPotQor} QOR. Its README names “Chainlink VRF where available” as its upgrade.</p>
+        <p style={{ color: 'var(--ag-slate)' }}>A public raffle contract on the same testnet reads blockhash of a stored future block, which is always 0 on this chain; its pot read {snap.outside.blockhashRafflePotQor} QOR on 28 Nov 2026. Read-only observation, not a verdict.</p>
       </section>
     </main>
   );

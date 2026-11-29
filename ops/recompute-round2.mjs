@@ -9,7 +9,7 @@
 // as guest-only rounds) were verified with --round 7 / --round 8.
 // Fault/control rounds (9/11) have TWO terms (guest + anchor) and are NOT
 // covered here — their recompute is the A/B arms in lab.json plus Judge 1's
-// independent 10-check recompute (JUDGE1_REREVIEW2 §0-§1).
+// independent 10-check recompute.
 // Method: fetch the round-N reveal tx and commit tx from the EVM RPC,
 // decode their inputs with the frozen Astragal ABI, then recompute with
 // packages/proto (the same code the browser /verify page uses) and compare

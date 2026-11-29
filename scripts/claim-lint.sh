@@ -27,8 +27,8 @@
 # - "decentralized" must carry seat counts beside it (a digit within the
 #   same line); lines without a digit are warnings.
 # - Predicted scores: lines claiming Astragal WILL score/rank, or a
-#   "predicted" score. Rival scores and judge verdicts recorded in
-#   docs/PROBES.md and docs/JUDGE1_FIXES.md are history, not predictions,
+#   "predicted" score. Scores and verdicts recorded in
+#   docs/PROBES.md are history, not predictions,
 #   and are excluded from that pattern.
 # - Secret-looking strings: a QUOTED literal of 16+ chars assigned to
 #   seed / mnemonic / private key / token. Function calls
@@ -56,7 +56,7 @@ ALL_FILES=$(git ls-files 2>/dev/null | grep -v -e '^frontend/node_modules/' -e '
 # phrases and TODO as rule text. It is excluded from its own scans; the
 # exclusion above is the fix, not a loophole — every other file is scanned.)
 USER_FACING=$(printf '%s\n' "$ALL_FILES" | grep -e '^README\.md$' -e '^frontend/src/' -e '^frontend/index\.html$' -e '^docs/COMPARE\.md$' -e '^docs/OUTREACH\.md$' -e '^docs/FEST_PAGE\.md$' -e '^posts/' || true)
-EVIDENCE_FREE=$(printf '%s\n' "$ALL_FILES" | grep -v -e '^evidence/' -e '^docs/PROBES\.md$' -e '^docs/JUDGE1_FIXES\.md$' || true)
+EVIDENCE_FREE=$(printf '%s\n' "$ALL_FILES" | grep -v -e '^evidence/' -e '^docs/PROBES\.md$' || true)
 
 grep_files() { # $1 = pattern (ERE, case-insensitive), $2 = file list
   [ -z "$2" ] && return 1

@@ -102,7 +102,7 @@ test('broken: overflowX 0 after peek + scan', async ({ page }) => {
   await expect(page.getByTestId('broken-peek-result')).not.toBeEmpty({ timeout: 60000 });
   expect(await overflowX(page)).toBe(0);
   await page.getByTestId('broken-scan-run').click();
-  await expect(page.getByTestId('broken-scan-row-outsideC-vegas')).toContainText(/BLOCKHASH ×|Failed:/, { timeout: 60000 });
+  await expect(page.getByTestId('broken-scan-row-public-raffle-contract')).toContainText(/BLOCKHASH ×|Failed:/, { timeout: 60000 });
   expect(await overflowX(page)).toBe(0);
   assertOnlyTunnelErrors(errors, '/broken exercised');
 });

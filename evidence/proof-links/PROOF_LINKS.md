@@ -91,7 +91,7 @@ backend proof endpoint, which resolves always:
 
 Frontend (`frontend/src/lib/labels.tsx`): `PROOF_TX` / `PROOF_ADDR`
 replace `EXPLORER_TX` / `EXPLORER_ADDR` at **every** call site
-(AbPanel, ThrowLedger, Lab, Roll incl. marquee rivals, Broken,
+(AbPanel, ThrowLedger, Lab, Roll incl. marquee outside counters, Broken,
 SeatTable — 35 uses, 0 remaining `EXPLORER_TX` uses). The old
 bare-hex `EXPLORER_TX` is deleted; `EXPLORER_TX_COSMOS` /
 `EXPLORER_ADDR` remain exported as the correct explorer forms for

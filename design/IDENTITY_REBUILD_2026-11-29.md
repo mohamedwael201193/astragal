@@ -113,7 +113,7 @@ checklist / live-round 56 → 48, band 48 → 32).
   RandProbe deployment's snaps. Exactly one frontend source file had them
   (`frontend/src/pages/Roll.tsx:312`, the terminal string) — fixed. The
   brief §2 carried the same stale numbers + the old probe address — fixed
-  there too (OutsideA 85 → 103, re-read live 29 Nov).
+  there too (an earlier provider hash-chain contract 85 → 103, re-read live 29 Nov).
 - **"Run it yourself":** `ops/reverify.mjs` is now SERVED at
   `/ops/reverify.mjs` (a byte-identical copy in `frontend/public/ops/`,
   secret-scanned clean) and linked from the receipt card and the /judges
@@ -180,7 +180,7 @@ CL-1 H2 renames + proof-before-story order; H-2 hero-fit (CTAs above the
 fold, re-measured on the new hero); C-6 perf fixes (no scroll-scatter, no
 smooth scroll-behavior, no Story height animation, chunked Shatter —
 now the fracture); C-32 nowrap; C-34 ticker pause; C-15 touch targets;
-C-22 data (OutsideA 103); J1-01/J1-02/J1-04 disclosures; the click-test
+C-22 data (an earlier provider hash-chain contract 103); J1-01/J1-02/J1-04 disclosures; the click-test
 matrix (including the hero-fit + ticker-pause tests).
 
 ## Fate Field hero (design bar D-1…D-9, 2026-11-29 — supersedes the strip hero above)

@@ -35,8 +35,8 @@ const SUPERSEDED_SUITE_ROUNDS = [24, 25, 26];
 export default function Roll() {
   const snap = snapshot;
   /** Read date derived from the snapshot's own capturedAt (UTC, no locale
-   * variance) — same pattern as Compare.tsx (C-22b): the OutsideC pot value
-   * renders from snapshot.rivals, so its read date renders from the same
+   * variance) — same pattern as Compare.tsx (C-22b): the raffle pot value
+   * renders from snapshot.outside, so its read date renders from the same
    * file's capturedAt, never a hard-coded date again. */
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const readDate = (iso: string): string => {
@@ -165,21 +165,21 @@ export default function Roll() {
         <div className="ag-wrap ag-strip">
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
-              <Count to={data.rivals.outsideBRequestCount} />
+              <Count to={data.outside.houseRequestCount} />
             </p>
-            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideB requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
+            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>Commit-reveal house requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
           </div>
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
-              <Count to={data.rivals.outsideARequestCount} />
+              <Count to={data.outside.providerRequestCount} />
             </p>
-            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideA&apos;d requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
+            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>Provider hash-chain requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
           </div>
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
-              <Count to={data.rivals.outsideCPotQor} />
+              <Count to={data.outside.blockhashRafflePotQor} />
             </p>
-            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>QOR in the OutsideC pot that reads blockhash <Tag kind="RECORDED" title={`Read ${read}`} /></p>
+            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>QOR in the blockhash raffle pot <Tag kind="RECORDED" title={`Read ${read}`} /></p>
           </div>
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
@@ -391,15 +391,15 @@ export default function Roll() {
         <div className="ag-marquee" style={{ marginTop: 12 }}>
           <div className="ag-marquee__track" style={{ animationPlayState: tickersPaused ? 'paused' : undefined }}>
             {[
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: PROOF_ADDR(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: PROOF_ADDR(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: PROOF_ADDR(snap.rivals.outsideCVegas) },
+              { label: `Commit-reveal house requestCount() = ${data.outside.houseRequestCount}`, href: PROOF_ADDR(snap.outside.houseContract) },
+              { label: `Provider hash-chain requestCount() = ${data.outside.providerRequestCount}`, href: PROOF_ADDR(snap.outside.providerContract) },
+              { label: `Blockhash raffle pot ${data.outside.blockhashRafflePotQor} QOR`, href: PROOF_ADDR(snap.outside.blockhashRaffle) },
               { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
               { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
             ].concat([
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: PROOF_ADDR(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: PROOF_ADDR(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: PROOF_ADDR(snap.rivals.outsideCVegas) },
+              { label: `Commit-reveal house requestCount() = ${data.outside.houseRequestCount}`, href: PROOF_ADDR(snap.outside.houseContract) },
+              { label: `Provider hash-chain requestCount() = ${data.outside.providerRequestCount}`, href: PROOF_ADDR(snap.outside.providerContract) },
+              { label: `Blockhash raffle pot ${data.outside.blockhashRafflePotQor} QOR`, href: PROOF_ADDR(snap.outside.blockhashRaffle) },
               { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
               { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
             ]).map((r, i) => (

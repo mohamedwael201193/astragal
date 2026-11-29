@@ -8,7 +8,7 @@
  *     source commit a505e33, frozen ABI gate 2.G)
  *   ../evidence/rounds/1.json, ../evidence/rounds/2.json
  *   ../ops/accounts.json  (own.json mirror)
- *   ../frontend/src/data/snapshot.json  (rival counters, for compare.json)
+ *   ../frontend/src/data/snapshot.json  (outside-contract counters, for compare.json)
  * Writes (all committed — the site renders them on first paint and upgrades
  * to a live eth_call read at runtime via src/lib/live.ts):
  *   ../src/data/deployments.json, rounds.json, compare.json,
@@ -129,11 +129,11 @@ write('rounds.json', {
 
 write('compare.json', {
   generatedAt,
-  source: 'frontend/src/data/snapshot.json rivals (read dates from the snapshot)',
+  source: 'frontend/src/data/snapshot.json outside (read dates from the snapshot)',
   rows: [
-    { name: 'OutsideB house', address: snapshot.rivals.outsideBHouse, metric: 'requestCount()', value: snapshot.rivals.outsideBRequestCount, readAt: '2026-11-29' },
-    { name: "OutsideA", address: snapshot.rivals.outsideA, metric: 'requestCount()', value: snapshot.rivals.outsideARequestCount, readAt: '2026-11-29' },
-    { name: 'OutsideC VEGAS', address: snapshot.rivals.outsideCVegas, metric: 'pot QOR', value: snapshot.rivals.outsideCPotQor, readAt: '2026-11-28' },
+    { name: 'Commit-reveal house contract', address: snapshot.outside.houseContract, metric: 'requestCount()', value: snapshot.outside.houseRequestCount, readAt: '2026-11-29' },
+    { name: 'Provider hash-chain contract', address: snapshot.outside.providerContract, metric: 'requestCount()', value: snapshot.outside.providerRequestCount, readAt: '2026-11-29' },
+    { name: 'Blockhash raffle contract', address: snapshot.outside.blockhashRaffle, metric: 'pot QOR', value: snapshot.outside.blockhashRafflePotQor, readAt: '2026-11-28' },
   ],
 });
 
@@ -153,11 +153,11 @@ write('scan.json', {
   generatedAt,
   source: 'frontend/src/pages/Broken.tsx SCAN list (the five /broken contracts)',
   contracts: {
-    'OutsideC VEGAS': { address: '0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e', use: 'Yes — draws with blockhash(storedFutureBlock), which is always 0; pot 65 QOR' },
-    'Quantum Flip': { address: '0x4a8de5795545fb081cb875e4ba8667290bb11c6f', use: 'Yes — coin flip, randomness pre-computable (disclosed)' },
-    'QoreWitness AnchorRegistry v4': { address: '0xa1378d6558b32e1f8d37b68cf90e3c93839da365', use: 'Not randomness, a freshness bound' },
-    'Peal Sealed Auction': { address: '0xd4a1196aebe17121db3d6c1d56b326575faf62b3', use: 'Uses the opcode, effect unknown' },
-    Steward: { address: '0xb0c44d0a628c4593314a5c3c113d27f2d1842a05', use: 'Uses PREVRANDAO, effect unknown' },
+    'Public raffle contract': { address: '0x24f9cffaf5334b2bae7a2da0c5fd8e6dffbc291e', use: 'Yes — draws with blockhash(storedFutureBlock), which is always 0; pot 65 QOR' },
+    'Public coin-flip contract': { address: '0x4a8de5795545fb081cb875e4ba8667290bb11c6f', use: 'Yes — coin flip, randomness pre-computable (disclosed)' },
+    'Public anchor-registry contract': { address: '0xa1378d6558b32e1f8d37b68cf90e3c93839da365', use: 'Not randomness, a freshness bound' },
+    'Public sealed-auction contract': { address: '0xd4a1196aebe17121db3d6c1d56b326575faf62b3', use: 'Uses the opcode, effect unknown' },
+    'Public escrow-style contract': { address: '0xb0c44d0a628c4593314a5c3c113d27f2d1842a05', use: 'Uses PREVRANDAO, effect unknown' },
   },
 });
 

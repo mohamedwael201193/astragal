@@ -320,7 +320,7 @@ test('broken: opcode scan runs live or an honest error per row', async ({ page }
   await page.goto('/broken?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('broken-scan-run').click();
   await expect(page.getByTestId('broken-scan-run')).toContainText('Re-run the scan', { timeout: 60000 });
-  for (const row of ['outsideC-vegas', 'quantum-flip', 'qorewitness-anchorregistry-v4', 'peal-sealed-auction', 'steward']) {
+  for (const row of ['public-raffle-contract', 'public-coin-flip-contract', 'public-anchor-registry-contract', 'public-sealed-auction-contract', 'public-escrow-style-contract']) {
     await expect(page.getByTestId(`broken-scan-row-${row}`)).toContainText(/BLOCKHASH ×|Failed:/);
   }
 });
@@ -397,7 +397,7 @@ test('lab: A/B pair mined — pair copy matches lab.json, recompute works', asyn
 
 test('compare: counters render, no buttons on the page', async ({ page }) => {
   await page.goto('/compare?nolenis', { waitUntil: 'networkidle' });
-  await expect(page.getByText('OutsideB house — requestCount()')).toBeVisible();
+  await expect(page.getByText('Commit-reveal house contract: requestCount()')).toBeVisible();
   await expect(page.locator('main button')).toHaveCount(0);
 });
 

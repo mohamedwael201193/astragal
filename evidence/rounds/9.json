@@ -76,5 +76,5 @@
     "ok": true,
     "valuesDiffer": true
   },
-  "recomputeNote": "Value independently recomputed by Judge 1 (JUDGE1_REREVIEW2_2026-11-29 §0-§1): secretCommit == on-chain anchorOf commitment == commitAnchor arg, chain secret == lab xSecret, recomputed value == Views value == lab value, drop arm differs — all 10 checks PASS for both rounds."
+  "recomputeNote": "Value independently recomputed by an independent reviewer: secretCommit == on-chain anchorOf commitment == commitAnchor arg, chain secret == lab xSecret, recomputed value == Views value == lab value, drop arm differs — all 10 checks PASS for both rounds."
 }

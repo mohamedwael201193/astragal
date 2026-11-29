@@ -26,8 +26,9 @@ test('every CTA on / resolves to a real route', async ({ page }) => {
   const hrefs = await page.locator('main a[href^="/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   const known = new Set(['/', '/add', '/verify', '/broken', '/judges', '/lab', '/compare']);
   // /ops/reverify.mjs is a real FILE the site serves (frontend/public/ops,
-  // byte-identical to ops/reverify.mjs, verified live 200 + sha256) — not a
-  // route, so it is allowlisted here rather than in the route set.
+  // kept byte-identical to ops/reverify.mjs by the vite build plugin and
+  // asserted by frontend/test/reverify-sync.test.ts) — not a route, so it
+  // is allowlisted here rather than in the route set.
   const files = new Set(['/ops/reverify.mjs']);
   for (const href of hrefs) {
     const base = (href ?? '').split('?')[0];

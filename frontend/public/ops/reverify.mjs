@@ -258,12 +258,43 @@ async function main() {
   if (!deployments?.contracts?.router && !deployments?.contracts?.raffle) SKIP('R18', 'no consumer deployments recorded');
   else PASS('R18', 'consumer contracts recorded (code-hash equality covered by R1)');
 
-  // R19: A/B fault-round arms.
-  const faultRounds = recorded?.faultRounds ?? [];
-  if (faultRounds.length === 0) SKIP('R19', 'no LAB fault rounds recorded yet');
-  else {
-    const bad = faultRounds.filter((f) => !(f.treatment === f.control && f.treatment !== f.drop));
-    bad.length ? FAIL('R19', `${bad.length} fault round(s) violate treatment==control!=drop`) : PASS('R19', `${faultRounds.length} fault round(s): treatment==control!=drop`);
+  // R19: A/B fault-round arms — LIVE pair from lab.json (J1-14, Builder 1 #6).
+  // Checks the recorded pair against the chain, not only against itself:
+  // pair.ok + valuesDiffer, both arms recompute==treatment != drop, and both
+  // recorded values equal Views.randomness() read live via eth_call. The old
+  // LAB-only faultRounds branch is kept as a fallback for a pre-pair repo.
+  const viewsAddr = deployments?.contracts?.views?.address;
+  async function randomnessOf(round) {
+    // randomness(uint64) -> (bytes32 value, bool ready); selector from the
+    // inline keccak above, no ABI dependency.
+    const sel = keccak256Hex(Buffer.from('randomness(uint64)')).slice(0, 10);
+    const data = `${sel}${round.toString(16).padStart(64, '0')}`;
+    const res = await rpc('eth_call', [{ to: viewsAddr, data }, 'latest']);
+    return { value: `0x${res.slice(2, 66)}`, ready: BigInt(`0x${res.slice(66, 130)}`) !== 0n };
+  }
+  if (lab?.faultRound && lab?.controlRound && lab?.fault?.value && lab?.control?.value) {
+    const f = lab.fault, c = lab.control;
+    const armOk = (a) => a?.arms?.recomputeEqualsTreatment === true && a?.arms?.dropDiffers === true;
+    if (lab.pair?.ok !== true || lab.pair?.valuesDiffer !== true) FAIL('R19', 'lab.json pair not ok / values do not differ');
+    else if (!armOk(f) || !armOk(c)) FAIL('R19', 'pair arm check failed: recompute==treatment and drop must differ, both arms');
+    else if (!viewsAddr) FAIL('R19', 'no views contract in deployments.json — cannot read randomness()');
+    else {
+      try {
+        const [rf, rc] = [await randomnessOf(lab.faultRound), await randomnessOf(lab.controlRound)];
+        const rows = (lab.rows ?? []).filter((r) => r.txHash && r.status === 1).length;
+        if (rf.value.toLowerCase() !== f.value.toLowerCase()) FAIL('R19', `fault round ${lab.faultRound} chain value ${rf.value} != recorded ${f.value}`);
+        else if (rc.value.toLowerCase() !== c.value.toLowerCase()) FAIL('R19', `control round ${lab.controlRound} chain value ${rc.value} != recorded ${c.value}`);
+        else if (!rf.ready || !rc.ready) FAIL('R19', 'pair rounds not ready on chain');
+        else PASS('R19', `LIVE pair ${lab.faultRound}(reconstructed)+${lab.controlRound}(revealed): values match chain, both arms recompute==treatment!=drop, ${rows}/${(lab.rows ?? []).length} rows mined status 1`);
+      } catch (e) { FAIL('R19', `chain read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
+    }
+  } else {
+    const faultRounds = recorded?.faultRounds ?? [];
+    if (faultRounds.length === 0) SKIP('R19', 'no LIVE pair in lab.json and no LAB fault rounds recorded yet');
+    else {
+      const bad = faultRounds.filter((f) => !(f.treatment === f.control && f.treatment !== f.drop));
+      bad.length ? FAIL('R19', `${bad.length} LAB fault round(s) violate treatment==control!=drop`) : PASS('R19', `${faultRounds.length} LAB fault round(s): treatment==control!=drop`);
+    }
   }
 
   // R20: independence summary (never FAILs on low counts).

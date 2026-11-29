@@ -22,7 +22,13 @@ import { useScrollProgress } from '../lib/scrollProgress';
  *  to that step's band (its midpoint), so the heading visibly does
  *  something — the old rows looked clickable (numbered ledger headings)
  *  and did nothing. The scroll is user-initiated smooth scrolling; the
- *  step still advances from the same useScrollProgress mapping.
+ *  step still advances from the same useScrollProgress mapping. On the
+ *  unpinned layout (phones / short viewports — the section is shorter
+ *  than the viewport and fits on one screen) there is no scroll room
+ *  for that, so the tap switches the panel directly in place instead,
+ *  and scrolling never overrides the tapped step (the crossing progress
+ *  would otherwise jump the step from 1 to 4 the moment the section
+ *  top passed).
  *
  *  C-6: the step + progress bar are driven by useScrollProgress
  *  (lib/scrollProgress.ts — geometry cached per layout change, progress
@@ -36,23 +42,48 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
   const barRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const stepRef = useRef(0);
+  // Unpinned layout (same breakpoints as the CSS rule that unpins the
+  // story): the section is a normal static block, shorter than the
+  // viewport, so scroll-driving the step is meaningless — by the time
+  // the crossing progress reached step 4's band, the panel would have
+  // scrolled off-screen. On unpinned layouts the step is TAP-driven:
+  // the navigator buttons switch the panel in place, and scrolling
+  // never overrides the tapped step. Evaluated once, like the
+  // coarse-pointer check in bits.tsx.
+  const [unpinned] = useState(
+    () =>
+      typeof matchMedia !== 'undefined' &&
+      matchMedia('(max-width: 860px), (max-height: 750px)').matches,
+  );
   useScrollProgress(
     ref,
     (p) => {
+      // The progress bar always follows the scroll (direct DOM write);
+      // the step only follows it while pinned.
+      const bar = barRef.current;
+      if (bar) bar.style.transform = `scaleX(${p})`;
+      if (unpinned) return;
       const next = Math.min(steps.length - 1, Math.floor(p * (steps.length + 0.0001)));
       if (next !== stepRef.current) {
         stepRef.current = next;
         setStep(next);
       }
-      const bar = barRef.current;
-      if (bar) bar.style.transform = `scaleX(${p})`;
     },
     'through',
   );
-  /** Jump to a step's band: the scroll position where the progress
-   *  mapping puts that step active (its midpoint). Geometry is measured
-   *  at click time, never cached — the section moves if fonts settle. */
+  /** Jump to a step. Pinned: scroll the track to that step's band (its
+   *  midpoint) — the scroll drives the step, so the heading visibly
+   *  does something. Unpinned: the section fits in one viewport and
+   *  has no scroll room, so the tap switches the panel directly, in
+   *  place — scrolling there would move the panel away from the user.
+   *  Geometry is measured at click time, never cached — the section
+   *  moves if fonts settle. */
   const goToStep = (i: number) => {
+    if (unpinned) {
+      stepRef.current = i;
+      setStep(i);
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();

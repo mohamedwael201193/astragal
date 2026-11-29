@@ -24,7 +24,11 @@ import { useEffect, useRef, type RefObject } from 'react';
  * - 'enter'  = ['start end', 'end start']: 0 when the element's top
  *   hits the viewport bottom, 1 when its bottom leaves the top.
  * - 'through' = ['start start', 'end end']: 0 when the top hits the
- *   viewport top, 1 when the bottom hits the viewport bottom.
+ *   viewport top, 1 when the bottom hits the viewport bottom. If the
+ *   section is SHORTER than the viewport (the story's unpinned mobile
+ *   layout) there is no such scroll room, so it falls back to the
+ *   crossing mapping (0 as the top enters the bottom, 1 as the bottom
+ *   leaves the top) instead of a 0/1 jump.
  */
 export function useScrollProgress(
   ref: RefObject<HTMLElement | null>,
@@ -55,7 +59,14 @@ export function useScrollProgress(
         p = (y + vh - top) / (height + vh);
       } else {
         const denom = height - vh;
-        p = denom > 0 ? (y - top) / denom : y >= top ? 1 : 0;
+        // Short section (the story's unpinned mobile layout): the
+        // section is smaller than the viewport, so there is no scroll
+        // room for the pinned mapping — fall back to the crossing
+        // mapping (same as 'enter'): 0 as the section's top enters the
+        // viewport bottom, 1 as its bottom leaves the top. The old
+        // 0/1 step function jumped the progress bar the moment the
+        // section top passed.
+        p = denom > 0 ? (y - top) / denom : (y + vh - top) / (height + vh);
       }
       cbRef.current(Math.min(1, Math.max(0, p)));
     };

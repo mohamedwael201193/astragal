@@ -103,6 +103,25 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-btn--primary { background: var(--ag-ochre); border-color: var(--ag-ochre); color: var(--ag-ochre-ink); }
 .ag-btn--primary::before { background: var(--ag-ink); }
 .ag-btn--primary:hover { color: var(--ag-paper); }
+/* R5-3: a disabled button must LOOK disabled. /add's "Check registration"
+   and "Preview the review sheet" were disabled (no key yet) but rendered
+   solid amber, opacity 1, cursor pointer — pixel-identical to the enabled
+   primary CTA. Muted fill, reduced opacity, not-allowed cursor, and the
+   hover fill/lift are all switched off. This is a global .ag-btn rule so
+   every disabled button (/broken peek/scan, /verify recompute while
+   loading) reads disabled, not just the two on /add. Disabled controls
+   are exempt from the contrast bar; the muted slate-on-line pairing is
+   deliberately low-contrast so it cannot be mistaken for an active CTA. */
+.ag-btn:disabled { background: var(--ag-line); border-color: var(--ag-line); color: var(--ag-slate); opacity: 0.6; cursor: not-allowed; }
+.ag-btn:disabled::before { display: none; }
+.ag-btn:disabled:hover { color: var(--ag-slate); }
+.ag-btn:disabled:hover .ag-btn__arrow { transform: none; }
+/* R5-3 audit (/add tabs): the Guest/Anchor/Keeper tabs carried
+   aria-selected but nothing styled it — the selected tab looked exactly
+   like the unselected ones, so the visual state contradicted the
+   functional state. The selected tab now carries the primary fill. */
+.ag-btn[aria-selected="true"] { background: var(--ag-ochre); border-color: var(--ag-ochre); color: var(--ag-ochre-ink); }
+.ag-btn[aria-selected="true"]::before { background: var(--ag-ink); }
 /* C-35: the Fate Field's gold beacon rings cross the hero on a phone —
    the secondary CTA was transparent, so a ring struck through the
    "Verify a round →" label. Both hero CTAs now sit on solid fills

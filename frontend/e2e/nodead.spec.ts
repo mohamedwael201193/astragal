@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 // or is hidden with a plain reason. No placeholder links, no href="#".
 test('no placeholder links or dead buttons on /', async ({ page }) => {
   await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  // count() does not auto-wait: wait for the route chunk to render first.
+  await expect(page.getByTestId('roll-tab-live')).toBeVisible();
   const badHrefs = await page.locator('a[href="#"], a:not([href])').count();
   expect(badHrefs).toBe(0);
   const buttons = page.locator('button:visible');
@@ -20,6 +22,7 @@ test('no placeholder links or dead buttons on /', async ({ page }) => {
 
 test('every CTA on / resolves to a real route', async ({ page }) => {
   await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await expect(page.locator('h1')).toBeVisible();
   const hrefs = await page.locator('main a[href^="/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   const known = new Set(['/', '/add', '/verify', '/broken', '/judges', '/lab', '/compare']);
   for (const href of hrefs) {

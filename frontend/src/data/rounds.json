@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T15:13:43.972Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29) + live /api/rounds snapshot for rounds 15–17 (2026-11-29) + live /api/rounds snapshot for round 18 (2026-11-29) + live /api/rounds snapshot for rounds 19, 20 (2026-11-29)",
+  "generatedAt": "2026-11-29T15:22:06.440Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29) + live /api/rounds snapshot for rounds 15–17 (2026-11-29) + live /api/rounds snapshot for round 18 (2026-11-29) + live /api/rounds snapshot for rounds 19, 20 (2026-11-29) + live /api/rounds snapshot for round 21 (2026-11-29)",
   "rounds": [
     {
       "round": 1,
@@ -393,6 +393,22 @@
       "txs": {},
       "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10975827); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
       "note": "Recorded from the live /api/rounds snapshot 2026-11-29T15:13Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
+      "round": 21,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10975835,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10976161); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T15:22Z. Open/finalize tx hashes not recorded — null, never guessed."
     }
   ]
 }

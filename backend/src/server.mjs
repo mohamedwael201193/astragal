@@ -227,14 +227,17 @@ const server = createServer(async (req, res) => {
       if (!checkLimit(res, 'driver', ip)) return;
       needRelay();
       const c = contractOr503('live');
-      const map = {
-        '/api/open': ['openRound', [], config.GAS_OPEN],
-        '/api/close-acks': ['closeAcks', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_CLOSE_ACKS],
-        '/api/finalize': ['finalize', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_FINALIZE],
-        '/api/settle': ['settleAnchor', [BigInt(body.round), body.anchor], config.GAS_SETTLE],
-      };
-      const [fn, args, gas] = map[path];
-      if (path === '/api/settle' && !/^0x[0-9a-fA-F]{40}$/.test(body.anchor ?? '')) throw httpError(400, 'BadRequest', 'settle needs round + anchor address');
+      // Lazy per-path: the old object literal evaluated EVERY branch's
+      // parseBody eagerly, so /api/open {} 400'd on close-acks' missing
+      // `round` (found live 2026-11-29). Only the matched path parses.
+      let fn, args, gas;
+      if (path === '/api/open') { [fn, args, gas] = ['openRound', [], config.GAS_OPEN]; }
+      else if (path === '/api/close-acks') { [fn, args, gas] = ['closeAcks', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_CLOSE_ACKS]; }
+      else if (path === '/api/finalize') { [fn, args, gas] = ['finalize', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_FINALIZE]; }
+      else {
+        if (!/^0x[0-9a-fA-F]{40}$/.test(body.anchor ?? '')) throw httpError(400, 'BadRequest', 'settle needs round + anchor address');
+        [fn, args, gas] = ['settleAnchor', [BigInt(body.round), body.anchor], config.GAS_SETTLE];
+      }
       const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: fn, args, gas });
       if (path === '/api/finalize') {
         // Archive every finalized round (Spec 2.6).

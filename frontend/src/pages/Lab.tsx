@@ -1,6 +1,6 @@
 import labJson from '../data/lab.json';
 import { AbPanel, type AbArm, type AbDemo } from '../components/AbPanel';
-import { EXPLORER_TX, Tag, shortHash } from '../lib/labels';
+import { PROOF_TX, Tag, shortHash } from '../lib/labels';
 
 /**
  * /lab — the A/B fault pair + the attack lab (plan §5.2, §2.17).
@@ -72,7 +72,7 @@ function Timeline({ title, rows, note }: { title: string; rows: LabRow[]; note: 
             style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', alignItems: 'baseline' }}
           >
             <span style={{ minWidth: 132 }}>{stepLabel(r.label)}</span>
-            <a className="ag-mono ag-addr" href={EXPLORER_TX(r.txHash)} title={r.txHash}>
+            <a className="ag-mono ag-addr" href={PROOF_TX(r.txHash)} title={r.txHash}>
               {shortHash(r.txHash)}
             </a>
             <span style={{ color: 'var(--ag-slate)' }}>
@@ -180,7 +180,7 @@ export default function Lab() {
           <Timeline
             title={`Round ${FAULT_ROUND} timeline — anchor aborted, keepers reconstructed`}
             rows={faultRows}
-            note="The anchor committed, never revealed, and the keepers reconstructed its secret from the posted shares. Every tx links to the explorer in bare-hex form."
+            note="The anchor committed, never revealed, and the keepers reconstructed its secret from the posted shares. Every tx links to its live proof receipt (Diana receipt + the explorer's Cosmos hash — the explorer alone cannot resolve an EVM hash)."
           />
         </div>
 
@@ -251,7 +251,7 @@ export default function Lab() {
           <Tag kind="SNAPSHOT" title="Attack lab runs in Phase 3/6" /> The first mined fault is the A/B pair above:
           round {FAULT_ROUND}’s anchor aborted and the keepers reconstructed its secret. No A1–A24 attack row has been mined yet.
           The lab runs A1–A24 (forged signature, legacy account, wrong share, inconsistent dealing, keeper withholding,
-          replay across rounds and instances, and more) — each with its mined tx, explorer link, status, a Re-check
+          replay across rounds and instances, and more) — each with its mined tx, proof-receipt link, status, a Re-check
           button that re-reads the receipt, and the reproduce command{' '}
           <code className="ag-mono">node contracts/lab/attacks.mjs --only A6</code>.
         </p>

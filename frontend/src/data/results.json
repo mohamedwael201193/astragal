@@ -53,7 +53,7 @@
     "runtimeBytes": 422,
     "runtimeKeccak": "0xe76be3afdd0749359c4833844c69296e954c89d356daaeaec537b8bd1b492c50",
     "snapEventTopic": "0x44688aa6f4aa48e23235b3a6542e17587068c74c89f7bfa958019d55976388ce",
-    "explorer": "https://explore.qore.network/address/0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0"
+    "explorer": "https://astragal-api.onrender.com/api/proof/address/0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0"
   },
   "txs": [
     {

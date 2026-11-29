@@ -138,14 +138,26 @@ export function recordedSeats(): Seat[] {
   return rows.filter((r): r is Seat => r !== null);
 }
 
-/** The explorer hex-decodes the path segment and 'x' is not a hex digit,
- *  so a 0x-prefixed /tx/ URL errors before any lookup (parent harsh
- *  review #1, Builder 1 verified: the hash itself is real — block
- *  10943817, status 1, to the RandProbe — only the link was wrong).
- *  Strip the 0x; the bare-hex form returns the explorer Transaction page.
- *  This one change fixes every caller (AbPanel, ThrowLedger, Broken,
- *  Roll marquee). EXPLORER_ADDR is untouched (not flagged). */
-export const EXPLORER_TX = (hash: string) => `https://explore.qore.network/tx/${hash.replace(/^0x/, '')}`;
+/** Proof links (Builder 1 #1, 2026-11-29) — every hash/address on the site
+ *  links to the backend proof endpoint, NOT to explore.qore.network.
+ *
+ *  Root cause (evidence/proof-links/PROOF_LINKS.md): the explorer's /tx/
+ *  page looks up COSMOS tx hashes only (`cosmos/tx/v1beta1/txs/<hash>` on
+ *  the network selected in the browser), defaults to Mainnet, and has NO
+ *  testnet URL form — the network lives only in localStorage. An EVM hash
+ *  can therefore NEVER resolve there (the old bare-hex link was dead on
+ *  arrival), and even a correct Diana Cosmos hash shows "Transaction not
+ *  found" to a fresh visitor. The re-test's "different tx 9EC09492…" in
+ *  block 10943817 IS our snap tx 0x22bceb… — same tx, Cosmos hash.
+ *  The proof endpoint reads the live Diana receipt, derives the Cosmos
+ *  hash from the chain, and returns both plus the explorer URL with the
+ *  Testnet-switch note — so the link a visitor clicks resolves always.
+ *  EXPLORER_TX_COSMOS / EXPLORER_ADDR are the correct explorer forms
+ *  (Cosmos hash, UPPERCASE — the explorer's own search normalizes to
+ *  upper); they resolve only after switching the explorer to Testnet. */
+export const PROOF_TX = (hash: string) => `${API_URL}/api/proof/tx/${hash.replace(/^0x/, '').toLowerCase()}`;
+export const PROOF_ADDR = (addr: string) => `${API_URL}/api/proof/address/${addr}`;
+export const EXPLORER_TX_COSMOS = (cosmosHash: string) => `https://explore.qore.network/tx/${cosmosHash.replace(/^0x/, '').toUpperCase()}`;
 export const EXPLORER_ADDR = (addr: string) => `https://explore.qore.network/address/${addr}`;
 
 /** Shorten a hash/address the same way everywhere: 0x1234…abcd. */

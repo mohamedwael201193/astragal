@@ -8,7 +8,7 @@ import { SeatTable } from '../components/SeatTable';
 import { ThrowLedger } from '../components/ThrowLedger';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
-import { EXPLORER_ADDR, EXPLORER_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
+import { PROOF_ADDR, PROOF_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
 import { hexToBytes, snapshotArtefactBytes, throwOf } from '../lib/throw';
 import labJson from '../data/lab.json';
@@ -202,7 +202,7 @@ export default function Roll() {
               <span className="ag-mono">{shortHash(latest.value)}</span>{' '}
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
+              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
               {' '}· block {latestRec.finalizeBlock?.toLocaleString()}.{' '}
               {openRoundIds.length > 0
                 ? `${openRoundIds.length === 1 ? `Round ${openRoundIds[0]} is` : `Rounds ${openRoundIds.join(' and ')} are`} still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
@@ -240,7 +240,7 @@ export default function Roll() {
               )}{' '}
               {latestRec.valueOk ? 'The value is byte-identical to the local recompute from the secret.' : 'The value has not been recomputed locally yet.'}{' '}
               Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
+              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
               {' '}· block {latestRec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
             </p>
             <p style={{ color: 'var(--ag-slate)' }}>
@@ -275,9 +275,9 @@ export default function Roll() {
                   house-anchor) — the TEAM house actors, stable across
                   rounds; the round record (rounds.json) carries the
                   counts, not the addresses. */}
-              <a className="ag-mono ag-addr" href={EXPLORER_ADDR(houseGuest)}>{shortHash(houseGuest)}</a>
+              <a className="ag-mono ag-addr" href={PROOF_ADDR(houseGuest)}>{shortHash(houseGuest)}</a>
               {' '}· committed + revealed. Anchor: house anchor{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_ADDR(houseAnchor)}>{shortHash(houseAnchor)}</a>
+              <a className="ag-mono ag-addr" href={PROOF_ADDR(houseAnchor)}>{shortHash(houseAnchor)}</a>
               {' '}· committed + revealed. Keepers: 4 of 5 seats claimed, all TEAM (house keepers 1–4). Anchors: {latest.anchors}
               {latest.strong
                 ? ' — this round is strong (isStrong=true: the anchor committed and revealed).'
@@ -286,7 +286,7 @@ export default function Roll() {
             <h3>What happened</h3>
             <p style={{ color: 'var(--ag-slate)' }}>
               Round {latest.id}: opened{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.open ?? '')}>{shortHash(latestRec.txs.open ?? '')}</a>
+              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.open ?? '')}>{shortHash(latestRec.txs.open ?? '')}</a>
               {' '}· block {latestRec.openBlock.toLocaleString()}
               {([
                 ['commit anchor', latestRec.txs.commitAnchor],
@@ -300,11 +300,11 @@ export default function Roll() {
                 .map(([label, h]) => (
                   <span key={label}>
                     {' '}· {label}{' '}
-                    <a className="ag-mono ag-addr" href={EXPLORER_TX(h)}>{shortHash(h)}</a>
+                    <a className="ag-mono ag-addr" href={PROOF_TX(h)}>{shortHash(h)}</a>
                   </span>
                 ))}
               {' '}· finalized{' '}
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
+              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
               {' '}· block {latestRec.finalizeBlock?.toLocaleString()}. Round {firstFinRec.round} was the first
               finalized LIVE round: opened block {firstFinRec.openBlock.toLocaleString()}, finalized block{' '}
               {firstFinRec.finalizeBlock?.toLocaleString()}.
@@ -341,7 +341,7 @@ export default function Roll() {
                 <li key={t.tx}>
                   <strong>{recordedThrows[i].faces.join(' · ')}</strong> — {recordedThrows[i].venus ? 'Venus' : 'not Venus'} · block{' '}
                   {t.block.toLocaleString()}{' '}
-                  <a className="ag-mono ag-addr" href={EXPLORER_TX(t.tx)}>{shortHash(t.tx)}</a>
+                  <a className="ag-mono ag-addr" href={PROOF_TX(t.tx)}>{shortHash(t.tx)}</a>
                 </li>
               ))}
             </ul>
@@ -363,7 +363,7 @@ export default function Roll() {
         <div className="ag-marquee" style={{ marginTop: 28 }}>
           <div className="ag-marquee__track" style={{ animationPlayState: tickersPaused ? 'paused' : undefined }}>
             {[...snap.gap.snapTxs, ...snap.gap.snapTxs].map((t, i) => (
-              <a key={i} className="ag-marquee__item ag-mono" href={EXPLORER_TX(t.tx)}>
+              <a key={i} className="ag-marquee__item ag-mono" href={PROOF_TX(t.tx)}>
                 RandProbe snap · block {t.block.toLocaleString()} · {shortHash(t.tx)}
               </a>
             ))}
@@ -372,15 +372,15 @@ export default function Roll() {
         <div className="ag-marquee" style={{ marginTop: 12 }}>
           <div className="ag-marquee__track" style={{ animationPlayState: tickersPaused ? 'paused' : undefined }}>
             {[
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
+              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: PROOF_ADDR(snap.rivals.outsideBHouse) },
+              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: PROOF_ADDR(snap.rivals.outsideA) },
+              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: PROOF_ADDR(snap.rivals.outsideCVegas) },
               { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
               { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
             ].concat([
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
+              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: PROOF_ADDR(snap.rivals.outsideBHouse) },
+              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: PROOF_ADDR(snap.rivals.outsideA) },
+              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: PROOF_ADDR(snap.rivals.outsideCVegas) },
               { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
               { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
             ]).map((r, i) => (
@@ -479,7 +479,7 @@ PREVRANDAO    = 0xff..ff
               </p>
               <p style={{ marginBottom: 0 }}>
                 Probe{' '}
-                <a className="ag-mono ag-addr" href={EXPLORER_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>
+                <a className="ag-mono ag-addr" href={PROOF_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>
                 {' '}· <Link className="ag-tap" to="/broken">Run it yourself</Link>
               </p>
             </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Tag, shortHash, EXPLORER_TX } from '../lib/labels';
+import { Tag, shortHash, PROOF_TX } from '../lib/labels';
 import { hexToBytes, sha256Hex } from '../lib/throw';
 
 export interface AbArm {
@@ -109,11 +109,11 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
         </strong>
       </p>
       <p>
-        <a className="ag-mono ag-addr" href={EXPLORER_TX(demo.faultRoundTxs.reconstruct)}>
+        <a className="ag-mono ag-addr" href={PROOF_TX(demo.faultRoundTxs.reconstruct)}>
           reconstruct tx {shortHash(demo.faultRoundTxs.reconstruct)}
         </a>{' '}
         ·{' '}
-        <a className="ag-mono ag-addr" href={EXPLORER_TX(demo.faultRoundTxs.finalize)}>
+        <a className="ag-mono ag-addr" href={PROOF_TX(demo.faultRoundTxs.finalize)}>
           finalize tx {shortHash(demo.faultRoundTxs.finalize)}
         </a>
       </p>
@@ -148,7 +148,7 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
             value {demo.controlRound.value}
           </p>
           <p>
-            <a className="ag-mono ag-addr" href={EXPLORER_TX(demo.controlRound.tx)}>
+            <a className="ag-mono ag-addr" href={PROOF_TX(demo.controlRound.tx)}>
               control round tx {shortHash(demo.controlRound.tx)}
             </a>{' '}
             · <Link className="ag-tap" to={`/verify?round=${demo.controlRound.round}`}>Recompute it on /verify</Link>

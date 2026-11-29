@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EXPLORER_ADDR, EXPLORER_TX, Tag, shortHash, snapshot } from '../lib/labels';
+import { PROOF_ADDR, PROOF_TX, Tag, shortHash, snapshot } from '../lib/labels';
 import { PEEK_SELECTOR, countOpcodes, decodePeek, rpcCall, type OpcodeCounts, type PeekResult } from '../lib/rpc';
 
 const SCAN = [
@@ -61,11 +61,11 @@ export default function Broken() {
         <div style={{ display: 'grid', gap: 4 }}>
           <span>
             RandProbe{' '}
-            <a className="ag-mono ag-addr" href={EXPLORER_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>
+            <a className="ag-mono ag-addr" href={PROOF_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>
           </span>
           <span>
             deploy tx{' '}
-            <a className="ag-mono ag-addr" href={EXPLORER_TX(snap.gap.randProbeDeployTx)}>{shortHash(snap.gap.randProbeDeployTx)}</a>{' '}
+            <a className="ag-mono ag-addr" href={PROOF_TX(snap.gap.randProbeDeployTx)}>{shortHash(snap.gap.randProbeDeployTx)}</a>{' '}
             <Tag kind="RECORDED" title="Mined transactions, 28 Nov 2026 reads" />
           </span>
         </div>
@@ -77,7 +77,7 @@ export default function Broken() {
             <tbody>
               {snap.gap.snapTxs.map((t) => (
                 <tr key={t.tx}>
-                  <td><a className="ag-mono ag-addr" href={EXPLORER_TX(t.tx)}>{shortHash(t.tx)}</a></td>
+                  <td><a className="ag-mono ag-addr" href={PROOF_TX(t.tx)}>{shortHash(t.tx)}</a></td>
                   <td className="ag-num">{t.block.toLocaleString()}</td>
                   <td className="ag-mono">0x00…00</td>
                   <td className="ag-mono">0xff…ff</td>
@@ -135,7 +135,7 @@ export default function Broken() {
                 return (
                   <tr key={s.addr} data-testid={`broken-scan-row-${s.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}`}>
                     <td>{s.name}</td>
-                    <td><a className="ag-mono ag-addr" href={EXPLORER_ADDR(s.addr)}>{shortHash(s.addr)}</a></td>
+                    <td><a className="ag-mono ag-addr" href={PROOF_ADDR(s.addr)}>{shortHash(s.addr)}</a></td>
                     <td>{s.use}</td>
                     <td>
                       {!st && '—'}

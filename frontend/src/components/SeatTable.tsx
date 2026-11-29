@@ -1,4 +1,4 @@
-import { Tag, shortHash, EXPLORER_ADDR } from '../lib/labels';
+import { Tag, shortHash, PROOF_ADDR } from '../lib/labels';
 
 export type SeatClass = 'TEAM' | 'TEAM-FUNDED' | 'OUTSIDE' | 'SPONSORED' | 'UNTRACED';
 
@@ -99,13 +99,13 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
               <tr key={s.index}>
                 <td className="ag-num">{s.index}</td>
                 <td>
-                  <a className="ag-mono ag-addr" href={EXPLORER_ADDR(s.keeper)}>
+                  <a className="ag-mono ag-addr" href={PROOF_ADDR(s.keeper)}>
                     {shortHash(s.keeper, 6, 4)}
                   </a>
                 </td>
                 <td style={CLASS_STYLE[s.klass]}>{s.klass}</td>
                 <td className="ag-num">{s.bondQor} QOR</td>
-                <td>{s.firstFunder ? <a className="ag-mono ag-addr" href={EXPLORER_ADDR(s.firstFunder)}>{shortHash(s.firstFunder, 6, 4)}</a> : '—'}</td>
+                <td>{s.firstFunder ? <a className="ag-mono ag-addr" href={PROOF_ADDR(s.firstFunder)}>{shortHash(s.firstFunder, 6, 4)}</a> : '—'}</td>
                 <td>{s.fundingGroup}</td>
                 <td>{s.kemPinOk === null ? 'not checked yet' : s.kemPinOk ? 'match' : 'MISMATCH'}</td>
               </tr>

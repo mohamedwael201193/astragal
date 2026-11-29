@@ -280,4 +280,5 @@ owner or its blocker.
 - `forge coverage --ir-minimum` reproduces `docs/COVERAGE.md`;
   `FOUNDRY_PROFILE=coverage forge test --via-ir` is 219 passed.
 - Every transaction cited here is on Diana (chain id 9800) and
-  viewable at `https://explore.qore.network/tx/<hash>`.
+  viewable at the proof endpoint `https://astragal-api.onrender.com/api/proof/tx/<evm-hash>`
+  (live Diana receipt + the explorer's Cosmos hash — the explorer alone cannot resolve an EVM hash; see evidence/proof-links/PROOF_LINKS.md).

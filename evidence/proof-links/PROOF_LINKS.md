@@ -114,9 +114,16 @@ Local backend (no env secrets; default testnet URLs), 2026-11-29:
 | `GET /api/proof/address/0x1234` | 400 `BadAddress` |
 | `npx vitest run` (backend) | 35/35 pass (incl. 5 new proof tests, offline) |
 
-Deployed-backend verification (after the Render auto-deploy of the
-push below) — to be appended here before the frontend push goes out:
+Deployed-backend verification — `https://astragal-api.onrender.com`
+(Render auto-deploy of push 221d146, live 2026-11-29 ~15:28 UTC):
 
-- (pending) `GET https://astragal-api.onrender.com/api/proof/tx/0x22bceb…`
-- (pending) `GET https://astragal-api.onrender.com/api/proof/address/0xa00d…`
-- (pending) `GET https://astragal-api.onrender.com/api/health` still `ok:true`
+- `GET /api/proof/tx/0x22bceb…57c33` → **200** (404 on tries 1–2 while
+  the old deploy still served; 200 from try 3), cosmos
+  `9EC09492FD73…`, block 10943817, status `0x1`
+- `GET /api/proof/tx/0x333221…fd9df` → **200**, block 10958833,
+  cosmos `2324AEE2B7DF…`
+- `GET /api/proof/address/0xa00d…5ca0` → **200**, `isContract true`,
+  code 422 B, `qor15qx4npfxet8eq2ws6hn0m2evvmm05h9qgkhc0c`, cosmos
+  account 20723 / sequence 1
+- `GET /api/health` → still `ok:true`, headBlock 10976421, relayer
+  22.56 QOR, window live

@@ -170,7 +170,7 @@ chain, commit/reveal tx hashes.
 2. Harness `verify()` over the 99-byte commit message returns `true` for
    the extension's `pq.signature`.
 3. `commitGuest` mined on LIVE with that signature — **tx hash recorded**
-   (explorer link `https://explore.qore.network/tx/<hash>`).
+   (proof link `https://astragal-api.onrender.com/api/proof/tx/<evm-hash>` — the explorer cannot resolve an EVM hash; see evidence/proof-links/PROOF_LINKS.md).
 4. `GuestCommitted` log present for the round; `revealGuest` mined.
 5. Round value after finalize includes the guest contribution
    (recompute via `ops/recompute-round2.mjs`-style check, or the reverify

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Bone } from './Bone';
-import { EXPLORER_TX, Tag } from '../lib/labels';
+import { PROOF_TX, Tag } from '../lib/labels';
 import { hexToBytes, throwOf } from '../lib/throw';
 
 /**
@@ -50,7 +50,7 @@ export function ThrowLedger({ txs }: { txs: Array<{ block: number; tx: string }>
               <strong>{throws[row].faces.join(' · ')}</strong> — {throws[row].venus ? 'Venus' : 'not Venus'} · block{' '}
               {t.block.toLocaleString()}
               <br />
-              <a className="ag-mono ag-addr" href={EXPLORER_TX(t.tx)} target="_blank" rel="noreferrer" style={{ overflowWrap: 'anywhere' }}>
+              <a className="ag-mono ag-addr" href={PROOF_TX(t.tx)} target="_blank" rel="noreferrer" style={{ overflowWrap: 'anywhere' }}>
                 {t.tx.slice(0, 12)}…{t.tx.slice(-6)}
               </a>
             </span>

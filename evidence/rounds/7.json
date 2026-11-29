@@ -1,0 +1,52 @@
+{
+  "round": 7,
+  "network": "diana-testnet",
+  "chainId": 9800,
+  "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+  "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+  "deployer": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+  "guest": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+  "guestQor1": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+  "anchor": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+  "openBlock": 10955708,
+  "commitEnd": 10955808,
+  "ackEnd": 10955868,
+  "revealEnd": 10955898,
+  "reconEnd": 10955938,
+  "txs": {
+    "open": "0xe68765005a5e05b413d26ad480cbd1e8642ccb4645e5e185f40ffdc33c860364",
+    "commitAnchor": "0x37fb88511c3a8798cfc9025ddcccbae618d77222bd62a976607a3e6130cd0d37",
+    "commitGuest": "0x070577f6eb5bfc507fb0a1edfddff42e2e2154e91778ad25f9d6e528d8faafe7",
+    "revealGuest": "0xdf822dd24d14a60ebb0179a11dbb51f570caeda9f0a3f81659184dc9830795d7",
+    "settleAnchor": "0xd71dbab72283792ed7c9166c0158f7feeba6fda1435bf859742e4892f6c13cdd",
+    "finalize": "0x5e6b8ac0fe688a71b66b10f534b9c97f7ecf1c6d02d3c576085ce7a95e740ed9"
+  },
+  "blocks": {
+    "open": 10955708,
+    "commitAnchor": 10955726,
+    "commitGuest": 10955730,
+    "revealGuest": 10955813,
+    "settleAnchor": 10955941,
+    "finalize": 10957992
+  },
+  "value": "0xaef6ea7e88a6ef1fe6fd533769013cf546aebeea6e37a982a3240f79f6ad20e2",
+  "expectedValue": "0xaef6ea7e88a6ef1fe6fd533769013cf546aebeea6e37a982a3240f79f6ad20e2",
+  "valueOk": true,
+  "anchorsIncluded": 0,
+  "guestsIncluded": 1,
+  "isStrong": false,
+  "ready": true,
+  "guestSecret": "0xb07c806c5ba1246cabce6f90845222090d83408e543228e1539812d6f3f90f94",
+  "guestSecretNote": "PUBLIC — published in the on-chain revealGuest tx; the round is finalized, the secret is spent. Recorded so ops/recompute-round.mjs can redo the value from public chain data (guest-only round, like round 2).",
+  "finalizeAttempts": [
+    {
+      "tx": "0x79255dabf471843065e356b95c5652f905414f8701f521399293a46d6f4d9fd4",
+      "block": 10957910,
+      "status": 0,
+      "via": "backend /api/finalize (relayer)",
+      "note": "reverted: out of gas — backend GAS_FINALIZE was 49,500, below the Finalized-path cost (estimate 55,129); fixed to 150,000 in backend/src/config.mjs the same day"
+    }
+  ],
+  "cause": "Certified anchor never revealed and never reconstructed (postedMask 0, no postShare txs); the anchor bond (0.2 QOR) was settled/forfeited (BondSettled finalState 7) and is NOT recoverable. The guest revealed, so the late finalize path closed the round as a guest-only Finalized round (same shape as round 2). The round sat Open past reconEnd because the driver's sweepDue only covers last-2..last rounds and no finalize was attempted until Builder 1 #6 closed it 2026-11-29 via ops/finalize-stale-rounds.mjs (anchor wallet, gas 120,000, charged 60,000 = the chain 50%-of-limit floor).",
+  "note": "GUEST-ONLY round (no anchor term in the value): proves the late-finalize path on LIVE. NOT a strong round (isStrong=false)."
+}

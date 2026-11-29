@@ -1,0 +1,36 @@
+{
+  "round": 8,
+  "method": "fetch reveal + commit txs from the EVM RPC, decode with the frozen Astragal ABI, recompute with packages/proto, compare against the recorded value and Views.randomness(8)",
+  "inputs": {
+    "chainId": 9800,
+    "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+    "views": "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d",
+    "round": 8,
+    "guest": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+    "revealTx": "0x0b5a583ec00537fd55fbac3e1e8519c1a27c367455b937c2ab318579834fca75",
+    "revealBlock": 10956143,
+    "commitTx": "0xfc08603f3c31c1cadb6fea51f269ba1882c4f45215c68b0803657a37a23a48f8",
+    "commitBlock": 10956043,
+    "deadline": 10956102,
+    "sigBytes": 4627,
+    "secret": "0x1f1683ef46ed38a7165607bfbaf4373f05218fa4e21a0fea6a9a0d4cf18a7b80",
+    "secretNote": "PUBLIC — published in the on-chain reveal tx (block 10956143); round 8 is finalized, the secret is spent."
+  },
+  "recompute": {
+    "secretCommitFromSecret": "0x5e744c5aa3c15fb3f715a4547e55081b48a12c348d0555ce7f46b0037a0ee8f4",
+    "secretCommitOnChain": "0x5e744c5aa3c15fb3f715a4547e55081b48a12c348d0555ce7f46b0037a0ee8f4",
+    "secretCommitMatch": true,
+    "term": "0x3ea7629ef33c90ba101399b5069c449554599cf1eed547d10ddd4152e4731bc3",
+    "acc": "0x3ea7629ef33c90ba101399b5069c449554599cf1eed547d10ddd4152e4731bc3",
+    "anchorsIncluded": 0,
+    "guestsIncluded": 1,
+    "recomputedValue": "0x2fbec2740c7e1d8f1fa4d8d61b2c8b968eda8b042ffec8f098f3ad1948d65fc3",
+    "recordedValue": "0x2fbec2740c7e1d8f1fa4d8d61b2c8b968eda8b042ffec8f098f3ad1948d65fc3",
+    "recordedMatch": true,
+    "storedValue": "0x2fbec2740c7e1d8f1fa4d8d61b2c8b968eda8b042ffec8f098f3ad1948d65fc3",
+    "storedReady": true,
+    "storedMatch": true
+  },
+  "verdict": "PASS — the round-8 value recomputes byte-identically from the public reveal + commit txs, and matches the value stored on chain",
+  "ranAt": "2026-11-29T08:00:28.217Z"
+}

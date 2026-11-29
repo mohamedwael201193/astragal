@@ -32,5 +32,5 @@
     "storedMatch": true
   },
   "verdict": "PASS — the round-2 value recomputes byte-identically from the public reveal + commit txs, and matches the value stored on chain",
-  "ranAt": "2026-11-29T06:14:52.273Z"
+  "ranAt": "2026-11-29T08:00:35.602Z"
 }

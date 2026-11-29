@@ -1,17 +1,23 @@
-// J1-09 — round-2 recompute INPUTS, recorded so an independent judge can
-// redo the round-2 value from public chain data alone.
+// J1-09 — round recompute INPUTS, recorded so an independent judge can
+// redo a guest-only round's value from public chain data alone.
 //
-//   node ops/recompute-round2.mjs
+//   node ops/recompute-round2.mjs [--round N]
 //
-// Method: fetch the round-2 reveal tx 0xb270088f… and commit tx
-// 0x62c37658… from the EVM RPC, decode their inputs with the frozen
-// Astragal ABI, then recompute with packages/proto (the same code the
-// browser /verify page uses) and compare against (a) the value recorded
-// in evidence/rounds/2.json and (b) the value stored on chain
-// (Views.randomness(2)).
+// Default N = 2 (the J1-09 round). Builder 1 #6 generalized it to any
+// guest-only round: it reads evidence/rounds/N.json and writes
+// evidence/rounds/N-recompute.json. Rounds 7/8 (finalized late 2026-11-29
+// as guest-only rounds) were verified with --round 7 / --round 8.
+// Fault/control rounds (9/11) have TWO terms (guest + anchor) and are NOT
+// covered here — their recompute is the A/B arms in lab.json plus Judge 1's
+// independent 10-check recompute (JUDGE1_REREVIEW2 §0-§1).
+// Method: fetch the round-N reveal tx and commit tx from the EVM RPC,
+// decode their inputs with the frozen Astragal ABI, then recompute with
+// packages/proto (the same code the browser /verify page uses) and compare
+// against (a) the value recorded in evidence/rounds/N.json and (b) the
+// value stored on chain (Views.randomness(N)).
 //
 // The secret below IS public: the guest published it in the on-chain
-// reveal tx (block 10949240). Round 2 is finalized; the secret is spent.
+// reveal tx. The round is finalized; the secret is spent.
 // Recording it here is the point of J1-09 — the recompute inputs must be
 // in evidence, not only in the builder's claim.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -29,7 +35,11 @@ const CHAIN_ID = 9800;
 const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
 const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
 
-const rec = JSON.parse(await readFile(join(ROOT, 'evidence', 'rounds', '2.json'), 'utf8'));
+const argv = process.argv.slice(2);
+const roundFlag = argv.indexOf('--round');
+const ROUND = roundFlag >= 0 ? Number(argv[roundFlag + 1]) : 2;
+if (!Number.isInteger(ROUND) || ROUND < 1) { console.error('usage: node ops/recompute-round2.mjs [--round N]'); process.exit(1); }
+const rec = JSON.parse(await readFile(join(ROOT, 'evidence', 'rounds', `${ROUND}.json`), 'utf8'));
 const c = createPublicClient({ transport: http(RPC) });
 const artifact = JSON.parse(await readFile(join(ROOT, 'contracts', 'out', 'Astragal.sol', 'Astragal.json'), 'utf8'));
 
@@ -62,11 +72,11 @@ const recomputedValue = roundValue(CHAIN_ID, CORE, rec.round, acc, rec.anchorsIn
 
 // 4. On-chain stored value (Views.randomness returns [value, ready]).
 const viewsAbi = parseAbi(['function randomness(uint64 r) view returns (bytes32 value, bool ready)']);
-const [storedValue, storedReady] = await c.readContract({ address: VIEWS, abi: viewsAbi, functionName: 'randomness', args: [2n] });
+const [storedValue, storedReady] = await c.readContract({ address: VIEWS, abi: viewsAbi, functionName: 'randomness', args: [BigInt(ROUND)] });
 
 const out = {
-  round: 2,
-  method: 'fetch reveal + commit txs from the EVM RPC, decode with the frozen Astragal ABI, recompute with packages/proto, compare against the recorded value and Views.randomness(2)',
+  round: ROUND,
+  method: `fetch reveal + commit txs from the EVM RPC, decode with the frozen Astragal ABI, recompute with packages/proto, compare against the recorded value and Views.randomness(${ROUND})`,
   inputs: {
     chainId: CHAIN_ID,
     core: CORE,
@@ -80,7 +90,7 @@ const out = {
     deadline: Number(deadline),
     sigBytes: sig.length / 2 - 1,
     secret: `0x${secret.toString(16).padStart(64, '0')}`,
-    secretNote: 'PUBLIC — published in the on-chain reveal tx (block 10949240); round 2 is finalized, the secret is spent.',
+    secretNote: `PUBLIC — published in the on-chain reveal tx (block ${rec.blocks.revealGuest}); round ${ROUND} is finalized, the secret is spent.`,
   },
   recompute: {
     secretCommitFromSecret: recomputedCommit,
@@ -101,8 +111,8 @@ const out = {
   ranAt: new Date().toISOString(),
 };
 out.verdict = out.recompute.secretCommitMatch && out.recompute.recordedMatch && out.recompute.storedMatch
-  ? 'PASS — the round-2 value recomputes byte-identically from the public reveal + commit txs, and matches the value stored on chain'
+  ? `PASS — the round-${ROUND} value recomputes byte-identically from the public reveal + commit txs, and matches the value stored on chain`
   : 'FAIL — see the match flags above';
-await writeFile(join(ROOT, 'evidence', 'rounds', '2-recompute.json'), `${JSON.stringify(out, null, 2)}\n`);
-console.log(JSON.stringify({ event: 'recompute-round2', verdict: out.verdict, recomputedValue, storedValue, secretCommitMatch: out.recompute.secretCommitMatch, recordedMatch: out.recompute.recordedMatch, storedMatch: out.recompute.storedMatch }));
+await writeFile(join(ROOT, 'evidence', 'rounds', `${ROUND}-recompute.json`), `${JSON.stringify(out, null, 2)}\n`);
+console.log(JSON.stringify({ event: 'recompute-round', round: ROUND, verdict: out.verdict, recomputedValue, storedValue, secretCommitMatch: out.recompute.secretCommitMatch, recordedMatch: out.recompute.recordedMatch, storedMatch: out.recompute.storedMatch }));
 if (out.verdict.startsWith('FAIL')) process.exit(1);

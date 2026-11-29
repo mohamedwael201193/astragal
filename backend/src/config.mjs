@@ -40,7 +40,7 @@ const schema = z.object({
   GAS_COMMIT_ANCHOR: z.coerce.number().int().default(682000),
   GAS_ACK: z.coerce.number().int().default(319000),
   GAS_REVEAL: z.coerce.number().int().default(300000), // was 66,000: a relayed revealGuest with a 66,000 limit reverted out-of-gas live 2026-11-29 (round 4, tx 0x550975df..., gasUsed == limit). True cost is unmeasured (eth_estimateGas window had passed); 300,000 is the safe bound — same order as GAS_COMMIT_GUEST (commit measured 271,668 gas live). Also used by revealAnchor (heavier; its true cost is still unmeasured) and dice play (shares the constant; split GAS_DICE if dice overpays).
-  GAS_FINALIZE: z.coerce.number().int().default(49500),
+  GAS_FINALIZE: z.coerce.number().int().default(150000), // was 49,500: two relayed finalize(7)/(8) txs reverted OUT OF GAS live 2026-11-29 (0x79255dab..., 0x3774ff37..., gasUsed == limit 49,500, 0.00724 QOR burned each). The Failed path is cheap (29,693 gas, round 10) so the driver never hit it; the Finalized path costs more — eth_estimateGas finalize(7) = 55,129 with acks already closed, and the runner's proven limit is 300,000 (round 9 finalize charged 150,000, the chain's 50%-of-limit floor). 150,000 covers the measured path plus _closeAcksLazy work with the floor charging 75,000 worst case. Same class as the GAS_REVEAL 66k incident above; the relayer's simulate() cannot catch it (simulation estimates gas, the sent tx uses this explicit limit).
   GAS_SETTLE: z.coerce.number().int().default(209000),
   GAS_OPEN: z.coerce.number().int().default(363000),
   GAS_CLOSE_ACKS: z.coerce.number().int().default(66000),

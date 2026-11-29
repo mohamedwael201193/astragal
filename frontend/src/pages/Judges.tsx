@@ -121,7 +121,7 @@ export default function Judges() {
       </p>
 
       <div style={{ marginTop: 24 }}>
-        <JudgeContribute openRound={null} />
+      <JudgeContribute openRound={recordedRounds.rounds.find((r) => r.statusName === 'Open')?.round ?? null} />
       </div>
 
       {/* C-36: at 390px this list rendered 824px wide — the grid track

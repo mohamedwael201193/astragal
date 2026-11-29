@@ -17,16 +17,21 @@
  * Until the backend + sponsor reserve exist, no round can be opened from
  * this page — so there is NO "Open a round" button here, only the plain
  * reason. A button that calls an empty handler is a dead control.
+ *
+ * J1-07: the no-round line is derived from rounds.json (latest finalized),
+ * never hard-coded — it went stale twice in one day.
  */
+import { recordedRounds } from '../lib/labels';
+
 export function JudgeContribute({ openRound }: { openRound: number | null }) {
+  const latestFin = [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized')?.round ?? '—';
   return (
     <div className="ag-card" style={{ borderColor: 'var(--ag-ochre)', borderWidth: 2 }}>
       <h2 style={{ marginTop: 0 }}>Contribute as a judge</h2>
       {openRound === null ? (
         <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
-          Rounds 7 and 8 are still Open but past their commit windows, so there is nothing to contribute to right
-          now. Rounds open when the operator opens them from the CLI — round 11 finalized 29 Nov 2026, and the next
-          round opens the same way. Nothing to open from this page yet.
+          No round is open right now. Rounds open when the operator opens them from the CLI — the latest finalized
+          round is {latestFin}, and the next round opens the same way. Nothing to open from this page yet.
         </p>
       ) : (
         <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>

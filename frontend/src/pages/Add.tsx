@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SeatTable } from '../components/SeatTable';
 import { SignReviewSheet } from '../components/SignReviewHost';
-import { LIVE_REGISTRY, Tag, recordedSeats } from '../lib/labels';
+import { LIVE_REGISTRY, Tag, recordedRounds, recordedSeats } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
 import { readOccupiedCount } from '../lib/rpc';
 
@@ -37,6 +37,11 @@ function toHex(bytes: Uint8Array): string {
 export default function Add() {
   const [tab, setTab] = useState<Tab>('guest');
   const chain = useLiveChain();
+  // J1-07: the round-state line is derived from rounds.json, never
+  // hard-coded — it went stale twice in one day (7/8 Open, then finalized
+  // with 12 Open). Commit-window state comes from the round's own note.
+  const openRound = recordedRounds.rounds.find((r) => r.statusName === 'Open') ?? null;
+  const latestFin = [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized') ?? null;
   const [review, setReview] = useState(false);
   const [master, setMaster] = useState<string | null>(() => {
     try {
@@ -168,7 +173,23 @@ export default function Add() {
 
           <section className="ag-card" aria-label="Step 3 — contribute">
             <h2 style={{ marginTop: 0 }}>3 · Contribute</h2>
-            <p>Round 11 finalized 29 Nov 2026. Rounds 7 and 8 are still Open but past their commit windows — rounds open when the operator opens them from the CLI; the next round will appear on <Link className="ag-tap" to="/">Roll</Link> when it opens. See <Link className="ag-tap" to="/judges">the judge checklist</Link> for the status.</p>
+            <p>
+              {openRound ? (
+                <>
+                  Round {openRound.round} is Open, but its commit window has passed, so there is nothing to sign
+                  yet — rounds open when the operator opens them from the CLI; the next round will appear on{' '}
+                  <Link className="ag-tap" to="/">Roll</Link> when it opens. See{' '}
+                  <Link className="ag-tap" to="/judges">the judge checklist</Link> for the status.
+                </>
+              ) : (
+                <>
+                  Round {latestFin?.round ?? '—'} finalized. No round is open right now — rounds open
+                  when the operator opens them from the CLI; the next round will appear on{' '}
+                  <Link className="ag-tap" to="/">Roll</Link> when it opens. See{' '}
+                  <Link className="ag-tap" to="/judges">the judge checklist</Link> for the status.
+                </>
+              )}
+            </p>
             <p style={{ color: 'var(--ag-slate)' }}>
               When a round is open: one tap collects 2 seconds of touch/mouse jitter as extra input (progress ring;
               hashed into the CSPRNG draw, never replacing it), signs guestDigest with ML-DSA-87 in a Web Worker, and

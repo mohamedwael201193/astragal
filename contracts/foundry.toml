@@ -40,6 +40,10 @@ depth = 50
 fail_on_revert = false
 
 # Coverage profile: no optimizer so source maps stay precise.
+# NOTE: plain `forge coverage` does NOT compile (legacy codegen hits
+# "stack too deep" in Astragal.round()'s assembly return, and via_ir=true
+# alone does not fix it). Always run with --ir-minimum:
+#   FOUNDRY_PROFILE=coverage forge coverage --ir-minimum
 [profile.coverage]
 optimizer = false
 

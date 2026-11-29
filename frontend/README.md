@@ -29,6 +29,28 @@ One nav only: Roll, Add, Verify, Broken, Proof (submenu: /judges, /lab, /compare
 - `e2e/` — routes, labels, nodead specs (Playwright, 4 projects).
 - `test/throw.test.ts` — vitest for throwOf + artefact bytes.
 
+## Keeping rounds.json current (J1-19 — the keep-current process)
+
+`src/data/rounds.json` is the archive of finalized/failed rounds the site
+renders on first paint. It lagged the chain three times (J1-16b → J1-17 →
+J1-19) because every fix was a one-round hand catch-up. The process now:
+
+- Script: `frontend/scripts/sync-rounds.mjs`. Fetches live
+  `/api/rounds` (origin `ASTRAGAL_API_URL`, default
+  `https://astragal-api.onrender.com`) and appends any round missing from
+  `rounds.json`, in the established record shape. It NEVER modifies an
+  existing entry, never guesses a tx hash (`txs: {}`, `finalizeBlock: null`
+  — the API does not report them), and leaves `valueOk: null` on
+  script-added rounds (no chain re-verification — that is reverify/Judge 1).
+- When it runs: as the frontend `prebuild` step (`frontend/package.json`),
+  so every `npm run build` — including the Vercel build — syncs first and
+  the deployed snapshot is current as of that deploy by construction.
+- If the API is down: the script warns on stderr, leaves the committed
+  `rounds.json` untouched, and exits 0 — the build succeeds and ships the
+  last committed snapshot, stale but correct. (No auto-commit loop: a
+  commit from CI would trigger another workflow run.)
+- By hand: `node frontend/scripts/sync-rounds.mjs` (no-op when current).
+
 ## Judge fixes baked in
 
 - J1-01: evmnet ONLY, everywhere (drand panel, CSP, copy). The literal string

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T12:09:29Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29) + live /api/rounds snapshot for rounds 15–17 (2026-11-29)",
+  "generatedAt": "2026-11-29T13:06:45.973Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29) + live /api/rounds snapshot for rounds 15–17 (2026-11-29) + live /api/rounds snapshot for round 18 (2026-11-29)",
   "rounds": [
     {
       "round": 1,
@@ -345,6 +345,22 @@
       "txs": {},
       "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10968266); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
       "note": "Recorded from the live /api/rounds snapshot 2026-11-29T12:09Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
+      "round": 18,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10968750,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10970642); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T13:06Z. Open/finalize tx hashes not recorded — null, never guessed."
     }
   ]
 }

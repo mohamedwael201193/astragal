@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import labJson from '../src/data/lab.json';
 
 // Click matrix (user order 2026-11-29): every route, every control,
 // desktop AND mobile. A control passes when it does its real action and
@@ -364,10 +365,16 @@ test('judges: Run buttons read live where possible; the rest report NOT RUN with
   }
 });
 
-test('lab: A/B pair mined — fault 9 + control 11, recompute works', async ({ page }) => {
+test('lab: A/B pair mined — pair copy matches lab.json, recompute works', async ({ page }) => {
   await page.goto('/lab?nolenis', { waitUntil: 'networkidle' });
-  await expect(page.getByText('Fault round #9')).toBeVisible();
-  await expect(page.getByText('Control round #11')).toBeVisible();
+  // J1-16 regression guard: the pair copy must match lab.json, so the next
+  // pair swap is caught by the test instead of a judge re-read. The first
+  // pair (9/11) survives only as the archived-pair note.
+  await expect(page.getByText(`Fault round #${labJson.faultRound}`)).toBeVisible();
+  await expect(page.getByText(`Control round #${labJson.controlRound}`)).toBeVisible();
+  await expect(page.getByText(`Fault round ${labJson.faultRound} +`)).toBeVisible();
+  await expect(page.getByText(`${labJson.rows.length} rows, every receipt`)).toBeVisible();
+  await expect(page.getByText('The first pair')).toContainText('fault round 9 + control round 11');
   await expect(page.getByText('Pair ok:')).toBeVisible();
   await expect(page.getByTestId('ab-recompute')).toHaveCount(1);
   await page.getByTestId('ab-recompute').click();

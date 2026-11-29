@@ -1,0 +1,38 @@
+{
+  "probe": "qorex-signArbitrary",
+  "chainId": "qorechain-diana",
+  "round": 4,
+  "guestEvm": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+  "guestQor1": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+  "secretCommit": "0xe4f826f4dd40045001ee11b502d49c7ad0b646af320be00467ceb3a400138b74",
+  "deadline": "10952507",
+  "digest": "0xb7d70706a20daa492c0c7a95c392c8d68798a7e76efd4b2bcd777cf871aa3246",
+  "data": "0xb7d70706a20daa492c0c7a95c392c8d68798a7e76efd4b2bcd777cf871aa3246",
+  "msgBytes": "0x716f7265636861696e2d6d73672d76317c716f7265636861696e2d6469616e617c307862376437303730366132306461613439326330633761393563333932633864363837393861376537366566643462326263643737376366383731616133323436",
+  "openBlock": 10951490,
+  "commitEnd": 10951590,
+  "ackEnd": 10951650,
+  "revealEnd": 10951680,
+  "reconEnd": 10951720,
+  "preparedAt": "2026-11-29T05:19:58.847Z",
+  "preparedHead": 10951507,
+  "verification": {
+    "field": "pq.signature",
+    "algorithmId": 1,
+    "sigBytes": 4627,
+    "sigKeccak": "0x9afa96a66c9982c9482ad58fd950b4006ad2c05f3efa22983d41ca40962eb199",
+    "classicalDerivesToGuest": null,
+    "keyStatus": {
+      "ok": true,
+      "registered": true,
+      "algoId": 1,
+      "pkBytes": 2592,
+      "possessionProven": true
+    },
+    "msgBytes": "0x716f7265636861696e2d6d73672d76317c716f7265636861696e2d6469616e617c307862376437303730366132306461613439326330633761393563333932633864363837393861376537366566643462326263643737376366383731616133323436",
+    "harnessVerify": true
+  },
+  "commitTx": "0xc0dd35fc85954f248f595525d7ab155af74e394050885748784eb6a0cc07209a",
+  "commitBlock": 10951534,
+  "commitGasUsed": "271668"
+}

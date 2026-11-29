@@ -34,7 +34,12 @@ contract MockPq {
         return (k.registered, k.algoId, k.pubkey, k.proven);
     }
 
-    function pqcVerify(bytes calldata pk, bytes calldata sig, bytes calldata msgBytes) external pure returns (bool) {
+    function pqcVerify(bytes calldata pk, bytes calldata sig, bytes calldata msgBytes)
+        external
+        view
+        virtual
+        returns (bool)
+    {
         if (pk.length != 2592 || sig.length != 4627) return false;
         bytes32 expected = keccak256(abi.encode(pk, msgBytes));
         bytes32 head;

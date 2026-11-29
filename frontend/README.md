@@ -1,8 +1,11 @@
 # Astragal frontend prototype — `design/proto/`
 
-Isolated animated prototype (SKILL.md §8). Ports verbatim into `frontend/` in
-`github.com/mohamedwael201193/astragal` once captured and reviewed. The repo
-exists now (Builder 1; contracts + docs on main, no `frontend/` yet).
+Live site: https://astragal-ten.vercel.app
+
+Repo: https://github.com/mohamedwael201193/astragal
+
+Isolated animated prototype (SKILL.md §8). Ported and live: the production
+frontend is `frontend/` in the repo (see the live site above).
 
 ## Route map (plan Spec 5.2 — governs; no /app, /raffle, /seats)
 

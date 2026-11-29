@@ -17,6 +17,21 @@ import ownJson from '../data/own.json';
 
 const PHASES = ['Commit', 'Ack + guest reveal', 'Anchor reveal', 'Reconstruct', 'Final'];
 
+/** A tx link that never renders dead: with no recorded hash it says so. */
+function TxRef({ hash }: { hash?: string | null }) {
+  if (!hash) return <span style={{ color: 'var(--ag-slate)' }}>not recorded</span>;
+  return <a className="ag-mono ag-addr" href={PROOF_TX(hash)}>{shortHash(hash)}</a>;
+}
+
+/** " · block N" only when the block is recorded. */
+function BlockRef({ block }: { block?: number | null }) {
+  return block ? <>{' '}· block {block.toLocaleString()}</> : null;
+}
+
+// Rounds 24 to 26 come from the first live-suite attempt (callback gas too low);
+// the suite moved on to round 27. Source: evidence/live-suite/Q14_Q15.md.
+const SUPERSEDED_SUITE_ROUNDS = [24, 25, 26];
+
 export default function Roll() {
   const snap = snapshot;
   /** Read date derived from the snapshot's own capturedAt (UTC, no locale
@@ -199,11 +214,14 @@ export default function Roll() {
               <span className="ag-mono">{shortHash(latest.value)}</span>{' '}
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
-              {' '}· block {latestRec.finalizeBlock?.toLocaleString()}.{' '}
+              <TxRef hash={latestRec.txs.finalize} />
+              <BlockRef block={latestRec.finalizeBlock} />.{' '}
               {openRoundIds.length > 0
                 ? `${openRoundIds.length === 1 ? `Round ${openRoundIds[0]} is` : `Rounds ${openRoundIds.join(' and ')} are`} still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
                 : 'No round is open right now.'}
+              {openRoundIds.some((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)) && (
+                <>{' '}Round {openRoundIds.filter((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)).join(' and ')} come{openRoundIds.filter((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)).length === 1 ? 's' : ''} from the first live-suite attempt, which ran with too little callback gas; the suite moved on to round 27 and {openRoundIds.filter((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)).length === 1 ? 'it was' : 'they were'} never closed.</>
+              )}
             </>
           ) : (
             <>
@@ -237,13 +255,17 @@ export default function Roll() {
               )}{' '}
               {latestRec.valueOk ? 'The value is byte-identical to the local recompute from the secret.' : 'The value has not been recomputed locally yet.'}{' '}
               Finalize tx{' '}
-              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
-              {' '}· block {latestRec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
+              <TxRef hash={latestRec.txs.finalize} />
+              <BlockRef block={latestRec.finalizeBlock} />. A round takes about 5–6 minutes to finish.
             </p>
             <p style={{ color: 'var(--ag-slate)' }}>
               {latestRec.txs.revealAnchor
                 ? 'The anchor committed and revealed itself, in the enforced order (guests first, anchors second); no reconstruction was needed.'
-                : 'The anchor never revealed; keepers reconstructed its secret.'}{' '}
+                : latestRec.txs.commitAnchor
+                  ? 'The anchor never revealed; keepers reconstructed its secret.'
+                  : latest.anchors === 0
+                    ? 'No anchor took part in this round, so there was nothing to reveal or reconstruct.'
+                    : 'An anchor took part; its reveal tx is not recorded.'}{' '}
               {pairRole === 'control'
                 ? `Round ${latest.id} is the A/B pair's control arm — the full pair, fault round ${labJson.faultRound} + control round ${labJson.controlRound}, is on /lab.`
                 : pairRole === 'fault'
@@ -283,8 +305,8 @@ export default function Roll() {
             <h3>What happened</h3>
             <p style={{ color: 'var(--ag-slate)' }}>
               Round {latest.id}: opened{' '}
-              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.open ?? '')}>{shortHash(latestRec.txs.open ?? '')}</a>
-              {' '}· block {latestRec.openBlock.toLocaleString()}
+              <TxRef hash={latestRec.txs.open} />
+              <BlockRef block={latestRec.openBlock} />
               {([
                 ['commit anchor', latestRec.txs.commitAnchor],
                 ['commit guest', latestRec.txs.commitGuest],
@@ -301,10 +323,10 @@ export default function Roll() {
                   </span>
                 ))}
               {' '}· finalized{' '}
-              <a className="ag-mono ag-addr" href={PROOF_TX(latestRec.txs.finalize ?? '')}>{shortHash(latestRec.txs.finalize ?? '')}</a>
-              {' '}· block {latestRec.finalizeBlock?.toLocaleString()}. Round {firstFinRec.round} was the first
+              <TxRef hash={latestRec.txs.finalize} />
+              <BlockRef block={latestRec.finalizeBlock} />. Round {firstFinRec.round} was the first
               finalized LIVE round: opened block {firstFinRec.openBlock.toLocaleString()}, finalized block{' '}
-              {firstFinRec.finalizeBlock?.toLocaleString()}.
+              {firstFinRec.finalizeBlock?.toLocaleString() ?? 'not recorded'}.
             </p>
           </div>
         </div>

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T08:22:41.229Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots",
+  "generatedAt": "2026-11-29T08:49:08Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29)",
   "rounds": [
     {
       "round": 1,
@@ -281,6 +281,22 @@
       },
       "cause": null,
       "note": "A/B pair 2 CONTROL arm: anchor reveals normally. Runner withdraw() end-to-end (tx 0x6db57b75…, block 10958874). Full tx set in evidence/rounds/13.json."
+    },
+    {
+      "round": 14,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10958850,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10960081); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T08:49Z. Open/finalize tx hashes not recorded — null, never guessed."
     }
   ]
 }

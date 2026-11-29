@@ -122,7 +122,7 @@ export default function Roll() {
           <p className="ag-mono ag-hero__ledger">
             ASTRAGAL · DIANA TESTNET 9800 · LIVE · ROUND {latestFinalized?.id ?? 11} FINALIZED · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
           </p>
-          <Rise as="h1" className="ag-h1" text="Roll the beacon." />
+          <Rise as="h1" className="ag-h1" text="Roll the beacon." immediate />
           <p className="ag-lead">
             BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
             any contract, recompute it in your browser.

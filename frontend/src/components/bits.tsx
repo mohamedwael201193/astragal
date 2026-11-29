@@ -17,26 +17,32 @@ export function Count({
   return <span className={className}>{format(to)}</span>;
 }
 
-/** Word-by-word masked headline rise; full phrase stays in aria-label.
- *  C-6: on coarse pointers (phones) the rise is OFF — headings render in
- *  their final state. The word-rise is decoration (the headings read the
- *  same statically), and whileInView firing it for every heading as the
- *  user scrolls cost real frames under throttle: the judge's procedure
- *  measured 18.1 fps as-is vs 25.1 fps with motion off in the same
- *  session (a plain no-app page scores 27 on this VM — the machine, not
- *  the page, caps the rest). Same treatment the codebase already gives
- *  the grain + marquees on coarse pointers (index.css). Desktop keeps
- *  the rise; reduced-motion already rendered static. */
+/** Headline reveal — opacity-only word fade, NEVER a masked rise.
+ *  Round-2 re-test (2026-11-29, live build b2dd35f): the old word-by-word
+ *  masked rise clipped headings mid-glyph — the hero h1 "Roll the
+ *  beacon." was masked at first paint (it resolves after ~1s, but first
+ *  paint is the judgement), and every h2 clipped mid-letter while
+ *  scrolling into view ("One value. Five keepers…", footer "Add your
+ *  randomness."). The mask (overflow:hidden + y:105%) IS the bug: any
+ *  mid-animation frame shows half a glyph. An opacity fade cannot clip:
+ *  at every frame each word is whole, only fainter. The stagger keeps
+ *  the word-by-word rhythm; the hero h1 takes `immediate` and renders
+ *  in its final state from the very first paint (no animation at all —
+ *  the page's one heavy moment is never caught mid-reveal).
+ *  Reduced-motion / coarse pointers already rendered static, unchanged. */
 export function Rise({
   text,
   as = 'h2',
   className,
   delay = 0,
+  immediate = false,
 }: {
   text: string;
   as?: 'h1' | 'h2' | 'h3' | 'p';
   className?: string;
   delay?: number;
+  /** Render in the final state from first paint — no entrance animation. */
+  immediate?: boolean;
 }) {
   const still = useReducedMotion();
   // Primary pointer is touch: no entrance animation, ever (evaluated
@@ -44,30 +50,35 @@ export function Rise({
   const [coarse] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches,
   );
-  const show = still || coarse;
+  const show = still || coarse || immediate;
   const TagEl = motion[as];
+  if (show) {
+    // Static render: the plain tag with its text. No aria-hidden word
+    // spans, no motion — the heading is final at first paint.
+    const StaticTag = as;
+    return <StaticTag className={className}>{text}</StaticTag>;
+  }
   return (
     <TagEl
       className={className}
-      initial={show ? 'show' : 'hide'}
+      initial="hide"
       whileInView="show"
       viewport={{ once: true, amount: 0.4 }}
       aria-label={text}
     >
       <span aria-hidden>
         {text.split(' ').map((word, i) => (
-          <span key={`${i}-${word}`} className="ag-rise-mask">
-            <motion.span
-              style={{ display: 'inline-block' }}
-              variants={{
-                hide: { y: '105%' },
-                show: { y: '0%', transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.045 } },
-              }}
-            >
-              {word}
-              {i < text.split(' ').length - 1 ? ' ' : ''}
-            </motion.span>
-          </span>
+          <motion.span
+            key={`${i}-${word}`}
+            style={{ display: 'inline-block' }}
+            variants={{
+              hide: { opacity: 0 },
+              show: { opacity: 1, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.05 } },
+            }}
+          >
+            {word}
+            {i < text.split(' ').length - 1 ? ' ' : ''}
+          </motion.span>
         ))}
       </span>
     </TagEl>

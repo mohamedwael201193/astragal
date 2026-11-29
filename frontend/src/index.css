@@ -65,7 +65,6 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-lead { font-size: 19px; max-width: 34em; color: var(--ag-slate); }
 /* Prose measure: full-width paragraphs ran ~140 chars/line. */
 .ag-wrap p:not(.ag-lead) { max-width: 72ch; }
-.ag-rise-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
 /* Tags — every number carries one. */
 .ag-tag {

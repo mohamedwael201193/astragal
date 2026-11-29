@@ -259,6 +259,14 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-bone { cursor: pointer; }
 .ag-bone:focus-visible { outline: 3px solid var(--ag-verdigris); outline-offset: 4px; }
 .ag-phasebar { display: flex; gap: 6px; }
+.ag-phasebar__item { flex: 1; }
+/* N1 (J2 round 15, 390px): the 5-step strip was one cramped row — five
+   ~60px columns with tiny wrapped labels. On phones it wraps to two
+   per row (~160px each), so every label reads instead of squeezing. */
+@media (max-width: 860px) {
+  .ag-phasebar { flex-wrap: wrap; row-gap: 14px; }
+  .ag-phasebar__item { flex: 1 1 45%; }
+}
 .ag-phase { flex: 1; height: 6px; border-radius: 999px; background: var(--ag-line); overflow: hidden; }
 .ag-phase > i { display: block; height: 100%; background: var(--ag-ochre); }
 .ag-phase.is-done > i { background: var(--ag-verdigris); }
@@ -372,6 +380,10 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 
 @media (prefers-reduced-motion: reduce) {
   .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+  /* The edge fade belongs to the ANIMATED ticker only. Reduced-motion
+     renders the tickers as a static wrapped list — fading its outer
+     64px would dim the first/last pill of every row. */
+  .ag-marquee { -webkit-mask-image: none; mask-image: none; }
   .ag-dot { animation: none; }
   .ag-btn::before, .ag-btn__arrow { transition: none; }
 }
@@ -386,5 +398,8 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 @media (pointer: coarse) {
   body::before { display: none; }
   .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+  /* Same as reduced-motion: the mobile tickers are a static wrapped
+     list, so the desktop edge fade is off — no row-edge pill is dimmed. */
+  .ag-marquee { -webkit-mask-image: none; mask-image: none; }
   .ag-tabbar { background: var(--ag-card); }
 }

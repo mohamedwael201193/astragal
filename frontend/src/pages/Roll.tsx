@@ -221,7 +221,7 @@ export default function Roll() {
         )}
         <div className="ag-phasebar" style={{ marginTop: 24 }} aria-label="Round phases">
           {PHASES.map((p, i) => (
-            <div key={p} style={{ flex: 1 }}>
+            <div key={p} className="ag-phasebar__item">
               <div className="ag-phase"><i style={{ width: latest.statusName === 'Finalized' ? '100%' : '0%' }} /></div>
               <p style={{ fontSize: 13, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
             </div>

@@ -500,7 +500,7 @@ export default function Verify() {
           </p>
         </div>
       ) : (
-        <div style={{ marginTop: 24, display: 'grid', gap: 12 }}>
+        <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
           <p role="status" data-testid="verify-round-status">
             {statusText ?? '…'} {statusTag && <Tag kind={statusTag} title={statusTag === 'LIVE' ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />}
           </p>
@@ -530,16 +530,16 @@ export default function Verify() {
           </div>
         </div>
       )}
-      <ol style={{ listStyle: 'none', padding: 0, marginTop: 24, display: 'grid', gap: 12 }}>
+      <ol style={{ listStyle: 'none', padding: 0, marginTop: 24, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
         {STEPS.map(([h, p], i) => (
           <li key={h} data-testid={`verify-step-${i + 1}`} className="ag-card" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <SvgCheck on={stepResults?.[i]?.verdict === 'pass' || (i === 6 && drand.state === 'ok')} />
-            <div>
+            <div style={{ minWidth: 0 }}>
               <strong>{i + 1}. {h}</strong>{' '}
               {i === 6 && <Tag kind="ILLUSTRATION" title="Classical drand mix — never in the core path" />}
               <p style={{ margin: '2px 0 0', color: 'var(--ag-slate)' }}>{p}</p>
               {ran && i < 6 && stepResults?.[i] && (
-                <p role={stepResults[i].verdict === 'fail' || stepResults[i].verdict === 'error' ? 'alert' : 'status'} data-testid={`verify-step-${i + 1}-result`} style={{ margin: '6px 0 0' }}>
+                <p role={stepResults[i].verdict === 'fail' || stepResults[i].verdict === 'error' ? 'alert' : 'status'} data-testid={`verify-step-${i + 1}-result`} style={{ margin: '6px 0 0', overflowWrap: 'anywhere' }}>
                   <strong style={{ color: VERDICT_COLOR[stepResults[i].verdict] }}>{VERDICT_LABEL[stepResults[i].verdict]}</strong> — {stepResults[i].text}
                 </p>
               )}

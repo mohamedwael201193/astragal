@@ -115,6 +115,19 @@ describe('frozen abi (gate 2.G)', () => {
     const r = roundFields(raw);
     expect(r).toMatchObject({ openBlock: 10n, epoch: 2n, status: 1, anchorCount: 3, guestCount: 5, anchorsIncluded: 2, guestsIncluded: 4, unresolved: 0, acksClosed: true, ackSeats: 5, certifiedMask: 7 });
   });
+  it('seatFields maps the 7 seatInfo values positionally (live seat-1 vector)', async () => {
+    // viem 2.x readContract returns a bare array even for named ABI
+    // outputs — named access (info.keeper) is undefined. Live vector:
+    // seat 1 on LIVE Registry 0xf837f71c… at head 10950157.
+    const { seatFields, computeStatus } = await import('../src/seats.mjs');
+    const raw = ['0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6', '0x962840ef9ced00a428d88f239a20308ab8e07d88f56eda3010faa26a30208943', '0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6', 1000000000000000000n, 0n, 0n, '0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd'];
+    const s = seatFields(raw);
+    expect(s).toMatchObject({ keeper: '0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6', kemKeyHash: '0x962840ef9ced00a428d88f239a20308ab8e07d88f56eda3010faa26a30208943', refundTo: '0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6', bond: 1000000000000000000n, activeFromEpoch: 0n, leaveEpoch: 0n, funder: '0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd' });
+    expect(raw.keeper).toBeUndefined(); // the trap: named access is undefined
+    expect(computeStatus([{ class: 'TEAM' }, { class: 'TEAM' }, { class: 'TEAM' }, { class: 'TEAM' }, { class: 'EMPTY' }])).toBe('TEAM-HEAVY');
+    expect(computeStatus([{ class: 'TEAM' }, { class: 'TEAM' }, { class: 'OUTSIDE' }, { class: 'OUTSIDE' }, { class: 'OUTSIDE' }])).toBe('INDEPENDENT');
+    expect(computeStatus([{ class: 'TEAM' }, { class: 'OUTSIDE' }, { class: 'EMPTY' }, { class: 'EMPTY' }, { class: 'EMPTY' }])).toBe('PARTIAL');
+  });
 });
 
 describe('bech32 qor1 (2026-11-29 fix)', () => {

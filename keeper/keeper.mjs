@@ -37,16 +37,26 @@ function needViews() {
   if (!viewsAddr) throw new Error('set --views or VIEWS_LIVE/VIEWS_LAB env (frozen ABIs: reads live in AstragalViews, not the core)');
 }
 
+async function unifiedFromSecrets(secrets) {
+  // The SDK-canonical account for a secp seed: pqc is shake256-derived
+  // from pqcSecret (NOT mldsa87.keygen — that is a DIFFERENT key). The
+  // key registered on chain, the key EthNativeSigner hybrid-signs with,
+  // and the key signMldsa() signs digests with must all be unified.pqc.
+  const sdk = await import('@qorechain/sdk');
+  const secpBytes = Buffer.from(String(secrets.secp).replace(/^0x/, ''), 'hex');
+  const pqcSeed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
+  return sdk.unifiedAccountFromSeed(new Uint8Array(secpBytes), { pqcSecret: new Uint8Array(pqcSeed) });
+}
+
 async function signMldsa(secrets, digest) {
-  // ML-DSA-87 sign of the QoreSign message. @qorechain/pqc:
-  // mldsa87.keygen(seed32: Uint8Array): KeyPair (sync),
+  // ML-DSA-87 sign of the QoreSign message with the account's REGISTERED
+  // key (unified.pqc — see unifiedFromSecrets). @qorechain/pqc:
   // sign(secretKey, message, {hedged}) (sync; deterministic by default,
   // reproducible against the cross-language test vectors).
   const { mldsa87 } = await import('@qorechain/pqc');
-  const seed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
-  const kp = mldsa87.keygen(seed);
+  const unified = await unifiedFromSecrets(secrets);
   const msg = new TextEncoder().encode(pqMessage(digest));
-  const sig = mldsa87.sign(kp.secretKey, msg);
+  const sig = mldsa87.sign(unified.pqc.secretKey, msg);
   return `0x${Buffer.from(sig).toString('hex')}`;
 }
 
@@ -102,8 +112,13 @@ async function readRound(r) {
 }
 
 async function mySeat(seat) {
-  const info = await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'seatInfo', args: [seat] }));
-  return info;
+  // seatInfo() returns a bare positional array (viem 2.x does not attach
+  // named props) — map positionally via the same order as seatFields in
+  // backend/src/seats.mjs: keeper, kemKeyHash, refundTo, bond,
+  // activeFromEpoch, leaveEpoch, funder.
+  const raw = await spaced(() => publicClient.readContract({ ...REGISTRY, functionName: 'seatInfo', args: [seat] }));
+  const [keeper, kemKeyHash, refundTo, bond, activeFromEpoch, leaveEpoch, funder] = raw;
+  return { keeper, kemKeyHash, refundTo, bond, activeFromEpoch, leaveEpoch, funder };
 }
 
 async function runLoop(secrets, seat) {
@@ -183,7 +198,10 @@ async function runLoop(secrets, seat) {
             const [rr, anchor] = key.split(':');
             if (Number(rr) !== r || state.posted[key]) continue;
             const a = await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'anchorOf', args: [BigInt(r), anchor] }));
-            if (a.state !== 3) continue; // Certified only
+            // anchorOf() is a bare positional array too (state is 8th output,
+            // index 7: secretCommit, sharesRoot, refundTo, bond, index,
+            // ackedMask, postedMask, state). Named a.state is undefined.
+            if (a[7] !== 3) continue; // Certified only
             const shareCommits = (await spaced(() => publicClient.getLogs({ address: astragalAddr, fromBlock: BigInt(timing[0]), toBlock: BigInt(head) })))
               .map((x) => { try { return decodeEventLog({ abi: ASTRAGAL_ABI, data: x.data, topics: x.topics }); } catch { return null; } })
               .find((d) => d?.eventName === 'AnchorCommitted' && d.args.anchor.toLowerCase() === anchor.toLowerCase());
@@ -289,12 +307,15 @@ if (cmd === 'check') {
 }
 if (cmd === 'register') {
   // Real flow (wired 2026-11-29, @qorechain/sdk 0.14 + @qorechain/pqc +
-  // @qorechain/qoreseal): ONE classical-signed bootstrap tx carrying
-  // MsgRegisterPQCKeyV2 (with proof of possession, chain v3.2.3) +
-  // MsgRegisterKEMKey (ML-KEM-1024 from kemSeed). Classical signMode is
-  // ONLY for this bootstrap message (SDK docs); afterwards the account
-  // signs hybrid. The PQC key registered is mldsa87.keygen(pqcSecret) —
-  // the SAME key signMldsa() signs digests with. The KEM key is
+  // @qorechain/qoreseal): TWO txs. TX 1 registers the PQC key
+  // (MsgRegisterPQCKeyV2 + proof of possession, chain v3.2.3) ALONE,
+  // classical — the chain accepts classical ONLY for the key registration
+  // itself (SDK README); TX 2 registers the KEM key (ML-KEM-1024 from
+  // kemSeed), hybrid, once the PQ key exists. LIVE LESSONS 2026-11-29:
+  // bundling PQ+KEM in one tx was refused (code 8 "classical fallback
+  // not allowed", txs 2E9083C9… classical and 85C89E43… hybrid); and the
+  // registered key MUST be unified.pqc (shake256-derived from pqcSecret),
+  // not mldsa87.keygen(pqcSecret) (a different key). The KEM key is
   // sealKeysFromSeed(kemSeed).mlkemPublicKey (1,568 B, validated before
   // broadcast). Re-registering the same key fails on chain (code 7), so
   // an already-registered account exits 0. Never print secrets.
@@ -310,37 +331,46 @@ if (cmd === 'register') {
     process.exit(0);
   }
   const sdk = await import('@qorechain/sdk');
-  const { mldsa87 } = await import('@qorechain/pqc');
   const seal = await import('@qorechain/qoreseal');
-  const pqcSeed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
-  const keypair = mldsa87.keygen(new Uint8Array(pqcSeed));
+  const unified = await unifiedFromSecrets(secrets);
+  if (unified.evm.toLowerCase() !== account.address.toLowerCase()) {
+    throw new Error('unified account does not match the secrets-file secp address — refusing to register the wrong account');
+  }
+  const keypair = unified.pqc;
   const pop = sdk.signProofOfPossession({ chainId: 'qorechain-diana', account: qor1, algorithmId: 1, keypair });
   if (!sdk.verifyProofOfPossession({ chainId: 'qorechain-diana', account: qor1, algorithmId: 1, publicKey: keypair.publicKey, proof: pop })) {
     throw new Error('proof of possession failed local verification — refusing to broadcast');
   }
   const kemPub = seal.sealKeysFromSeed(Buffer.from(String(secrets.kemSeed).replace(/^0x/, ''), 'hex')).mlkemPublicKey;
   sdk.validateKemPublicKey(kemPub, sdk.KEM_ALGORITHM_ML_KEM_1024);
-  const secpBytes = Buffer.from(String(secrets.secp).replace(/^0x/, ''), 'hex');
-  const unified = sdk.unifiedAccountFromSeed(new Uint8Array(secpBytes), { pqcSecret: new Uint8Array(pqcSeed) });
-  if (unified.evm.toLowerCase() !== account.address.toLowerCase()) {
-    throw new Error('unified account does not match the secrets-file secp address — refusing to register the wrong account');
-  }
-  const signer = new sdk.EthNativeSigner(unified, { signMode: 'classical', rest: REST });
-  const msgs = [
-    sdk.buildRegisterPqcKeyMsg(qor1, { pqcKeypair: keypair, proofOfPossession: pop }),
-    sdk.msg.pqc.registerKemKey({ sender: qor1, algorithmId: sdk.KEM_ALGORITHM_ML_KEM_1024, publicKey: kemPub }),
-  ];
-  const auth = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
-  const acct = auth.account ?? {};
   const gasPrice = await sdk.recommendedGasPriceUqor({ rest: REST });
   const fee = sdk.calculateFee(1_000_000, `${gasPrice}uqor`);
-  const res = await signer.signAndBroadcast(restBroadcaster(REST), {
-    chainId: 'qorechain-diana', messages: msgs, fee,
-    accountNumber: BigInt(acct.account_number ?? '0'),
-    sequence: BigInt(acct.sequence ?? '0'),
-    memo: 'astragal keeper register',
+  // TX 1 — PQ key ONLY, classical. The chain accepts classical ONLY for
+  // the key registration itself (README): bundling the KEM msg in the
+  // same tx was refused live 2026-11-29 (code 8, both classical AND
+  // hybrid). Single-message classical registration is the SDK's
+  // documented bootstrap; KEM follows in tx 2 once the PQ key exists.
+  const classical = new sdk.EthNativeSigner(unified, { signMode: 'classical', rest: REST });
+  const auth = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
+  const acct = auth.account ?? {};
+  const res = await classical.signAndBroadcast(restBroadcaster(REST), {
+    chainId: 'qorechain-diana',
+    messages: [sdk.buildRegisterPqcKeyMsg(qor1, { pqcKeypair: keypair, proofOfPossession: pop })],
+    fee, accountNumber: BigInt(acct.account_number ?? '0'), sequence: BigInt(acct.sequence ?? '0'),
+    memo: 'astragal keeper register pqc',
   });
-  if (res.code !== 0) throw new Error(`register failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
+  if (res.code !== 0) throw new Error(`register pqc failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
+  // TX 2 — KEM key, now hybrid (PQ key exists, so hybrid auth works).
+  const hybrid = new sdk.EthNativeSigner(unified, { rest: REST });
+  const auth2 = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
+  const acct2 = auth2.account ?? {};
+  const res2 = await hybrid.signAndBroadcast(restBroadcaster(REST), {
+    chainId: 'qorechain-diana',
+    messages: [sdk.msg.pqc.registerKemKey({ sender: qor1, algorithmId: sdk.KEM_ALGORITHM_ML_KEM_1024, publicKey: kemPub })],
+    fee, accountNumber: BigInt(acct2.account_number ?? '0'), sequence: BigInt(acct2.sequence ?? '0'),
+    memo: 'astragal keeper register kem',
+  });
+  if (res2.code !== 0) throw new Error(`register kem failed code=${res2.code}: ${String(res2.rawLog ?? '').slice(0, 300)}`);
   // Read-back: both keys must now be on chain.
   const kemAfter = await kemKeyOf(qor1);
   console.log(JSON.stringify({

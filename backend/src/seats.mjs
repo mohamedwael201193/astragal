@@ -99,6 +99,17 @@ async function kemKeyHashOk(keeperQor1, pinnedHash) {
   }
 }
 
+// seatInfo() positional mapper (KeeperRegistry.sol:164-180):
+// (keeper, kemKeyHash, refundTo, bond, activeFromEpoch, leaveEpoch, funder).
+// viem 2.x readContract returns a BARE positional array even when the ABI
+// outputs are named — named access (info.keeper) is undefined at runtime.
+// Found live 2026-11-29: /api/seats reported all-EMPTY while
+// occupiedCount(0)==4 on chain. Same trap as Views round() (roundFields).
+export function seatFields(raw) {
+  const [keeper, kemKeyHash, refundTo, bond, activeFromEpoch, leaveEpoch, funder] = raw;
+  return { keeper, kemKeyHash, refundTo, bond, activeFromEpoch, leaveEpoch, funder };
+}
+
 export async function seatTable(instance = 'live') {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
   const registryAddr = instance === 'lab' ? config.REGISTRY_LAB : config.REGISTRY_LIVE;
@@ -110,7 +121,7 @@ export async function seatTable(instance = 'live') {
   const epoch = Number(await publicClient.readContract({ ...c, functionName: 'epochOf', args: [BigInt(head)] }));
   const seats = [];
   for (let seat = 1; seat <= 5; seat++) {
-    const info = await publicClient.readContract({ ...c, functionName: 'seatInfo', args: [seat] });
+    const info = seatFields(await publicClient.readContract({ ...c, functionName: 'seatInfo', args: [seat] }));
     const keeper = info.keeper;
     if (!keeper || keeper === '0x0000000000000000000000000000000000000000') {
       seats.push({ seat, keeper: null, class: 'EMPTY', bond: '0', kemKeyHash: null, kemPinOk: null, fundedBy: null, fundingGroup: null, activeFromEpoch: null, leaveEpoch: null });

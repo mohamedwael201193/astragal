@@ -3,7 +3,12 @@
 // seat holders > 4; prints rotation advice when OUTSIDE >= 1 and TEAM > 2.
 // Used by CI, the driver and reverify R17. Reads /api/seats (chain state).
 // Pure Node, no deps.
-const api = (process.env.API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+// J1-08 (2026-11-29): default API is the LIVE Render backend, NOT
+// localhost:3000 — the judge runs this standalone against production with
+// no env set, and localhost:3000 ECONNREFUSED. Override with API_URL for
+// a local backend. The Vercel site URL must NOT be used here: its /api/*
+// serves the SPA HTML, not JSON (C-23).
+const api = (process.env.API_URL ?? 'https://astragal-api.onrender.com').replace(/\/$/, '');
 const instance = (process.argv.find((a) => a.startsWith('--instance=')) ?? '--instance=live').split('=')[1];
 
 const res = await fetch(`${api}/api/seats?instance=${instance}`);

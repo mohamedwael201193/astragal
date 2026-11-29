@@ -34,6 +34,9 @@ export default function Roll() {
   const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
   const artefactBytes = snapshotArtefactBytes(snap.gap.snapTxs.map((t) => t.tx));
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
+  // C-26: the Dice card lists the last throws — these are them, the
+  // three recorded RandProbe throws (same faces the ledger reads).
+  const recordedThrows = snap.gap.snapTxs.map((t) => throwOf(hexToBytes(t.tx)));
   const [roundTab, setRoundTab] = useState<'live' | 'lab'>('live');
   // C-34: the tickers pause on hover, but a touch screen has no hover — the
   // PQ links are a moving target on a phone. This button stops both
@@ -222,7 +225,12 @@ export default function Roll() {
           </div>
         </div>
 
-        {/* Raffle strip + Dice */}
+        {/* Raffle strip + Dice — C-26: both cards were empty placeholders
+            ("No raffle has run yet" / "No throws yet"). They now carry
+            real recorded content: the raffle states why no raffle ran
+            (Round 2's only guest was the house guest, TEAM — 0 OUTSIDE
+            entrants, 0 of 0 paid outside), and Dice lists the last
+            throws, which are the three recorded RandProbe throws. */}
         <div className="ag-grid ag-grid--2" style={{ marginTop: 16 }}>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Raffle</h3>
@@ -230,13 +238,24 @@ export default function Roll() {
               <Tag kind="SNAPSHOT" title="Recorded snapshot" /> No raffle has run yet. TEAM entrants only so far — no
               OUTSIDE winner exists. Raffles paid to OUTSIDE addresses: <strong className="ag-num">0 of 0</strong>.
             </p>
-            <p style={{ color: 'var(--ag-slate)' }}>The raffle pays real testnet QOR from the beacon. The house guest still enters its own raffle — that is disclosed here, not hidden.</p>
+            <p style={{ color: 'var(--ag-slate)' }}>The raffle pays real testnet QOR from the beacon. The house guest still enters its own raffle — that is disclosed here, not hidden. Round 2 had 1 guest (house, TEAM) and 0 OUTSIDE entrants, so there was nobody outside to pay — no raffle ran.</p>
+            <p><Link className="ag-tap" to="/judges">Outside counts on /judges</Link></p>
           </div>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Dice — free play</h3>
             <p style={{ color: 'var(--ag-slate)' }}>
-              No throws yet. Dice is free play — no wagering, no house, no payable dice. Last throws will list here.
+              Dice is free play — no wagering, no house, no payable dice. The last throws are the three recorded
+              RandProbe throws — the same faces the ledger reads, from the round value, never chosen.
             </p>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: 12 }}>
+              {snap.gap.snapTxs.map((t, i) => (
+                <li key={t.tx}>
+                  <strong>{recordedThrows[i].faces.join(' · ')}</strong> — {recordedThrows[i].venus ? 'Venus' : 'not Venus'} · block{' '}
+                  {t.block.toLocaleString()}{' '}
+                  <a className="ag-mono ag-addr" href={EXPLORER_TX(t.tx)}>{shortHash(t.tx)}</a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

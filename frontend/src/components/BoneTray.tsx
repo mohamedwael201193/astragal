@@ -45,7 +45,10 @@ export function BoneTray({
         ) : phase === 'finalized' ? (
           <span>
             Throw: <strong>{currentThrow.faces.join(' · ')}</strong>
-            {currentThrow.venus ? ' — Venus: all four faces differ.' : ' — not Venus.'}
+            {/* Item-10: the definition "all four faces differ" was stated
+                here AND in the closing band's consecutive line. The band
+                keeps the one definition; the tray names the throw. */}
+            {currentThrow.venus ? ' — Venus.' : ' — not Venus.'}
           </span>
         ) : (
           <span style={{ color: 'var(--ag-slate)' }}>No round is open right now. Rounds open when the operator opens them from the CLI — about 5–6 minutes to finish.</span>

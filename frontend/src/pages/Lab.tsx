@@ -39,10 +39,12 @@ export default function Lab() {
           that re-reads the receipt, and the reproduce command{' '}
           <code className="ag-mono">node contracts/lab/attacks.mjs --only A6</code>.
         </p>
-        <p style={{ color: 'var(--ag-slate)' }}>
-          Rows A17/A18 carry the label “no hash by design / client check”. Filter: refused vs succeeded. No claim
-          about rivals beyond cited documentation.
-        </p>
+        {/* C-13(b): the second paragraph promised "Rows A17/A18 carry the
+            label ..." and a "Filter: refused vs succeeded" — neither the
+            rows nor the filter exist (empty state). Removed, not
+            implemented: there is nothing to filter yet. The row labels
+            will be stated on the rows themselves when the first attack
+            is mined. */}
       </section>
     </main>
   );

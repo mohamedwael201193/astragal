@@ -8,9 +8,13 @@ import type { Face } from '../lib/throw';
  * sat at y=97 — half-clipped at the bottom of the bone in the amber band.
  * The new path is ONE elongated body (66 wide, 84 tall) with a shallow
  * 4px waist, rounded ends and a central ridge: a knucklebone, not two
- * circles. The face value is carved as pips (1 = centre, 3 = diagonal,
- * 4 = corners, 6 = two columns of three) and the number sits INSIDE the
- * bone at y=88, where it cannot clip.
+ * circles. The face value is carved as pips ONLY (1 = centre, 3 = diagonal,
+ * 4 = corners, 6 = two columns of three). The face numeral used to sit
+ * under the pips at 8px — effectively invisible at a glance in the
+ * 44px ledger cells, and a duplicate encoding: the pips already are
+ * the value, and every bone's aria-label announces its face. Removed
+ * 2026-11-29 (item-9): delete the useless duplicate instead of
+ * enlarging it into a second value display.
  *
  * Every bone on the site is interactive: hover/focus inspects the byte
  * and the bone tumbles in on mount. (The hero throw strip used to render
@@ -74,9 +78,6 @@ export function Bone({
       {pips[face].map(([cx, cy], i) => (
         <circle key={i} cx={cx} cy={cy} r={face === 1 ? 7 : 5} fill="var(--ag-ink)" />
       ))}
-      <text x="50" y="88" textAnchor="middle" fontSize="8" fill="var(--ag-slate)" fontFamily="'JetBrains Mono Variable', 'JetBrains Mono', monospace">
-        {face}
-      </text>
     </motion.svg>
   );
 }

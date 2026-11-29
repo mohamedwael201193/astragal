@@ -254,8 +254,26 @@
       "costQor": 0.00307125,
       "note": "Gas only. The 1.5 QOR is a transfer to a TEAM account, not spend; 0.6 QOR sits locked in bonds of failed rounds 6/7/8 (recovery TBD — see final report).",
       "at": "2026-11-29T07:16:26.463Z"
+    },
+    {
+      "probe": "A19-pair-settle",
+      "purpose": "house-anchor-withdraw-claimable-0.38QOR",
+      "anchor": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "tx": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e",
+      "costQor": 0.0073125,
+      "note": "withdraw() gas only. Pulled 0.38 QOR of settlement refunds (fault round 9: 0.18 after 10% recon penalty; control round 11: 0.20 in full). Settlement is PULL-based: settleApply credits _claimable, withdraw() pays out — the A19 runner never called it, so the refunds sat unclaimed until now.",
+      "at": "2026-11-29T07:36:20.302Z"
+    },
+    {
+      "probe": "A19-pair-live",
+      "purpose": "A/B pair live gas (28 txs, rounds 9+11)",
+      "anchor": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "tx": "28 txs in frontend/src/data/lab.json",
+      "costQor": 0.75664645875,
+      "note": "Per-account gas from receipts: anchor 0.40974379875, guest 0.123343155, each keeper 0.05588987625 x4. Excludes bonds (0.4 out, 0.38 refunded via withdraw tx 0x1b7eb33b...; net bond cost 0.02 = 10% recon penalty on fault round 9). Failed rounds 7/8 bonds (0.4) FORFEITED by design (certified anchor never revealed) — not recoverable. Round 6 bond refunded in full (Uncertified).",
+      "at": "2026-11-29T07:37:23.939Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 8.531369737
+  "totalDrawnQor": 9.29532869575
 }

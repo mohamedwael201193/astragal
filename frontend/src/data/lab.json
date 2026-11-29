@@ -1,5 +1,210 @@
 {
-  "generatedAt": "2026-11-29T04:59:21.829Z",
-  "source": "no LAB/LIVE attack receipts recorded yet (Phase 3/6)",
-  "rows": []
+  "instance": "live",
+  "faultRound": 9,
+  "controlRound": 11,
+  "fault": {
+    "round": 9,
+    "value": "0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c",
+    "xSecret": "68592859713692142015294271395844030066458322584487894100350107456597500290238",
+    "arms": {
+      "treatment": "0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c",
+      "recompute": "0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c",
+      "drop": "0x0a98574b974095cacdc8781685555a10211831be6053b0e586fbe4eac20462f5",
+      "recomputeEqualsTreatment": true,
+      "dropDiffers": true
+    },
+    "via": "reconstructed"
+  },
+  "control": {
+    "round": 11,
+    "value": "0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908",
+    "xSecret": "20451565202026465140941479579788233495565635602953331799186676012578600921490",
+    "arms": {
+      "treatment": "0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908",
+      "recompute": "0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908",
+      "drop": "0xf796c6b23d077437e64595e7029b90abd36289fcfde6d115503f9253aa0dbb0d",
+      "recomputeEqualsTreatment": true,
+      "dropDiffers": true
+    },
+    "via": "revealed"
+  },
+  "pair": {
+    "xIncludedInBoth": true,
+    "faultVia": "reconstructed",
+    "controlVia": "revealed",
+    "valuesDiffer": true,
+    "secretEqualLabOnly": null,
+    "ok": true
+  },
+  "generatedAt": "2026-11-29T07:28:14.212Z",
+  "rows": [
+    {
+      "label": "fault:openRound",
+      "txHash": "0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6",
+      "status": 1,
+      "block": 10956305
+    },
+    {
+      "label": "fault:commitAnchor",
+      "txHash": "0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94",
+      "status": 1,
+      "block": 10956308
+    },
+    {
+      "label": "fault:commitGuest",
+      "txHash": "0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5",
+      "status": 1,
+      "block": 10956312
+    },
+    {
+      "label": "fault:revealGuest",
+      "txHash": "0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4",
+      "status": 1,
+      "block": 10956411
+    },
+    {
+      "label": "fault:ack:seat1",
+      "txHash": "0xcd71c628dfe21e855573a4e352229485fc3f8029515ed8a3fb3662aaaf7cb318",
+      "status": 1,
+      "block": 10956414
+    },
+    {
+      "label": "fault:ack:seat2",
+      "txHash": "0x6d716b13d6cba872b06574884a099555383bde87a3d37bce27890132e4592662",
+      "status": 1,
+      "block": 10956414
+    },
+    {
+      "label": "fault:ack:seat3",
+      "txHash": "0xe28b7e0128ea9fa136494c4519a0bf25b7a361b7588bada6fb0c97a500fc2051",
+      "status": 1,
+      "block": 10956415
+    },
+    {
+      "label": "fault:ack:seat4",
+      "txHash": "0xfebdade4f59da5b6b0a3775daab7ee5fe89cb00f5c7a6d1a8d615ab3c2e3956d",
+      "status": 1,
+      "block": 10956415
+    },
+    {
+      "label": "fault:closeAcks",
+      "txHash": "0xb8f090eebf260d528253c9388a75974702f6742cf2531e5bb1b2adf22c1213da",
+      "status": 1,
+      "block": 10956470
+    },
+    {
+      "label": "fault:postShare:seat1",
+      "txHash": "0x674a7bef89a3662119ea4a243db2e38e20c645dc34397fa639a9f74d1e3bdbb5",
+      "status": 1,
+      "block": 10956500
+    },
+    {
+      "label": "fault:postShare:seat2",
+      "txHash": "0x76e7df798dc9279f7d2930554c1c456072d17de15524fccae71e703fa611495b",
+      "status": 1,
+      "block": 10956499
+    },
+    {
+      "label": "fault:postShare:seat3",
+      "txHash": "0xb608fd4732f1ad54834e472f60172ea9d88cfbb65e65735ab28000a0adf9dbfd",
+      "status": 1,
+      "block": 10956500
+    },
+    {
+      "label": "fault:postShare:seat4",
+      "txHash": "0x750ae2e85383458ddeb320122631bef403aeb6ed0e5dc4c18c61abf22fcba236",
+      "status": 1,
+      "block": 10956500
+    },
+    {
+      "label": "fault:reconstruct",
+      "txHash": "0x41309afef56e29076aaf8bcedf2935300113a1523ea185e936f3f909cc70d5ab",
+      "status": 1,
+      "block": 10956504
+    },
+    {
+      "label": "fault:finalize",
+      "txHash": "0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1",
+      "status": 1,
+      "block": 10956505
+    },
+    {
+      "label": "fault:settleAnchor",
+      "txHash": "0x510fcef078b5933a4aef512c6340676a1f686abfbc46b83000a66c50e6a37e5d",
+      "status": 1,
+      "block": 10956538
+    },
+    {
+      "label": "control:openRound",
+      "txHash": "0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0",
+      "status": 1,
+      "block": 10956539
+    },
+    {
+      "label": "control:commitAnchor",
+      "txHash": "0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b",
+      "status": 1,
+      "block": 10956542
+    },
+    {
+      "label": "control:commitGuest",
+      "txHash": "0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658",
+      "status": 1,
+      "block": 10956544
+    },
+    {
+      "label": "control:revealGuest",
+      "txHash": "0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547",
+      "status": 1,
+      "block": 10956648
+    },
+    {
+      "label": "control:ack:seat1",
+      "txHash": "0xcf2cf9596c73bfddb3fc0b01a6f27c4e85c8b5f95c491060b5c8e5dd0fa722b8",
+      "status": 1,
+      "block": 10956652
+    },
+    {
+      "label": "control:ack:seat2",
+      "txHash": "0xa291692dc018cb508210aded6ab9255ca82b2dc1715ce89b96dca0513d4b0f07",
+      "status": 1,
+      "block": 10956654
+    },
+    {
+      "label": "control:ack:seat3",
+      "txHash": "0x46d4828a0187e4fb3ed320c398071fff89a21779c9d79733af0bf74585822793",
+      "status": 1,
+      "block": 10956654
+    },
+    {
+      "label": "control:ack:seat4",
+      "txHash": "0x4fb865aef4fc3ad49c6d8b4ff13747dddf3e7eeb7e0ec39a7ab08bc982c9521a",
+      "status": 1,
+      "block": 10956655
+    },
+    {
+      "label": "control:closeAcks",
+      "txHash": "0x05e6ebc66097513a841cd3633772092100c619c0baf4d353092859f510ff7498",
+      "status": 1,
+      "block": 10956703
+    },
+    {
+      "label": "control:revealAnchor",
+      "txHash": "0xc8974f28c3466dba63d4d38d13d710ab69625d3eaaa2a2815e038265bbf240e9",
+      "status": 1,
+      "block": 10956705
+    },
+    {
+      "label": "control:finalize",
+      "txHash": "0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331",
+      "status": 1,
+      "block": 10956733
+    },
+    {
+      "label": "control:settleAnchor",
+      "txHash": "0x51ff22a7efc25cc0579f20458cbdf288f247a91aad9b699ee578f2fc68101ab3",
+      "status": 1,
+      "block": 10956776
+    }
+  ]
 }

@@ -505,6 +505,17 @@ async function main() {
     });
     record(settleRow);
 
+    // Settlement is PULL-based: settleApply only credits _claimable, it
+    // does not transfer. The live pair (rounds 9/11) left 0.38 QOR of
+    // refunds unclaimed until a manual withdraw() pulled them (tx
+    // 0x1b7eb33b...); the runner now withdraws right after settling so
+    // the bond actually returns to the anchor account.
+    const { row: withdrawRow } = await send(anchorWallet, {
+      address: astragal, abi: ASTRAGAL_ABI, functionName: 'withdraw',
+      fnArgs: [], gas: 100000n, label: `${arm}:withdraw`,
+    });
+    record(withdrawRow);
+
     // Independent recomputation (three-arm check, labelled as such).
     const terms = [term(r, anchorAcct.address, xSecretFromEvent), term(r, guestAcct.address, gSecret)];
     const arms = abArms({

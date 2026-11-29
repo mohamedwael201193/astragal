@@ -65,6 +65,75 @@ closes.
 
 ## DOCK 1 FLIP CONDITION — A/B demo control must be genuinely independent
 
+**STATUS 2026-11-29: LANDED LIVE — pairOk true.** Fault round 9 +
+control round 11, run on the LIVE Diana deployment 2026-11-29
+07:16–07:28 UTC by `contracts/lab/attacks.mjs` A19. All 28 txs status 1.
+Evidence: `frontend/src/data/lab.json` (reverify R13 PASS, 28 lab rows).
+Fault round 9 value `0x0e6bc2dc…` via reconstruction, recompute == treatment,
+drop differs; control round 11 value `0x9e3eda53…` via reveal, recompute ==
+treatment, drop differs. `pair.ok=true`, X included in both, values differ
+(fresh secrets per round — the control is NOT rebuilt from X's commitment).
+Key txs: fault reconstruct `0x41309afe…`, finalize `0xbf6ebcea…`,
+settleAnchor `0x510fcef0…`; control revealAnchor `0xc8974f28…`, finalize
+`0xc7318bba…`. Full tx list in lab.json. Five failed attempts preceded it
+(rounds 6/7/8); each failure found and fixed a real runner bug — see the
+live-found bug list below. The driver opened an empty round 10 mid-pair
+(by design: a round past its commit window counts as "not open"); it
+failed empty and did not touch the pair. **Note:** the control anchor is
+the TEAM house anchor, honestly labelled (no OUTSIDE anchor exists yet);
+the flip condition's "ideally outside" is the remaining gap.
+
+### Live-found runner bugs (all fixed in the pair's own commits)
+
+1. **Views reads:** digest/timing/anchorOf/sharePosted/randomness were
+   read from the CORE — they live on AstragalViews since the frozen ABI
+   split. (commit 82d1b3c)
+2. **Stale gas table:** revealGuest 66k (reverted OOG live, round 6),
+   revealAnchor 150k, openRound 200k — aligned to backend GAS_* (300k /
+   300k / 363k). (82d1b3c)
+3. **Window check:** read snake_case `remaining_txs` but the SDK returns
+   camelCase `remainingTxs` — a healthy window read as 0 remaining.
+   (82d1b3c)
+4. **Epoch room:** no wait for epoch end; openRound reverted EpochEnding
+   twice (rounds 6→7). Now waits for epochEnd+1 when head+520 >
+   epochEnd. (82d1b3c)
+5. **RPC retry:** `headBlock()`/`gasPrice13()` called the RPC bare — one
+   viem `eth_blockNumber` timeout killed round 7 at the closeAcks wait.
+   Both now go through `spaced()`; the retry pattern now matches viem's
+   actual timeout phrasing ("took too long" / "timed out" — the old
+   `/timeout/` never matched). (commit 163b39c)
+6. **anchorOf state read (killed round 8):** `anchorOf` returns 8
+   separate values, so viem hands back an array — the runner read
+   `.state` (undefined) and expected 3. Certified is 2 (AnchorState
+   enum: None 0, Committed 1, Certified 2, Uncertified 3). Round 8's
+   closeAcks HAD certified the anchor (ackedMask 15, state 2). Now
+   reads output [7] and expects 2. (163b39c)
+7. **Pull settlement (found after the pair):** `settleApply` only
+   credits `_claimable`; it does not transfer. The pair's refunds
+   (0.18 + 0.20 QOR) sat unclaimed until a manual `withdraw()` pulled
+   them (tx `0x1b7eb33b…`, plus round 6's 0.20 refund = 0.58 total).
+   The runner now calls `withdraw()` right after each `settleAnchor`.
+   (this commit; live-proven by the manual withdraw, not yet run
+   end-to-end in the runner)
+8. **PAUSE does not pause the Actions driver:** `ops/PAUSE` is an
+   untracked local file; the drive workflow does `actions/checkout`
+   fresh every run, so the runner never sees it. The 07:15Z driver run
+   opened round 10 mid-pair despite PAUSE existing since 06:48Z.
+   A durable pause needs a COMMITTED flag or cancelling the workflow
+   run — open item, not fixed here.
+
+### Bond accounting from the pair and the five failed attempts
+
+- Pair gas (28 txs): 0.7566 QOR (anchor 0.4097, guest 0.1233, each
+  keeper 0.0559). Net bond cost 0.02 QOR (10% recon penalty, fault
+  round 9); control bond returned in full.
+- Failed rounds 6/7/8 bonds (0.6 QOR): round 6 refunded in full
+  (Uncertified — acks never completed); rounds 7/8 FORFEITED (0.4 QOR,
+  gone by design — certified anchor never revealed; `_decide`
+  Certified branch with postedMask < T sets finalState Excluded and
+  forfeits the whole bond).
+- Anchor balance after the pair + withdraw: 1.2946 QOR.
+
 The critic's rejection rests on §2.17's control being tautological: the
 control arm was rebuilt from the preimage of X's commitment — which IS
 X's secret. A correctness proof relabelled as a counterfactual.

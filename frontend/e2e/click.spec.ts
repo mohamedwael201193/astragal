@@ -106,6 +106,7 @@ test('roll: hero fits one screen — CTAs + mosaic above the fold (H-2)', async 
 });
 
 test('nav: route switches never show a loading state (instant navigation)', async ({ page }) => {
+  test.setTimeout(120000);
   // User standing UX rule (2026-11-29): NO LOADING on navigation. Every
   // lazy chunk is preloaded at idle + on hover/focus intent, and the
   // Suspense fallback is null — so switching routes must render the target

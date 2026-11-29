@@ -10,7 +10,13 @@ import { hexToBytes, sha256Hex, throwOf } from '../lib/throw';
 /**
  * /verify — recompute a round in the browser. Same logic as ops/reverify.mjs
  * via the shared proto recompute. Step 7 is the drand panel: EVMNET only
- * (J1-01 — never the other beacon), labelled CLASSICAL.
+ * (J1-01 — never the other beacon), labelled CLASSICAL. The v2 API serves
+ * no `randomness` field for any beacon (verified 29 Nov 2026: evmnet,
+ * quicknet and the chained default beacon all return round + signature
+ * only), so the page derives the round randomness as sha256(signature) —
+ * the unchained-beacon definition (drand's RandomnessFromSignature;
+ * evmnet's scheme is bls-bn254-unchained-on-g1). A served `randomness`
+ * field (v1 shape) is still accepted as-is.
  *
  * R5-2: this page used to assert "no LIVE round exists yet" for EVERY
  * round — it had no code path that marks any round finalized, so steps
@@ -46,7 +52,7 @@ const STEPS = [
   ['Envelope root matches', 'envelope bytes from EnvelopeSealed hash to envelopesRoot'],
   ['Acks counted', 'popcount >= A equals the certified set'],
   ['XOR equals on-chain value', 'XOR of all terms equals acc; output hash equals the on-chain value and the RoundFinalized log'],
-  ['Drand mix (CLASSICAL, evmnet)', 'fetch evmnet round R, show mixed = sha256(value || randomness) with the §2.10 quantum caveat'],
+  ['Drand mix (CLASSICAL, evmnet)', 'fetch evmnet round R (v2 serves round + signature; randomness = sha256(signature) for this unchained beacon), show mixed = sha256(value || randomness) with the §2.10 quantum caveat'],
 ];
 
 const DRAND_LATEST = 'https://api.drand.sh/v2/beacons/evmnet/rounds/latest';
@@ -54,7 +60,7 @@ const DRAND_LATEST = 'https://api.drand.sh/v2/beacons/evmnet/rounds/latest';
 type DrandState =
   | { state: 'idle' }
   | { state: 'loading' }
-  | { state: 'ok'; round: number; randomness: string; mixed: string }
+  | { state: 'ok'; round: number; randomness: string; signature: string; derived: boolean; mixed: string }
   | { state: 'error'; message: string };
 
 type ReceiptResult =
@@ -411,21 +417,35 @@ export default function Verify() {
       }
     }
 
-    // --- step 7: drand mix, unchanged. ---
+    // --- step 7: drand mix. The beacon is up (round 22814726 on
+    // 29 Nov 2026); the old code failed because it required a
+    // `randomness` field the v2 API never serves. See the header note. ---
     setDrand({ state: 'loading' });
     try {
       const res = await fetch(DRAND_LATEST, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`drand answered HTTP ${res.status}`);
-      const data = await res.json() as { round?: unknown; randomness?: unknown };
-      if (typeof data.round !== 'number' || typeof data.randomness !== 'string') {
-        throw new Error('drand answered without a round/randomness pair');
+      const data = await res.json() as { round?: unknown; randomness?: unknown; signature?: unknown };
+      if (typeof data.round !== 'number') {
+        throw new Error('drand answered without a round');
       }
-      const randomnessBytes = hexToBytes(data.randomness);
+      let randomness: string;
+      let derived = false;
+      if (typeof data.randomness === 'string' && /^0x?[0-9a-fA-F]{64}$/.test(data.randomness)) {
+        randomness = data.randomness.replace(/^0x/, '').toLowerCase();
+      } else if (typeof data.signature === 'string' && /^[0-9a-fA-F]{128}$/.test(data.signature)) {
+        // Unchained evmnet: randomness = sha256(signature).
+        randomness = await sha256Hex(hexToBytes(data.signature));
+        derived = true;
+      } else {
+        throw new Error('drand answered without a randomness field or a signature to derive it from');
+      }
+      const signature = typeof data.signature === 'string' ? data.signature.replace(/^0x/, '').toLowerCase() : '';
+      const randomnessBytes = hexToBytes(randomness);
       const mixedBytes = new Uint8Array(recordedValue.length + randomnessBytes.length);
       mixedBytes.set(recordedValue, 0);
       mixedBytes.set(randomnessBytes, recordedValue.length);
       const mixed = await sha256Hex(mixedBytes);
-      setDrand({ state: 'ok', round: data.round, randomness: data.randomness, mixed });
+      setDrand({ state: 'ok', round: data.round, randomness, signature, derived, mixed });
     } catch (e) {
       setDrand({ state: 'error', message: e instanceof Error ? e.message : 'drand fetch failed' });
     }
@@ -526,7 +546,8 @@ export default function Verify() {
             {drand.state === 'ok' && (
               <div>
                 <p style={{ marginTop: 0 }}>Latest evmnet round <strong className="ag-num">{drand.round}</strong> <Tag kind="LIVE" title="Fetched live from api.drand.sh on this visit" /></p>
-                <p className="ag-mono" style={{ overflowWrap: 'anywhere', margin: '4px 0' }}>randomness 0x{drand.randomness.slice(0, 32)}…</p>
+                {drand.signature && <p className="ag-mono" style={{ overflowWrap: 'anywhere', margin: '4px 0' }}>signature 0x{drand.signature.slice(0, 32)}…</p>}
+                <p className="ag-mono" style={{ overflowWrap: 'anywhere', margin: '4px 0' }}>randomness 0x{drand.randomness.slice(0, 32)}…{drand.derived ? ' (sha256 of the signature — evmnet is unchained; the v2 API serves no randomness field)' : ''}</p>
                 <p className="ag-mono" style={{ overflowWrap: 'anywhere', margin: '4px 0' }}>mixed = sha256(recorded value || randomness) = 0x{drand.mixed}</p>
                 <p style={{ color: 'var(--ag-slate)', marginBottom: 0 }}>CLASSICAL: the mix is an extra layer only. If drand ever becomes predictable, the core value (Mode A) is unaffected.</p>
               </div>
@@ -551,7 +572,7 @@ export default function Verify() {
                 </p>
               )}
               {ran && i === 6 && drand.state === 'ok' && (
-                <p role="status" data-testid="verify-step-7-result" style={{ margin: '6px 0 0' }}>RAN LIVE — evmnet round {drand.round}, mixed 0x{drand.mixed.slice(0, 16)}…</p>
+                <p role="status" data-testid="verify-step-7-result" style={{ margin: '6px 0 0' }}>RAN LIVE — evmnet round {drand.round}{drand.derived ? ' (randomness = sha256(signature))' : ''}, mixed 0x{drand.mixed.slice(0, 16)}…</p>
               )}
               {ran && i === 6 && drand.state === 'error' && (
                 <p role="alert" data-testid="verify-step-7-result" style={{ margin: '6px 0 0' }}>FAILED — {drand.message}.</p>
@@ -593,7 +614,7 @@ export default function Verify() {
           </div>
         )}
       </section>
-      <p style={{ color: 'var(--ag-slate)' }}>Failure messages are specific — e.g. “anchor 0xab…: share 4 commitment does not match”. The drand panel uses the evmnet beacon only; the mix is classical and never changes the value.</p>
+      <p style={{ color: 'var(--ag-slate)' }}>Failure messages are specific — e.g. “anchor 0xab…: share 4 commitment does not match”. The drand panel uses the evmnet beacon only; the mix is classical and never changes the value. The v2 API serves round + signature only, so the page derives the round randomness as sha256(signature), the unchained-beacon definition.</p>
     </main>
   );
 }

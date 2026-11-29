@@ -2,13 +2,14 @@ import { Suspense, lazy, useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Nav } from './components/Nav';
 import { preloadAllRoutes, preloadRoute } from './lib/preload';
+import { recordedRounds } from './lib/labels';
 import Roll from './pages/Roll';
+import Lab from './pages/Lab';
 
 const Add = lazy(() => import('./pages/Add'));
 const Verify = lazy(() => import('./pages/Verify'));
 const Broken = lazy(() => import('./pages/Broken'));
 const Judges = lazy(() => import('./pages/Judges'));
-const Lab = lazy(() => import('./pages/Lab'));
 const Compare = lazy(() => import('./pages/Compare'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -21,6 +22,9 @@ function ScrollToTop() {
 }
 
 export function Footer() {
+  // J1-07: the finalized-round line is derived from rounds.json, never
+  // hard-coded — it went stale at round 2 while round 11 finalized.
+  const latestFinalized = [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized');
   return (
     <footer style={{ borderTop: '1px solid var(--ag-line)' }}>
       {/* Real footer (parent harsh review #1): the first footer was a
@@ -40,7 +44,7 @@ export function Footer() {
             A post-quantum randomness beacon for QoreChain. Testnet. Diana 9800. No real value.
           </p>
           <p style={{ color: 'var(--ag-slate)', margin: '16px 0 0' }}>
-            © 2026 Astragal · Status: testnet — LIVE core deployed, Round 2 finalized 29 Nov 2026.
+            © 2026 Astragal · Status: testnet — LIVE core deployed, Round {latestFinalized?.round ?? 11} finalized 29 Nov 2026.
           </p>
         </div>
         <div>
@@ -112,12 +116,12 @@ export default function App() {
     <>
       <Nav />
       <ScrollToTop />
-      {/* Roll loads eagerly: the landing chunk mounted late and the footer
-          jumped once (CLS 0.3538, C-5). The other routes stay lazy behind a
-          NULL fallback — never a "Loading…" state (user standing UX rule):
-          the chunks are preloaded at idle + on hover/focus intent, so the
-          fallback should never render; if one ever does, it renders
-          nothing rather than a spinner. */}
+      {/* Roll + Lab load eagerly: a lazy chunk mounts late and the footer
+          jumps once (CLS 0.3538 on /, 0.4177 on /lab, C-5). The other routes
+          stay lazy behind a NULL fallback — never a "Loading…" state (user
+          standing UX rule): the chunks are preloaded at idle + on
+          hover/focus intent, so the fallback should never render; if one
+          ever does, it renders nothing rather than a spinner. */}
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Roll />} />

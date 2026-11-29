@@ -384,6 +384,10 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
      renders the tickers as a static wrapped list — fading its outer
      64px would dim the first/last pill of every row. */
   .ag-marquee { -webkit-mask-image: none; mask-image: none; }
+  /* Static list: a long pill must wrap inside the viewport, not run
+     past its edge on one line (the RandProbe pills measured 406px in a
+     390px viewport — their tails were cut mid-glyph). */
+  .ag-marquee__item { white-space: normal; overflow-wrap: anywhere; }
   .ag-dot { animation: none; }
   .ag-btn::before, .ag-btn__arrow { transition: none; }
 }
@@ -399,7 +403,10 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
   body::before { display: none; }
   .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }
   /* Same as reduced-motion: the mobile tickers are a static wrapped
-     list, so the desktop edge fade is off — no row-edge pill is dimmed. */
+     list, so the desktop edge fade is off — no row-edge pill is dimmed.
+     And a long pill wraps inside the viewport instead of running past
+     its edge on one line (measured 406px in a 390px viewport). */
   .ag-marquee { -webkit-mask-image: none; mask-image: none; }
+  .ag-marquee__item { white-space: normal; overflow-wrap: anywhere; }
   .ag-tabbar { background: var(--ag-card); }
 }

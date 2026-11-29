@@ -175,10 +175,13 @@ tests pass yet both sides of both `require`s stay 0.
   (`slash` burn `!ok`) — `DEAD` is an EOA; a value call to it always
   succeeds. The burn itself is covered; only the failure side is dead.
 - `AstragalSettlement.sol:155` — `_decide`'s `else revert NotReady()`.
-  Every state is caught earlier: `Certified` / `Fraud` / Failed-round /
-  `Uncertified` / `Revealed` / `Reconstructed`; `None` is rejected at the
-  top (`UnknownRound`) and a settled anchor at `AlreadySettled`. No state
-  reaches the `else`.
+  **Correction (J1-12, Builder 1 #6, 2026-11-29, own lcov parse): this is
+  an uncovered *line* on the same un-taken path as the :148 branch above,
+  NOT a separate branch — the doc previously counted it as a 5th guard
+  branch. Every state is caught earlier: `Certified` / `Fraud` /
+  Failed-round / `Uncertified` / `Revealed` / `Reconstructed`; `None` is
+  rejected at the top (`UnknownRound`) and a settled anchor at
+  `AlreadySettled`. No state reaches the `else`.
 - `Shamir.sol:90` — `coefMod = m == 0 ? 0 : P - m`. A Lagrange coefficient
   is a ratio of small integers (distinct evaluation points); `|coef| % P`
   is 0 only if the coefficient is a multiple of P, impossible for these
@@ -192,7 +195,18 @@ tests pass yet both sides of both `require`s stay 0.
 assembly/return lines under --ir-minimum.
 
 Gate 3.G is therefore NOT closed by a literal 100% branch reading: the
-remaining 13 branches are 8 attribution artifacts + 5 unreachable guards.
+remaining 13 branches are **9 attribution artifacts + 4 unreachable
+guards** (corrected 2026-11-29, Builder 1 #6, J1-12 — own `forge coverage
+--ir-minimum --report lcov` parse, verified against Judge 1's parse:
+4 `nonReentrant` modifier branches + 4 Shamir-`require` sides
+(`Shamir.sol:24, 25`, two sides each) + 1 Settlement `:148` fall-through
+= 9 artifacts; `Astragal.sol:721` `_closeAcks` continue +
+`Astragal.sol:737` burn `!ok` + `KeeperRegistry.sol:349` slash-burn `!ok`
++ `Shamir.sol:90` `m == 0` = 4 guards; 9 + 4 = 13. The previous text said
+"8 artifacts + 5 guards": it double-counted Settlement — `:155` is an
+uncovered *line* on the `:148` path, not a branch — and undercounted the
+Shamir require sides. Net total is still 13 and the "no reachable branch
+untested" conclusion is unchanged).
 No reachable behavior branch is untested; the only way to move the number
 further is to test unreachable code or change the coverage profile (plain
 `forge coverage` does not compile — `Astragal.round()` assembly, see "How

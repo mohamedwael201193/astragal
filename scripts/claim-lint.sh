@@ -51,7 +51,10 @@ warn() { echo "WARN: $1"; WARN=1; }
 
 # --- file sets ---------------------------------------------------------------
 # All tracked text files, minus generated / vendored / lockfile noise.
-ALL_FILES=$(git ls-files 2>/dev/null | grep -v -e '^frontend/node_modules/' -e '^keeper/node_modules/' -e '^backend/node_modules/' -e '^contracts/lib/' -e '^contracts/out/' -e 'package-lock\.json$' -e '\.webm$' -e '\.png$' -e '\.webp$' -e '\.svg$' || true)
+ALL_FILES=$(git ls-files 2>/dev/null | grep -v -e '^frontend/node_modules/' -e '^keeper/node_modules/' -e '^backend/node_modules/' -e '^contracts/lib/' -e '^contracts/out/' -e 'package-lock\.json$' -e '\.webm$' -e '\.png$' -e '\.webp$' -e '\.svg$' -e '^scripts/claim-lint\.sh$' || true)
+# (J1-11: this script itself is the ban record — its header quotes the banned
+# phrases and TODO as rule text. It is excluded from its own scans; the
+# exclusion above is the fix, not a loophole — every other file is scanned.)
 USER_FACING=$(printf '%s\n' "$ALL_FILES" | grep -e '^README\.md$' -e '^frontend/src/' -e '^frontend/index\.html$' -e '^docs/COMPARE\.md$' -e '^docs/OUTREACH\.md$' -e '^docs/FEST_PAGE\.md$' -e '^posts/' || true)
 EVIDENCE_FREE=$(printf '%s\n' "$ALL_FILES" | grep -v -e '^evidence/' -e '^docs/PROBES\.md$' -e '^docs/JUDGE1_FIXES\.md$' || true)
 
@@ -88,7 +91,7 @@ HITS=$(grep_files "(seed|mnemonic|private[_-]?key|GITHUB_TOKEN|VERCEL_TOKEN|RELA
 HITS=$(grep_files 'the first.{0,30}(randomness|primitive|beacon|protocol|project|quantum|only)' "$USER_FACING" | grep -v -i -E "$META" || true)
 [ -n "$HITS" ] && { warn "'the first' next to a claim noun in user-facing copy:"; echo "$HITS"; }
 
-HITS=$(grep_files '\busers\b' "$USER_FACING" | grep -v -i 'first users\|named first users' || true)
+HITS=$(grep_files '\busers\b' "$USER_FACING" | grep -v -i 'first users\|named first users\|keyboard users' || true)
 [ -n "$HITS" ] && { warn "'users' for addresses (say addresses, not people):"; echo "$HITS"; }
 
 HITS=$(grep_files 'decentrali[sz]ed' "$USER_FACING" | grep -v '[0-9]' || true)

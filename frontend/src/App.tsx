@@ -61,11 +61,21 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <p style={{ fontWeight: 650, margin: '0 0 8px' }}>App</p>
+          {/* C-37: the footer had no contact channel. Honest contact, no
+              invented email or handle: the repo (questions go there as
+              issues) and the QoreChain fest site the project is entered
+              in. The project's own /p/ slug page could not be verified
+              (build.qorechain.io/p/astragal 404s), so the fest site is
+              linked instead of a guessed slug. */}
+          <p style={{ fontWeight: 650, margin: '0 0 8px' }}>App &amp; contact</p>
           <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <Link to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Open the app</Link>
             <a href="https://github.com/mohamedwael201193/astragal">Source on GitHub</a>
+            <a href="https://build.qorechain.io">Build Before Q-Day — QoreChain</a>
             <a href="/ops/reverify.mjs">Run the receipt yourself</a>
+          </p>
+          <p style={{ color: 'var(--ag-slate)', margin: '16px 0 0' }}>
+            Questions about this build: open an issue on the repo.
           </p>
         </div>
       </div>

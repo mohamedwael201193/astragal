@@ -12,8 +12,8 @@ import { hexToBytes, sha256Hex, throwOf } from '../lib/throw';
  * via the shared proto recompute. Step 7 is the drand panel: EVMNET only
  * (J1-01 — never the other beacon), labelled CLASSICAL. The v2 API serves
  * no `randomness` field for any beacon (verified 29 Nov 2026: evmnet,
- * quicknet and the chained default beacon all return round + signature
- * only), so the page derives the round randomness as sha256(signature) —
+ * another unchained beacon, and the chained default beacon all return
+ * round + signature only), so the page derives the round randomness as sha256(signature) —
  * the unchained-beacon definition (drand's RandomnessFromSignature;
  * evmnet's scheme is bls-bn254-unchained-on-g1). A served `randomness`
  * field (v1 shape) is still accepted as-is.

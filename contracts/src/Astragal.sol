@@ -18,6 +18,13 @@ import {IAstragal} from "./interfaces/IAstragal.sol";
 ///      inconsistent dealer can never reveal (reveal recomputes the whole dealing) and
 ///      reconstruction proves fraud on chain. Each adversarial bias bit costs one anchor
 ///      bond (plus keeper bonds in the colluding-keeper case) — priced, not eliminated.
+///      Topology (P7 split): this core holds the round engine + funds + claimables;
+///      `AstragalSettlement` holds bond settlement; `AstragalViews` holds ALL
+///      read-only views + digests and reads this contract through `viewSlot`.
+///      Diana enforces the 24,576 B contract-size limit at execution, so no
+///      view lives here. The core's `claimable` view moved to `AstragalViews`
+///      too — this contract's pull payout is `withdraw()`, which reads the
+///      claimable mapping directly.
 contract Astragal is PqBase, IAstragal {
     /// @notice Burn address for forfeited bonds (rest after the settler share).
     address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
@@ -203,202 +210,30 @@ contract Astragal is PqBase, IAstragal {
     }
 
     /// @notice Total round length in blocks: COMMIT + ACK + REVEAL + RECON.
-    function roundLength() external view returns (uint32) {
-        return COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS + RECON_BLOCKS;
-    }
-
-    // ---- IAstragal views ----
-
-    function lastRound() external view returns (uint64) {
-        return _lastRound;
-    }
-
-    function status(uint64 roundId) external view returns (Status) {
-        return _rounds[roundId].status;
-    }
-
-    function timing(uint64 roundId) external view returns (uint64, uint64, uint64, uint64, uint64) {
-        Round storage r = _rounds[roundId];
-        if (r.openBlock == 0) return (0, 0, 0, 0, 0);
-        return (
-            r.openBlock,
-            r.openBlock + COMMIT_BLOCKS,
-            r.openBlock + COMMIT_BLOCKS + ACK_BLOCKS,
-            r.openBlock + COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS,
-            r.openBlock + COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS + RECON_BLOCKS
-        );
-    }
-
-    /// @notice Commit-window end for a round (0 for an unknown round).
-    function commitEndOf(uint64 roundId) external view returns (uint64) {
-        Round storage rd = _rounds[roundId];
-        if (rd.openBlock == 0) return 0;
-        return rd.openBlock + COMMIT_BLOCKS;
-    }
-
-    function randomness(uint64 roundId) external view returns (bytes32 value, bool ready) {
-        Round storage rd = _rounds[roundId];
-        return (rd.value, rd.status == Status.Finalized);
-    }
-
-    function requireRandomness(uint64 roundId) external view returns (bytes32) {
-        Round storage rd = _rounds[roundId];
-        if (rd.status != Status.Finalized) revert NotReady();
-        return rd.value;
-    }
-
-    function isStrong(uint64 roundId) external view returns (bool) {
-        Round storage rd = _rounds[roundId];
-        return rd.status == Status.Finalized && rd.anchorsIncluded >= 1;
-    }
-
-    function strength(uint64 roundId) external view returns (uint8, uint16) {
-        Round storage rd = _rounds[roundId];
-        if (rd.status != Status.Finalized) return (0, 0);
-        return (rd.anchorsIncluded, rd.guestsIncluded);
-    }
-
-    function derive(uint64 roundId, address consumer, bytes32 salt) external view returns (bytes32) {
-        Round storage rd = _rounds[roundId];
-        if (rd.status != Status.Finalized) revert NotReady();
-        return keccak256(abi.encode(Domains.DOM_DERIVE, rd.value, consumer, salt));
-    }
-
-    /// @notice Newest Open round whose commit window still has at least `minLead` blocks left, else 0.
-    function openRoundFor(uint32 minLead) external view returns (uint64) {
-        uint64 r = _lastRound;
-        for (uint8 checked = 0; checked < 8 && r >= 1; checked++) {
-            Round storage rd = _rounds[r];
-            if (rd.status == Status.Open) {
-                uint64 commitEnd = rd.openBlock + COMMIT_BLOCKS;
-                if (commitEnd > block.number && commitEnd - block.number >= minLead) return r;
-            }
-            if (r == 1) break;
-            r--;
-        }
-        return 0;
-    }
-
+    /// @dev Lives on AstragalViews (P7 split part 2); the core keeps only
+    ///      `viewSlot`, the raw storage reader the views contract uses.
     function precompiles() external pure override(IAstragal, PqBase) returns (address verifyPc, address keysPc) {
         return (0x0000000000000000000000000000000000000a01, 0x0000000000000000000000000000000000000a02);
     }
 
-    // ---- extended views (Spec 3.6) ----
-
-    function round(uint64 r)
-        external
-        view
-        returns (uint64, uint64, Status, uint8, uint16, uint8, uint16, uint8, bool, uint8, uint8, bytes32, bytes32)
-    {
-        // Assembly return: 13 return values cannot all be live in the legacy
-        // codegen (16-slot stack), so the tuple is built in memory and returned
-        // directly. Layout (Solidity packs struct members low-bits-first):
-        // _rounds is storage slot 0; a Round's 11 small fields pack into slot
-        // base+0 (openBlock bits 0..63, epoch 64..127, status 128..135,
-        // anchorCount 136..143, guestCount 144..159, anchorsIncluded 160..167,
-        // guestsIncluded 168..183, unresolved 184..191, acksClosed 192,
-        // ackSeats 200..207, certifiedMask 208..215); acc is base+1, value base+2.
-        // IF THE Round STRUCT FIELD ORDER CHANGES, UPDATE THIS.
+    /// @notice Raw storage read for `AstragalViews` (P7 split part 2: the
+    ///      core was 26,445 B, still 1,869 B over Diana's enforced 24,576 B
+    ///      limit, and the read-only views were the only remaining chunk big
+    ///      enough to move). Returns the 32-byte word at `slot` of THIS
+    ///      contract's storage. Read-only; it exposes no more than the public
+    ///      views already did (every word it can return was readable through
+    ///      them, including `_locked`/`_lastOpen`, which are trivially
+    ///      observable anyway). The views contract relies on the FROZEN
+    ///      layout: slot 0 `_rounds`, 1 `_anchors`, 2 `_anchorAtIndex`,
+    ///      3 `_guestCommits`, 4 `_guestRevealed`, 5 `_postedShares`,
+    ///      6 `_claimable`, 7 `_lastRound`, 8 `_lastOpen`, 9 `_locked`
+    ///      (see `AstragalViews` for the struct packing). IF THE
+    ///      STATE-VARIABLE ORDER OR STRUCT FIELD ORDER CHANGES, UPDATE
+    ///      `AstragalViews` AND BUMP THE SPEC VERSION.
+    function viewSlot(bytes32 slot) external view returns (bytes32 value) {
         assembly {
-            mstore(0, r)
-            mstore(32, 0)
-            let base := keccak256(0, 64)
-            let packed := sload(base)
-            let ptr := mload(64)
-            mstore(ptr, and(packed, 0xffffffffffffffff))
-            mstore(add(ptr, 32), and(shr(64, packed), 0xffffffffffffffff))
-            mstore(add(ptr, 64), and(shr(128, packed), 0xff))
-            mstore(add(ptr, 96), and(shr(136, packed), 0xff))
-            mstore(add(ptr, 128), and(shr(144, packed), 0xffff))
-            mstore(add(ptr, 160), and(shr(160, packed), 0xff))
-            mstore(add(ptr, 192), and(shr(168, packed), 0xffff))
-            mstore(add(ptr, 224), and(shr(184, packed), 0xff))
-            mstore(add(ptr, 256), and(shr(192, packed), 0xff))
-            mstore(add(ptr, 288), and(shr(200, packed), 0xff))
-            mstore(add(ptr, 320), and(shr(208, packed), 0xff))
-            mstore(add(ptr, 352), sload(add(base, 1)))
-            mstore(add(ptr, 384), sload(add(base, 2)))
-            return(ptr, 416)
+            value := sload(slot)
         }
-    }
-
-    function anchorOf(uint64 r, address a)
-        external
-        view
-        returns (
-            bytes32 secretCommit,
-            bytes32 sharesRoot,
-            address refundTo,
-            uint96 bond,
-            uint8 index,
-            uint8 ackedMask,
-            uint8 postedMask,
-            uint8 state
-        )
-    {
-        Anchor storage an = _anchors[r][a];
-        return
-            (
-                an.secretCommit,
-                an.sharesRoot,
-                an.refundTo,
-                an.bond,
-                an.index,
-                an.ackedMask,
-                an.postedMask,
-                uint8(an.state)
-            );
-    }
-
-    function anchorAtIndex(uint64 r, uint8 i) external view returns (address) {
-        return _anchorAtIndex[r][i];
-    }
-
-    function guestCommitOf(uint64 r, address g) external view returns (bytes32) {
-        return _guestCommits[r][g];
-    }
-
-    function guestRevealed(uint64 r, address g) external view returns (bool) {
-        return _guestRevealed[r][g];
-    }
-
-    function anchorSettled(uint64 r, address a) external view returns (bool) {
-        return _anchors[r][a].settled;
-    }
-
-    function sharePosted(uint64 r, address a, uint8 seat) external view returns (bool posted, uint256 y) {
-        posted = (_anchors[r][a].postedMask & (1 << (seat - 1))) != 0;
-        y = _postedShares[r][a][seat];
-    }
-
-    function claimable(address account) external view returns (uint256) {
-        return _claimable[account];
-    }
-
-    // ---- digests (Spec 2.4) ----
-
-    function digestGuest(uint64 r, address g, bytes32 secretCommit, uint64 deadline) external view returns (bytes32) {
-        return _guestDigest(r, g, secretCommit, deadline);
-    }
-
-    function digestAnchor(
-        uint64 r,
-        address a,
-        bytes32 secretCommit,
-        bytes32 sharesRoot,
-        bytes32 envelopesRoot,
-        address refundTo,
-        uint64 deadline
-    ) external view returns (bytes32) {
-        return _anchorDigest(r, a, secretCommit, sharesRoot, envelopesRoot, refundTo, deadline);
-    }
-
-    function digestAck(uint64 r, uint8 seat, address keeper, uint8 mask, uint64 deadline)
-        external
-        view
-        returns (bytes32)
-    {
-        return _ackDigest(r, seat, keeper, mask, deadline);
     }
 
     // ---- lifecycle ----

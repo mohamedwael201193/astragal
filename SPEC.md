@@ -68,6 +68,35 @@ copied verbatim except the changes listed in the changelog below.
   protocol-semantics change (the settlement decision is byte-identical to
   the monolithic `settleAnchor`, proven by the unchanged 107-test suite);
   the ABI changes, so this lands before the ABI freeze (gate 2.G).
+- **Amendment 2026-11-29 (P7 part 2, Builder 1):** the views moved out.
+  `AstragalViews` holds ALL read-only views + digests (Spec 3.2, 3.6) and
+  reads the core through the core's `viewSlot(bytes32)` raw-slot reader plus
+  the core's public immutable getters. The core is now **21,972 B** — 2,604 B
+  under the 24,576 B limit (the views were 4,473 B, not ~2,500 B);
+  `AstragalViews` itself is 8,885 B. The core's storage layout the views
+  rely on is FROZEN (slots 0 `_rounds`, 1 `_anchors`, 2 `_anchorAtIndex`,
+  3 `_guestCommits`, 4 `_guestRevealed`, 5 `_postedShares`, 6 `_claimable`,
+  7 `_lastRound`, 8 `_lastOpen`, 9 `_locked`; struct packing in
+  `AstragalViews.sol`) — changing it breaks the views and needs a spec
+  version bump. Views behaviour is byte-identical to the removed core
+  views (same inputs, outputs, reverts; digests bind the CORE address and
+  `ANCHOR_BOND`), proven by the 115-test suite (107 + 8 new `Views.t.sol`
+  tests, incl. a layout test that fails first on any drift) plus realcrypto
+  4/4 and live-Diana 4/4. Deploy order is now registry, settlement, core,
+  views, then Router/Raffle/consumers/Sponsor (Router takes the core
+  address for `openRound` + the views address for reads; Raffle, Dice and
+  CoinFlip take the views address). ABI changes again (new `settlement`
+  `Params` field, `settleRead`/`settleApply`, settlement's own ABI,
+  `viewSlot`, `AstragalViews` ABI, Router `CORE`+`VIEWS` instead of
+  `BEACON`), so this also lands before the ABI freeze (gate 2.G).
+- **Fix 2026-11-29 (Builder 1, found by the views split):**
+  `ExampleCoinFlip.settleFlip` used the RAW round value while its NatSpec
+  and its test both specify `derive(round, this, flipId)` bit 0 — so two
+  flips on the same round always agreed. It now settles from
+  `_requireStrongDerived` (new `AstragalConsumerBase` helper: strong check
+  + `derive`). The old test passed only by a 1-bit coincidence for the old
+  coinflip deployment address; the views deployment shifted that address by
+  one nonce and exposed it.
 
 Terminology: MUST/SHOULD as in RFC 2119.
 
@@ -664,6 +693,6 @@ not run.
 - A/B demo: fault/control PAIR on LIVE (independent control round) + LAB-only secret-reuse byte check; three-arm recompute is a correctness check only (DOCK 1).
 - Cadence: idle 60 min, burst 20 min; windows are never shortened to save gas.
 - No predicted scores, no "first", no "unbiasable" in any public document.
-- Contract size split (registry + core + settlement; Shamir/PqLib as linked
-  libraries; read views move out next) stays; consumers are separate contracts.
+- Contract size split (registry + core + settlement + views; Shamir/PqLib as linked
+  libraries; the core's storage layout is frozen for the views) stays; consumers are separate contracts.
 - Repo `mohamedwael201193/astragal`, MIT, identity DEVMO, no AI/co-author text outside `AI_USAGE.md`.

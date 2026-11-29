@@ -30,8 +30,8 @@ contract VectorsTest is AstragalTestBase {
 
     function setUp() public override {
         super.setUp();
-        raffle = new AstragalRaffle(address(verifyMock), address(keysMock), address(core));
-        dice = new AstragalDice(address(verifyMock), address(keysMock), address(core));
+        raffle = new AstragalRaffle(address(verifyMock), address(keysMock), address(views));
+        dice = new AstragalDice(address(verifyMock), address(keysMock), address(views));
     }
 
     // ---- test-side digest formulas (independent re-implementation) ----
@@ -483,12 +483,12 @@ contract VectorsTest is AstragalTestBase {
         uint64 deadline = 1100;
 
         {
-            bytes32 liveGuest = core.digestGuest(r, guest, commit, deadline);
+            bytes32 liveGuest = views.digestGuest(r, guest, commit, deadline);
             bytes32 expectGuest = _fGuestDigest(block.chainid, address(core), r, guest, commit, deadline);
             assertEq(liveGuest, expectGuest, "live digestGuest");
         }
         {
-            bytes32 liveAnchor = core.digestAnchor(r, guest, commit, sharesRoot, envelopesRoot, refundTo, deadline);
+            bytes32 liveAnchor = views.digestAnchor(r, guest, commit, sharesRoot, envelopesRoot, refundTo, deadline);
             bytes32 expectAnchor = _fAnchorDigest(
                 block.chainid,
                 address(core),
@@ -504,7 +504,7 @@ contract VectorsTest is AstragalTestBase {
             assertEq(liveAnchor, expectAnchor, "live digestAnchor");
         }
         {
-            bytes32 liveAck = core.digestAck(r, 1, keeper, 1, deadline);
+            bytes32 liveAck = views.digestAck(r, 1, keeper, 1, deadline);
             bytes32 expectAck = _fAckDigest(block.chainid, address(core), r, 1, keeper, 1, deadline);
             assertEq(liveAck, expectAck, "live digestAck");
         }

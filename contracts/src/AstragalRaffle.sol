@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {PqBase} from "./PqBase.sol";
 import {Domains} from "./libs/Domains.sol";
 import {IAstragal} from "./interfaces/IAstragal.sol";
+import {IAstragalViews} from "./interfaces/IAstragalViews.sol";
 
 /// @title AstragalRaffle
 /// @notice Permissionless raffles drawn from Finalized Astragal rounds. Anyone may fund
@@ -13,7 +14,7 @@ import {IAstragal} from "./interfaces/IAstragal.sol";
 ///      funders are refunded pro-rata. No owner; no house; the house guest enters at
 ///      most one entry per raffle as an ops rule (J1-04), disclosed on every surface.
 contract AstragalRaffle is PqBase {
-    IAstragal public immutable BEACON;
+    IAstragalViews public immutable VIEWS;
 
     struct Raffle {
         uint64 round;
@@ -55,9 +56,9 @@ contract AstragalRaffle is PqBase {
         _locked = false;
     }
 
-    constructor(address verifyPc, address keysPc, address beacon) PqBase(verifyPc, keysPc) {
-        if (beacon == address(0)) revert UnknownRaffle();
-        BEACON = IAstragal(beacon);
+    constructor(address verifyPc, address keysPc, address views) PqBase(verifyPc, keysPc) {
+        if (views == address(0)) revert UnknownRaffle();
+        VIEWS = IAstragalViews(views);
     }
 
     function claimable(address account) external view returns (uint256) {
@@ -89,8 +90,8 @@ contract AstragalRaffle is PqBase {
 
     /// @notice Create a raffle bound to the newest Open round.
     function createRaffle() external returns (uint256 raffleId) {
-        uint64 round = BEACON.lastRound();
-        if (round == 0 || BEACON.status(round) != IAstragal.Status.Open) revert UnknownRaffle();
+        uint64 round = VIEWS.lastRound();
+        if (round == 0 || VIEWS.status(round) != IAstragal.Status.Open) revert UnknownRaffle();
         raffleId = ++nextId;
         _raffles[raffleId].round = round;
         emit RaffleCreated(raffleId, round);
@@ -111,7 +112,7 @@ contract AstragalRaffle is PqBase {
     function enterSigned(uint256 raffleId, address entrant, uint64 deadline, bytes calldata sig) external {
         Raffle storage r = _raffles[raffleId];
         if (r.round == 0 || r.drawn || r.refunded) revert WrongState();
-        uint64 commitEnd = BEACON.commitEndOf(r.round);
+        uint64 commitEnd = VIEWS.commitEndOf(r.round);
         if (block.number >= commitEnd) revert Expired();
         if (block.number > deadline) revert Expired();
         if (_entered[raffleId][entrant]) revert AlreadyEntered();
@@ -129,9 +130,9 @@ contract AstragalRaffle is PqBase {
     function draw(uint256 raffleId) external nonReentrant returns (address winner) {
         Raffle storage r = _raffles[raffleId];
         if (r.round == 0 || r.drawn || r.refunded) revert WrongState();
-        if (BEACON.status(r.round) != IAstragal.Status.Finalized) revert NotReady();
+        if (VIEWS.status(r.round) != IAstragal.Status.Finalized) revert NotReady();
         if (_entrants[raffleId].length == 0) revert NoEntrants();
-        bytes32 drawValue = BEACON.derive(r.round, address(this), bytes32(raffleId));
+        bytes32 drawValue = VIEWS.derive(r.round, address(this), bytes32(raffleId));
         winner = _entrants[raffleId][uint256(drawValue) % _entrants[raffleId].length];
         r.drawn = true;
         r.winner = winner;
@@ -143,7 +144,7 @@ contract AstragalRaffle is PqBase {
     function refund(uint256 raffleId) external nonReentrant {
         Raffle storage r = _raffles[raffleId];
         if (r.round == 0 || r.drawn || r.refunded) revert WrongState();
-        if (BEACON.status(r.round) != IAstragal.Status.Failed) revert NotReady();
+        if (VIEWS.status(r.round) != IAstragal.Status.Failed) revert NotReady();
         r.refunded = true;
         uint256 pot = r.pot;
         if (pot > 0) {

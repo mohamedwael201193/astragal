@@ -55,11 +55,11 @@ contract ConsumersTest is AstragalTestBase {
         guest = makeAddr("guest1");
         anchor = makeAddr("anchor1");
         operator = makeAddr("operator");
-        router = new AstragalRouter(address(core), FEE_RATE, 4);
-        raffle = new AstragalRaffle(address(verifyMock), address(keysMock), address(core));
+        router = new AstragalRouter(address(core), address(views), FEE_RATE, 4);
+        raffle = new AstragalRaffle(address(verifyMock), address(keysMock), address(views));
         sponsor = new AstragalSponsor(operator, 0.01 ether, 0.02 ether);
-        dice = new AstragalDice(address(verifyMock), address(keysMock), address(core));
-        coinflip = new ExampleCoinFlip(address(core), 4);
+        dice = new AstragalDice(address(verifyMock), address(keysMock), address(views));
+        coinflip = new ExampleCoinFlip(address(views), 4);
     }
 
     // ---- round drivers ----
@@ -79,8 +79,8 @@ contract ConsumersTest is AstragalTestBase {
         core.revealAnchor(r, anchor, d.secret, d.seed, shareCommitsArray(d));
         rollTo(re);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Finalized));
-        assertTrue(core.isStrong(r));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Finalized));
+        assertTrue(views.isStrong(r));
     }
 
     /// @notice Open a round and drive it to Finalized with a guest only (not strong).
@@ -94,8 +94,8 @@ contract ConsumersTest is AstragalTestBase {
         core.closeAcks(r);
         rollTo(re);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Finalized));
-        assertFalse(core.isStrong(r));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Finalized));
+        assertFalse(views.isStrong(r));
     }
 
     /// @notice Open a round with no contributors and finalize it Failed.
@@ -103,14 +103,15 @@ contract ConsumersTest is AstragalTestBase {
         (,,, uint64 re,) = timingOf(r);
         rollTo(re);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
     }
 
     // ---- router ----
 
     function testRouterQuoteAndRequest() public {
         assertEq(router.quote(CALLBACK_GAS), 50_000_000);
-        assertEq(address(router.BEACON()), address(core));
+        assertEq(address(router.CORE()), address(core));
+        assertEq(address(router.VIEWS()), address(views));
         assertEq(router.FEE_RATE(), FEE_RATE);
         assertEq(router.MIN_LEAD(), 4);
         uint256 id = router.request{value: 0.01 ether}(CALLBACK_GAS, bytes32("tag"));
@@ -143,7 +144,7 @@ contract ConsumersTest is AstragalTestBase {
         router.fulfil(id);
         (AstragalRouter.ReqStatus st, bytes32 result, bool ok) = router.resultOf(id);
         assertEq(uint8(st), uint8(AstragalRouter.ReqStatus.Fulfilled));
-        assertEq(result, core.derive(round, address(this), bytes32("tag")));
+        assertEq(result, views.derive(round, address(this), bytes32("tag")));
         assertTrue(ok);
         assertEq(lastCallbackHash, keccak256(abi.encode(id, result)));
         // Fee to the fulfiller (this contract), excess escrow back to the consumer.
@@ -178,7 +179,7 @@ contract ConsumersTest is AstragalTestBase {
         router.rebind(id2);
         (, uint64 rebound,,,,,,) = router.requestOf(id2);
         assertTrue(rebound != round2);
-        assertEq(uint8(core.status(rebound)), uint8(IAstragal.Status.Open));
+        assertEq(uint8(views.status(rebound)), uint8(IAstragal.Status.Open));
         router.refund(id);
         (,,,,, AstragalRouter.ReqStatus st,,) = router.requestOf(id);
         assertEq(uint8(st), uint8(AstragalRouter.ReqStatus.Refunded));
@@ -286,7 +287,7 @@ contract ConsumersTest is AstragalTestBase {
         raffle.draw(raffleId);
         _runFullRound(r);
         address winner = raffle.draw(raffleId);
-        bytes32 drawValue = core.derive(r, address(raffle), bytes32(raffleId));
+        bytes32 drawValue = views.derive(r, address(raffle), bytes32(raffleId));
         address[] memory entrants = new address[](3);
         entrants[0] = e1;
         entrants[1] = e2;
@@ -405,7 +406,7 @@ contract ConsumersTest is AstragalTestBase {
         dice.play(r, player, deadline, mockSign(player, digest));
         _runFullRound(r);
         uint8[4] memory played = dice.play(r, player, deadline, mockSign(player, digest));
-        bytes32 derived = core.derive(r, address(dice), bytes32(uint256(uint160(player))));
+        bytes32 derived = views.derive(r, address(dice), bytes32(uint256(uint160(player))));
         uint8[4] memory expected = dice.throwOf(derived);
         for (uint256 i; i < 4; i++) {
             assertEq(played[i], expected[i]);
@@ -448,7 +449,7 @@ contract ConsumersTest is AstragalTestBase {
         assertEq(uint8(st), uint8(ExampleCoinFlip.FlipStatus.Pending));
         _runFullRound(r);
         bool heads = coinflip.settleFlip(flipId);
-        bytes32 derived = core.derive(r, address(coinflip), bytes32(flipId));
+        bytes32 derived = views.derive(r, address(coinflip), bytes32(flipId));
         assertEq(heads, uint256(derived) & 1 == 1);
         (,, ExampleCoinFlip.FlipStatus st2) = coinflip.flipOf(flipId);
         assertEq(uint8(st2), heads ? uint8(ExampleCoinFlip.FlipStatus.Heads) : uint8(ExampleCoinFlip.FlipStatus.Tails));

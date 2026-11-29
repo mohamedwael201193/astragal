@@ -113,7 +113,7 @@ contract AttackLabTest is AstragalTestBase {
         anchor = makeAddr("anchor1");
         anchor2 = makeAddr("anchor2");
         anchor3 = makeAddr("anchor3");
-        router = new AstragalRouter(address(core), 1000, 4);
+        router = new AstragalRouter(address(core), address(views), 1000, 4);
         sponsor = new AstragalSponsor(address(this), 0.01 ether, 0.02 ether);
     }
 
@@ -157,7 +157,7 @@ contract AttackLabTest is AstragalTestBase {
         (,,, uint64 re,) = timingOf(round);
         rollTo(re);
         core.finalize(round);
-        assertEq(uint8(core.status(round)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(round)), uint8(IAstragal.Status.Failed));
         attacker.refundVia(id);
         assertEq(router.claimable(address(attacker)), 0.01 ether);
         uint256 before = address(attacker).balance;
@@ -221,10 +221,10 @@ contract AttackLabTest is AstragalTestBase {
         uint256 deadBefore = DEAD.balance;
         core.settleAnchor(r, anchor);
         // Bond forfeited: 10% to the settler (this contract, core claimable).
-        assertEq(core.claimable(address(this)), 0.002 ether);
+        assertEq(views.claimable(address(this)), 0.002 ether);
         // 0.018 forfeit burn + 3 x 0.045 slash burns.
         assertEq(DEAD.balance - deadBefore, 0.153 ether);
-        assertEq(core.claimable(anchor), 0);
+        assertEq(views.claimable(anchor), 0);
         // The 3 withholders are slashed 0.05 each: 10% to the settler
         // (registry claimable), 90% burned. The poster keeps its bond.
         assertEq(registry.claimable(address(this)), 0.015 ether);
@@ -247,7 +247,7 @@ contract AttackLabTest is AstragalTestBase {
         ackAll(r, 1);
         // Seat 1 acks again.
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestAck(r, 1, keepers[1], 1, deadline);
+        bytes32 digest = views.digestAck(r, 1, keepers[1], 1, deadline);
         vm.expectRevert(Astragal.AlreadyAcked.selector);
         vm.prank(keepers[1]);
         core.ack(r, 1, 1, deadline, mockSign(keepers[1], digest));
@@ -260,7 +260,7 @@ contract AttackLabTest is AstragalTestBase {
         rollTo(ce);
         // No anchors committed: any nonzero mask is bad.
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestAck(r, 1, keepers[1], 1, deadline);
+        bytes32 digest = views.digestAck(r, 1, keepers[1], 1, deadline);
         vm.expectRevert(Astragal.BadMask.selector);
         vm.prank(keepers[1]);
         core.ack(r, 1, 1, deadline, mockSign(keepers[1], digest));
@@ -276,8 +276,8 @@ contract AttackLabTest is AstragalTestBase {
         // the bond and slashes all 4 ackers.
         rollTo(rc);
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(anchor), 0);
-        assertEq(core.claimable(address(this)), 0.002 ether);
+        assertEq(views.claimable(anchor), 0);
+        assertEq(views.claimable(address(this)), 0.002 ether);
         assertEq(registry.claimable(address(this)), 0.02 ether); // 4 x 0.005
         for (uint8 seat = 1; seat <= 4; seat++) {
             (,,, uint96 bond,,,) = registry.seatInfo(seat);
@@ -300,8 +300,8 @@ contract AttackLabTest is AstragalTestBase {
             (,,, uint96 bond,,,) = registry.seatInfo(seat);
             assertEq(bond, 0);
         }
-        assertEq(core.claimable(address(this)), 0.006 ether); // 3 x 0.002 forfeit share
-        assertTrue(core.anchorSettled(r, anchor2));
+        assertEq(views.claimable(address(this)), 0.006 ether); // 3 x 0.002 forfeit share
+        assertTrue(views.anchorSettled(r, anchor2));
     }
 
     // ---- reveal-window races ----
@@ -338,7 +338,7 @@ contract AttackLabTest is AstragalTestBase {
         // Last block of the reveal window succeeds.
         rollTo(ae - 1);
         core.revealGuest(r, guest, 1111);
-        assertTrue(core.guestRevealed(r, guest));
+        assertTrue(views.guestRevealed(r, guest));
     }
 
     // ---- gas flooring: attacks are mined txs with explicit gas limits ----
@@ -351,12 +351,12 @@ contract AttackLabTest is AstragalTestBase {
         // must revert atomically — no partial slash, no settled flag.
         (bool ok,) = address(core).call{gas: 30_000}(abi.encodeWithSignature("settleAnchor(uint64,address)", r, anchor));
         assertFalse(ok);
-        assertFalse(core.anchorSettled(r, anchor));
+        assertFalse(views.anchorSettled(r, anchor));
         (,,, uint96 bond,,,) = registry.seatInfo(1);
         assertEq(bond, 0.1 ether);
         // With a normal gas budget the same call succeeds.
         core.settleAnchor(r, anchor);
-        assertTrue(core.anchorSettled(r, anchor));
+        assertTrue(views.anchorSettled(r, anchor));
     }
 
     function testFinalizeGasBound() public {

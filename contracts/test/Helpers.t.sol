@@ -45,7 +45,7 @@ contract HelpersTest is AstragalTestBase {
 
     function setUp() public override {
         super.setUp();
-        harness = new ConsumerHarness(address(core), 1);
+        harness = new ConsumerHarness(address(views), 1);
     }
 
     function testPqBaseDefaultPrecompiles() public {
@@ -81,7 +81,7 @@ contract HelpersTest is AstragalTestBase {
         core.revealAnchor(r, anchor, d.secret, d.seed, shareCommitsArray(d));
         rollTo(revealEnd);
         core.finalize(r);
-        (value,) = core.randomness(r);
+        (value,) = views.randomness(r);
     }
 
     function testRequireValue() public {

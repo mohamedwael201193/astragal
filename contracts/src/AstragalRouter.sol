@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {IAstragal} from "./interfaces/IAstragal.sol";
+import {IAstragalViews} from "./interfaces/IAstragalViews.sol";
 
 /// @title IRouterConsumer
 /// @notice OutsideA-compatible callback shape: the consumer receives its request id and result.
@@ -18,7 +19,10 @@ interface IRouterConsumer {
 /// @dev `fulfil` calls the consumer with a bounded gas limit; a reverting consumer only
 ///      sets `callbackOk = false`, it never blocks fulfilment.
 contract AstragalRouter {
-    IAstragal public immutable BEACON;
+    /// @notice The core: only `openRound()` is called on it (state-changing).
+    IAstragal public immutable CORE;
+    /// @notice The views contract: all reads (`openRoundFor`, `status`, `derive`).
+    IAstragalViews public immutable VIEWS;
     /// @notice Fee in wei per unit of callback gas.
     uint256 public immutable FEE_RATE;
     /// @notice Minimum commit lead (blocks) a bound round must still have at request time.
@@ -69,10 +73,11 @@ contract AstragalRouter {
         _locked = false;
     }
 
-    constructor(address beacon, uint256 feeRate, uint32 minLead) {
-        if (beacon == address(0)) revert NotReady();
+    constructor(address core, address views, uint256 feeRate, uint32 minLead) {
+        if (core == address(0) || views == address(0)) revert NotReady();
         if (minLead == 0) revert BadCallbackGas();
-        BEACON = IAstragal(beacon);
+        CORE = IAstragal(core);
+        VIEWS = IAstragalViews(views);
         FEE_RATE = feeRate;
         MIN_LEAD = minLead;
     }
@@ -115,8 +120,8 @@ contract AstragalRouter {
         if (callbackGas == 0) revert BadCallbackGas();
         uint256 fee = quote(callbackGas);
         if (msg.value < fee) revert InsufficientFee();
-        uint64 round = BEACON.openRoundFor(MIN_LEAD);
-        if (round == 0) round = BEACON.openRound();
+        uint64 round = VIEWS.openRoundFor(MIN_LEAD);
+        if (round == 0) round = CORE.openRound();
         id = ++nextId;
         _requests[id] = Request({
             consumer: msg.sender,
@@ -136,8 +141,8 @@ contract AstragalRouter {
     function fulfil(uint256 id) external nonReentrant {
         Request storage req = _requests[id];
         if (req.status != ReqStatus.Pending) revert WrongState();
-        if (BEACON.status(req.round) != IAstragal.Status.Finalized) revert NotReady();
-        bytes32 result = BEACON.derive(req.round, req.consumer, req.tag);
+        if (VIEWS.status(req.round) != IAstragal.Status.Finalized) revert NotReady();
+        bytes32 result = VIEWS.derive(req.round, req.consumer, req.tag);
         req.status = ReqStatus.Fulfilled;
         req.result = result;
         uint256 fee = quote(req.callbackGas);
@@ -155,9 +160,9 @@ contract AstragalRouter {
     function rebind(uint256 id) external {
         Request storage req = _requests[id];
         if (req.status != ReqStatus.Pending) revert WrongState();
-        if (BEACON.status(req.round) != IAstragal.Status.Failed) revert RoundFailed();
-        uint64 round = BEACON.openRoundFor(MIN_LEAD);
-        if (round == 0) round = BEACON.openRound();
+        if (VIEWS.status(req.round) != IAstragal.Status.Failed) revert RoundFailed();
+        uint64 round = VIEWS.openRoundFor(MIN_LEAD);
+        if (round == 0) round = CORE.openRound();
         req.round = round;
         emit Rebound(id, round);
     }
@@ -166,7 +171,7 @@ contract AstragalRouter {
     function refund(uint256 id) external nonReentrant {
         Request storage req = _requests[id];
         if (req.status != ReqStatus.Pending) revert WrongState();
-        if (BEACON.status(req.round) != IAstragal.Status.Failed) revert RoundFailed();
+        if (VIEWS.status(req.round) != IAstragal.Status.Failed) revert RoundFailed();
         req.status = ReqStatus.Refunded;
         uint256 amount = req.escrow;
         _claimable[req.consumer] += amount;

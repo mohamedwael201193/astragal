@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {AstragalTestBase} from "../test/base/AstragalTestBase.sol";
 import {Astragal} from "../src/Astragal.sol";
+import {AstragalViews} from "../src/AstragalViews.sol";
 import {AstragalSettlement} from "../src/AstragalSettlement.sol";
 import {KeeperRegistry} from "../src/KeeperRegistry.sol";
 import {Domains} from "../src/libs/Domains.sol";
@@ -71,6 +72,7 @@ contract MldsaRealTest is AstragalTestBase {
             })
         );
         assertEq(address(core), predicted, "astragal address prediction");
+        views = new AstragalViews(address(core));
         harness = new PqLibHarness();
         ksMock = new KeyStatusMock();
     }
@@ -135,7 +137,7 @@ contract MldsaRealTest is AstragalTestBase {
     {
         secretCommit = keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, guest, secret));
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestGuest(r, guest, secretCommit, deadline);
+        bytes32 digest = views.digestGuest(r, guest, secretCommit, deadline);
         bytes memory sig = _realSign(guest, seed, digest);
         core.commitGuest(r, guest, secretCommit, deadline, sig);
     }
@@ -155,7 +157,7 @@ contract MldsaRealTest is AstragalTestBase {
     {
         d = makeDealing(r, anchor, secret, dealSeed);
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestAnchor(r, anchor, d.secretCommit, d.sharesRoot, d.envelopesRoot, anchor, deadline);
+        bytes32 digest = views.digestAnchor(r, anchor, d.secretCommit, d.sharesRoot, d.envelopesRoot, anchor, deadline);
         bytes memory sig = _realSign(anchor, seed, digest);
         AnchorSubmit memory s;
         s.r = r;
@@ -180,7 +182,7 @@ contract MldsaRealTest is AstragalTestBase {
             if (keepers[seat] == address(0)) continue;
             uint8 mask = anchorCount == 0 ? 0 : uint8((uint256(1) << anchorCount) - 1);
             uint64 deadline = uint64(block.number) + 1000;
-            bytes32 digest = core.digestAck(r, seat, keepers[seat], mask, deadline);
+            bytes32 digest = views.digestAck(r, seat, keepers[seat], mask, deadline);
             bytes memory sig = _realSign(keepers[seat], _keeperSeed(seat), digest);
             core.ack(r, seat, mask, deadline, sig);
         }
@@ -301,7 +303,7 @@ contract MldsaRealTest is AstragalTestBase {
             rollTo(revealEnd);
         }
         core.finalize(r);
-        (bytes32 value, bool ready) = core.randomness(r);
+        (bytes32 value, bool ready) = views.randomness(r);
         assertTrue(ready, "round ready");
         _checkRealRoundValue(r, anchor, anchorSecret, guest, guestSecret, value);
     }
@@ -336,7 +338,7 @@ contract MldsaRealTest is AstragalTestBase {
         uint256 secret = 1111;
         bytes32 secretCommit = keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, guest, secret));
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestGuest(r, guest, secretCommit, deadline);
+        bytes32 digest = views.digestGuest(r, guest, secretCommit, deadline);
         // Real signature, verified off-chain — but the triple is NOT
         // registered on the mock, so the contract must reject it.
         bytes memory msgB = harness.message(digest);

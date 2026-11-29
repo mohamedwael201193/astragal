@@ -78,7 +78,7 @@ contract AbPairTest is AstragalTestBase {
         core.reconstruct(r, anchorX, seats, d.secret, sc);
         reconstructed = _secretFromLogs(RECONSTRUCTED_TOPIC);
         core.finalize(r);
-        (value,) = core.randomness(r);
+        (value,) = views.randomness(r);
         rollTo(reconEnd);
         core.settleAnchor(r, anchorX);
     }
@@ -95,7 +95,7 @@ contract AbPairTest is AstragalTestBase {
         revealed = _secretFromLogs(REVEALED_TOPIC);
         rollTo(revealEnd);
         core.finalize(r);
-        (value,) = core.randomness(r);
+        (value,) = views.randomness(r);
         rollTo(reconEnd);
         core.settleAnchor(r, anchorX);
     }
@@ -134,11 +134,11 @@ contract AbPairTest is AstragalTestBase {
         assertEq(reconstructed, 2222, "F: reconstructed secret is X's secret");
         assertEq(valueF, _mixedValue(rF, 2222), "F: treatment == recompute");
         assertTrue(valueF != _dropValue(rF), "F: treatment != drop");
-        assertTrue(core.isStrong(rF));
+        assertTrue(views.isStrong(rF));
         uint256 penalty = ANCHOR_BOND / 10;
-        assertEq(core.claimable(anchorX), ANCHOR_BOND - penalty, "F: X pays the 10% penalty");
+        assertEq(views.claimable(anchorX), ANCHOR_BOND - penalty, "F: X pays the 10% penalty");
         for (uint8 seat = 1; seat <= 3; seat++) {
-            assertEq(core.claimable(keepers[seat]), penalty / 3, "F: posting keepers split the penalty");
+            assertEq(views.claimable(keepers[seat]), penalty / 3, "F: posting keepers split the penalty");
         }
 
         // Control round C: the SAME anchor X cooperates and reveals.
@@ -148,8 +148,8 @@ contract AbPairTest is AstragalTestBase {
         assertEq(revealed, 3333, "C: revealed secret is X's secret");
         assertEq(valueC, _mixedValue(rC, 3333), "C: treatment == recompute");
         assertTrue(valueC != _dropValue(rC), "C: treatment != drop");
-        assertTrue(core.isStrong(rC));
-        assertEq(core.claimable(anchorX), (ANCHOR_BOND - penalty) + ANCHOR_BOND, "C: X refunded in full");
+        assertTrue(views.isStrong(rC));
+        assertEq(views.claimable(anchorX), (ANCHOR_BOND - penalty) + ANCHOR_BOND, "C: X refunded in full");
 
         // The pair claim: X's term included in both arms, values differ
         // because each round draws fresh secrets.

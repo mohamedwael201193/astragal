@@ -47,7 +47,7 @@ contract AstragalTest is AstragalTestBase {
         view
         returns (bytes32)
     {
-        return core.digestAnchor(r, a, d.secretCommit, d.sharesRoot, envRoot, a, deadline);
+        return views.digestAnchor(r, a, d.secretCommit, d.sharesRoot, envRoot, a, deadline);
     }
 
     /// @notice Signature for an anchor commit with caller-supplied envelopes + root.
@@ -87,7 +87,7 @@ contract AstragalTest is AstragalTestBase {
     /// @notice Assert the finalized round value equals the recomputed value
     ///      from one anchor secret + one guest secret.
     function _assertMixedValue(uint64 r, address a, uint256 aSecret, address g, uint256 gSecret) internal view {
-        (bytes32 value,) = core.randomness(r);
+        (bytes32 value,) = views.randomness(r);
         address[] memory aDealers = new address[](1);
         aDealers[0] = a;
         uint256[] memory aSecrets = new uint256[](1);
@@ -113,7 +113,7 @@ contract AstragalTest is AstragalTestBase {
     ///      (the 13-return ABI decoder is 1 slot too deep), so the assembly
     ///      view is checked word by word instead. Words are in round() order.
     function _roundWord(uint64 r, uint256 i) internal view returns (bytes32 v) {
-        (bool ok, bytes memory data) = address(core).staticcall(abi.encodeWithSelector(core.round.selector, r));
+        (bool ok, bytes memory data) = address(views).staticcall(abi.encodeWithSelector(views.round.selector, r));
         assertTrue(ok);
         assembly {
             v := mload(add(add(data, 32), mul(i, 32)))
@@ -123,7 +123,7 @@ contract AstragalTest is AstragalTestBase {
     function testRoundViewMatchesTiming() public {
         uint64 r = openRound();
         // Cross-check against timing(): openBlock must be 100 and the round Open.
-        (uint64 openBlock,,,,) = core.timing(r);
+        (uint64 openBlock,,,,) = views.timing(r);
         assertEq(openBlock, 100);
         assertEq(uint256(_roundWord(r, 0)), 100); // openBlock
         assertEq(uint256(_roundWord(r, 1)), 0); // epoch
@@ -224,22 +224,22 @@ contract AstragalTest is AstragalTestBase {
         // Finalize as soon as revealEnd passes (unresolved == 0).
         rollTo(revealEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Finalized));
-        assertTrue(core.isStrong(r));
-        (uint8 ai, uint16 gi) = core.strength(r);
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Finalized));
+        assertTrue(views.isStrong(r));
+        (uint8 ai, uint16 gi) = views.strength(r);
         assertEq(ai, 1);
         assertEq(gi, 1);
-        (, bool ready) = core.randomness(r);
+        (, bool ready) = views.randomness(r);
         assertTrue(ready);
         _assertMixedValue(r, anchor, d.secret, guest, guestSecret);
         // derive() matches a manual computation.
-        (bytes32 value,) = core.randomness(r);
-        bytes32 derived = core.derive(r, address(0x1234), bytes32(uint256(7)));
+        (bytes32 value,) = views.randomness(r);
+        bytes32 derived = views.derive(r, address(0x1234), bytes32(uint256(7)));
         assertEq(derived, keccak256(abi.encode(Domains.DOM_DERIVE, value, address(0x1234), bytes32(uint256(7)))));
         // Settle: full bond refund, pull-withdraw works.
         rollTo(reconEnd);
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(anchor), ANCHOR_BOND);
+        assertEq(views.claimable(anchor), ANCHOR_BOND);
         vm.prank(anchor);
         core.withdraw();
         assertEq(anchor.balance, ANCHOR_BOND);
@@ -253,9 +253,9 @@ contract AstragalTest is AstragalTestBase {
         core.revealGuest(r, guest, 5555);
         rollTo(revealEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Finalized));
-        assertFalse(core.isStrong(r));
-        (uint8 ai, uint16 gi) = core.strength(r);
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Finalized));
+        assertFalse(views.isStrong(r));
+        (uint8 ai, uint16 gi) = views.strength(r);
         assertEq(ai, 0);
         assertEq(gi, 1);
     }
@@ -265,13 +265,13 @@ contract AstragalTest is AstragalTestBase {
         (,,,, uint64 reconEnd) = timingOf(r);
         rollTo(reconEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
-        (, bool ready) = core.randomness(r);
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
+        (, bool ready) = views.randomness(r);
         assertFalse(ready);
         vm.expectRevert(Astragal.NotReady.selector);
-        core.requireRandomness(r);
+        views.requireRandomness(r);
         vm.expectRevert(Astragal.NotReady.selector);
-        core.derive(r, address(this), bytes32(0));
+        views.derive(r, address(this), bytes32(0));
     }
 
     // ---- reconstruction / fraud / uncertified / slash ----
@@ -290,8 +290,8 @@ contract AstragalTest is AstragalTestBase {
         _postShares(r, anchor, d, seats);
         core.reconstruct(r, anchor, seats, d.secret, shareCommitsArray(d));
         core.finalize(r);
-        assertTrue(core.isStrong(r));
-        (bytes32 value,) = core.randomness(r);
+        assertTrue(views.isStrong(r));
+        (bytes32 value,) = views.randomness(r);
         address[] memory aDealers = new address[](1);
         aDealers[0] = anchor;
         uint256[] memory aSecrets = new uint256[](1);
@@ -302,11 +302,11 @@ contract AstragalTest is AstragalTestBase {
         rollTo(reconEnd);
         uint256 penalty = ANCHOR_BOND / 10;
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(anchor), ANCHOR_BOND - penalty);
+        assertEq(views.claimable(anchor), ANCHOR_BOND - penalty);
         for (uint8 seat = 1; seat <= 3; seat++) {
-            assertEq(core.claimable(keepers[seat]), penalty / 3);
+            assertEq(views.claimable(keepers[seat]), penalty / 3);
         }
-        assertEq(core.claimable(keepers[4]), 0);
+        assertEq(views.claimable(keepers[4]), 0);
     }
 
     function testDealingFraudProven() public {
@@ -327,17 +327,17 @@ contract AstragalTest is AstragalTestBase {
         _postShares(r, anchor, d, seats);
         // Interpolation yields s1, which is NOT the committed secret -> Fraud.
         core.reconstruct(r, anchor, seats, 3333, shareCommitsArray(d));
-        (,,,,,,, uint8 state) = core.anchorOf(r, anchor);
+        (,,,,,,, uint8 state) = views.anchorOf(r, anchor);
         assertEq(state, uint8(IAstragal.AnchorState.Fraud));
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
         // Settle: full forfeit, 10% to the settler, 90% burned to DEAD.
         uint256 deadBefore = DEAD.balance;
         rollTo(reconEnd);
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(address(this)), ANCHOR_BOND / 10);
+        assertEq(views.claimable(address(this)), ANCHOR_BOND / 10);
         assertEq(DEAD.balance - deadBefore, ANCHOR_BOND - ANCHOR_BOND / 10);
-        assertEq(core.claimable(anchor), 0);
+        assertEq(views.claimable(anchor), 0);
     }
 
     function testUncertifiedRefund() public {
@@ -349,13 +349,13 @@ contract AstragalTest is AstragalTestBase {
         // Only 2 of 4 keepers ack (< A = 4): anchor stays uncertified.
         for (uint8 seat = 1; seat <= 2; seat++) {
             uint64 deadline = uint64(block.number) + 1000;
-            bytes32 digest = core.digestAck(r, seat, keepers[seat], 1, deadline);
+            bytes32 digest = views.digestAck(r, seat, keepers[seat], 1, deadline);
             vm.prank(keepers[seat]);
             core.ack(r, seat, 1, deadline, mockSign(keepers[seat], digest));
         }
         rollTo(ae);
         core.closeAcks(r);
-        (, bytes32 sharesRoot,,,,,, uint8 state) = core.anchorOf(r, anchor);
+        (, bytes32 sharesRoot,,,,,, uint8 state) = views.anchorOf(r, anchor);
         sharesRoot;
         assertEq(state, uint8(IAstragal.AnchorState.Uncertified));
         // Reveal is forbidden for uncertified anchors.
@@ -368,7 +368,7 @@ contract AstragalTest is AstragalTestBase {
         core.finalize(r);
         rollTo(reconEnd);
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(anchor), ANCHOR_BOND);
+        assertEq(views.claimable(anchor), ANCHOR_BOND);
     }
 
     function testReconFailedSlashesWithholders() public {
@@ -384,11 +384,11 @@ contract AstragalTest is AstragalTestBase {
         _postShares(r, anchor, d, seats);
         rollTo(reconEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
         core.settleAnchor(r, anchor);
         // Anchor forfeits everything (10% to settler, 90% burned).
-        assertEq(core.claimable(address(this)), ANCHOR_BOND / 10);
-        assertEq(core.claimable(anchor), 0);
+        assertEq(views.claimable(address(this)), ANCHOR_BOND / 10);
+        assertEq(views.claimable(anchor), 0);
         // Withholding ackers (seats 3, 4) each slashed KEEPER_SLASH.
         for (uint8 seat = 3; seat <= 4; seat++) {
             (,,, uint96 bond,,,) = registry.seatInfo(seat);
@@ -421,10 +421,10 @@ contract AstragalTest is AstragalTestBase {
         // unblocks settle. Failed round refunds a reconstructed anchor in full
         // (SPEC 2.8: "round Failed before reveals | refund b").
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
         core.reconstruct(r, anchor, seats, d.secret, shareCommitsArray(d));
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(anchor), ANCHOR_BOND);
+        assertEq(views.claimable(anchor), ANCHOR_BOND);
     }
 
     function testLateReconstructAfterFinalize() public {
@@ -441,13 +441,13 @@ contract AstragalTest is AstragalTestBase {
         rollTo(reconEnd);
         // Finalize with the anchor unresolved: round Failed (no included terms).
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
         // Late reconstruct still resolves the anchor for settlement (no inclusion).
         // Failed round refunds it in FULL (SPEC 2.8); the 10% penalty split
         // applies to reconstructed anchors of Finalized rounds only.
         core.reconstruct(r, anchor, seats, d.secret, shareCommitsArray(d));
         core.settleAnchor(r, anchor);
-        assertEq(core.claimable(anchor), ANCHOR_BOND);
+        assertEq(views.claimable(anchor), ANCHOR_BOND);
     }
 
     // ---- windows / signatures / validation ----
@@ -501,18 +501,18 @@ contract AstragalTest is AstragalTestBase {
         bytes32 sc = keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, guest, 777));
         uint64 deadline = uint64(block.number) + 1000;
         // Signature over a DIFFERENT round's digest.
-        bytes32 wrongDigest = core.digestGuest(r + 1, guest, sc, deadline);
+        bytes32 wrongDigest = views.digestGuest(r + 1, guest, sc, deadline);
         vm.expectRevert(PqBase.BadSignature.selector);
         core.commitGuest(r, guest, sc, deadline, mockSign(guest, wrongDigest));
         // Expired deadline.
-        bytes32 digest = core.digestGuest(r, guest, sc, uint64(block.number));
+        bytes32 digest = views.digestGuest(r, guest, sc, uint64(block.number));
         rollTo(uint64(block.number) + 1);
         vm.expectRevert(Astragal.Expired.selector);
         core.commitGuest(r, guest, sc, uint64(block.number) - 1, mockSign(guest, digest));
         // Unregistered key.
         address stranger = makeAddr("stranger");
         bytes32 sc2 = keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, stranger, 888));
-        bytes32 d2 = core.digestGuest(r, stranger, sc2, uint64(block.number) + 100);
+        bytes32 d2 = views.digestGuest(r, stranger, sc2, uint64(block.number) + 100);
         vm.expectRevert(PqBase.NotRegistered.selector);
         core.commitGuest(r, stranger, sc2, uint64(block.number) + 100, mockSign(stranger, d2));
     }
@@ -523,7 +523,7 @@ contract AstragalTest is AstragalTestBase {
         registerKey(guest);
         bytes32 sc = keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, guest, 1111));
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestGuest(r, guest, sc, deadline);
+        bytes32 digest = views.digestGuest(r, guest, sc, deadline);
         vm.expectRevert(Astragal.AlreadyCommitted.selector);
         core.commitGuest(r, guest, sc, deadline, mockSign(guest, digest));
         commitAnchor(r, anchor, 2222, keccak256("seed-1"));
@@ -556,12 +556,12 @@ contract AstragalTest is AstragalTestBase {
         rollTo(ce);
         uint64 deadline = uint64(block.number) + 1000;
         // Mask bit beyond the anchor count.
-        bytes32 digest = core.digestAck(r, 1, keepers[1], 2, deadline);
+        bytes32 digest = views.digestAck(r, 1, keepers[1], 2, deadline);
         vm.prank(keepers[1]);
         vm.expectRevert(Astragal.BadMask.selector);
         core.ack(r, 1, 2, deadline, mockSign(keepers[1], digest));
         // Double ack by the same seat.
-        bytes32 d2 = core.digestAck(r, 1, keepers[1], 1, deadline);
+        bytes32 d2 = views.digestAck(r, 1, keepers[1], 1, deadline);
         vm.prank(keepers[1]);
         core.ack(r, 1, 1, deadline, mockSign(keepers[1], d2));
         vm.prank(keepers[1]);
@@ -655,14 +655,14 @@ contract AstragalTest is AstragalTestBase {
     function testOpenRoundForAndDerive() public {
         uint64 r = openRound();
         // 12 blocks of commit lead at open; minLead 5 qualifies, 13 does not.
-        assertEq(core.openRoundFor(5), r);
-        assertEq(core.openRoundFor(13), 0);
+        assertEq(views.openRoundFor(5), r);
+        assertEq(views.openRoundFor(13), 0);
         (, uint64 ce,,,) = timingOf(r);
         rollTo(ce - 5);
-        assertEq(core.openRoundFor(5), r);
-        assertEq(core.openRoundFor(6), 0);
+        assertEq(views.openRoundFor(5), r);
+        assertEq(views.openRoundFor(6), 0);
         vm.expectRevert(Astragal.NotReady.selector);
-        core.derive(r, address(this), bytes32(0));
+        views.derive(r, address(this), bytes32(0));
     }
 
     function testFullAccountingDrainsToZero() public {

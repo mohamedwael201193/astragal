@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Astragal} from "../../src/Astragal.sol";
+import {AstragalViews} from "../../src/AstragalViews.sol";
 import {AstragalSettlement} from "../../src/AstragalSettlement.sol";
 import {KeeperRegistry} from "../../src/KeeperRegistry.sol";
 import {Domains} from "../../src/libs/Domains.sol";
@@ -35,6 +36,7 @@ abstract contract AstragalTestBase is Test {
     KeeperRegistry internal registry;
     AstragalSettlement internal settlement;
     Astragal internal core;
+    AstragalViews internal views;
 
     // keeper addresses by seat (1..N), 0 if unclaimed.
     address[6] internal keepers;
@@ -85,6 +87,8 @@ abstract contract AstragalTestBase is Test {
         );
         assertEq(address(core), predicted, "astragal address prediction");
         assertEq(address(core.SETTLEMENT()), address(settlement), "settlement wiring");
+        views = new AstragalViews(address(core));
+        assertEq(address(views.CORE()), address(core), "views wiring");
     }
 
     // ---- keys + mock signatures ----
@@ -166,7 +170,7 @@ abstract contract AstragalTestBase is Test {
 
     /// @notice (openBlock, commitEnd, ackEnd, revealEnd, reconEnd) for a round.
     function timingOf(uint64 r) internal view returns (uint64, uint64, uint64, uint64, uint64) {
-        return core.timing(r);
+        return views.timing(r);
     }
 
     // ---- dealing ----
@@ -193,7 +197,7 @@ abstract contract AstragalTestBase is Test {
         bytes32[] memory commits = new bytes32[](N);
         bytes32[] memory envHashes = new bytes32[](N);
         d.envelopes = new bytes[](N);
-        (uint64 openBlock,,,,) = core.timing(r);
+        (uint64 openBlock,,,,) = views.timing(r);
         uint64 epoch = registry.epochOf(openBlock);
         for (uint8 j = 1; j <= N; j++) {
             uint256 y = Shamir.evalAt(secret, seed, T, j);
@@ -227,7 +231,7 @@ abstract contract AstragalTestBase is Test {
         registerKey(anchor);
         d = makeDealing(r, anchor, secret, seed);
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestAnchor(r, anchor, d.secretCommit, d.sharesRoot, d.envelopesRoot, anchor, deadline);
+        bytes32 digest = views.digestAnchor(r, anchor, d.secretCommit, d.sharesRoot, d.envelopesRoot, anchor, deadline);
         bytes memory sig = mockSign(anchor, digest);
         bytes32[] memory sc = shareCommitsArray(d);
         core.commitAnchor{value: ANCHOR_BOND}(
@@ -240,7 +244,7 @@ abstract contract AstragalTestBase is Test {
         registerKey(guest);
         secretCommit = keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, guest, secret));
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestGuest(r, guest, secretCommit, deadline);
+        bytes32 digest = views.digestGuest(r, guest, secretCommit, deadline);
         core.commitGuest(r, guest, secretCommit, deadline, mockSign(guest, digest));
     }
 
@@ -250,7 +254,7 @@ abstract contract AstragalTestBase is Test {
             if (keepers[seat] == address(0)) continue;
             uint8 mask = anchorCount == 0 ? 0 : uint8((uint256(1) << anchorCount) - 1);
             uint64 deadline = uint64(block.number) + 1000;
-            bytes32 digest = core.digestAck(r, seat, keepers[seat], mask, deadline);
+            bytes32 digest = views.digestAck(r, seat, keepers[seat], mask, deadline);
             // Keeper submits directly (msg.sender == keeper, no sig needed).
             vm.prank(keepers[seat]);
             core.ack(r, seat, mask, deadline, mockSign(keepers[seat], digest));

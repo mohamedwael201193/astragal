@@ -41,25 +41,13 @@ interface IAstragal {
     event RoundFailed(uint64 indexed round);
 
     /// @return the latest opened round id (0 if none)
-    function lastRound() external view returns (uint64);
-    function status(uint64 round) external view returns (Status);
-    /// @return openBlock, commitEnd, ackEnd, revealEnd, reconEnd (all 0 for an unknown round)
-    function timing(uint64 round) external view returns (uint64, uint64, uint64, uint64, uint64);
-    /// @notice Commit-window end for a round (0 for an unknown round).
-    function commitEndOf(uint64 round) external view returns (uint64);
-    /// @notice The beacon value. `ready` is true only when the round is Finalized. Never reverts.
-    function randomness(uint64 round) external view returns (bytes32 value, bool ready);
-    /// @notice Reverts `NotReady(round)` unless Finalized.
-    function requireRandomness(uint64 round) external view returns (bytes32);
-    /// @return true iff Finalized and at least one anchor was included (bias-resistance claim applies)
-    function isStrong(uint64 round) external view returns (bool);
-    /// @return anchorsIncluded, guestsIncluded for a Finalized round, else (0,0)
-    function strength(uint64 round) external view returns (uint8, uint16);
-    /// @notice Per-consumer, per-use value: keccak256(abi.encode(DOM_DERIVE, value, consumer, salt)). Reverts NotReady.
-    function derive(uint64 round, address consumer, bytes32 salt) external view returns (bytes32);
-    /// @notice Newest Open round whose commit window still has at least `minLead` blocks left, or 0.
-    function openRoundFor(uint32 minLead) external view returns (uint64);
+    /// @dev Views live on `AstragalViews` (P7 split part 2), not here:
+    ///      `lastRound`, `status`, `timing`, `commitEndOf`, `randomness`,
+    ///      `requireRandomness`, `isStrong`, `strength`, `derive`,
+    ///      `openRoundFor` — see `IAstragalViews`.
     /// @notice Permissionless; reverts `TooSoon`, `EpochEnding`, `CommitteeNotReady`.
     function openRound() external returns (uint64);
     function precompiles() external pure returns (address verifyPc, address keysPc);
+    /// @notice Raw storage read for `AstragalViews` (P7 split part 2).
+    function viewSlot(bytes32 slot) external view returns (bytes32 value);
 }

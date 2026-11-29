@@ -23,7 +23,7 @@ contract CoverageTest is AstragalTestBase {
     }
 
     function testRoundLengthAndPrecompiles() public view {
-        assertEq(core.roundLength(), COMMIT + ACKB + REVEALB + RECONB);
+        assertEq(views.roundLength(), COMMIT + ACKB + REVEALB + RECONB);
         // precompiles() reports the canonical addresses, not the mocks the
         // constructor was given (the mocks stand in for them at those slots).
         (address v, address k) = core.precompiles();
@@ -47,19 +47,19 @@ contract CoverageTest is AstragalTestBase {
 
     function testViews() public {
         (uint64 r, Dealing memory d) = _certifiedAnchor();
-        assertEq(core.anchorAtIndex(r, 0), anchorX);
+        assertEq(views.anchorAtIndex(r, 0), anchorX);
         assertEq(
-            core.guestCommitOf(r, guestG),
+            views.guestCommitOf(r, guestG),
             keccak256(abi.encode(Domains.DOM_SECRET, block.chainid, address(core), r, guestG, 1111))
         );
-        (bool postedBefore, uint256 yBefore) = core.sharePosted(r, anchorX, 1);
+        (bool postedBefore, uint256 yBefore) = views.sharePosted(r, anchorX, 1);
         assertFalse(postedBefore);
         assertEq(yBefore, 0);
         (,,, uint64 revealEnd,) = timingOf(r);
         rollTo(revealEnd);
         bytes32[] memory sc = shareCommitsArray(d);
         core.postShare(r, anchorX, 1, d.shares[0], sc);
-        (bool postedAfter, uint256 yAfter) = core.sharePosted(r, anchorX, 1);
+        (bool postedAfter, uint256 yAfter) = views.sharePosted(r, anchorX, 1);
         assertTrue(postedAfter);
         assertEq(yAfter, d.shares[0]);
     }
@@ -119,9 +119,9 @@ contract CoverageTest is AstragalTestBase {
         (,,,, uint64 reconEnd) = timingOf(r);
         rollTo(reconEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Failed));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Failed));
         core.settleAnchor(r, anchorX);
-        assertEq(core.claimable(anchorX), ANCHOR_BOND);
+        assertEq(views.claimable(anchorX), ANCHOR_BOND);
     }
 
     /// @notice Reconstruct on a Finalized round BEFORE reconEnd reverts
@@ -140,7 +140,7 @@ contract CoverageTest is AstragalTestBase {
         core.revealAnchor(r, anchorX, d.secret, d.seed, shareCommitsArray(d));
         rollTo(revealEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Finalized));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Finalized));
         uint8[] memory seats = new uint8[](3);
         seats[0] = 1;
         seats[1] = 2;
@@ -165,7 +165,7 @@ contract CoverageTest is AstragalTestBase {
         for (uint8 seat = 1; seat <= N; seat++) {
             if (keepers[seat] == address(0)) continue;
             uint64 deadline = uint64(block.number) + 1000;
-            bytes32 digest = core.digestAck(r, seat, keepers[seat], 2, deadline);
+            bytes32 digest = views.digestAck(r, seat, keepers[seat], 2, deadline);
             vm.prank(keepers[seat]);
             core.ack(r, seat, 2, deadline, mockSign(keepers[seat], digest));
         }
@@ -175,8 +175,8 @@ contract CoverageTest is AstragalTestBase {
         core.revealAnchor(r, anchorY, dY.secret, dY.seed, shareCommitsArray(dY));
         rollTo(revealEnd);
         core.finalize(r);
-        assertEq(uint8(core.status(r)), uint8(IAstragal.Status.Finalized));
+        assertEq(uint8(views.status(r)), uint8(IAstragal.Status.Finalized));
         core.settleAnchor(r, anchorX);
-        assertEq(core.claimable(anchorX), ANCHOR_BOND);
+        assertEq(views.claimable(anchorX), ANCHOR_BOND);
     }
 }

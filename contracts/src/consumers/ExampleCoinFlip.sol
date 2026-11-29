@@ -56,12 +56,12 @@ contract ExampleCoinFlip is AstragalConsumerBase {
         Flip storage f = _flips[flipId];
         if (f.status == FlipStatus.None) revert UnknownFlip();
         if (f.status != FlipStatus.Pending) revert WrongState();
-        if (BEACON.status(f.round) == IAstragal.Status.Failed) {
+        if (VIEWS.status(f.round) == IAstragal.Status.Failed) {
             f.status = FlipStatus.Void;
             emit FlipVoided(flipId);
             return false;
         }
-        bytes32 derived = _requireStrongValue(f.round);
+        bytes32 derived = _requireStrongDerived(f.round, bytes32(flipId));
         heads = uint256(derived) & 1 == 1;
         f.status = heads ? FlipStatus.Heads : FlipStatus.Tails;
         emit FlipSettled(flipId, heads);

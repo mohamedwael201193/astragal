@@ -97,7 +97,7 @@ contract AstragalInvariantTest is AstragalTestBase {
         uint8 count = ghostAnchorCount[latestRound];
         uint8 mask = count == 0 ? 0 : uint8((uint256(1) << count) - 1);
         uint64 deadline = uint64(block.number) + 1000;
-        bytes32 digest = core.digestAck(latestRound, seat, keepers[seat], mask, deadline);
+        bytes32 digest = views.digestAck(latestRound, seat, keepers[seat], mask, deadline);
         vm.prank(keepers[seat]);
         try core.ack(latestRound, seat, mask, deadline, mockSign(keepers[seat], digest)) {} catch {}
     }
@@ -163,7 +163,7 @@ contract AstragalInvariantTest is AstragalTestBase {
     }
 
     function actWithdraw() public {
-        uint256 amount = core.claimable(address(this));
+        uint256 amount = views.claimable(address(this));
         if (amount == 0) return;
         try core.withdraw() {
             ghostWithdrawn += amount;
@@ -194,7 +194,7 @@ contract AstragalInvariantTest is AstragalTestBase {
     /// @notice Round status only moves forward: None -> Open -> Finalized/Failed.
     function invariant_statusMonotonic() public {
         if (latestRound == 0) return;
-        uint8 cur = uint8(core.status(latestRound));
+        uint8 cur = uint8(views.status(latestRound));
         uint8 prev = ghostStatus[latestRound];
         if (prev == 0) {
             // None -> Open only.
@@ -212,8 +212,8 @@ contract AstragalInvariantTest is AstragalTestBase {
     /// @notice Randomness is ready iff the round is Finalized; otherwise zero.
     function invariant_randomnessGating() public view {
         if (latestRound == 0) return;
-        (bytes32 value, bool ready) = core.randomness(latestRound);
-        if (core.status(latestRound) == IAstragal.Status.Finalized) {
+        (bytes32 value, bool ready) = views.randomness(latestRound);
+        if (views.status(latestRound) == IAstragal.Status.Finalized) {
             assertTrue(ready);
             assertTrue(value != bytes32(0));
         } else {
@@ -229,16 +229,16 @@ contract AstragalInvariantTest is AstragalTestBase {
         for (uint256 i; i < 3; i++) {
             address a = anchors[i];
             if (!anchorCommitted[latestRound][a]) continue;
-            assertEq(core.anchorSettled(latestRound, a), ghostSettled[latestRound][a]);
+            assertEq(views.anchorSettled(latestRound, a), ghostSettled[latestRound][a]);
         }
     }
 
     /// @notice The round value, once set, never changes.
     function invariant_valueStable() public view {
         if (latestRound == 0) return;
-        (bytes32 value, bool ready) = core.randomness(latestRound);
+        (bytes32 value, bool ready) = views.randomness(latestRound);
         if (ready) {
-            (bytes32 value2, bool ready2) = core.randomness(latestRound);
+            (bytes32 value2, bool ready2) = views.randomness(latestRound);
             assertEq(value, value2);
             assertEq(ready, ready2);
         }

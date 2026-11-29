@@ -75,13 +75,15 @@ export interface RecordedRound {
   openBlock: number;
   finalizeBlock: number | null;
   txs: {
-    open: string | null;
-    finalize: string | null;
+    open?: string | null;
+    finalize?: string | null;
     commitAnchor?: string | null;
     commitGuest?: string | null;
     revealGuest?: string | null;
     revealAnchor?: string | null;
     reconstruct?: string | null;
+    settleAnchor?: string | null;
+    withdraw?: string | null;
   };
   cause: string | null;
   note: string | null;

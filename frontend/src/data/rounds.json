@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T07:55:34.000Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json + live /api/rounds as-of block 10957773, 2026-11-29",
+  "generatedAt": "2026-11-29T08:01:20.643Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshot 2026-11-29 (head 10957884) + live /api/rounds round 12 (as-of block 10958547)",
   "rounds": [
     {
       "round": 1,
@@ -52,13 +52,13 @@
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10950534,
-      "finalizeBlock": null,
+      "finalizeBlock": 10950884,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0x92babfb79be3edcfd30eeee77cc214beb3c2e2ccebc02956f2684ccfb3794fe9",
+        "finalize": "0xd5f453e737bab9e2734577bb7a6a7042332981407ece4ce007af1446e62ceb1e"
       },
-      "cause": null,
-      "note": "Failed with zero participants (anchorCount 0, guestCount 0). Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "cause": "Zero commits: opened by the driver, then the driver stalled for 55 minutes (round-3 root cause — drive.yml never passed --views, every tick threw; see keeper/driver.mjs header). Finalized by hand as Failed — the contract behaved as specified.",
+      "note": null
     },
     {
       "round": 4,
@@ -71,13 +71,13 @@
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10951490,
-      "finalizeBlock": null,
+      "finalizeBlock": 10951944,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0x81a4f067d7643decbed829ea492ccda8ebbac9d6f07a05445e1fb6267dc860eb",
+        "finalize": "0x824a7b17e92979b9d3f610ff096253ab61223becf6911733bc5a3ff42763054e"
       },
-      "cause": null,
-      "note": "Failed: 1 guest committed, 0 included. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "cause": "Guest committed but its reveal reverted out of gas (backend GAS_REVEAL was 66,000; tx 0x550975df…, gasUsed == limit). No anchor committed. Finalize set Failed.",
+      "note": null
     },
     {
       "round": 5,
@@ -90,13 +90,13 @@
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10954116,
-      "finalizeBlock": null,
+      "finalizeBlock": 10954311,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0xe06ca89a680bdd46aa62f7fe061c4667c8d7c3141b9d3d727249fedf8904a116",
+        "finalize": "0xf1b5ab7c1d5a90de974864701011c157ca7f3af17eb4efbf681418af7d535929"
       },
-      "cause": null,
-      "note": "Failed with zero participants (anchorCount 0, guestCount 0). Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "cause": "Zero commits: empty round; finalize set Failed.",
+      "note": null
     },
     {
       "round": 6,
@@ -109,51 +109,59 @@
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10955244,
-      "finalizeBlock": null,
+      "finalizeBlock": 10955439,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0x72f0009425e5cdb2e194288aca9d96ad50588d8863698c86da1ec8fe85bbfc78",
+        "finalize": "0x7af918c997ff9b7cd11dd15029fbee7d473844c57e4ef26dd5755c2f757dbc6b"
       },
-      "cause": null,
-      "note": "Failed: 1 anchor + 1 guest committed, 0 included. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "cause": "First A/B fault attempt: guest reveal reverted out of gas (66,000 limit, tx 0x9346d33a…, gasUsed == limit); the anchor was never certified (Uncertified) so its bond was refunded in full. Finalize set Failed.",
+      "note": null
     },
     {
       "round": 7,
-      "status": 1,
-      "statusName": "Open",
-      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
-      "valueOk": null,
-      "ready": false,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xaef6ea7e88a6ef1fe6fd533769013cf546aebeea6e37a982a3240f79f6ad20e2",
+      "valueOk": true,
+      "ready": true,
       "guestsIncluded": 1,
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10955708,
-      "finalizeBlock": null,
+      "finalizeBlock": 10957992,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0xe68765005a5e05b413d26ad480cbd1e8642ccb4645e5e185f40ffdc33c860364",
+        "commitAnchor": "0x37fb88511c3a8798cfc9025ddcccbae618d77222bd62a976607a3e6130cd0d37",
+        "commitGuest": "0x070577f6eb5bfc507fb0a1edfddff42e2e2154e91778ad25f9d6e528d8faafe7",
+        "revealGuest": "0xdf822dd24d14a60ebb0179a11dbb51f570caeda9f0a3f81659184dc9830795d7",
+        "settleAnchor": "0xd71dbab72283792ed7c9166c0158f7feeba6fda1435bf859742e4892f6c13cdd",
+        "finalize": "0x5e6b8ac0fe688a71b66b10f534b9c97f7ecf1c6d02d3c576085ce7a95e740ed9"
       },
       "cause": null,
-      "note": "Open per live /api/rounds — never finalized; the anchor is unresolved (unresolved=1). Commit window ended block 10955808 and reveal window ended 10955898, so no new commits are possible. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/7-recompute.json PASS). NOT a strong round."
     },
     {
       "round": 8,
-      "status": 1,
-      "statusName": "Open",
-      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
-      "valueOk": null,
-      "ready": false,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x2fbec2740c7e1d8f1fa4d8d61b2c8b968eda8b042ffec8f098f3ad1948d65fc3",
+      "valueOk": true,
+      "ready": true,
       "guestsIncluded": 1,
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10956037,
-      "finalizeBlock": null,
+      "finalizeBlock": 10957994,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0x51634499a2a59a68de99c132dd9f6820fc8bca3bb149efa81dea66790416c207",
+        "commitAnchor": "0x4d0fa775ea20217239dac9a0d249fb813d264c62c988789bca5f68f1a1070926",
+        "commitGuest": "0xfc08603f3c31c1cadb6fea51f269ba1882c4f45215c68b0803657a37a23a48f8",
+        "revealGuest": "0x0b5a583ec00537fd55fbac3e1e8519c1a27c367455b937c2ab318579834fca75",
+        "settleAnchor": "0x26d3ad06dcf17f85e67b109957bb79b044392ee9b216aa37b8df35b1fc30eafb",
+        "finalize": "0x71907a9ffa3723a453c7225c8004a915220e663871b8f7b91ca72258b35b64ad"
       },
       "cause": null,
-      "note": "Open per live /api/rounds — never finalized; the anchor is unresolved (unresolved=1). Commit window ended block 10956137 and reveal window ended 10956227, so no new commits are possible. Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/8-recompute.json PASS). NOT a strong round."
     },
     {
       "round": 9,
@@ -168,15 +176,16 @@
       "openBlock": 10956305,
       "finalizeBlock": 10956505,
       "txs": {
-        "open": "0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6",
         "commitAnchor": "0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94",
         "commitGuest": "0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5",
         "revealGuest": "0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4",
         "reconstruct": "0x41309afef56e29076aaf8bcedf2935300113a1523ea185e936f3f909cc70d5ab",
-        "finalize": "0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1"
+        "settleAnchor": "0x510fcef078b5933a4aef512c6340676a1f686abfbc46b83000a66c50e6a37e5d",
+        "finalize": "0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1",
+        "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
       },
       "cause": null,
-      "note": "Fault round of the A/B pair — the anchor aborted, the keepers reconstructed its secret, the round finalized. Full step-by-step txs in frontend/src/data/lab.json; value recomputed independently by Judge 1 from chain txs/logs."
+      "note": "A/B pair FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). Full tx set in evidence/rounds/9.json; independently recomputed by Judge 1 (10/10 checks PASS)."
     },
     {
       "round": 10,
@@ -189,13 +198,13 @@
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10956349,
-      "finalizeBlock": null,
+      "finalizeBlock": 10956542,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0x06859170c4f2b88e998cd46ce33cbab304c223a401e162c8b7f8fb46d7b1ab3f",
+        "finalize": "0x44b932769c025de79fb09c955a2aaae13fb38e594e5d0e2c08faa6ae2165c7b5"
       },
-      "cause": null,
-      "note": "Failed with zero participants (anchorCount 0, guestCount 0). Status + open block from live /api/rounds, as-of block 10957773, 2026-11-29; per-step tx record not filed yet."
+      "cause": "Opened by the driver mid-pair, inside round 9's commit window, while ops/PAUSE existed only on the builder's machine — the Actions driver does a fresh checkout and read no committed pause flag (fixed 2026-11-29: committed ops/PAUSE mechanism + drive.yml guard + driver startup check). Zero commits; finalize set Failed.",
+      "note": null
     },
     {
       "round": 11,
@@ -210,15 +219,35 @@
       "openBlock": 10956539,
       "finalizeBlock": 10956733,
       "txs": {
-        "open": "0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0",
         "commitAnchor": "0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b",
         "commitGuest": "0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658",
         "revealGuest": "0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547",
         "revealAnchor": "0xc8974f28c3466dba63d4d38d13d710ab69625d3eaaa2a2815e038265bbf240e9",
-        "finalize": "0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331"
+        "settleAnchor": "0x51ff22a7efc25cc0579f20458cbdf288f247a91aad9b699ee578f2fc68101ab3",
+        "finalize": "0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331",
+        "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
       },
       "cause": null,
-      "note": "Control round of the A/B pair — the anchor cooperated and revealed itself, no reconstruction needed. Full step-by-step txs in frontend/src/data/lab.json; value recomputed independently by Judge 1 from chain txs/logs."
+      "note": "A/B pair CONTROL arm: anchor reveals normally. Full tx set in evidence/rounds/11.json; independently recomputed by Judge 1 (10/10 checks PASS)."
+    },
+    {
+      "round": 12,
+      "status": 1,
+      "statusName": "Open",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10958401,
+      "finalizeBlock": null,
+      "txs": {
+        "open": null,
+        "finalize": null
+      },
+      "cause": null,
+      "note": "Open per live /api/rounds, as-of block 10958547, 2026-11-29: 1 anchor + 1 guest committed, guest included, acks not yet closed. Commit window ended block 10958501, ack window ends 10958561, reveal ends 10958591. Per-step tx record not filed yet."
     }
   ]
 }

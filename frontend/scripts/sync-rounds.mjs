@@ -24,11 +24,18 @@
  *   (anchorCount 0, guestCount 0, value null), in the same words as rounds
  *   14–17. Anything else gets `cause: null` and a note saying so.
  *
- * FAIL-SOFT (this is a prebuild step — it must never break a deploy):
- * if the backend is unreachable, returns non-200, times out (15 s), or
- * returns an unexpected shape, the script warns on stderr, leaves the
- * committed rounds.json untouched, and exits 0. The build then ships the
- * last committed snapshot, which is stale but correct.
+ * RELIABILITY (2026-11-29 fix: a cold Render free/starter instance took
+ * longer than one 15 s attempt, the sync failed soft and a deploy shipped a
+ * snapshot that stopped at round 21):
+ * - the API is woken first (GET /api/health) and every request is retried
+ *   (6 attempts, 25 s each, growing pause) so a cold start does not lose;
+ * - if the backend is STILL unreachable / non-200 / wrong shape, the script
+ *   prints a loud boxed warning on stderr, keeps the committed rounds.json
+ *   (stale but correct) and exits 0, so a deploy is never blocked by the
+ *   archive. Opt in to a hard failure with SYNC_ROUNDS_FAIL_BUILD=1 (exit 1);
+ * - rounds the API reports in a state the archive cannot record (for example
+ *   a long-Open round) are listed in a summary line, never silently dropped.
+ * An unreadable committed rounds.json still only warns (nothing to sync into).
  *
  * If no new rounds exist, the file is left untouched (no generatedAt churn).
  *
@@ -46,13 +53,52 @@ import { fileURLToPath } from 'node:url';
 
 const API_URL = process.env.ASTRAGAL_API_URL ?? 'https://astragal-api.onrender.com';
 const ROUNDS_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'rounds.json');
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 25_000;
+const ATTEMPTS = 6;
+const FAIL_BUILD = process.env.SYNC_ROUNDS_FAIL_BUILD === '1';
 const ZERO_HASH = `0x${'0'.repeat(64)}`;
 
 const STATUS_CODE = { Finalized: 2, Failed: 3 };
 
 function warn(msg) {
   console.warn(`[sync-rounds] WARN: ${msg}`);
+}
+
+async function fetchOnce(path) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_URL}${path}`, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`GET ${path} -> HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Best effort: a first request wakes a cold instance; its failure is not final. */
+async function wakeApi() {
+  try {
+    await fetchOnce('/api/health');
+  } catch (err) {
+    warn(`wake-up ping did not answer (${err.message}) — retrying the real request`);
+  }
+}
+
+async function getJsonWithRetry(path) {
+  let last;
+  for (let i = 1; i <= ATTEMPTS; i += 1) {
+    try {
+      return await fetchOnce(path);
+    } catch (err) {
+      last = err;
+      warn(`attempt ${i}/${ATTEMPTS} failed (${err.message})`);
+      if (i < ATTEMPTS) await sleep(3000 * i);
+    }
+  }
+  throw last;
 }
 
 async function main() {
@@ -72,25 +118,27 @@ async function main() {
 
   let apiRounds;
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-    let res;
-    try {
-      res = await fetch(`${API_URL}/api/rounds`, { signal: ctrl.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!res.ok) throw new Error(`GET /api/rounds -> HTTP ${res.status}`);
-    const body = await res.json();
+    await wakeApi();
+    const body = await getJsonWithRetry('/api/rounds');
     if (!body || !Array.isArray(body.rounds)) throw new Error('unexpected shape: no rounds array');
     apiRounds = body.rounds;
   } catch (err) {
-    warn(`live /api/rounds unreachable (${err.message}) — keeping committed rounds.json`);
+    const msg = `live /api/rounds unreachable after ${ATTEMPTS} attempts (${err.message})`;
+    if (FAIL_BUILD) {
+      console.error(`[sync-rounds] ERROR: ${msg}. SYNC_ROUNDS_FAIL_BUILD=1, failing the build.`);
+      process.exit(1);
+    }
+    console.error('[sync-rounds] ============================================================');
+    console.error(`[sync-rounds] WARNING: ${msg}.`);
+    console.error('[sync-rounds] The committed rounds.json is kept as is, so this deploy ships a STALE archive.');
+    console.error('[sync-rounds] Set SYNC_ROUNDS_FAIL_BUILD=1 to fail the build instead.');
+    console.error('[sync-rounds] ============================================================');
     return;
   }
 
   const nowIso = new Date().toISOString();
   const added = [];
+  const skipped = [];
   for (const api of apiRounds) {
     const n = api.round;
     if (typeof n !== 'number') continue;
@@ -103,6 +151,7 @@ async function main() {
     }
     if (!(api.status in STATUS_CODE)) {
       warn(`round ${n}: unknown live status ${JSON.stringify(api.status)} — skipped, never invented`);
+      skipped.push(n);
       continue;
     }
     const guests = api.guestsIncluded ?? api.guestCount ?? 0;
@@ -132,6 +181,7 @@ async function main() {
     added.push(n);
   }
 
+  if (skipped.length) warn(`rounds not archived because the API reports a state the archive cannot record: ${skipped.join(', ')}`);
   if (added.length === 0) {
     console.log('[sync-rounds] rounds.json already current — no change.');
     return;

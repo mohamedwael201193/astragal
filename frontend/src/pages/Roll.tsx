@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { Count, Rise, SvgCheck } from '../components/bits';
 import { BoneTray } from '../components/BoneTray';
 import { ExpandingCta } from '../components/ExpandingCta';
-import { FateField } from '../components/FateField';
+import { AstragalArt } from '../components/AstragalArt';
+import { AstragalStage } from '../components/AstragalStage';
+import { facesOf, useBeaconRound, valueBytes } from '../lib/beacon';
 import { SeatTable } from '../components/SeatTable';
 import { ThrowLedger } from '../components/ThrowLedger';
 import { Shatter } from '../components/Shatter';
@@ -11,7 +13,7 @@ import { Story } from '../components/Story';
 import { PROOF_ADDR, PROOF_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
 import { latestRecordedFinalizedId } from '../lib/featured';
 import { useLiveChain } from '../lib/live';
-import { hexToBytes, snapshotArtefactBytes, throwOf } from '../lib/throw';
+import { hexToBytes, throwOf } from '../lib/throw';
 import labJson from '../data/lab.json';
 import ownJson from '../data/own.json';
 
@@ -34,6 +36,9 @@ const SUPERSEDED_SUITE_ROUNDS = [24, 25, 26];
 
 export default function Roll() {
   const snap = snapshot;
+  const beacon = useBeaconRound();
+  const heroBytes = valueBytes(beacon.value);
+  const heroThrow = facesOf(beacon.value);
   /** Read date derived from the snapshot's own capturedAt (UTC, no locale
    * variance) — same pattern as Compare.tsx (C-22b): the raffle pot value
    * renders from snapshot.outside, so its read date renders from the same
@@ -96,7 +101,6 @@ export default function Roll() {
   // ops/accounts.json verbatim); their addresses are stable across rounds.
   const houseGuest = ownJson.accounts.find((a) => a.role === 'house-guest')!.address;
   const houseAnchor = ownJson.accounts.find((a) => a.role === 'house-anchor')!.address;
-  const artefactBytes = snapshotArtefactBytes(snap.gap.snapTxs.map((t) => t.tx));
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
   // C-26: the Dice card lists the last throws — these are them, the
   // three recorded RandProbe throws (same faces the ledger reads).
@@ -128,29 +132,42 @@ export default function Roll() {
           the nav), CTAs above the fold at 800px desktop / 844px mobile,
           with bottom padding on phones so the fixed tab bar never covers
           a CTA (the reviewer #5 item 7 sub-finding). */}
-      <section className="ag-hero ag-hero--field">
-        <FateField bytes={artefactBytes} txs={snap.gap.snapTxs} />
-        <div className="ag-wrap ag-hero__content">
-          <p className="ag-mono ag-hero__ledger">
-            ASTRAGAL · DIANA TESTNET 9800 · LIVE · ROUND {latestFinalized?.id ?? 11} FINALIZED · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
-          </p>
-          <Rise as="h1" className="ag-h1" text="Roll the beacon." immediate />
-          <p className="ag-lead">
-            BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
-            any contract, recompute it in your browser.
-          </p>
-          <div className="ag-hero__ctas">
-            <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
-              <span>Add your randomness</span>
-              <span className="ag-btn__arrow" aria-hidden>→</span>
-            </Link>
-            <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
-              <span>Verify a round</span>
-              <span className="ag-btn__arrow" aria-hidden>→</span>
-            </Link>
+      <section className="ag-hero ag-hero--stage">
+        <div className="ag-wrap ag-hero__grid">
+          <div className="ag-hero__content">
+            <p className="ag-mono ag-hero__ledger">
+              Diana testnet 9800 · round {beacon.round} finalized <Tag kind={beacon.source} title={beacon.source === 'LIVE' ? 'Read from the API on this visit' : 'Recorded snapshot, live read pending'} />
+            </p>
+            <Rise as="h1" className="ag-h1" text="Roll the beacon." immediate />
+            <p className="ag-lead">
+              BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
+              any contract, recompute it in your browser.
+            </p>
+            <div className="ag-hero__ctas">
+              <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
+                <span>Add your randomness</span>
+                <span className="ag-btn__arrow" aria-hidden>→</span>
+              </Link>
+              <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
+                <span>Verify a round</span>
+                <span className="ag-btn__arrow" aria-hidden>→</span>
+              </Link>
+            </div>
+          </div>
+          <div className="ag-hero__art">
+            <AstragalArt
+              testId="hero-art"
+              bytes={heroBytes}
+              filled={32}
+              face={heroThrow.faces[0]}
+              spin
+              label={`Round ${beacon.round}'s 32-byte value drawn as a ring of 32 ticks around a knucklebone showing face ${heroThrow.faces[0]}.`}
+            />
           </div>
         </div>
       </section>
+
+      <AstragalStage />
 
       {/* Throws ledger — the three recorded RandProbe throws (H-2: below the
           hero so the hero fits one screen; H-3: the mosaic provenance lives

@@ -91,7 +91,7 @@ test('roll: hero fits one screen — CTAs + mosaic above the fold (H-2)', async 
       return {
         add: b(document.querySelector('[data-testid="roll-hero-add"]')),
         verify: b(document.querySelector('[data-testid="roll-hero-verify"]')),
-        mosaic: b(document.querySelector('[aria-label^="96 bytes"]')),
+        mosaic: b(document.querySelector('[data-testid="hero-art"]')),
         tabbarTop: t(document.querySelector('.ag-tabbar')),
       };
     });

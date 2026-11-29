@@ -108,6 +108,7 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
           </tbody>
         </table>
       </div>
+      <p className="ag-scrollhint">Swipe → to see all columns.</p>
       <p style={{ color: 'var(--ag-slate)' }}>
         Classes: TEAM (in ops/accounts.json) · TEAM-FUNDED (first inbound QOR from a TEAM address, depth 2) ·
         SPONSORED (first inbound from the sponsor contract; guests only) · OUTSIDE (none of the above, trace

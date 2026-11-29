@@ -65,6 +65,7 @@ export default function Compare() {
           </tbody>
         </table>
       </div>
+      <p className="ag-scrollhint">Swipe → to see the Astragal column.</p>
       <p style={{ color: 'var(--ag-slate)' }}>Last read: 28 Nov 2026; re-read in Phase 0 with cast call. Sources: repos cloned and read, chain state read by RPC (plan §1.3).</p>
 
       <section style={{ marginTop: 32 }}>

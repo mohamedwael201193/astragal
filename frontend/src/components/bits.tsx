@@ -1,4 +1,4 @@
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export function Count({
@@ -10,24 +10,11 @@ export function Count({
   className?: string;
   format?: (n: number) => string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const seen = useInView(ref, { once: true, amount: 0.6 });
-  const still = useReducedMotion();
-  const [val, setVal] = useState(still ? to : 0);
-  useEffect(() => {
-    if (!seen) return;
-    if (still) {
-      setVal(to);
-      return;
-    }
-    const controls = animate(0, to, { duration: 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: setVal });
-    return () => controls.stop();
-  }, [seen, to, still]);
-  return (
-    <span ref={ref} className={className}>
-      {format(val)}
-    </span>
-  );
+  // A recorded stat, rendered at its final value from first paint. The old
+  // count-up started at 0, so crawlers, full-page captures and fast scrollers
+  // saw 0 — or a mid-count wrong number — for a static recorded fact. The
+  // animation explained nothing, so it is gone (hard-bans audit, 2026-11-29).
+  return <span className={className}>{format(to)}</span>;
 }
 
 /** Word-by-word masked headline rise; full phrase stays in aria-label. */

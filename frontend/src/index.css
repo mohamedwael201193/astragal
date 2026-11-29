@@ -53,6 +53,8 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-h1 { font-size: clamp(44px, 7.2vw, 92px); margin: 0; }
 .ag-h2 { font-size: clamp(32px, 4.4vw, 56px); margin: 0; }
 .ag-lead { font-size: 19px; max-width: 34em; color: var(--ag-slate); }
+/* Prose measure: full-width paragraphs ran ~140 chars/line. */
+.ag-wrap p:not(.ag-lead) { max-width: 72ch; }
 .ag-rise-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
 /* Tags — every number carries one. */
@@ -142,6 +144,13 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 28px; }
 @media (min-width: 860px) { .ag-strip { grid-template-columns: repeat(4, 1fr); } }
 .ag-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+/* Swipe hint under horizontally scrolling tables; phones only. The tables
+   scroll sideways, but nothing said so — on a phone the hidden columns
+   (Compare's Astragal column, Broken's prevrandao) looked cut off. */
+.ag-scrollhint { display: none; }
+@media (max-width: 860px) {
+  .ag-scrollhint { display: block; margin: 8px 0 0; font-size: 12px; color: var(--ag-slate); }
+}
 .ag-table th, .ag-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ag-line); vertical-align: top; }
 .ag-table th { color: var(--ag-slate); font-weight: 650; }
 .ag-status { font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
@@ -186,6 +195,14 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-sheet a { font-family: Fraunces, serif; font-size: 40px; color: var(--ag-ink); text-decoration: none; padding: 10px 0; }
 .ag-story { min-height: 300vh; }
 .ag-story__pin { position: sticky; top: 0; min-height: 100vh; display: flex; align-items: center; }
+/* Story grid: one column on phones. The first version kept 1fr/1fr at every
+   width, crushing the steps and the preview card to ~150px each on a 390px
+   viewport (hard-bans audit, 2026-11-29). */
+.ag-story__grid { display: grid; gap: 24px; width: 100%; }
+@media (min-width: 860px) { .ag-story__grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+/* Footer grid: one column on phones (three ~100px columns wrapped links). */
+.ag-footgrid { display: grid; gap: 24px; padding-block: 40px; }
+@media (min-width: 860px) { .ag-footgrid { grid-template-columns: repeat(3, 1fr); } }
 .ag-story__step { padding: 18px 0; border-top: 1px solid var(--ag-line); }
 .ag-story__bar { width: 3px; background: var(--ag-ochre); transform-origin: top; }
 .ag-dark { background: #17130f; color: #f1ead9; }

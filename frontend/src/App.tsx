@@ -22,7 +22,7 @@ function ScrollToTop() {
 export function Footer() {
   return (
     <footer style={{ borderTop: '1px solid var(--ag-line)', marginTop: 64 }}>
-      <div className="ag-wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24, paddingBlock: 40 }}>
+      <div className="ag-wrap ag-footgrid">
         <div>
           <p style={{ fontFamily: 'Fraunces, serif', fontWeight: 650, margin: '0 0 8px' }}>Astragal</p>
           <p style={{ color: 'var(--ag-slate)', margin: 0 }}>

@@ -3,7 +3,8 @@ import { useRef, useState } from 'react';
 
 /** Pinned scroll story (~300vh, sticky viewport). Left: numbered steps +
  *  scaleY progress bar. Right: live preview keyed by step (passed as
- *  children). Collapses to a single active step on < 720px via CSS. */
+ *  children). Single column below 860px (ag-story__grid); the pin still
+ *  drives the steps. */
 export function Story({ steps, preview }: { steps: Array<[string, string]>; preview: (step: number) => React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -15,7 +16,7 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
   return (
     <section ref={ref} className="ag-story" id="story" aria-label="How a round works">
       <div className="ag-story__pin">
-        <div className="ag-wrap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48, width: '100%' }}>
+        <div className="ag-wrap ag-story__grid">
           <div>
             <h2 className="ag-h2">How a round works</h2>
             <div style={{ display: 'flex', gap: 16, marginTop: 24 }}>

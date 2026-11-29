@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { JudgeContribute } from '../components/JudgeContribute';
 import { SeatTable } from '../components/SeatTable';
-import { Tag } from '../lib/labels';
 
 /**
  * /judges — the 60-second checklist (plan §5.2). One-paragraph honest
@@ -61,10 +60,6 @@ export default function Judges() {
             {row.id === 4 && (
               <div style={{ marginTop: 16 }}>
                 <SeatTable seats={[]} source="snapshot" />
-                <p style={{ color: 'var(--ag-slate)' }}>
-                  Launch: 4 TEAM seats, status <strong>TEAM-HEAVY</strong> <Tag kind="SNAPSHOT" title="Launch plan — the registry is not deployed yet" />. The status
-                  shown is always the one the chain shows.
-                </p>
               </div>
             )}
           </li>

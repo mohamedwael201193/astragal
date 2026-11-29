@@ -18,6 +18,16 @@ const PHASES = ['Commit', 'Ack + guest reveal', 'Anchor reveal', 'Reconstruct', 
 
 export default function Roll() {
   const snap = snapshot;
+  /** Read date derived from the snapshot's own capturedAt (UTC, no locale
+   * variance) — same pattern as Compare.tsx (C-22b): the OutsideC pot value
+   * renders from snapshot.rivals, so its read date renders from the same
+   * file's capturedAt, never a hard-coded date again. */
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const readDate = (iso: string): string => {
+    const d = new Date(iso);
+    return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  };
+  const read = readDate(snap.capturedAt);
   // The strip renders the RECORDED snapshot and upgrades to LIVE when
   // /api/round answers (useLiveWithSnapshot).
   const live = useLiveWithSnapshot(snap, async () => null);
@@ -157,7 +167,7 @@ export default function Roll() {
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
               <Count to={data.rivals.outsideCPotQor} />
             </p>
-            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>QOR in the OutsideC pot that reads blockhash <Tag kind="RECORDED" title="Read 28 Nov 2026" /></p>
+            <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>QOR in the OutsideC pot that reads blockhash <Tag kind="RECORDED" title={`Read ${read}`} /></p>
           </div>
           <div>
             <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>

@@ -388,12 +388,12 @@ contract AstragalTest is AstragalTestBase {
         assertEq(core.claimable(anchor), 0);
         // Withholding ackers (seats 3, 4) each slashed KEEPER_SLASH.
         for (uint8 seat = 3; seat <= 4; seat++) {
-            (,,, uint96 bond,,) = registry.seatInfo(seat);
+            (,,, uint96 bond,,,) = registry.seatInfo(seat);
             assertEq(bond, KEEPER_BOND - KEEPER_SLASH);
         }
         // Posters (seats 1, 2) keep their full bond.
         for (uint8 seat = 1; seat <= 2; seat++) {
-            (,,, uint96 bond,,) = registry.seatInfo(seat);
+            (,,, uint96 bond,,,) = registry.seatInfo(seat);
             assertEq(bond, KEEPER_BOND);
         }
         // Settler also earned 10% of each slash via the registry.

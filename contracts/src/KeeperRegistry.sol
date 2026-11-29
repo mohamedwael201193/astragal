@@ -40,6 +40,11 @@ contract KeeperRegistry is PqBase {
         uint96 bond;
         uint64 activeFromEpoch;
         uint64 leaveEpoch; // 0 = not leaving
+        /// @notice Who paid the seat bond (msg.sender at claimSeat). Recorded
+        ///      so the seat table shows who paid for each seat (Spec 2.16):
+        ///      a TEAM address paying a bond directly would otherwise escape
+        ///      the funding trace, which only sees transfers TO the keeper.
+        address funder;
     }
 
     struct FrozenSeat {
@@ -57,7 +62,9 @@ contract KeeperRegistry is PqBase {
 
     bool private _locked;
 
-    event SeatClaimed(uint8 indexed seat, address indexed keeper, bytes32 kemKeyHash, uint64 activeFromEpoch);
+    event SeatClaimed(
+        uint8 indexed seat, address indexed keeper, bytes32 kemKeyHash, uint64 activeFromEpoch, address funder
+    );
     event SeatLeft(uint8 indexed seat, address indexed keeper, uint64 leaveEpoch);
     event KeeperSlashed(uint64 indexed epoch, uint8 indexed seat, address indexed keeper, uint256 amount);
     event BondWithdrawn(uint8 indexed seat, address indexed refundTo, uint256 amount);
@@ -163,12 +170,13 @@ contract KeeperRegistry is PqBase {
             address refundTo,
             uint96 bond,
             uint64 activeFromEpoch,
-            uint64 leaveEpoch
+            uint64 leaveEpoch,
+            address funder
         )
     {
         if (seat < 1 || seat > N) revert BadSeat();
         Seat storage s = _seats[seat];
-        return (s.keeper, s.kemKeyHash, s.refundTo, s.bond, s.activeFromEpoch, s.leaveEpoch);
+        return (s.keeper, s.kemKeyHash, s.refundTo, s.bond, s.activeFromEpoch, s.leaveEpoch, s.funder);
     }
 
     /// @notice Number of occupied seats in an epoch.
@@ -245,9 +253,10 @@ contract KeeperRegistry is PqBase {
             refundTo: refundTo,
             bond: uint96(KEEPER_BOND),
             activeFromEpoch: activeFrom,
-            leaveEpoch: 0
+            leaveEpoch: 0,
+            funder: msg.sender
         });
-        emit SeatClaimed(seat, keeper, kemKeyHash, activeFrom);
+        emit SeatClaimed(seat, keeper, kemKeyHash, activeFrom, msg.sender);
     }
 
     /// @notice Start leaving a seat; effective next epoch. Keeper-signed.

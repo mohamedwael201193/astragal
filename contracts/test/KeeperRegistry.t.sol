@@ -63,13 +63,15 @@ contract KeeperRegistryTest is AstragalTestBase {
 
     function testClaimSeatHappy() public {
         address keeper = _claimSeat(1);
-        (address k, bytes32 h, address rt, uint96 bond, uint64 from, uint64 leave) = registry.seatInfo(1);
+        (address k, bytes32 h, address rt, uint96 bond, uint64 from, uint64 leave, address funder) =
+            registry.seatInfo(1);
         assertEq(k, keeper);
         assertEq(h, _kem(1));
         assertEq(rt, keeper);
         assertEq(bond, 0.1 ether);
         assertEq(from, 0);
         assertEq(leave, 0);
+        assertEq(funder, address(this), "funder is the claim submitter");
         assertEq(registry.claimNonce(1), 1);
         (address k0, bytes32 h0) = registry.keeperAt(0, 1);
         assertEq(k0, keeper);
@@ -78,6 +80,27 @@ contract KeeperRegistryTest is AstragalTestBase {
         assertEq(registry.seatRefundTo(1), keeper);
         assertEq(registry.occupiedCount(0), 1);
         assertEq(registry.occupiedCount(1), 1);
+    }
+
+    /// @notice The bond payer is recorded, even when it is not the keeper:
+    ///      this is the on-chain "who paid for it" (Spec 2.16) — a TEAM
+    ///      address paying a bond directly would otherwise escape the
+    ///      funding trace, which only sees transfers TO the keeper.
+    function testSeatFunderIsTheBondPayer() public {
+        address funder = makeAddr("thirdPartyFunder");
+        address keeper = makeAddr("rkeeper9");
+        registerKey(keeper);
+        vm.deal(funder, 1 ether);
+        uint64 deadline = uint64(block.number) + 1000;
+        bytes32 digest = registry.digestSeatClaim(1, keeper, _kem(1), keeper, deadline);
+        bytes memory sig = mockSign(keeper, digest);
+        vm.expectEmit(true, true, false, true, address(registry));
+        emit KeeperRegistry.SeatClaimed(1, keeper, _kem(1), 0, funder);
+        vm.prank(funder);
+        registry.claimSeat{value: KEEPER_BOND}(1, keeper, _kem(1), keeper, deadline, sig);
+        (,,,,,, address recorded) = registry.seatInfo(1);
+        assertEq(recorded, funder, "funder is the bond payer, not the keeper");
+        assertEq(registry.seatRefundTo(1), keeper);
     }
 
     function testClaimSeatValidations() public {
@@ -120,7 +143,7 @@ contract KeeperRegistryTest is AstragalTestBase {
     function testClaimAfterFreezeActiveNextEpoch() public {
         assertEq(_freezeAsCore(0), 0);
         address keeper = _claimSeat(1);
-        (,,,, uint64 from,) = registry.seatInfo(1);
+        (,,,, uint64 from,,) = registry.seatInfo(1);
         assertEq(from, 1);
         (address k0,) = registry.keeperAt(0, 1);
         assertEq(k0, address(0));
@@ -136,7 +159,7 @@ contract KeeperRegistryTest is AstragalTestBase {
         uint64 deadline = uint64(block.number) + 1000;
         bytes32 digest = registry.digestSeatLeave(1, keeper, deadline);
         registry.leaveSeat(1, deadline, mockSign(keeper, digest));
-        (,,,,, uint64 leave) = registry.seatInfo(1);
+        (,,,,, uint64 leave,) = registry.seatInfo(1);
         assertEq(leave, 1);
         // Still active in epoch 0, inactive from epoch 1.
         assertEq(registry.keeperOf(0, 1), keeper);
@@ -187,7 +210,7 @@ contract KeeperRegistryTest is AstragalTestBase {
         registry.withdrawBond(1);
         assertEq(registry.claimable(keeper), 0.1 ether);
         // Seat cleared and re-claimable; the old (nonce-0) signature no longer works.
-        (address k,,,,,) = registry.seatInfo(1);
+        (address k,,,,,,) = registry.seatInfo(1);
         assertEq(k, address(0));
         uint64 deadline2 = uint64(block.number) + 1000;
         bytes32 digest2 = registry.digestSeatClaim(1, keeper, _kem(1), keeper, deadline2);
@@ -278,7 +301,7 @@ contract KeeperRegistryTest is AstragalTestBase {
         address settler = makeAddr("settler");
         uint256 deadBefore = DEAD.balance;
         _slashAsCore(0, 1, 0.05 ether, settler);
-        (,,, uint96 bond,,) = registry.seatInfo(1);
+        (,,, uint96 bond,,,) = registry.seatInfo(1);
         assertEq(bond, 0.05 ether);
         assertEq(registry.claimable(settler), 0.005 ether); // 10% settler share
         assertEq(DEAD.balance - deadBefore, 0.045 ether); // 90% burned
@@ -294,7 +317,7 @@ contract KeeperRegistryTest is AstragalTestBase {
         // Slash more than the bond: capped at the bond.
         uint256 deadBefore = DEAD.balance;
         _slashAsCore(0, 1, 1 ether, settler);
-        (,,, uint96 bond,,) = registry.seatInfo(1);
+        (,,, uint96 bond,,,) = registry.seatInfo(1);
         assertEq(bond, 0);
         assertEq(registry.claimable(settler), 0.01 ether);
         assertEq(DEAD.balance - deadBefore, 0.09 ether);

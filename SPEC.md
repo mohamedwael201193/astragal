@@ -41,6 +41,16 @@ copied verbatim except the changes listed in the changelog below.
   later publishes a recipient card, mode may switch to `'hybrid'` — that is
   a further amendment, not a silent change. ML-DSA-87 also proven live:
   pk 2,592 B, sig 4,627 B, verify true, deterministic.
+- **Amendment 2026-11-29 (seat funder, Builder 1):** the seat-bond payer is
+  recorded on chain. `KeeperRegistry.Seat` gains `funder` (`msg.sender` at
+  `claimSeat`), `SeatClaimed` emits it, `seatInfo` returns it as the 7th
+  value. Reason (§2.16): the funding trace only sees transfers TO the
+  keeper, so a TEAM address paying the bond tx directly would escape the
+  TEAM-FUNDED label; the recorded funder closes that hole and makes "who
+  paid for each seat" auditable from chain state (the seat table the
+  classifier reads). No digest changes (the funder is the submitter, not a
+  signed field); the ABI changes, so this lands before the ABI freeze
+  (gate 2.G).
 
 Terminology: MUST/SHOULD as in RFC 2119.
 
@@ -519,6 +529,8 @@ Goal: let anyone see **who operates what and who paid for it**, without claiming
 | **UNTRACED** | the trace failed (API limit, pruned history): displayed as unverified and **not counted** as OUTSIDE (J1-03) |
 
 Funding trace: first inbound native transfer to the address (REST tx search on `transfer.recipient`, ascending, limit 3; the exact query form and a CometBFT `tx_search` fallback through `/rpc` are fixed by probe P19). EVM-only value transfers into a fresh account also appear as bank transfers; if the first inbound credit is an EVM transfer, trace it through the receipt's `from`. **If P19 fails, the fallback is built in from the start: every affected address is UNTRACED, never OUTSIDE (J1-03).**
+
+**Bond funder (on chain).** `KeeperRegistry` records the bond payer per seat (`Seat.funder`, set to `msg.sender` at `claimSeat`, emitted in `SeatClaimed`, returned by `seatInfo`). The seat table shows it next to the keeper, so "who paid for it" is auditable from chain state, not only from the trace: a TEAM address paying the bond transaction directly — the keeper never receiving funds — is visible as the funder even though no transfer TO the keeper exists for the trace to find.
 
 **Counting rules (used on `/judges`, the README and in posts; always "addresses, not people"):**
 - *Outside keeper seats* = seats occupied by OUTSIDE keepers with a locked seat bond. *Independent funding groups* = distinct first-funders among them (excluding addresses in `faucets.json`, which are shown as "faucet"). Both numbers are printed.

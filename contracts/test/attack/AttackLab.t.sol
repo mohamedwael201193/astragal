@@ -228,10 +228,10 @@ contract AttackLabTest is AstragalTestBase {
         // The 3 withholders are slashed 0.05 each: 10% to the settler
         // (registry claimable), 90% burned. The poster keeps its bond.
         assertEq(registry.claimable(address(this)), 0.015 ether);
-        (,,, uint96 bond1,,) = registry.seatInfo(1);
-        (,,, uint96 bond2,,) = registry.seatInfo(2);
-        (,,, uint96 bond3,,) = registry.seatInfo(3);
-        (,,, uint96 bond4,,) = registry.seatInfo(4);
+        (,,, uint96 bond1,,,) = registry.seatInfo(1);
+        (,,, uint96 bond2,,,) = registry.seatInfo(2);
+        (,,, uint96 bond3,,,) = registry.seatInfo(3);
+        (,,, uint96 bond4,,,) = registry.seatInfo(4);
         assertEq(bond1, 0.1 ether);
         assertEq(bond2, 0.05 ether);
         assertEq(bond3, 0.05 ether);
@@ -280,7 +280,7 @@ contract AttackLabTest is AstragalTestBase {
         assertEq(core.claimable(address(this)), 0.002 ether);
         assertEq(registry.claimable(address(this)), 0.02 ether); // 4 x 0.005
         for (uint8 seat = 1; seat <= 4; seat++) {
-            (,,, uint96 bond,,) = registry.seatInfo(seat);
+            (,,, uint96 bond,,,) = registry.seatInfo(seat);
             assertEq(bond, 0.05 ether);
         }
     }
@@ -297,7 +297,7 @@ contract AttackLabTest is AstragalTestBase {
             core.settleAnchor(r, anchors[i]);
         }
         for (uint8 seat = 1; seat <= 4; seat++) {
-            (,,, uint96 bond,,) = registry.seatInfo(seat);
+            (,,, uint96 bond,,,) = registry.seatInfo(seat);
             assertEq(bond, 0);
         }
         assertEq(core.claimable(address(this)), 0.006 ether); // 3 x 0.002 forfeit share
@@ -352,7 +352,7 @@ contract AttackLabTest is AstragalTestBase {
         (bool ok,) = address(core).call{gas: 30_000}(abi.encodeWithSignature("settleAnchor(uint64,address)", r, anchor));
         assertFalse(ok);
         assertFalse(core.anchorSettled(r, anchor));
-        (,,, uint96 bond,,) = registry.seatInfo(1);
+        (,,, uint96 bond,,,) = registry.seatInfo(1);
         assertEq(bond, 0.1 ether);
         // With a normal gas budget the same call succeeds.
         core.settleAnchor(r, anchor);
@@ -401,7 +401,7 @@ contract AttackLabTest is AstragalTestBase {
         assertEq(address(registry).balance, 0.355 ether);
         uint256 bonds;
         for (uint8 seat = 1; seat <= 4; seat++) {
-            (,,, uint96 bond,,) = registry.seatInfo(seat);
+            (,,, uint96 bond,,,) = registry.seatInfo(seat);
             bonds += bond;
         }
         assertEq(bonds, 0.35 ether);

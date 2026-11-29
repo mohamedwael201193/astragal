@@ -54,6 +54,24 @@ brand.
   re-capture pass: interaction, responsiveness, polish, AA, edge cases,
   console health.
 
+## Hero-full pass (2026-11-29, user correction — "the hero must NEVER be bare")
+
+Stripping the Pocket Drop copy left the monument on a flat field — a void
+risk (Coldread shipped exactly that). The hero is now full, Astragal's own:
+- Backdrop: generated, text-free, palette-locked photograph of real
+  knucklebones on parchment (`frontend/public/hero-bg.webp`, 1600px,
+  64KB < 180KB, self-hosted, no text anywhere), veiled in paper
+  (0.87 light / 0.88 dark) so ink text stays readable. Atmosphere only —
+  the data stays in the foreground.
+- Throws ledger (`src/components/ThrowLedger.tsx`): the three recorded
+  RandProbe throws, one row per snap tx (blocks 10,943,817/818/819), four
+  small bones each, block + truncated tx link, hover-a-bone reads its byte.
+  Real data only, RECORDED-labelled.
+- The ByteField bone stays the central monument. No second diagram in the
+  hero (the lifecycle diagram lives in the dark stage; a second one would
+  crowd the hero — ban 1).
+- The single-throw ledger line was removed (the ledger carries it now).
+
 ## Measurements (this pass)
 
 - typecheck / lint / vitest: clean (4/4).

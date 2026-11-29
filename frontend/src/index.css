@@ -140,6 +140,27 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-card { background: var(--ag-card); border: 1px solid var(--ag-line); border-radius: 20px; padding: 24px; }
 .ag-grid { display: grid; gap: 16px; }
 @media (min-width: 900px) { .ag-grid--2 { grid-template-columns: 1fr 1fr; } .ag-grid--3 { grid-template-columns: repeat(3, 1fr); } }
+/* Hero backdrop (hero-full pass, 2026-11-29): a generated, text-free,
+   palette-locked photograph of real knucklebones on parchment
+   (public/hero-bg.webp, 1600px, 64KB), veiled in paper so the ink text
+   stays readable. The hero is a monument, not a void — and not a clone:
+   the backdrop is atmosphere, the bone mosaic and the throws ledger are
+   the real data. */
+.ag-hero-bg {
+  background-image:
+    linear-gradient(rgba(239, 232, 216, 0.87), rgba(239, 232, 216, 0.87)),
+    url('/hero-bg.webp');
+  background-size: cover;
+  background-position: center 82%;
+}
+@media (prefers-color-scheme: dark) {
+  .ag-hero-bg {
+    background-image:
+      linear-gradient(rgba(20, 17, 14, 0.88), rgba(20, 17, 14, 0.88)),
+      url('/hero-bg.webp');
+  }
+}
+
 /* Live strip: 2x2 on phones, 4 across from 860px. */
 .ag-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 28px; }
 @media (min-width: 860px) { .ag-strip { grid-template-columns: repeat(4, 1fr); } }

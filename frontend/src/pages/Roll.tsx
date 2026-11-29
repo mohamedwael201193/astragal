@@ -5,6 +5,7 @@ import { BoneTray } from '../components/BoneTray';
 import { ByteField } from '../components/ByteField';
 import { ExpandingCta } from '../components/ExpandingCta';
 import { SeatTable } from '../components/SeatTable';
+import { ThrowLedger } from '../components/ThrowLedger';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
 import { EXPLORER_ADDR, EXPLORER_TX, Tag, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
@@ -18,7 +19,6 @@ export default function Roll() {
   // upgrades to LIVE when /api/round answers (useLiveWithSnapshot).
   const live = useLiveWithSnapshot(snap, async () => null);
   const data = live.data;
-  const source = live.source;
   const artefactBytes = snapshotArtefactBytes();
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
   const [roundTab, setRoundTab] = useState<'live' | 'lab'>('live');
@@ -30,10 +30,15 @@ export default function Roll() {
           artefact-right layout with a filled pill + outline pill CTA pair
           was Pocket Drop's hero beat for beat — same rhythm, different
           words. Astragal's hero is the bone itself, centred, with the
-          throw read off it as a ledger line. No lattice background (the
+          throw read off it as a ledger. No lattice background (the
           triangular mesh was Pocket Drop's hero visual, literally), no
-          magnetic buttons, no cursor follower. */}
-      <section>
+          magnetic buttons, no cursor follower.
+          Hero-full pass (2026-11-29): the monument alone still read as a
+          void on a flat field, so the hero now has a generated, text-free,
+          palette-locked backdrop (public/hero-bg.webp, knucklebones on
+          parchment, 64KB) veiled in paper, and a throws ledger — the three
+          recorded RandProbe throws, interactive, real data only. */}
+      <section className="ag-hero-bg">
         <div className="ag-wrap" style={{ paddingBlock: '56px 40px', textAlign: 'center' }}>
           <p className="ag-mono" style={{ color: 'var(--ag-slate)', margin: '0 0 20px' }}>
             ASTRAGAL · DIANA TESTNET 9800 · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
@@ -50,10 +55,7 @@ export default function Roll() {
             The mosaic is the proof: 96 bytes from three mined transactions, each one returning BLOCKHASH 0.
             Hover a cell to read its byte. When the first LIVE round finalizes, this field shows its real 32-byte value.
           </p>
-          <p className="ag-mono" style={{ marginTop: 20, color: 'var(--ag-slate)' }}>
-            <Tag kind={source === 'live' ? 'LIVE' : 'SNAPSHOT'} title={source === 'live' ? 'Live chain read' : 'Recorded snapshot — no LIVE round yet'} />{' '}
-            throw {recordedThrow.faces.join(' · ')} — {recordedThrow.venus ? 'Venus' : 'not Venus'} · first recorded RandProbe tx, block {snap.gap.snapTxs[0].block.toLocaleString()}
-          </p>
+          <ThrowLedger txs={snap.gap.snapTxs} />
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 28 }}>
             <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
               <span>Add your randomness</span>

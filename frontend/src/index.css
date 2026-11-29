@@ -95,14 +95,20 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 }
 .ag-btn::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: var(--ag-ink); transform: translateY(101%);
+  background: var(--ag-ink); transform: scaleY(0); transform-origin: bottom;
   transition: transform 0.45s var(--ag-ease);
 }
-.ag-btn:hover::before { transform: translateY(0); }
+.ag-btn:hover::before { transform: scaleY(1); }
 .ag-btn:hover { color: var(--ag-paper); }
 .ag-btn--primary { background: var(--ag-ochre); border-color: var(--ag-ochre); color: var(--ag-ochre-ink); }
 .ag-btn--primary::before { background: var(--ag-ink); }
 .ag-btn--primary:hover { color: var(--ag-paper); }
+/* C-35: the Fate Field's gold beacon rings cross the hero on a phone —
+   the secondary CTA was transparent, so a ring struck through the
+   "Verify a round →" label. Both hero CTAs now sit on solid fills
+   (primary: amber, secondary: the paper ground), so no canvas art can
+   ever cross button text at any viewport. */
+.ag-hero__ctas .ag-btn:not(.ag-btn--primary) { background: var(--ag-paper); }
 .ag-btn__arrow { transition: transform 0.35s var(--ag-ease); }
 .ag-btn:hover .ag-btn__arrow { transform: translateX(3px); }
 .ag-btn:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--ag-verdigris); outline-offset: 2px; }

@@ -120,6 +120,7 @@ export function Nav() {
             ))}
 <Link data-testid="nav-sheet-cta" className="ag-btn ag-btn--primary" to="/add" onClick={() => setOpen(false)} onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')} style={{ marginTop: 16, alignSelf: 'flex-start' }}>
               <span>Add your randomness</span>
+              <span className="ag-btn__arrow" aria-hidden>→</span>
             </Link>
           </motion.div>
         )}

@@ -337,6 +337,14 @@ if (cmd === 'register') {
     throw new Error('unified account does not match the secrets-file secp address — refusing to register the wrong account');
   }
   const keypair = unified.pqc;
+  // Per-key idempotency: skip TX 1 when THIS key is already registered
+  // (a different on-chain key is a hard mismatch — refuse). LIVE LESSON
+  // 2026-11-29: the relayer's single-message classical TX 1 threw code 8
+  // yet LANDED (sequence 0→1, key on chain, 0.15 QOR charged) — never
+  // trust the throw alone; always re-check on-chain state after a throw.
+  const onChainPqB64 = already?.account?.public_key ?? already?.key?.public_key ?? already?.public_key ?? null;
+  const pqAlready = Boolean(onChainPqB64 && Buffer.from(onChainPqB64, 'base64').equals(Buffer.from(keypair.publicKey)));
+  if (onChainPqB64 && !pqAlready) throw new Error('a DIFFERENT PQC key is already registered for this account — refusing to overwrite it (rotate instead)');
   const pop = sdk.signProofOfPossession({ chainId: 'qorechain-diana', account: qor1, algorithmId: 1, keypair });
   if (!sdk.verifyProofOfPossession({ chainId: 'qorechain-diana', account: qor1, algorithmId: 1, publicKey: keypair.publicKey, proof: pop })) {
     throw new Error('proof of possession failed local verification — refusing to broadcast');
@@ -345,37 +353,58 @@ if (cmd === 'register') {
   sdk.validateKemPublicKey(kemPub, sdk.KEM_ALGORITHM_ML_KEM_1024);
   const gasPrice = await sdk.recommendedGasPriceUqor({ rest: REST });
   const fee = sdk.calculateFee(1_000_000, `${gasPrice}uqor`);
-  // TX 1 — PQ key ONLY, classical. The chain accepts classical ONLY for
-  // the key registration itself (README): bundling the KEM msg in the
-  // same tx was refused live 2026-11-29 (code 8, both classical AND
-  // hybrid). Single-message classical registration is the SDK's
-  // documented bootstrap; KEM follows in tx 2 once the PQ key exists.
-  const classical = new sdk.EthNativeSigner(unified, { signMode: 'classical', rest: REST });
-  const auth = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
-  const acct = auth.account ?? {};
-  const res = await classical.signAndBroadcast(restBroadcaster(REST), {
-    chainId: 'qorechain-diana',
-    messages: [sdk.buildRegisterPqcKeyMsg(qor1, { pqcKeypair: keypair, proofOfPossession: pop })],
-    fee, accountNumber: BigInt(acct.account_number ?? '0'), sequence: BigInt(acct.sequence ?? '0'),
-    memo: 'astragal keeper register pqc',
-  });
-  if (res.code !== 0) throw new Error(`register pqc failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
+  let tx1Hash = null;
+  if (!pqAlready) {
+    // TX 1 — PQ key ONLY, classical. The chain accepts classical ONLY for
+    // the key registration itself (README): bundling the KEM msg in the
+    // same tx was refused live 2026-11-29 (code 8, both classical AND
+    // hybrid). Single-message classical registration is the SDK's
+    // documented bootstrap; KEM follows in tx 2 once the PQ key exists.
+    const classical = new sdk.EthNativeSigner(unified, { signMode: 'classical', rest: REST });
+    const auth = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
+    const acct = auth.account ?? {};
+    try {
+      const res = await classical.signAndBroadcast(restBroadcaster(REST), {
+        chainId: 'qorechain-diana',
+        messages: [sdk.buildRegisterPqcKeyMsg(qor1, { pqcKeypair: keypair, proofOfPossession: pop })],
+        fee, accountNumber: BigInt(acct.account_number ?? '0'), sequence: BigInt(acct.sequence ?? '0'),
+        memo: 'astragal keeper register pqc',
+      });
+      if (res.code !== 0) throw new Error(`register pqc failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
+      tx1Hash = res.transactionHash;
+    } catch (e) {
+      const recheck = await restGet(`/qorechain/pqc/v1/account/${qor1}`).catch(() => null);
+      const b64 = recheck?.account?.public_key ?? recheck?.key?.public_key ?? recheck?.public_key ?? null;
+      if (b64 && Buffer.from(b64, 'base64').equals(Buffer.from(keypair.publicKey))) {
+        console.error(JSON.stringify({ note: 'tx1 threw but the key landed on chain — continuing to KEM', thrown: String(e?.message ?? e).slice(0, 120) }));
+      } else throw e;
+    }
+  }
   // TX 2 — KEM key, now hybrid (PQ key exists, so hybrid auth works).
   const hybrid = new sdk.EthNativeSigner(unified, { rest: REST });
   const auth2 = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
   const acct2 = auth2.account ?? {};
-  const res2 = await hybrid.signAndBroadcast(restBroadcaster(REST), {
-    chainId: 'qorechain-diana',
-    messages: [sdk.msg.pqc.registerKemKey({ sender: qor1, algorithmId: sdk.KEM_ALGORITHM_ML_KEM_1024, publicKey: kemPub })],
-    fee, accountNumber: BigInt(acct2.account_number ?? '0'), sequence: BigInt(acct2.sequence ?? '0'),
-    memo: 'astragal keeper register kem',
-  });
-  if (res2.code !== 0) throw new Error(`register kem failed code=${res2.code}: ${String(res2.rawLog ?? '').slice(0, 300)}`);
+  let tx2Hash = null;
+  try {
+    const res2 = await hybrid.signAndBroadcast(restBroadcaster(REST), {
+      chainId: 'qorechain-diana',
+      messages: [sdk.msg.pqc.registerKemKey({ sender: qor1, algorithmId: sdk.KEM_ALGORITHM_ML_KEM_1024, publicKey: kemPub })],
+      fee, accountNumber: BigInt(acct2.account_number ?? '0'), sequence: BigInt(acct2.sequence ?? '0'),
+      memo: 'astragal keeper register kem',
+    });
+    if (res2.code !== 0) throw new Error(`register kem failed code=${res2.code}: ${String(res2.rawLog ?? '').slice(0, 300)}`);
+    tx2Hash = res2.transactionHash;
+  } catch (e) {
+    const kemRecheck = await kemKeyOf(qor1);
+    if (kemRecheck) {
+      console.error(JSON.stringify({ note: 'tx2 threw but the KEM key landed on chain — continuing to read-back', thrown: String(e?.message ?? e).slice(0, 120) }));
+    } else throw e;
+  }
   // Read-back: both keys must now be on chain.
   const kemAfter = await kemKeyOf(qor1);
   console.log(JSON.stringify({
     registered: true, address: account.address, qor1,
-    txHash: res.transactionHash, height: res.height,
+    txHash: tx1Hash, kemTxHash: tx2Hash, height: null,
     pqcPublicKeyHash: keccak256(`0x${Buffer.from(keypair.publicKey).toString('hex')}`),
     kemKeyHash: kemAfter ? kemKeyHash(kemAfter) : null,
   }));

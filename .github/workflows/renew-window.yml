@@ -16,14 +16,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      # ops/window.mjs requires @qorechain/sdk via contracts/package.json —
+      # keeper/ alone is NOT enough (3 scheduled runs failed 2026-11-29
+      # with "Cannot find module '@qorechain/sdk'").
+      - run: npm ci
+        working-directory: contracts
       - run: npm ci
         working-directory: keeper
       - name: renew relayer window
-        run: node ../ops/window.mjs --blocks 17280 --txs 500 --if-below 8000 ${{ inputs.force && '--force' || '' }}
+        # The relayer is a secp-derived account: its secrets come from
+        # GitHub secrets (RELAYER_SECP_KEY + RELAYER_PQC_SECRET, whose
+        # unified.pqc is the REGISTERED key). The file is 0600 and deleted
+        # in the always-step below, even on failure.
+        run: |
+          printf '{"secp": "%s", "pqcSecret": "%s"}' "${{ secrets.RELAYER_SECP_KEY }}" "${{ secrets.RELAYER_PQC_SECRET }}" > relayer-secrets.json
+          chmod 600 relayer-secrets.json
+          node ../ops/window.mjs --secrets relayer-secrets.json --blocks 17280 --txs 500 --if-below 8000 ${{ inputs.force && '--force' || '' }}
         working-directory: keeper
         env:
           RELAYER_QOR1: ${{ vars.RELAYER_QOR1 }}
-          RELAYER_PQC_SEED: ${{ secrets.RELAYER_PQC_SEED }}
           ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}
           REGISTRY_LIVE: ${{ vars.REGISTRY_LIVE }}
           ASTRAGAL_LAB: ${{ vars.ASTRAGAL_LAB }}
@@ -35,6 +46,10 @@ jobs:
           ROUTER_LIVE: ${{ vars.ROUTER_LIVE }}
           ROUTER_LAB: ${{ vars.ROUTER_LAB }}
           SPONSOR_CONTRACT: ${{ vars.SPONSOR_CONTRACT }}
+      - name: delete relayer secrets file
+        if: always()
+        run: rm -f relayer-secrets.json
+        working-directory: keeper
       - name: check health
         run: |
           sleep 15

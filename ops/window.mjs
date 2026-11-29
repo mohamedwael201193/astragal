@@ -3,7 +3,10 @@
 // opens a real window via EthNativeSigner + openEvmWindowMsg (hybrid-signed).
 //
 //   node ops/window.mjs --sender qor1… --env <mnemonic file> [--blocks 17280] [--txs 10] [--max-value-qor 2] [--force]
+//   node ops/window.mjs --sender qor1… --secrets <{secp,pqcSecret} file> [--blocks 17280] [--txs 500] [--max-value-qor 20] [--targets 0x…,0x…]
 //   node ops/window.mjs --check --sender qor1…
+// --secrets is the RELAYER path (secp-derived account, unified.pqc must be
+// the REGISTERED key); --env is the mnemonic path (deployer).
 //
 // The seed is read in-process only (never printed); keys live in memory and
 // are zeroed afterwards. Opening a window advances the account's EVM nonce —
@@ -32,6 +35,7 @@ const require = createRequire(join(ROOT, 'contracts', 'package.json'));
 const {
   EthNativeSigner,
   deriveUnifiedAccount,
+  unifiedAccountFromSeed,
   openEvmWindowMsg,
   fetchEvmWindow,
   hexToBech32,
@@ -106,20 +110,20 @@ function restBroadcaster(rest) {
   };
 }
 
-/// @notice Open (or replace) an EVM window for a mnemonic-derived account.
+/// @notice Open (or replace) an EVM window for an account.
 /// @param senderQor1 The account opening the window (correct bech32 qor1…).
-/// @param mnemonic BIP-39 mnemonic (in memory only; never logged).
+/// @param account Ready UnifiedAccount (mnemonic- or secp-derived; its pqc
+///   must be the REGISTERED key — hybrid signing needs it).
 /// @param blocks How many blocks the window stays open.
 /// @param maxTxs How many EVM txs it admits.
 /// @param maxValueUqor Total it may spend (value + max fee of every tx).
 /// @param allowedTargets Optional 0x targets (relayer only — FORBIDS creation).
 /// @returns { txHash, code, height, gasUsed, gasWanted } of the MsgOpenEVMWindow tx.
-export async function openWindow({ senderQor1, mnemonic, blocks, maxTxs, maxValueUqor, allowedTargets }) {
-  const account = await deriveUnifiedAccount(mnemonic);
+export async function openWindow({ senderQor1, account, blocks, maxTxs, maxValueUqor, allowedTargets }) {
   const senderEvm = account.evm;
   const derivedQor1 = hexToBech32(senderEvm, 'qor');
   if (derivedQor1 !== senderQor1) {
-    throw new Error(`mnemonic derives ${derivedQor1}, not ${senderQor1} — refusing to open for the wrong account`);
+    throw new Error(`account derives ${derivedQor1}, not ${senderQor1} — refusing to open for the wrong account`);
   }
   const auth = await fetchJson(`${REST}/cosmos/auth/v1beta1/accounts/${senderQor1}`);
   const acct = auth.account ?? {};
@@ -159,6 +163,7 @@ async function main() {
   }
   const sender = flag('--sender') ?? process.env.RELAYER_QOR1;
   if (!sender) throw new Error('set --sender qor1… (or RELAYER_QOR1)');
+  const secretsPath = flag('--secrets') ?? process.env.RELAYER_SECRETS ?? null;
   const envPath =
     flag('--env') ?? join(process.env.HOME ?? '', 'workspace', 'user', 'files', 'env-abd70884.txt');
   const blocks = Number(flag('--blocks') ?? 17280);
@@ -178,14 +183,28 @@ async function main() {
       return;
     }
   }
-  const raw = await readFile(envPath, 'utf8');
-  const line = raw
-    .split('\n')
-    .map((l) => l.replace(/\r$/, ''))
-    .find((l) => l.startsWith('seed='));
-  if (!line) throw new Error(`no seed= line in ${envPath}`);
-  const mnemonic = line.slice('seed='.length).trim();
-  const res = await openWindow({ senderQor1: sender, mnemonic, blocks, maxTxs, maxValueUqor, allowedTargets });
+  // Secp-derived account (relayer): --secrets <file> with {secp, pqcSecret}.
+  // The pqcSecret MUST be the one whose unified.pqc is REGISTERED on chain
+  // (keeper register) — otherwise hybrid signing fails at the ante handler.
+  // Secrets are read in-process only, never printed; pqc secretKey zeroed
+  // by openWindow after broadcast.
+  let account;
+  if (secretsPath) {
+    const secrets = JSON.parse(await readFile(secretsPath, 'utf8'));
+    const secpBytes = Buffer.from(String(secrets.secp).replace(/^0x/, ''), 'hex');
+    const pqcSeed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
+    account = unifiedAccountFromSeed(new Uint8Array(secpBytes), { pqcSecret: new Uint8Array(pqcSeed) });
+  } else {
+    const raw = await readFile(envPath, 'utf8');
+    const line = raw
+      .split('\n')
+      .map((l) => l.replace(/\r$/, ''))
+      .find((l) => l.startsWith('seed='));
+    if (!line) throw new Error(`no seed= line in ${envPath}`);
+    const mnemonic = line.slice('seed='.length).trim();
+    account = await deriveUnifiedAccount(mnemonic);
+  }
+  const res = await openWindow({ senderQor1: sender, account, blocks, maxTxs, maxValueUqor, allowedTargets });
   console.log(JSON.stringify({ renewed: true, sender, blocks, maxTxs, maxValueQor, ...res }));
 }
 main().catch((e) => {

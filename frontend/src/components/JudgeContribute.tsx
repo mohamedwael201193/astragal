@@ -13,7 +13,7 @@
  * possession proven" on setTimeouts with NO real calls — fake participation
  * is a hard fail. The state machine, the button, and the finalized link are
  * all deleted. This card shows only the honest state until the real calls
- * land in Phase 5 (contribute.ts against /api/sponsor + /api/commit/guest).
+ * are wired on /add (GuestFlow) and in the judge view.
  * Until the backend + sponsor reserve exist, no round can be opened from
  * this page — so there is NO "Open a round" button here, only the plain
  * reason. A button that calls an empty handler is a dead control.
@@ -35,8 +35,8 @@ export function JudgeContribute({ openRound }: { openRound: number | null }) {
         </p>
       ) : (
         <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
-          Round {openRound} is open, but the judge contribution flow is not wired yet — the real calls land in Phase
-          5. No walk-through is shown here: a contribution that does not happen is not performed.
+          Round {openRound} is open. Contribute from the <a href="/add">Add page</a>: create or import a key,
+          register it, then commit and reveal. This card does not send anything itself.
         </p>
       )}
       <p style={{ color: 'var(--ag-slate)', fontSize: 14 }}>

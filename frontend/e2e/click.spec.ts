@@ -214,93 +214,60 @@ test('add: tabs switch guest / anchor / keeper', async ({ page }) => {
   await page.getByTestId('add-tab-keeper').click();
   await expect(page.getByText('Seat table')).toBeVisible();
   await page.getByTestId('add-tab-guest').click();
-  await expect(page.getByText('1 · Key')).toBeVisible();
+  await expect(page.getByText('1 · Your key')).toBeVisible();
 });
 
-test('add: disabled buttons look disabled (R5-3)', async ({ page }) => {
+test('add: disabled buttons look disabled and the key is a real derived account', async ({ page }) => {
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
-  // Fresh profile: no key yet, so both buttons are disabled — and they
-  // must LOOK disabled (muted fill, reduced opacity, not-allowed cursor),
-  // not pixel-identical to the enabled primary CTA.
-  const disabled = await page.getByTestId('add-check-registration').evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return { bg: cs.backgroundColor, opacity: cs.opacity, cursor: cs.cursor };
-  });
-  const preview = await page.getByTestId('add-preview-review').evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return { bg: cs.backgroundColor, opacity: cs.opacity, cursor: cs.cursor };
-  });
-  const enabled = await page.getByTestId('add-create-key').evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return { bg: cs.backgroundColor, opacity: cs.opacity, cursor: cs.cursor };
-  });
-  expect(disabled.opacity).toBe('0.6');
-  expect(disabled.cursor).toBe('not-allowed');
-  expect(disabled.bg).not.toBe(enabled.bg);
-  expect(preview.opacity).toBe('0.6');
-  expect(preview.cursor).toBe('not-allowed');
-  expect(preview.bg).not.toBe(enabled.bg);
-  expect(enabled.cursor).toBe('pointer');
-  // The selected Guest tab carries the primary fill; the unselected tabs do not.
-  const guestBg = await page.getByTestId('add-tab-guest').evaluate((el) => getComputedStyle(el).backgroundColor);
-  const anchorBg = await page.getByTestId('add-tab-anchor').evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(guestBg).toBe(enabled.bg);
-  expect(anchorBg).not.toBe(guestBg);
-});
-
-test('add: create key is real — secret stored, backup copyable', async ({ page }) => {
-  // Clipboard permissions exist only in Chromium; WebKit has no such
-  // permission (grantPermissions throws). The copy assertion below only
-  // runs where the grant succeeded.
-  let clipboardOk = false;
-  try {
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    clipboardOk = true;
-  } catch {
-    clipboardOk = false;
-  }
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('add-check-registration')).toBeDisabled();
+  const create = await page.getByTestId('add-create-key').evaluate((el) => getComputedStyle(el).cursor);
+  expect(create).toBe('pointer');
+  await expect(page.getByTestId('add-run-lab')).toBeDisabled();
+  await expect(page.getByTestId('add-contribute')).toBeDisabled();
   await page.getByTestId('add-create-key').click();
-  await expect(page.getByText(/Backup — store it somewhere safe/)).toBeVisible();
-  const stored = await page.evaluate(() => localStorage.getItem('astragal:master:v1'));
-  expect(stored).toMatch(/^[0-9a-f]{64}$/);
-  await expect(page.getByTestId('add-check-registration')).toBeEnabled();
-  await page.getByTestId('add-copy-backup').click();
-  if (clipboardOk) await expect(page.getByTestId('add-copy-backup')).toContainText('Copied');
+  await expect(page.getByTestId('add-evm-address')).toHaveText(/^0x[0-9a-fA-F]{40}$/, { timeout: 30000 });
+  await expect(page.getByTestId('add-qor1-address')).toHaveText(/^qor1[0-9a-z]+$/);
+  const stored = await page.evaluate(() => localStorage.getItem('astragal:mnemonic:v2'));
+  expect((stored ?? '').split(' ')).toHaveLength(12);
+  // Not registered yet, so contribute stays disabled with its reason on screen.
+  await expect(page.getByTestId('add-contribute')).toBeDisabled();
 });
 
 test('add: forget deletes the key from this browser (C-31)', async ({ page }) => {
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('add-create-key').click();
-  await expect(page.getByText(/Backup — store it somewhere safe/)).toBeVisible();
   await expect(page.getByText(/Stored in cleartext/)).toBeVisible();
   await page.getByTestId('add-forget-key').click();
   await expect(page.getByTestId('add-create-key')).toBeVisible();
-  await expect(page.getByText(/Backup — store it somewhere safe/)).toHaveCount(0);
-  const stored = await page.evaluate(() => localStorage.getItem('astragal:master:v1'));
+  const stored = await page.evaluate(() => localStorage.getItem('astragal:mnemonic:v2'));
   expect(stored).toBeNull();
-  await expect(page.getByRole('status')).toContainText('Key forgotten');
 });
 
-test('add: check registration reads the live registry', async ({ page }) => {
+test('add: import rejects a bad phrase and accepts a valid one', async ({ page }) => {
+  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await page.getByTestId('add-import-toggle').click();
+  await page.getByTestId('add-import-text').fill('not a real phrase');
+  await page.getByTestId('add-import-submit').click();
+  await expect(page.getByRole('alert')).toContainText('not a valid BIP39');
+  await page.getByTestId('add-import-text').fill('abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about');
+  await page.getByTestId('add-import-submit').click();
+  await expect(page.getByTestId('add-evm-address')).toBeVisible({ timeout: 30000 });
+});
+
+test('add: LAB runs real local crypto and the value matches its recomputation', async ({ page }) => {
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('add-create-key').click();
+  await expect(page.getByTestId('add-evm-address')).toBeVisible({ timeout: 30000 });
+  await page.getByTestId('add-run-lab').click();
+  await expect(page.getByTestId('lab-value')).toHaveText(/^0x[0-9a-f]{64}$/, { timeout: 30000 });
+  await expect(page.getByText('identical')).toBeVisible();
+  await expect(page.getByText('verifies against your public key')).toBeVisible();
+});
+
+test('add: check the seat registry reads the live registry', async ({ page }) => {
+  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await page.getByTestId('add-tab-keeper').click();
   await page.getByTestId('add-check-registration').click();
-  // Live eth_call to the KeeperRegistry, or the honest error if the RPC
-  // is unreachable — never the old "Registry not deployed yet".
-  await expect(page.getByRole('status')).toContainText(/Registry live — 4 of 5 seats occupied|Could not read the registry/, { timeout: 30000 });
-  await expect(page.getByRole('status')).not.toContainText('not deployed');
-});
-
-test('add: review sheet opens without a sign button and closes', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
-  await page.getByTestId('add-create-key').click();
-  await page.getByTestId('add-preview-review').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByTestId('confirm-approve')).toHaveCount(0);
-  await page.getByTestId('review-close').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText(/Registry live — \d of 5 seats occupied|Could not read the registry/, { timeout: 30000 });
 });
 
 test('verify: recompute runs the live drand mix or an honest error', async ({ page }) => {

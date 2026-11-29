@@ -86,11 +86,11 @@ test('verify: overflowX 0 with steps rendered + receipt checked (L-1)', async ({
   assertOnlyTunnelErrors(errors, '/verify exercised');
 });
 
-test('add: overflowX 0 after keygen (backup line is a long ag1: token)', async ({ page }) => {
+test('add: overflowX 0 after keygen (long address lines)', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('add-create-key').click();
-  await expect(page.getByText(/Backup — store it somewhere safe/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('add-evm-address')).toBeVisible({ timeout: 15000 });
   expect(await overflowX(page)).toBe(0);
   assertOnlyTunnelErrors(errors, '/add after keygen');
 });

@@ -633,17 +633,12 @@ contract Astragal is PqBase, IAstragal {
     ) external {
         Round storage rd = _rounds[r];
         if (rd.status == Status.None) revert UnknownRound();
-        uint64 revealEnd = rd.openBlock + COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS;
-        uint64 reconEnd = revealEnd + RECON_BLOCKS;
-        bool late = rd.status == Status.Finalized || rd.status == Status.Failed;
-        if (rd.status == Status.Open) {
-            _closeAcksLazy(rd, r);
-            uint64 cur = uint64(block.number);
-            if (cur < revealEnd || cur >= reconEnd) revert WrongWindow();
-        } else if (!late || block.number < reconEnd) {
-            // A closed round only accepts a LATE reconstruct (see below).
-            revert WrongWindow();
-        }
+        _reconstructWindow(
+            rd,
+            r,
+            rd.openBlock + COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS,
+            rd.openBlock + COMMIT_BLOCKS + ACK_BLOCKS + REVEAL_BLOCKS + RECON_BLOCKS
+        );
         Anchor storage an = _anchors[r][anchor];
         if (an.state != AnchorState.Certified) revert NotCertified();
         if (seats.length < T) revert BadSeats();
@@ -651,6 +646,31 @@ contract Astragal is PqBase, IAstragal {
         if (keccak256(abi.encodePacked(shareCommits)) != an.sharesRoot) revert BadShareCommits();
         (uint8[] memory xs, uint256[] memory ys) = _postedShareSet(r, anchor, seats);
         if (!Shamir.checkInterpolation(xs, ys, sClaim)) revert InconsistentDealing();
+        _applyReconstruct(rd, an, r, anchor, sClaim);
+    }
+
+    /// @notice Window gate for reconstruct: in-window (Open round) or LATE
+    ///      (Finalized/Failed round, at/after reconEnd). A closed round only
+    ///      accepts a late reconstruct (see _applyReconstruct).
+    function _reconstructWindow(Round storage rd, uint64 r, uint64 revealEnd, uint64 reconEnd) internal {
+        bool late = rd.status == Status.Finalized || rd.status == Status.Failed;
+        if (rd.status == Status.Open) {
+            _closeAcksLazy(rd, r);
+            uint64 cur = uint64(block.number);
+            if (cur < revealEnd || cur >= reconEnd) revert WrongWindow();
+        } else if (!late || block.number < reconEnd) {
+            revert WrongWindow();
+        }
+    }
+
+    /// @notice Apply a proven reconstruction: state transition + (in-window
+    ///      only) term inclusion in the round value. Late: the round value is
+    ///      already fixed, so the term is NOT included — the state change only
+    ///      settles the bond (penalty, not forfeit). Without this, an anchor
+    ///      with >= T posted shares that nobody reconstructed before finalize
+    ///      would have a bond stuck forever behind ReconstructFirst.
+    function _applyReconstruct(Round storage rd, Anchor storage an, uint64 r, address anchor, uint256 sClaim) internal {
+        bool late = rd.status == Status.Finalized || rd.status == Status.Failed;
         if (_matchesSecretCommit(r, anchor, sClaim, an.secretCommit)) {
             an.state = AnchorState.Reconstructed;
             if (!late) {
@@ -659,11 +679,6 @@ contract Astragal is PqBase, IAstragal {
                 rd.anchorsIncluded++;
                 rd.unresolved--;
             }
-            // Late: the round value is already fixed, so the term is NOT
-            // included — the state change only settles the bond (penalty,
-            // not forfeit). Without this, an anchor with >= T posted shares
-            // that nobody reconstructed before finalize would have a bond
-            // stuck forever behind ReconstructFirst.
             emit AnchorReconstructed(r, anchor, sClaim);
         } else {
             // Dealing fraud proven on chain: the dealer's own committed shares

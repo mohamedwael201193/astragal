@@ -199,16 +199,10 @@ abstract contract AstragalTestBase is Test {
         d = makeDealing(r, anchor, secret, seed);
         uint64 deadline = uint64(block.number) + 1000;
         bytes32 digest = core.digestAnchor(r, anchor, d.secretCommit, d.sharesRoot, d.envelopesRoot, anchor, deadline);
+        bytes memory sig = mockSign(anchor, digest);
+        bytes32[] memory sc = shareCommitsArray(d);
         core.commitAnchor{value: ANCHOR_BOND}(
-            r,
-            anchor,
-            d.secretCommit,
-            shareCommitsArray(d),
-            d.envelopesRoot,
-            anchor,
-            deadline,
-            mockSign(anchor, digest),
-            d.envelopes
+            r, anchor, d.secretCommit, sc, d.envelopesRoot, anchor, deadline, sig, d.envelopes
         );
     }
 

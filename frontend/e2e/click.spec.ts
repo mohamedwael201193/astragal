@@ -217,6 +217,37 @@ test('add: tabs switch guest / anchor / keeper', async ({ page }) => {
   await expect(page.getByText('1 · Key')).toBeVisible();
 });
 
+test('add: disabled buttons look disabled (R5-3)', async ({ page }) => {
+  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  // Fresh profile: no key yet, so both buttons are disabled — and they
+  // must LOOK disabled (muted fill, reduced opacity, not-allowed cursor),
+  // not pixel-identical to the enabled primary CTA.
+  const disabled = await page.getByTestId('add-check-registration').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, opacity: cs.opacity, cursor: cs.cursor };
+  });
+  const preview = await page.getByTestId('add-preview-review').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, opacity: cs.opacity, cursor: cs.cursor };
+  });
+  const enabled = await page.getByTestId('add-create-key').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, opacity: cs.opacity, cursor: cs.cursor };
+  });
+  expect(disabled.opacity).toBe('0.6');
+  expect(disabled.cursor).toBe('not-allowed');
+  expect(disabled.bg).not.toBe(enabled.bg);
+  expect(preview.opacity).toBe('0.6');
+  expect(preview.cursor).toBe('not-allowed');
+  expect(preview.bg).not.toBe(enabled.bg);
+  expect(enabled.cursor).toBe('pointer');
+  // The selected Guest tab carries the primary fill; the unselected tabs do not.
+  const guestBg = await page.getByTestId('add-tab-guest').evaluate((el) => getComputedStyle(el).backgroundColor);
+  const anchorBg = await page.getByTestId('add-tab-anchor').evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(guestBg).toBe(enabled.bg);
+  expect(anchorBg).not.toBe(guestBg);
+});
+
 test('add: create key is real — secret stored, backup copyable', async ({ page }) => {
   // Clipboard permissions exist only in Chromium; WebKit has no such
   // permission (grantPermissions throws). The copy assertion below only
@@ -276,16 +307,26 @@ test('verify: recompute runs the live drand mix or an honest error', async ({ pa
   await page.goto('/verify?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('verify-round-input').fill('12');
   await page.getByTestId('verify-recompute').click();
-  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 has not finalized');
+  // R5-2: round 12 IS finalized — the page must say so and run steps 1–6
+  // against its recorded data (never "has not finalized" / "NOT RUN").
+  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 finalized');
+  await expect(page.getByTestId('verify-round-status')).toContainText('0x67f2…8fc2');
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
-  await expect(page.getByTestId('verify-step-1')).toContainText('NOT RUN');
+  await expect(page.getByTestId('verify-step-1')).toContainText(/Recorded deployment|PARTIAL|Could not read the chain/);
+  await expect(page.getByTestId('verify-step-2')).toContainText('PASS');
+  await expect(page.getByTestId('verify-step-2')).toContainText('Guest commit');
+  await expect(page.getByTestId('verify-step-3')).toContainText('PASS');
+  await expect(page.getByTestId('verify-step-3')).toContainText('recompute == treatment');
+  await expect(page.getByTestId('verify-step-5')).toContainText('PASS');
+  await expect(page.getByTestId('verify-step-5')).toContainText('4 ack txs recorded');
+  await expect(page.getByTestId('verify-step-6')).toContainText(/Recomputed in this browser|LIVE — round 12 value|Could not read the chain/);
   await expect(page.getByText(/derives throw/)).toBeVisible();
 });
 
 test('verify: ?round=N deep link fills the input and runs the recompute', async ({ page }) => {
   await page.goto('/verify?round=12&nolenis', { waitUntil: 'networkidle' });
   await expect(page.getByTestId('verify-round-input')).toHaveValue('12');
-  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 has not finalized');
+  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 finalized');
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
 });
 

@@ -39,7 +39,7 @@ body {
   margin: 0;
   background: var(--ag-paper);
   color: var(--ag-ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -53,8 +53,8 @@ body::before {
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
-h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-height: 1.04; letter-spacing: -0.01em; }
-.ag-mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-weight: 560; line-height: 1.04; letter-spacing: -0.01em; }
+.ag-mono { font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
 .ag-num { font-variant-numeric: tabular-nums; }
 .ag-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--ag-gut); }
 /* The hero h1 carries its own weight (700): the shared h1/h2/h3 rule is
@@ -123,7 +123,7 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
   display: flex; align-items: center; gap: 20px; width: 100%;
   max-width: 1240px; margin-inline: auto;
 }
-.ag-nav__brand { display: flex; align-items: center; gap: 10px; font-family: Fraunces, serif; font-weight: 650; font-size: 20px; color: var(--ag-ink); text-decoration: none; padding-block: 8px; }
+.ag-nav__brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces Variable', Fraunces, serif; font-weight: 650; font-size: 20px; color: var(--ag-ink); text-decoration: none; padding-block: 8px; }
 .ag-nav__links { display: flex; gap: 4px; margin-left: auto; }
 .ag-nav__links a { padding: 12px; border-radius: 8px; color: var(--ag-ink); text-decoration: none; font-weight: 550; }
 .ag-nav__links a[aria-current="page"] { background: var(--ag-line); }
@@ -237,7 +237,7 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
    is an .ag-btn and must keep real button padding/font — the old unscoped
    `.ag-sheet a` rule overrode it (specificity 0,1,1 vs 0,1,0) and clipped the
    label at 390px (C-8). */
-.ag-sheet__link { font-family: Fraunces, serif; font-size: 40px; color: var(--ag-ink); text-decoration: none; padding: 10px 0; }
+.ag-sheet__link { font-family: 'Fraunces Variable', Fraunces, serif; font-size: 40px; color: var(--ag-ink); text-decoration: none; padding: 10px 0; }
 /* Footer grid (parent harsh review #1): the class existed in App.tsx
    with NO rule — the footer was three stacked blocks, not a grid (the
    single stacked column, the ~65px gaps, the empty right two-thirds).
@@ -261,7 +261,20 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-story { min-height: 300vh; }
 #story { scroll-margin-top: 100px; }
 .ag-story__pin { position: sticky; top: 0; min-height: 100vh; display: flex; align-items: center; }
+/* CLS (C-5): the pin is a row flex container, so its .ag-wrap child was
+   shrink-to-fit (max-content ≈ 894px) — every step change resized it
+   (desktop CLS 0.2839). Full width: step changes can no longer move it. */
+.ag-story__pin > .ag-wrap { width: 100%; }
 .ag-story__step { padding: 18px 0; border-top: 1px solid var(--ag-line); }
+/* CLS (C-5): step-body reservations — see Story.tsx. Tallest measured
+   body (real fonts, 2026-11-29): para 50px / preview card 216px desktop,
+   99px / 293px mobile; the +6/+8/+5/+7px is slack for font variance. */
+.ag-story__para { min-height: 56px; }
+.ag-story__prev { margin-top: 16px; min-height: 224px; }
+@media (max-width: 860px) {
+  .ag-story__para { min-height: 104px; }
+  .ag-story__prev { min-height: 300px; }
+}
 /* Pinned stories clip on small/short viewports: the story content (~850px
    on a 390px phone) is taller than the viewport, and a centred sticky pin
    hides the top of it permanently — the h2 was cut on mobile (spot shot,

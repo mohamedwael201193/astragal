@@ -207,7 +207,7 @@ export default function Verify() {
             onChange={(e) => setReceiptText(e.target.value)}
             placeholder='{"version": "astragal-receipt-v1", "round": 12, "value": "0x…"}'
             rows={4}
-            style={{ font: 'inherit', fontFamily: 'JetBrains Mono, monospace', fontSize: 14, padding: '10px 14px', borderRadius: 12, border: '1px solid var(--ag-line)', background: 'var(--ag-card)', color: 'var(--ag-ink)' }}
+            style={{ font: 'inherit', fontFamily: '"JetBrains Mono Variable", "JetBrains Mono", monospace', fontSize: 14, padding: '10px 14px', borderRadius: 12, border: '1px solid var(--ag-line)', background: 'var(--ag-card)', color: 'var(--ag-ink)' }}
           />
         </label>
         <button data-testid="verify-receipt-check" type="button" className="ag-btn" style={{ marginTop: 12 }} onClick={() => void checkReceipt()}>

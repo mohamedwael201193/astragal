@@ -35,7 +35,7 @@ export function Footer() {
           padding stacked. */}
       <div className="ag-wrap ag-footgrid">
         <div>
-          <p style={{ fontFamily: 'Fraunces, serif', fontWeight: 650, margin: '0 0 8px' }}>Astragal</p>
+          <p style={{ fontFamily: "'Fraunces Variable', Fraunces, serif", fontWeight: 650, margin: '0 0 8px' }}>Astragal</p>
           <p style={{ color: 'var(--ag-slate)', margin: 0 }}>
             A post-quantum randomness beacon for QoreChain. Testnet. Diana 9800. No real value.
           </p>

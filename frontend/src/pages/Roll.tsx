@@ -97,25 +97,25 @@ export default function Roll() {
       <section aria-label="Beacon numbers" style={{ borderBlock: '1px solid var(--ag-line)' }}>
         <div className="ag-wrap ag-strip">
           <div>
-            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
+            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
               <Count to={data.rivals.outsideBRequestCount} />
             </p>
             <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideB requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
           </div>
           <div>
-            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
+            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
               <Count to={data.rivals.outsideARequestCount} />
             </p>
             <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>OutsideA&apos;d requests <Tag kind="RECORDED" title="Read 29 Nov 2026" /></p>
           </div>
           <div>
-            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
+            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
               <Count to={data.rivals.outsideCPotQor} />
             </p>
             <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>QOR in the OutsideC pot that reads blockhash <Tag kind="RECORDED" title="Read 28 Nov 2026" /></p>
           </div>
           <div>
-            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>
+            <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>
               <Count to={data.pq.mldsa87.sigBytes} />
             </p>
             <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>bytes in an ML-DSA-87 signature <Tag kind="RECORDED" title="On-chain algorithm fact" /></p>
@@ -347,7 +347,7 @@ export default function Roll() {
                   <circle cx="60" cy="180" r="16" />
                   <circle cx="60" cy="230" r="16" fill="#5CC2AB" />
                 </g>
-                <g fill="#EFE7D6" fontSize="13" fontFamily="JetBrains Mono, monospace">
+                <g fill="#EFE7D6" fontSize="13" fontFamily="'JetBrains Mono Variable', 'JetBrains Mono', monospace">
                   <text x="90" y="35">1 · phone commits</text>
                   <text x="90" y="85">2 · keepers ack (4 of 5)</text>
                   <text x="90" y="135">3 · guests + anchors reveal</text>

@@ -31,7 +31,7 @@ export default function Compare() {
       <section className="ag-grid ag-grid--2" style={{ marginTop: 32 }}>
         <div className="ag-card">
           <h2 style={{ marginTop: 0 }}>OutsideB house — requestCount()</h2>
-          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>{snap.rivals.outsideBRequestCount}</p>
+          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.rivals.outsideBRequestCount}</p>
           <p style={{ color: 'var(--ag-slate)' }}>
             <Tag kind="RECORDED" title="Read 28 Nov 2026 — re-read in Phase 0" /> House{' '}
             <span className="ag-mono">0x09331e…b362</span>. <Link to="/broken">Live counter reads by eth_call at deploy.</Link>
@@ -39,7 +39,7 @@ export default function Compare() {
         </div>
         <div className="ag-card">
           <h2 style={{ marginTop: 0 }}>OutsideA&apos;d — requestCount()</h2>
-          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: 'Fraunces, serif' }}>{snap.rivals.outsideARequestCount}</p>
+          <p className="ag-num" style={{ fontSize: 40, margin: 0, fontFamily: "'Fraunces Variable', Fraunces, serif" }}>{snap.rivals.outsideARequestCount}</p>
           <p style={{ color: 'var(--ag-slate)' }}>
             <Tag kind="RECORDED" title="Read 28 Nov 2026 — re-read in Phase 0" />{' '}
             <span className="ag-mono">0xb6EAFf…386</span>, all from two addresses.

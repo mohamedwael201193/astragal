@@ -74,7 +74,7 @@ export function Bone({
       {pips[face].map(([cx, cy], i) => (
         <circle key={i} cx={cx} cy={cy} r={face === 1 ? 7 : 5} fill="var(--ag-ink)" />
       ))}
-      <text x="50" y="88" textAnchor="middle" fontSize="8" fill="var(--ag-slate)" fontFamily="JetBrains Mono, monospace">
+      <text x="50" y="88" textAnchor="middle" fontSize="8" fill="var(--ag-slate)" fontFamily="'JetBrains Mono Variable', 'JetBrains Mono', monospace">
         {face}
       </text>
     </motion.svg>

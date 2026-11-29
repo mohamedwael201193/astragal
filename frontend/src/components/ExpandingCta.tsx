@@ -27,7 +27,7 @@ export function ExpandingCta() {
     <section style={{ paddingBlock: 32 }}>
       <div style={{ borderRadius: 12, background: 'var(--ag-ochre)', color: 'var(--ag-ochre-ink)' }}>
         <div className="ag-wrap" style={{ paddingBlock: 72, textAlign: 'center' }}>
-          <p style={{ fontFamily: 'Fraunces, serif', fontWeight: 700, fontSize: 'clamp(56px, 9vw, 110px)', lineHeight: 1, margin: 0, letterSpacing: '0.04em' }}>
+          <p style={{ fontFamily: "'Fraunces Variable', Fraunces, serif", fontWeight: 700, fontSize: 'clamp(56px, 9vw, 110px)', lineHeight: 1, margin: 0, letterSpacing: '0.04em' }}>
             1 · 3 · 4 · 6
           </p>
           <p style={{ maxWidth: 560, margin: '16px auto 0', fontSize: 18 }}>

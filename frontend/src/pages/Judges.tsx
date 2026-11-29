@@ -124,12 +124,18 @@ export default function Judges() {
         <JudgeContribute openRound={null} />
       </div>
 
-      <ol style={{ listStyle: 'none', padding: 0, marginTop: 32, display: 'grid', gap: 12 }}>
+      {/* C-36: at 390px this list rendered 824px wide — the grid track
+          was sized by the seat table's min-content (~750px) and every
+          row stretched to it. minmax(0, 1fr) + min-width: 0 down the
+          chain lets the rows shrink to the viewport; the seat table
+          scrolls inside its card instead (its overflow wrapper has
+          min-width: 0 too, SeatTable.tsx). */}
+      <ol style={{ listStyle: 'none', padding: 0, marginTop: 32, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
         {ROWS.map((row) => (
-          <li key={row.id} className="ag-card">
-            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <li key={row.id} className="ag-card" style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', minWidth: 0 }}>
               <span className="ag-mono" style={{ color: 'var(--ag-ochre-text)', fontSize: 16 }}>{row.id}.</span>
-              <div style={{ flex: 1, minWidth: 240 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <strong>{row.title}</strong>
                 <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>{row.detail}</p>
                 {results[row.id] && <p role="status" style={{ margin: '8px 0 0' }}>{results[row.id]}</p>}
@@ -139,7 +145,7 @@ export default function Judges() {
               </button>
             </div>
             {row.id === 4 && (
-              <div style={{ marginTop: 16 }}>
+              <div style={{ marginTop: 16, minWidth: 0 }}>
                 {/* Restored (C-30): f03d30b deleted this paragraph as a
                     duplicate of the SeatTable empty state. Deleting honest
                     disclosure is never a fix — the launch status belongs on

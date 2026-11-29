@@ -75,8 +75,14 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
           ? 'Launch runs 4 TEAM seats. The team vacates seats as outside operators arrive (seat rotation) until TEAM is 2 or fewer. The team never lends a bond to a seat counted as OUTSIDE.'
           : 'Status is computed from the rows below, never typed. A handle is shown only if the operator published it themselves.'}
       </p>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="ag-table">
+      {/* C-36: this wrapper is a scroll container by design ("Swipe → to
+          see all columns") — but without min-width: 0 its table's
+          min-content (~750px) propagated up through the /judges grid
+          and blew the page to 824px at a 390px viewport. min-width: 0
+          contains it; the table keeps a 640px floor so the columns
+          breathe and the wrapper scrolls instead of squeezing. */}
+      <div style={{ overflowX: 'auto', minWidth: 0, width: '100%' }}>
+        <table className="ag-table" style={{ minWidth: 640 }}>
           <thead>
             <tr>
               <th>Seat</th>

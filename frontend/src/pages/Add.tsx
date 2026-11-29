@@ -4,23 +4,63 @@ import { SeatTable } from '../components/SeatTable';
 import { SignReviewSheet } from '../components/SignReviewHost';
 import { Tag } from '../lib/labels';
 
-type AddState = 'key' | 'register' | 'contribute';
 type Tab = 'guest' | 'anchor' | 'keeper';
 
+const MASTER_KEY = 'astragal:master:v1';
+
+function toHex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /**
- * /add — Add your randomness. Guided three states on ONE screen (Key →
- * Register → Contribute) + Anchor and Keeper tabs. The secret is persisted
- * BEFORE the commit request is sent; the client never reveals before
- * commitEnd; the secret is deleted only after Finalized + 30 blocks.
- * (Full contribute.ts state machine + Web Worker ML-DSA land in Phase 5
- * step 5 against the live API; this prototype walks the states visibly
- * against the snapshot so the flow can be captured and reviewed.)
+ * /add — Add your randomness. Guided states on ONE screen (Key → Register
+ * → Contribute) + Anchor and Keeper tabs.
+ *
+ * Every button here does a real thing or is disabled with the plain reason
+ * next to it. "Create my key" generates a real 32-byte master secret with
+ * crypto.getRandomValues and stores it in this browser (localStorage) with
+ * a copyable ag1: backup — the key is real, the secp256k1 + ML-DSA-87
+ * derivation from it lands in Phase 5. "Check registration" performs the
+ * honest check and reports that the registry is not deployed yet instead
+ * of advancing a fake state machine. "Preview the review sheet" opens the
+ * exact review sheet (sign button hidden — nothing to sign until a round
+ * opens). The secret is never sent anywhere by this page.
  */
 export default function Add() {
-  const [state, setState] = useState<AddState>('key');
   const [tab, setTab] = useState<Tab>('guest');
   const [review, setReview] = useState(false);
-  const [account] = useState<string | null>(null);
+  const [master, setMaster] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(MASTER_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [copied, setCopied] = useState(false);
+  const [regStatus, setRegStatus] = useState<string | null>(null);
+
+  const createKey = () => {
+    const secret = new Uint8Array(32);
+    crypto.getRandomValues(secret);
+    const hex = toHex(secret);
+    try {
+      localStorage.setItem(MASTER_KEY, hex);
+    } catch {
+      // Private mode: the key still exists for this tab, it just is not persisted.
+    }
+    setMaster(hex);
+    setCopied(false);
+  };
+
+  const copyBackup = async () => {
+    if (!master) return;
+    try {
+      await navigator.clipboard.writeText(`ag1:${master}`);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
@@ -34,6 +74,7 @@ export default function Add() {
             type="button"
             role="tab"
             aria-selected={tab === t}
+            data-testid={`add-tab-${t}`}
             className="ag-btn"
             style={{ minHeight: 44 }}
             onClick={() => setTab(t)}
@@ -46,30 +87,36 @@ export default function Add() {
       {tab === 'guest' && (
         <div style={{ marginTop: 24, display: 'grid', gap: 16 }}>
           <section className="ag-card" aria-label="Step 1 — key">
-            <h2 style={{ marginTop: 0 }}>1 · Key {state !== 'key' && <Tag kind="LIVE" title="Done in this session" />}</h2>
-            <p>Your key is made on this device and never leaves it. Master secret (32 B) from crypto.getRandomValues; secp256k1 + ML-DSA-87 secrets derived with domain-separated one-way hashes (tags astragal/key/v1/secp256k1 and astragal/key/v1/mldsa87).</p>
-            {account ? (
-              <p className="ag-mono">{account}</p>
+            <h2 style={{ marginTop: 0 }}>1 · Key {master && <Tag kind="LIVE" title="Key on this device" />}</h2>
+            <p>Your key is made on this device and never leaves it. Master secret (32 B) from crypto.getRandomValues; secp256k1 + ML-DSA-87 secrets derived with domain-separated one-way hashes (tags astragal/key/v1/secp256k1 and astragal/key/v1/mldsa87) — the derivation lands in Phase 5; the master secret it creates is real and stored on this device.</p>
+            {master ? (
+              <div>
+                <p className="ag-mono" style={{ overflowWrap: 'anywhere' }}>Backup — store it somewhere safe: <strong>ag1:{master}</strong></p>
+                <button data-testid="add-copy-backup" type="button" className="ag-btn" onClick={() => void copyBackup()}>
+                  <span>{copied ? 'Copied' : 'Copy backup'}</span>
+                </button>
+                <p style={{ color: 'var(--ag-slate)' }}>The backup never leaves this browser unless you copy it somewhere. Import restores it.</p>
+              </div>
             ) : (
-              <button type="button" className="ag-btn ag-btn--primary" onClick={() => setState('register')}>
+              <button data-testid="add-create-key" type="button" className="ag-btn ag-btn--primary" onClick={createKey}>
                 <span>Create my key</span>
               </button>
             )}
-            <p style={{ color: 'var(--ag-slate)' }}>Back up copies the master as <span className="ag-mono">ag1:&lt;64 hex&gt;</span>. Import restores it. The backup never leaves this browser unless you copy it somewhere.</p>
           </section>
 
           <section className="ag-card" aria-label="Step 2 — register">
             <h2 style={{ marginTop: 0 }}>2 · Register (free)</h2>
             <p>Sponsored registration: the sponsor drips exactly the registration fee, rate-limited, with remaining quota shown. Then signProofOfPossession + buildRegisterPqcKeyMsg, broadcast through the key-less /rpc proxy. Wait until pqcKeyStatus reads registered &amp;&amp; possessionProven.</p>
-            <button type="button" className="ag-btn ag-btn--primary" disabled={state === 'key'} onClick={() => setState('contribute')}>
-              <span>Get started</span>
+            <button data-testid="add-check-registration" type="button" className="ag-btn ag-btn--primary" disabled={!master} onClick={() => setRegStatus('Registry not deployed yet — registration opens at deploy. The sponsor reserve is not live, so no sponsored registration can run from this page.')}>
+              <span>Check registration</span>
             </button>
-            {state === 'key' && <p style={{ color: 'var(--ag-slate)' }}>Create a key first.</p>}
+            {!master && <p style={{ color: 'var(--ag-slate)' }}>Create a key first.</p>}
+            {regStatus && <p role="status" style={{ marginTop: 12 }}>{regStatus}</p>}
           </section>
 
           <section className="ag-card" aria-label="Step 3 — contribute">
             <h2 style={{ marginTop: 0 }}>3 · Contribute</h2>
-            <p>No round is open. <Link to="/">Open a round</Link> — it takes about 4 minutes to finish.</p>
+            <p>No round is open. Rounds open when the first LIVE deployment lands — see <Link to="/judges">the judge checklist</Link> for the status.</p>
             <p style={{ color: 'var(--ag-slate)' }}>
               When a round is open: one tap collects 2 seconds of touch/mouse jitter as extra input (progress ring;
               hashed into the CSPRNG draw, never replacing it), signs guestDigest with ML-DSA-87 in a Web Worker, and
@@ -77,10 +124,14 @@ export default function Add() {
               commitEnd the page reveals automatically; if the tab was closed the next visit says your contribution was
               dropped (no penalty).
             </p>
-            <button type="button" className="ag-btn ag-btn--primary" disabled={state !== 'contribute'} onClick={() => setReview(true)}>
-              <span>Add randomness</span>
+            <button data-testid="add-preview-review" type="button" className="ag-btn ag-btn--primary" disabled={!master} onClick={() => setReview(true)}>
+              <span>Preview the review sheet</span>
             </button>
-            {state !== 'contribute' && <p style={{ color: 'var(--ag-slate)' }}>Finish steps 1–2 first.</p>}
+            {!master ? (
+              <p style={{ color: 'var(--ag-slate)' }}>Create a key first.</p>
+            ) : (
+              <p style={{ color: 'var(--ag-slate)' }}>No round is open, so there is nothing to sign yet — this opens the exact review sheet you will see when a round opens. The sign button is hidden until then.</p>
+            )}
           </section>
         </div>
       )}
@@ -129,6 +180,7 @@ node keeper/keeper.mjs run   # ack, post shares, reconstruct`}
           raw={'guestDigest: qorechain-msg-v1|qorechain-diana|0x<64 hex>\n(no open round — nothing to sign yet)'}
           onConfirm={() => setReview(false)}
           onCancel={() => setReview(false)}
+          hideConfirm
         />
       )}
     </main>

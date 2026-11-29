@@ -8,7 +8,7 @@ import { Lattice } from '../components/Lattice';
 import { SeatTable } from '../components/SeatTable';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
-import { EXPLORER_TX, Tag, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
+import { EXPLORER_ADDR, EXPLORER_TX, Tag, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
 import { hexToBytes, snapshotArtefactBytes, throwOf } from '../lib/throw';
 
 const PHASES = ['Commit', 'Ack + guest reveal', 'Anchor reveal', 'Reconstruct', 'Final'];
@@ -38,13 +38,13 @@ export default function Roll() {
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
               <Magnetic>
-                <Link className="ag-btn ag-btn--primary" to="/add">
+                <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
                   <span>Add your randomness</span>
                   <span className="ag-btn__arrow" aria-hidden>→</span>
                 </Link>
               </Magnetic>
               <Magnetic>
-                <Link className="ag-btn" to="/verify">
+                <Link data-testid="roll-hero-verify" className="ag-btn" to="/verify">
                   <span>Verify a round</span>
                   <span className="ag-btn__arrow" aria-hidden>→</span>
                 </Link>
@@ -104,8 +104,8 @@ export default function Roll() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <h2 className="ag-h2" style={{ margin: 0 }}>The round</h2>
           <div role="tablist" aria-label="Instance" style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
-            <button type="button" role="tab" aria-selected={roundTab === 'live'} className="ag-btn" style={{ minHeight: 40, padding: '8px 16px' }} onClick={() => setRoundTab('live')}>LIVE</button>
-            <button type="button" role="tab" aria-selected={roundTab === 'lab'} className="ag-btn" style={{ minHeight: 40, padding: '8px 16px' }} onClick={() => setRoundTab('lab')}>LAB</button>
+            <button data-testid="roll-tab-live" type="button" role="tab" aria-selected={roundTab === 'live'} className="ag-btn" style={{ minHeight: 40, padding: '8px 16px' }} onClick={() => setRoundTab('live')}>LIVE</button>
+            <button data-testid="roll-tab-lab" type="button" role="tab" aria-selected={roundTab === 'lab'} className="ag-btn" style={{ minHeight: 40, padding: '8px 16px' }} onClick={() => setRoundTab('lab')}>LAB</button>
           </div>
         </div>
         {roundTab === 'lab' && (
@@ -124,7 +124,7 @@ export default function Roll() {
         <div className="ag-grid ag-grid--2" style={{ marginTop: 28 }}>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>No round is open</h3>
-            <p>Open one, it takes about 4 minutes to finish.</p>
+            <p>Rounds open when the first LIVE deployment lands — the operator opens them from the CLI, and this card shows the live round then. A round takes about 4 minutes to finish.</p>
             <BoneTray
               currentThrow={recordedThrow}
               phase="finalized"
@@ -132,8 +132,8 @@ export default function Roll() {
               byteNote={(i) => `byte #${i} of the recorded tx hash · 0x${hexToBytes(snap.gap.snapTxs[0].tx)[i].toString(16).padStart(2, '0')} · face ${recordedThrow.faces[i]}`}
             />
             <p style={{ marginTop: 16 }}>
-              <Link className="ag-btn ag-btn--primary" to="/add"><span>Add your randomness</span></Link>{' '}
-              <Link className="ag-btn" to="/verify"><span>Verify this round</span></Link>
+              <Link data-testid="roll-round-add" className="ag-btn ag-btn--primary" to="/add"><span>Add your randomness</span></Link>{' '}
+              <Link data-testid="roll-round-verify" className="ag-btn" to="/verify"><span>Verify this round</span></Link>
             </p>
           </div>
           <div className="ag-card">
@@ -224,8 +224,8 @@ export default function Roll() {
                   <text x="20" y="30">phone commits</text>
                   <text x="20" y="80">keepers ack</text>
                   <text x="20" y="130">reveal</text>
-                  <text x="310" y="60">reconstruct</text>
-                  <text x="310" y="180">finalize → value</text>
+                  <text x="300" y="60">reconstruct</text>
+                  <text x="300" y="180">finalize →</text>
                 </g>
               </svg>
             </div>
@@ -262,15 +262,15 @@ PREVRANDAO    = 0xff..ff
         <div className="ag-marquee" style={{ marginTop: 12 }}>
           <div className="ag-marquee__track">
             {[
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_TX(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_TX(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_TX(snap.rivals.outsideCVegas) },
+              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
+              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
+              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
               { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
               { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
             ].concat([
-              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_TX(snap.rivals.outsideBHouse) },
-              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_TX(snap.rivals.outsideA) },
-              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_TX(snap.rivals.outsideCVegas) },
+              { label: `OutsideB house requestCount() = ${data.rivals.outsideBRequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideBHouse) },
+              { label: `OutsideA requestCount() = ${data.rivals.outsideARequestCount}`, href: EXPLORER_ADDR(snap.rivals.outsideA) },
+              { label: `OutsideC VEGAS pot ${data.rivals.outsideCPotQor} QOR`, href: EXPLORER_ADDR(snap.rivals.outsideCVegas) },
               { label: 'ML-DSA-87 pk 2,592 B · sig 4,627 B', href: '/broken' },
               { label: 'ML-KEM-1024 pk 1,568 B', href: '/broken' },
             ]).map((r, i) => (

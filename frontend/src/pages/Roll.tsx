@@ -127,7 +127,7 @@ export default function Roll() {
         <p className="ag-wrap" style={{ color: 'var(--ag-slate)', paddingBottom: 20, marginTop: 0 }}>
           Counts are addresses and reads, not people. Astragal rounds: Round 2 finalized 29 Nov 2026 — value{' '}
           <span className="ag-mono">{shortHash(r2.value)}</span>, 1 guest, 0 anchors (guest-only, not a strong
-          round). Round 1 failed with zero commits. <Link to="/judges">See the judge checklist</Link>.
+          round). Round 1 failed with zero commits. <Link className="ag-tap" to="/judges">See the judge checklist</Link>.
         </p>
       </section>
 

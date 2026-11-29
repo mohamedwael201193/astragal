@@ -50,7 +50,13 @@ export default function Roll() {
     ? chain.data.rounds.map((r) => ({ id: r.id, statusName: r.statusName }))
     : recordedRounds.rounds.map((r) => ({ id: r.round, statusName: r.statusName }));
   const openRoundIds = allRounds.filter((r) => r.statusName === 'Open').map((r) => r.id);
-  const latestFinalized = [...allRounds].reverse().find((r) => r.statusName === 'Finalized');
+  // Only rounds that have a recorded entry can be featured: the live read can
+  // list a finalized round newer than the committed snapshot (rounds.json is
+  // refreshed at build time), and the page used to crash on that (blank page).
+  const recordedIds = new Set(recordedRounds.rounds.map((r) => r.round));
+  const latestFinalized = [...allRounds]
+    .reverse()
+    .find((r) => r.statusName === 'Finalized' && recordedIds.has(r.id));
   // Recorded round for the latest finalized id; falls back to the last
   // finalized recorded round if the live read lists none (cannot happen
   // with the committed data — rounds 2, 7, 8, 9, 11, 12, 13 finalized).

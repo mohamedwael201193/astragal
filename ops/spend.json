@@ -199,8 +199,54 @@
       "costQor": 0.045815591,
       "note": "Gas only. The 1 QOR funding is a transfer into the new sponsor (usable for drips), not spend; the old sponsor still holds its 1 QOR (no withdraw; drip-only).",
       "at": "2026-11-29T05:38:19.323Z"
+    },
+    {
+      "probe": "A19-anchor",
+      "purpose": "house-anchor-1-create-register-kem",
+      "anchor": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "txs": {
+        "fundTx": "0xfdd78ec6ecc94135e3a8ad8a2d62e7a1c8290629df151d2a0dd89e3fce25aba1",
+        "registerTx": "C4E9535454F46060A717BA883ED5B933E2D64028864B6F0B1BEE86FDCBC75C6C",
+        "kemTx": "9E0F4AC8E877E47994943B81E0218B46E910FF6369EF7EEF5B8FF8418244AF74"
+      },
+      "costQor": 0.00307125,
+      "note": "Gas only (deployer-paid fund tx). Funding 1.5 QOR is a transfer to a TEAM account, not spend; anchor bond 0.2 QOR/round is locked then refunded on settle (fault round pays 10% penalty).",
+      "at": "2026-11-29T06:39:15.079Z"
+    },
+    {
+      "probe": "A19-prep",
+      "purpose": "ab-pair-keeper-topups-deployer-gas",
+      "topups": [],
+      "windows": [
+        {
+          "who": "anchor"
+        },
+        {
+          "who": "guest",
+          "txHash": "17723019A86E61AC0519144085C189E81055A835336A2C0BB00ADF93BC5FFCEB"
+        },
+        {
+          "who": "keeper-1",
+          "txHash": "FA5AC408C80B378F3A2D9E737C8BE3CE5A34A31D3933FDEF7D78AC7F782CDED9"
+        },
+        {
+          "who": "keeper-2",
+          "txHash": "227F6FE97A9598FFA38D2D514BF080D28758809AD9833C6F720235451FC2C111"
+        },
+        {
+          "who": "keeper-3",
+          "txHash": "FE42813FA03B5C55EA5958E3A726E9ED9B275258B4117A017CA58F4BF47B1515"
+        },
+        {
+          "who": "keeper-4",
+          "txHash": "726EF34397DC6DBCA02F131EBA05052506B3334D74F546D3FF5B51F4F7ADC83B"
+        }
+      ],
+      "costQor": 0,
+      "note": "Gas only. Top-ups are transfers to TEAM accounts, not spend; per-account Cosmos window fees are paid from each account balance (<0.01 QOR each, not itemised).",
+      "at": "2026-11-29T06:48:39.312Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 8.525227237
+  "totalDrawnQor": 8.528298487
 }

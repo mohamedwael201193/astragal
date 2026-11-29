@@ -1,0 +1,87 @@
+{
+  "at": "2026-11-29T06:48:39.301Z",
+  "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+  "blocks": 17280,
+  "maxTxs": 100,
+  "maxValueQor": 2,
+  "topups": [],
+  "windows": [
+    {
+      "who": "anchor",
+      "evm": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "qor1": "qor1u9eu5pnlt5fl3urlk8rv97mu6wcz78zdkgp2vs",
+      "renewed": false,
+      "reason": "window already healthy"
+    },
+    {
+      "who": "guest",
+      "evm": "0x463D25991dc1c4191a5EC8e93C87516FB1367F16",
+      "qor1": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+      "renewed": true,
+      "sender": "qor1gc7jtxgac8zpjxj7er5nep63d7cnvlckq0d4ak",
+      "blocks": 17280,
+      "maxTxs": 100,
+      "maxValueQor": 2,
+      "txHash": "17723019A86E61AC0519144085C189E81055A835336A2C0BB00ADF93BC5FFCEB",
+      "code": 0,
+      "height": 0,
+      "gasUsed": "0"
+    },
+    {
+      "who": "keeper-1",
+      "evm": "0xc4CEaB8F52BeC501C08Fe55753a722B690f94eC6",
+      "qor1": "qor1cn82hr6jhmzsrsy0u4t48fezk6g0jnkx9ptu4z",
+      "renewed": true,
+      "sender": "qor1cn82hr6jhmzsrsy0u4t48fezk6g0jnkx9ptu4z",
+      "blocks": 17280,
+      "maxTxs": 100,
+      "maxValueQor": 2,
+      "txHash": "FA5AC408C80B378F3A2D9E737C8BE3CE5A34A31D3933FDEF7D78AC7F782CDED9",
+      "code": 0,
+      "height": 0,
+      "gasUsed": "0"
+    },
+    {
+      "who": "keeper-2",
+      "evm": "0xAE188b1763d7affE39E68224e495aBb58008C6A1",
+      "qor1": "qor14cvgk9mr67hluw0xsgjwf9dtkkqq334ppjpuqn",
+      "renewed": true,
+      "sender": "qor14cvgk9mr67hluw0xsgjwf9dtkkqq334ppjpuqn",
+      "blocks": 17280,
+      "maxTxs": 100,
+      "maxValueQor": 2,
+      "txHash": "227F6FE97A9598FFA38D2D514BF080D28758809AD9833C6F720235451FC2C111",
+      "code": 0,
+      "height": 0,
+      "gasUsed": "0"
+    },
+    {
+      "who": "keeper-3",
+      "evm": "0x3b353FF621B8eFdFFAE410d661a338b077adf2BC",
+      "qor1": "qor18v6nla3phrhal7hyzrtxrgeckpm6mu4u8nwc95",
+      "renewed": true,
+      "sender": "qor18v6nla3phrhal7hyzrtxrgeckpm6mu4u8nwc95",
+      "blocks": 17280,
+      "maxTxs": 100,
+      "maxValueQor": 2,
+      "txHash": "FE42813FA03B5C55EA5958E3A726E9ED9B275258B4117A017CA58F4BF47B1515",
+      "code": 0,
+      "height": 0,
+      "gasUsed": "0"
+    },
+    {
+      "who": "keeper-4",
+      "evm": "0x07BeBBE48C33bF51a724dD6b2eeA11EC7ae1C5fE",
+      "qor1": "qor1q7ltheyvxwl4rfeym44ja6s3a3awr307dhew7r",
+      "renewed": true,
+      "sender": "qor1q7ltheyvxwl4rfeym44ja6s3a3awr307dhew7r",
+      "blocks": 17280,
+      "maxTxs": 100,
+      "maxValueQor": 2,
+      "txHash": "726EF34397DC6DBCA02F131EBA05052506B3334D74F546D3FF5B51F4F7ADC83B",
+      "code": 0,
+      "height": 0,
+      "gasUsed": "0"
+    }
+  ]
+}

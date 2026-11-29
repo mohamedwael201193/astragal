@@ -96,7 +96,7 @@ export function AbPanel({ demo }: { demo: AbDemo }) {
       </div>
       <p>
         Treatment == control recompute:{' '}
-        <strong style={{ color: identical ? 'var(--ag-verdigris)' : 'var(--ag-oxide)' }}>
+        <strong style={{ color: identical ? 'var(--ag-verdigris-text)' : 'var(--ag-oxide)' }}>
           {identical ? 'IDENTICAL, byte for byte' : 'DIFFERENT — investigate'}
         </strong>
       </p>

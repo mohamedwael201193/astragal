@@ -97,6 +97,19 @@ test('add: create key is real — secret stored, backup copyable', async ({ page
   if (clipboardOk) await expect(page.getByTestId('add-copy-backup')).toContainText('Copied');
 });
 
+test('add: forget deletes the key from this browser (C-31)', async ({ page }) => {
+  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await page.getByTestId('add-create-key').click();
+  await expect(page.getByText(/Backup — store it somewhere safe/)).toBeVisible();
+  await expect(page.getByText(/Stored in cleartext/)).toBeVisible();
+  await page.getByTestId('add-forget-key').click();
+  await expect(page.getByTestId('add-create-key')).toBeVisible();
+  await expect(page.getByText(/Backup — store it somewhere safe/)).toHaveCount(0);
+  const stored = await page.evaluate(() => localStorage.getItem('astragal:master:v1'));
+  expect(stored).toBeNull();
+  await expect(page.getByRole('status')).toContainText('Key forgotten');
+});
+
 test('add: check registration reports the honest status', async ({ page }) => {
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('add-create-key').click();
@@ -122,6 +135,13 @@ test('verify: recompute runs the live drand mix or an honest error', async ({ pa
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
   await expect(page.getByTestId('verify-step-1')).toContainText('NOT RUN');
   await expect(page.getByText(/derives throw/)).toBeVisible();
+});
+
+test('verify: ?round=N deep link fills the input and runs the recompute', async ({ page }) => {
+  await page.goto('/verify?round=12&nolenis', { waitUntil: 'networkidle' });
+  await expect(page.getByTestId('verify-round-input')).toHaveValue('12');
+  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 has not finalized');
+  await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
 });
 
 test('verify: receipt check rejects bad JSON and reports good JSON', async ({ page }) => {

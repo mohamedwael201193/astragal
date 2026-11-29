@@ -17,7 +17,7 @@ const ROWS: Array<[string, string, string, string]> = [
   ['Bonds / slashing', 'house bond (2 QOR penalty on silence)', 'none', 'anchor and keeper bonds; proof-of-fraud path; withholding keepers slashed'],
   ['Independent operators', '1 house', '1 operator (2 bots)', 'target at least 3 OUTSIDE keeper seats of 5 and at least 1 OUTSIDE anchor, shown with funding trace; actual numbers shown, whatever they are'],
   ['Many-entrant draws', 'out of scope (README)', 'client-side giveaway (no on-chain payout)', 'native; on-chain raffle pays testnet QOR'],
-  ['Latency', 'blocks', '7.5–7.9 s', 'about 4–5 minutes per round (our weakness; not a per-click service)'],
+  ['Latency', 'blocks', '7.5–7.9 s', 'about 5–6 minutes per round (our weakness; not a per-click service)'],
   ['Live outside use (28 Nov)', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', '85 requests from exactly 2 addresses', 'unproven until Phase 7; reported with real numbers'],
 ];
 

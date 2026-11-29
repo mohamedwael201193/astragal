@@ -20,11 +20,15 @@ function toHex(bytes: Uint8Array): string {
  * next to it. "Create my key" generates a real 32-byte master secret with
  * crypto.getRandomValues and stores it in this browser (localStorage) with
  * a copyable ag1: backup — the key is real, the secp256k1 + ML-DSA-87
- * derivation from it lands in Phase 5. "Check registration" performs the
- * honest check and reports that the registry is not deployed yet instead
- * of advancing a fake state machine. "Preview the review sheet" opens the
- * exact review sheet (sign button hidden — nothing to sign until a round
- * opens). The secret is never sent anywhere by this page.
+ * derivation from it lands in Phase 5. "Forget this key" deletes it from
+ * this browser (localStorage.removeItem); the ag1: backup still restores
+ * it if it was saved. The secret is stored in cleartext in localStorage
+ * and the page says so — anyone with access to this device can read it.
+ * "Check registration" performs the honest check and reports that the
+ * registry is not deployed yet instead of advancing a fake state machine.
+ * "Preview the review sheet" opens the exact review sheet (sign button
+ * hidden — nothing to sign until a round opens). The secret is never sent
+ * anywhere by this page.
  */
 export default function Add() {
   const [tab, setTab] = useState<Tab>('guest');
@@ -38,6 +42,7 @@ export default function Add() {
   });
   const [copied, setCopied] = useState(false);
   const [regStatus, setRegStatus] = useState<string | null>(null);
+  const [keyNote, setKeyNote] = useState<string | null>(null);
 
   const createKey = () => {
     const secret = new Uint8Array(32);
@@ -50,6 +55,22 @@ export default function Add() {
     }
     setMaster(hex);
     setCopied(false);
+    setKeyNote(null);
+  };
+
+  /** C-31: the master secret persists in cleartext localStorage — the page
+   *  must offer a way to delete it. Forget removes it from this browser;
+   *  a saved ag1: backup still restores it. */
+  const forgetKey = () => {
+    try {
+      localStorage.removeItem(MASTER_KEY);
+    } catch {
+      // Private mode: nothing was persisted.
+    }
+    setMaster(null);
+    setCopied(false);
+    setRegStatus(null);
+    setKeyNote('Key forgotten — deleted from this browser. Your ag1: backup still restores it if you saved it.');
   };
 
   const copyBackup = async () => {
@@ -92,16 +113,23 @@ export default function Add() {
             {master ? (
               <div>
                 <p className="ag-mono" style={{ overflowWrap: 'anywhere' }}>Backup — store it somewhere safe: <strong>ag1:{master}</strong></p>
-                <button data-testid="add-copy-backup" type="button" className="ag-btn" onClick={() => void copyBackup()}>
-                  <span>{copied ? 'Copied' : 'Copy backup'}</span>
-                </button>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                  <button data-testid="add-copy-backup" type="button" className="ag-btn" onClick={() => void copyBackup()}>
+                    <span>{copied ? 'Copied' : 'Copy backup'}</span>
+                  </button>
+                  <button data-testid="add-forget-key" type="button" className="ag-btn" onClick={forgetKey}>
+                    <span>Forget this key</span>
+                  </button>
+                </div>
                 <p style={{ color: 'var(--ag-slate)' }}>The backup never leaves this browser unless you copy it somewhere. Import restores it.</p>
+                <p style={{ color: 'var(--ag-slate)' }}>Stored in cleartext in this browser&apos;s localStorage — anyone with access to this device can read it. Forget deletes it from this browser.</p>
               </div>
             ) : (
               <button data-testid="add-create-key" type="button" className="ag-btn ag-btn--primary" onClick={createKey}>
                 <span>Create my key</span>
               </button>
             )}
+            {keyNote && <p role="status" style={{ marginTop: 12 }}>{keyNote}</p>}
           </section>
 
           <section className="ag-card" aria-label="Step 2 — register">

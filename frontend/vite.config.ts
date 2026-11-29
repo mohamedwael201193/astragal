@@ -6,6 +6,13 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: { port: 5180 },
-  preview: { port: 4173 },
-  build: { sourcemap: false, target: 'es2022' },
+  preview: { port: 4174 },
+  build: {
+    sourcemap: false,
+    target: 'es2022',
+    /* C-1: Vite inlines small font files as data:font/woff2 in the CSS,
+       which the production CSP (font-src 'self') blocks on every page load.
+       Emitting fonts as files keeps font-src 'self' sufficient. */
+    assetsInlineLimit: 0,
+  },
 });

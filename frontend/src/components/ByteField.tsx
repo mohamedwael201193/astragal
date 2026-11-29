@@ -8,6 +8,17 @@ import { useScroll } from 'framer-motion';
  * (Path2D). Hover inspects the exact byte hex; hero scroll scatters cells
  * along radial vectors. Settles to an offscreen cache when idle so CPU
  * stays near zero. Reduced motion: renders the settled field once.
+ *
+ * No fly-in, no perpetual loop (C-6 + drawImage race): the first version
+ * flew cells in over ~1.4 s (each frame redrawing ~96 cells with
+ * isPointInPath) and its reduced-motion path drew progress=1 — i.e. the
+ * field SCATTERED, the opposite of settled. Cells now sit at their final
+ * positions from first paint; the explaining interaction is hover-inspect
+ * and scroll-scatter, not an entrance. Draws happen only on mount, resize,
+ * scroll-progress change, and probe change. The settled cache is captured
+ * only after a real draw (W/H > 0, progress 0, no probe) and is blitted
+ * under an identity transform at 1:1 device pixels, never under the DPR
+ * transform and never before content exists.
  */
 export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -26,28 +37,12 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
     const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
     let W = 0;
     let H = 0;
-    let raf = 0;
-    let visible = true;
-    let last = 0;
     let settled: HTMLCanvasElement | null = null;
 
     // Knucklebone silhouette path (same shape as Bone.tsx, scaled to canvas).
     const bonePath = new Path2D(
       'M50 6 C66 6 78 16 80 30 C82 44 74 50 74 50 C74 50 82 56 80 70 C78 84 66 94 50 94 C34 94 22 84 20 70 C18 56 26 50 26 50 C26 50 18 44 20 30 C22 16 34 6 50 6 Z',
     );
-
-    const resize = () => {
-      const r = wrap.getBoundingClientRect();
-      W = r.width;
-      H = r.height;
-      cv.width = W * dpr;
-      cv.height = H * dpr;
-      cv.style.width = `${W}px`;
-      cv.style.height = `${H}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      settled = null;
-      draw(0, still ? 1 : 0);
-    };
 
     // Geometry: the byte cells pack into a grid that FILLS the bone's
     // interior bbox (path x 18..82, y 6..94), centred on the canvas.
@@ -75,9 +70,10 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       return { x: g.ox + col * g.cell + g.cell / 2, y: g.oy + row * g.cell + g.cell / 2 };
     };
 
-    function draw(now: number, progress: number) {
+    function draw(progress: number) {
+      if (!W || !H) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      const t = now / 1000;
       const g = geom();
       const s = g.s;
       // Bone outline, scaled to fit.
@@ -99,16 +95,15 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         const inside = ctx.isPointInPath(bonePath, (x - g.ix) / s, (y - g.iy) / s);
         ctx.restore();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (!inside) continue;
         const v = bytes[i];
         const dx = x - W / 2;
         const dy = y - H / 2;
-        const len = Math.hypot(dx, dy) || 1;
-        const fly = still ? 1 : Math.min(1, t * 1.4 - i * 0.012);
-        const e = 1 - Math.pow(1 - Math.max(0, fly), 4);
-        const px = W / 2 + dx * (e + scatter * 0.9) - dx * (1 - e) * 0.6;
-        const py = H / 2 + dy * (e + scatter * 0.9) - dy * (1 - e) * 0.6;
-        void len;
+        // Final positions from first paint: no fly-in. Scroll scatters
+        // the field outward along the radial vectors (scatter 0..1).
+        const px = W / 2 + dx * (1 + scatter * 0.9);
+        const py = H / 2 + dy * (1 + scatter * 0.9);
         const hot = probeRef.current?.i === i;
         const alpha = 0.25 + (v / 255) * 0.65;
         ctx.fillStyle = hot
@@ -121,24 +116,37 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       }
     }
 
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      if (!visible || document.hidden) return;
-      if (touch && now - last < 33) return;
-      last = now;
-      const p = scrollYProgress.get();
-      if (settled && p === 0 && !probeRef.current) {
-        ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(settled, 0, 0, W, H);
+    /** The only render path: serve the settled cache when idle, otherwise
+     *  draw and cache the settled frame (only after a real draw). */
+    const render = () => {
+      const p = still ? 0 : scrollYProgress.get();
+      if (settled && p === 0 && !probeRef.current && W > 0 && H > 0) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(settled, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         return;
       }
-      draw(now, p);
-      if (p === 0 && !probeRef.current && now > 2500 && !settled) {
+      draw(p);
+      if (p === 0 && !probeRef.current && W > 0 && H > 0 && !settled) {
         settled = document.createElement('canvas');
         settled.width = cv.width;
         settled.height = cv.height;
         settled.getContext('2d')!.drawImage(cv, 0, 0);
       }
+    };
+
+    const resize = () => {
+      const r = wrap.getBoundingClientRect();
+      W = r.width;
+      H = r.height;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      cv.style.width = `${W}px`;
+      cv.style.height = `${H}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      settled = null;
+      render();
     };
 
     const onMove = (e: PointerEvent) => {
@@ -159,31 +167,27 @@ export function ByteField({ bytes, label }: { bytes: Uint8Array; label: string }
       probeRef.current = next;
       setProbe(next);
       settled = null;
+      render();
     };
     const onLeave = () => {
       probeRef.current = null;
       setProbe(null);
       settled = null;
+      render();
     };
 
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-    });
-    io.observe(cv);
+    let unsub: (() => void) | undefined;
     if (!still) {
-      raf = requestAnimationFrame(loop);
+      unsub = scrollYProgress.on('change', render);
       cv.addEventListener('pointermove', onMove);
       cv.addEventListener('pointerleave', onLeave);
-    } else {
-      addEventListener('scroll', () => draw(0, scrollYProgress.get()), { passive: true });
     }
     return () => {
-      cancelAnimationFrame(raf);
+      unsub?.();
       ro.disconnect();
-      io.disconnect();
       cv.removeEventListener('pointermove', onMove);
       cv.removeEventListener('pointerleave', onLeave);
     };

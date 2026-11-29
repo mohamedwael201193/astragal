@@ -47,7 +47,7 @@ export default function Judges() {
         {ROWS.map((row) => (
           <li key={row.id} className="ag-card">
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-              <span className="ag-mono" style={{ color: 'var(--ag-ochre)', fontSize: 16 }}>{row.id}.</span>
+              <span className="ag-mono" style={{ color: 'var(--ag-ochre-text)', fontSize: 16 }}>{row.id}.</span>
               <div style={{ flex: 1, minWidth: 240 }}>
                 <strong>{row.title}</strong>
                 <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>{row.detail}</p>
@@ -59,6 +59,16 @@ export default function Judges() {
             </div>
             {row.id === 4 && (
               <div style={{ marginTop: 16 }}>
+                {/* Restored (C-30): f03d30b deleted this paragraph as a
+                    duplicate of the SeatTable empty state. Deleting honest
+                    disclosure is never a fix — the launch status belongs on
+                    this row even when the table below echoes it, because
+                    the table's empty state disappears once seats exist. */}
+                <p style={{ margin: '0 0 16px' }}>
+                  <strong>Launch: 4 TEAM seats, status TEAM-HEAVY.</strong> All four launch seats are
+                  team-operated; no OUTSIDE seat exists yet. This is the launch plan, not a chain fact — the
+                  first outside seat changes this status.
+                </p>
                 <SeatTable seats={[]} source="snapshot" />
               </div>
             )}

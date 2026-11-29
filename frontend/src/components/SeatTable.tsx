@@ -27,8 +27,8 @@ export function independenceStatus(seats: Seat[]): IndependenceStatus {
 const CLASS_STYLE: Record<SeatClass, React.CSSProperties> = {
   TEAM: { color: 'var(--ag-oxide)' },
   'TEAM-FUNDED': { color: 'var(--ag-oxide)' },
-  OUTSIDE: { color: 'var(--ag-verdigris)' },
-  SPONSORED: { color: 'var(--ag-ochre)' },
+  OUTSIDE: { color: 'var(--ag-verdigris-text)' },
+  SPONSORED: { color: 'var(--ag-ochre-text)' },
   UNTRACED: { color: 'var(--ag-slate)' },
 };
 

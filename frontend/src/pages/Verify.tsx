@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SvgCheck } from '../components/bits';
 import { Tag, snapshot } from '../lib/labels';
 import { hexToBytes, sha256Hex, throwOf } from '../lib/throw';
@@ -39,7 +40,8 @@ type ReceiptResult =
   | { ok: false; message: string };
 
 export default function Verify() {
-  const [round, setRound] = useState('');
+  const [params] = useSearchParams();
+  const [round, setRound] = useState(() => params.get('round') ?? '');
   const [ran, setRan] = useState(false);
   const [drand, setDrand] = useState<DrandState>({ state: 'idle' });
   const [receiptText, setReceiptText] = useState('');
@@ -100,10 +102,22 @@ export default function Verify() {
     });
   };
 
+  /* Deep link: /verify?round=N fills the input and runs the recompute on
+     mount (the first version ignored the query string entirely). Guarded
+     against double-run; recompute is idempotent. */
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!autoRan.current && params.get('round')) {
+      autoRan.current = true;
+      void recompute();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Verify a round</h1>
-      <p className="ag-lead">Paste a round number, a receipt, or a transaction hash. Everything below is recomputed in this browser — no trust in the server.</p>
+      <p className="ag-lead">Paste a round number or a receipt. Everything below is recomputed in this browser — no trust in the server.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();

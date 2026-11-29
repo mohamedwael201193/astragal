@@ -25,7 +25,7 @@ export function BoneTray({
   const landed = phase === 'finalized';
   return (
     <div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, maxWidth: 560 }} data-cursor>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, maxWidth: 560 }}>
         {currentThrow.faces.map((face, i) => (
           <Bone
             key={i}
@@ -48,7 +48,7 @@ export function BoneTray({
             {currentThrow.venus ? ' — Venus: all four faces differ.' : ' — not Venus.'}
           </span>
         ) : (
-          <span style={{ color: 'var(--ag-slate)' }}>No round is open. Open one, it takes about 4 minutes to finish.</span>
+          <span style={{ color: 'var(--ag-slate)' }}>No round is open. Open one, it takes about 5–6 minutes to finish.</span>
         )}
       </div>
       {phase === 'finalized' && (

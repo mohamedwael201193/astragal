@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Nav } from './components/Nav';
+import Roll from './pages/Roll';
 
-const Roll = lazy(() => import('./pages/Roll'));
 const Add = lazy(() => import('./pages/Add'));
 const Verify = lazy(() => import('./pages/Verify'));
 const Broken = lazy(() => import('./pages/Broken'));
@@ -31,7 +31,7 @@ export function Footer() {
         </div>
         <div>
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Roll</p>
-          <p style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Link to="/">Roll</Link>
             <Link to="/add">Add your randomness</Link>
             <Link to="/verify">Verify a round</Link>
@@ -40,7 +40,7 @@ export function Footer() {
         </div>
         <div>
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Proof</p>
-          <p style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Link to="/judges">For judges</Link>
             <Link to="/lab">Lab</Link>
             <Link to="/compare">Compare</Link>
@@ -60,7 +60,10 @@ export default function App() {
     <>
       <Nav />
       <ScrollToTop />
-      <Suspense fallback={<main className="ag-wrap" style={{ paddingBlock: 80 }}>Loading…</main>}>
+      {/* Roll loads eagerly: the landing chunk mounted late and the footer
+          jumped once (CLS 0.3538, C-5). The other routes stay lazy behind a
+          reserved-height fallback so their swap cannot shift the footer. */}
+      <Suspense fallback={<main className="ag-wrap" style={{ paddingBlock: 80, minHeight: '60vh' }}>Loading…</main>}>
         <Routes>
           <Route path="/" element={<Roll />} />
           <Route path="/add" element={<Add />} />

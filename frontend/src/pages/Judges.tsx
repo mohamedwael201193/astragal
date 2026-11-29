@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { JudgeContribute } from '../components/JudgeContribute';
 import { SeatTable } from '../components/SeatTable';
-import { API_URL, LIVE_CORE, LIVE_REGISTRY, LIVE_VIEWS, deployments, recordedRounds, recordedSeats, shortHash } from '../lib/labels';
+import { API_URL, LIVE_CORE, LIVE_REGISTRY, LIVE_VIEWS, Tag, deployments, recordedRounds, recordedSeats, shortHash } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
 import { readLiveChain, verifyDeployment } from '../lib/rpc';
 
@@ -12,12 +12,19 @@ import { readLiveChain, verifyDeployment } from '../lib/rpc';
  * PASS/FAIL — never hard-coded.
  *
  * Phase 6 (2026-11-29, J1-07): the LIVE deployment exists — core
- * 0xd800…09a74, Round 2 finalized, 4 TEAM seats claimed. Rows 1, 3, 4,
+ * 0xd800…09a74, Round 13 finalized (latest; Round 2 was the first
+ * finalized), 4 TEAM seats claimed. Rows 1, 3, 4,
  * 9 and 10 now run REAL live reads (eth_getCode + keccak presence check,
  * randomness() value match, occupiedCount/keeperOf match, /api/health,
  * same-origin fetch of /ops/reverify.mjs). The other rows still report
  * NOT RUN with the SPECIFIC reason — never the old blanket "no LIVE
  * deployment yet".
+ *
+ * R4-1: row 3 and the lead paragraph derive the LATEST finalized round
+ * from the same source the home strip/ledger uses (live eth_call read
+ * when it lands, rounds.json otherwise) — never a hardcoded round.
+ * R3-1 fixed home only; /judges kept reading round 2 while the chain
+ * moved to 13. Round 2 survives below only as labelled history.
  */
 const ROWS: Array<{ id: number; title: string; detail: ReactNode }> = [
   { id: 1, title: 'Contracts have code; runtime keccak256 equals deployments/diana.json', detail: 'Reads code at each deployment address and compares the hash.' },
@@ -47,6 +54,21 @@ const NOT_RUN_REASON: Record<number, string> = {
 export default function Judges() {
   const [results, setResults] = useState<Record<number, string>>({});
   const chain = useLiveChain();
+  // R4-1: the latest finalized round, derived the same way Roll does —
+  // live eth_call read when it lands, rounds.json otherwise.
+  const allRounds = chain.data
+    ? chain.data.rounds.map((r) => ({ id: r.id, statusName: r.statusName }))
+    : recordedRounds.rounds.map((r) => ({ id: r.round, statusName: r.statusName }));
+  const latestFinalized = [...allRounds].reverse().find((r) => r.statusName === 'Finalized');
+  const latestFinId =
+    latestFinalized?.id ??
+    [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized')?.round;
+  const latestRec = recordedRounds.rounds.find((r) => r.round === latestFinId)!;
+  // Labelled history: the first finalized LIVE round, and the failed
+  // first round. Never presented as current.
+  const firstFinRec = recordedRounds.rounds.find((r) => r.statusName === 'Finalized')!;
+  const firstRec = recordedRounds.rounds.find((r) => r.round === 1)!;
+  const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
   const run = async (id: number) => {
     setResults((r) => ({ ...r, [id]: 'Running…' }));
     try {
@@ -64,13 +86,15 @@ export default function Judges() {
               : `PARTIAL — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak NOT compared (diana.json records artifactDeployedKeccak, not the on-chain runtime keccak).`;
       } else if (id === 3) {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
-        const r2 = live.rounds.find((r) => r.id === 2);
-        const rec = recordedRounds.rounds.find((r) => r.round === 2)!;
-        out = !r2
-          ? 'FAIL — live read returned no round 2.'
-          : r2.value.toLowerCase() !== (rec.value ?? '').toLowerCase()
-            ? `FAIL — live value ${r2.value} != recorded ${rec.value}.`
-            : `LIVE — round 2 value ${shortHash(r2.value)} (ready), matches evidence/rounds/2.json; the local recompute from the secret was byte-identical (valueOk=true).`;
+        const r = live.rounds.find((x) => x.id === latestFinId);
+        const rec = latestRec;
+        out = !r
+          ? `FAIL — live read returned no round ${latestFinId}.`
+          : r.value.toLowerCase() !== (rec.value ?? '').toLowerCase()
+            ? `FAIL — live value ${r.value} != recorded ${rec.value}.`
+            : rec.valueOk
+              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${latestFinId}.json; the local recompute from the secret was byte-identical (valueOk=true).`
+              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${latestFinId}.json; local recompute not recorded for this round.`;
       } else if (id === 4) {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const seats = recordedSeats();
@@ -114,7 +138,13 @@ export default function Judges() {
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>For judges — 60 seconds</h1>
       <p className="ag-lead">
         Honest status: LIVE core deployed 29 Nov 2026 (<span className="ag-mono">{shortHash(LIVE_CORE)}</span>) —
-        Round 2 finalized with its value verified byte-identical to the local recompute; Round 1 failed with
+        Round {latestFinId} finalized — value{' '}
+        <span className="ag-mono">{shortHash(latestRec.value ?? '')}</span>{' '}
+        <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
+        {latestRec.valueOk
+          ? 'verified byte-identical to the local recompute'
+          : 'recorded value shown — local recompute not recorded for this round'}
+        ; Round {firstFinRec.round} was the first finalized LIVE round; Round {firstRec.round} failed with
         zero commits. 4 TEAM seats claimed, status TEAM-HEAVY; no outside seat exists, no attack has been mined, no
         QCAI run has happened. Everything below reads live when it exists — and says NOT RUN until then. Nothing here
         is hard-coded to pass.

@@ -109,11 +109,11 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
         </strong>
       </p>
       <p>
-        <a className="ag-mono" href={EXPLORER_TX(demo.faultRoundTxs.reconstruct)}>
+        <a className="ag-mono ag-addr" href={EXPLORER_TX(demo.faultRoundTxs.reconstruct)}>
           reconstruct tx {shortHash(demo.faultRoundTxs.reconstruct)}
         </a>{' '}
         ·{' '}
-        <a className="ag-mono" href={EXPLORER_TX(demo.faultRoundTxs.finalize)}>
+        <a className="ag-mono ag-addr" href={EXPLORER_TX(demo.faultRoundTxs.finalize)}>
           finalize tx {shortHash(demo.faultRoundTxs.finalize)}
         </a>
       </p>
@@ -139,10 +139,10 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
             value {demo.controlRound.value}
           </p>
           <p>
-            <a className="ag-mono" href={EXPLORER_TX(demo.controlRound.tx)}>
+            <a className="ag-mono ag-addr" href={EXPLORER_TX(demo.controlRound.tx)}>
               control round tx {shortHash(demo.controlRound.tx)}
             </a>{' '}
-            · <Link to={`/verify?round=${demo.controlRound.round}`}>Recompute it on /verify</Link>
+            · <Link className="ag-tap" to={`/verify?round=${demo.controlRound.round}`}>Recompute it on /verify</Link>
           </p>
         </div>
       ) : (

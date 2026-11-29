@@ -63,7 +63,7 @@ function Timeline({ title, rows, note }: { title: string; rows: LabRow[]; note: 
             style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', alignItems: 'baseline' }}
           >
             <span style={{ minWidth: 132 }}>{stepLabel(r.label)}</span>
-            <a className="ag-mono" href={EXPLORER_TX(r.txHash)} title={r.txHash}>
+            <a className="ag-mono ag-addr" href={EXPLORER_TX(r.txHash)} title={r.txHash}>
               {shortHash(r.txHash)}
             </a>
             <span style={{ color: 'var(--ag-slate)' }}>

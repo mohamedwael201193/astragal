@@ -72,6 +72,13 @@ function contractOr503(instance) {
 }
 
 const server = createServer(async (req, res) => {
+  // Server-Timing: in-app handler milliseconds, so the parent can separate
+  // backend time from network time (this VM's egress to onrender/vercel
+  // measures 2-5 s TTFB for ANY host, including a bare 404 — the app's own
+  // time is what the instant-navigation rule actually governs).
+  const t0 = Date.now();
+  const origWriteHead = res.writeHead.bind(res);
+  res.writeHead = (status, headers) => origWriteHead(status, { ...(headers ?? {}), 'server-timing': `app;dur=${Date.now() - t0}` });
   cors(req, res);
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
   const url = new URL(req.url, 'http://localhost');

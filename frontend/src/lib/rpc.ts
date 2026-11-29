@@ -4,9 +4,11 @@ import { keccak256, toFunctionSelector } from 'viem';
  * Minimal EVM JSON-RPC client for the browser (plan §2.10): the Diana EVM
  * endpoint is POST-only and sends CORS headers, so the browser can call it
  * directly. Used by /broken for the live peek() eth_call and the live
- * client-side disassembly scan. One request at a time, no batching, no
- * retries — a failed call reports its error honestly instead of retrying
- * into the shared Cloudflare rate limit.
+ * client-side disassembly scan. No JSON-RPC batching, no retries — a failed
+ * call reports its error honestly instead of retrying into the shared
+ * Cloudflare rate limit. Single reads (/broken peek, verifyDeployment)
+ * stay one-at-a-time; readLiveChain issues its independent per-round calls
+ * with bounded parallelism (at most 6 in flight, R6-1).
  */
 export const RPC_URL = 'https://evm-testnet.qore.host';
 
@@ -166,31 +168,47 @@ export const ROUND_STATUS_NAME: Record<number, string> = { 0: 'None', 1: 'Open',
 /**
  * Read the whole live chain state the site displays: every round's
  * status/value/strength, the occupied seat count, and the keeper of each
- * occupied seat. Sequential calls, no retries — a failure throws and the
- * caller keeps the RECORDED snapshot, honestly labelled.
+ * occupied seat. R6-1: bounded parallelism, not a 55-wide burst — rounds
+ * read in groups of 2 (3 independent calls per round, so at most 6 RPC
+ * calls in flight, the browser's own per-host connection limit) and the
+ * keeper reads in one Promise.all (at most `occupied` calls, currently
+ * 4). What is read and the fallback are unchanged: the three per-round
+ * calls are independent (order does not matter, results are assembled by
+ * round id in ascending order), and any failure still throws so the
+ * caller keeps the RECORDED snapshot, honestly labelled. No retries.
+ * On the VM's slow WebKit path (~1 s per call) this cuts the read from
+ * ~55 s sequential to ~10 s; on a normal network it lands in ~1 s.
  */
 export async function readLiveChain(views: string, registry: string): Promise<LiveChainState> {
   const lastRound = await readLastRound(views);
   const rounds: LiveRound[] = [];
-  for (let id = 1; id <= lastRound; id++) {
-    // Sequential, like every other reader in this file — one request at a
-    // time into the shared Cloudflare rate limit.
-    const status = await readRoundStatus(views, id);
-    const { value, ready } = await readRoundRandomness(views, id);
-    const { strong, guests } = await readRoundStrength(views, id);
-    rounds.push({
-      id,
-      status,
-      statusName: ROUND_STATUS_NAME[status] ?? `status ${status}`,
-      value,
-      ready,
-      strong,
-      guests,
-    });
+  // Two rounds per group: 2 x 3 independent calls = 6 in flight max.
+  for (let start = 1; start <= lastRound; start += 2) {
+    const ids = [start, start + 1].filter((id) => id <= lastRound);
+    const group = await Promise.all(
+      ids.map(async (id) => {
+        const [status, { value, ready }, { strong, guests }] = await Promise.all([
+          readRoundStatus(views, id),
+          readRoundRandomness(views, id),
+          readRoundStrength(views, id),
+        ]);
+        return {
+          id,
+          status,
+          statusName: ROUND_STATUS_NAME[status] ?? `status ${status}`,
+          value,
+          ready,
+          strong,
+          guests,
+        };
+      }),
+    );
+    rounds.push(...group);
   }
   const occupied = await readOccupiedCount(registry, 0);
-  const keepers: string[] = [];
-  for (let seat = 1; seat <= occupied; seat++) keepers.push(await readKeeperOf(registry, 0, seat));
+  const keepers = await Promise.all(
+    Array.from({ length: occupied }, (_, i) => readKeeperOf(registry, 0, i + 1)),
+  );
   return { lastRound, rounds, occupied, keepers };
 }
 

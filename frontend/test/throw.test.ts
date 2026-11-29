@@ -19,10 +19,21 @@ describe('throwOf', () => {
 
 describe('snapshotArtefactBytes', () => {
   it('packs the three recorded RandProbe snap tx hashes (96 bytes)', () => {
-    const b = snapshotArtefactBytes();
+    // The real snap txs from snapshot.json — the first bytes must match
+    // them, not a hardcoded copy (the old hardcoded hashes matched no
+    // recorded transaction anywhere in the repo).
+    const b = snapshotArtefactBytes([
+      '0x22bceb210479fa6e615294917d119f2b58af839175d5862a9889b9f26ba57c33',
+      '0x38eaa753e6db425a0738d1b66f7d1274eb13c4ab6b7b46490212a9865a772877',
+      '0x98e30cab75d9785b4cc54d74ad2ef10040fa12669fbe788d189313c76b27e900',
+    ]);
     expect(b.length).toBe(96);
-    expect(b[0]).toBe(0x2c); // first byte of 0x2c30ac13…
-    expect(b[32]).toBe(0x0c); // first byte of 0x0ce5c4e7…
-    expect(b[64]).toBe(0xe0); // first byte of 0xe03be123…
+    expect(b[0]).toBe(0x22); // first byte of 0x22bceb21…
+    expect(b[32]).toBe(0x38); // first byte of 0x38eaa753…
+    expect(b[64]).toBe(0x98); // first byte of 0x98e30cab…
+  });
+  it('throws unless given exactly 3 snap txs', () => {
+    expect(() => snapshotArtefactBytes([])).toThrow();
+    expect(() => snapshotArtefactBytes(['0x22bceb21'])).toThrow();
   });
 });

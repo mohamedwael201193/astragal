@@ -1,0 +1,339 @@
+[
+  {
+    "click": "nav-add",
+    "url": "/\\/add$/",
+    "urlMs": 84,
+    "h1VisibleMs": 199
+  },
+  {
+    "label": "nav-add",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-add",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-add",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-verify",
+    "url": "/\\/verify$/",
+    "urlMs": 70,
+    "h1VisibleMs": 199
+  },
+  {
+    "label": "nav-verify",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-verify",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-verify",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-broken",
+    "url": "/\\/broken$/",
+    "urlMs": 39,
+    "h1VisibleMs": 117
+  },
+  {
+    "label": "nav-broken",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-broken",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-broken",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-proof-for-judges",
+    "url": "/\\/judges$/",
+    "urlMs": 191,
+    "h1VisibleMs": 204
+  },
+  {
+    "label": "nav-proof-for-judges",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-proof-for-judges",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-proof-for-judges",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-proof-lab",
+    "url": "/\\/lab$/",
+    "urlMs": 48,
+    "h1VisibleMs": 94
+  },
+  {
+    "label": "nav-proof-lab",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-proof-lab",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-proof-lab",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-proof-compare",
+    "url": "/\\/compare$/",
+    "urlMs": 41,
+    "h1VisibleMs": 124
+  },
+  {
+    "label": "nav-proof-compare",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-proof-compare",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-proof-compare",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-brand",
+    "url": "/^\\/$/",
+    "urlMs": 43,
+    "h1VisibleMs": 82
+  },
+  {
+    "label": "nav-brand",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-brand",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-brand",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "label": "roll-tab-lab",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "roll-tab-lab",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "roll-tab-lab",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "label": "roll-tab-live",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "roll-tab-live",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "roll-tab-live",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "label": "add-tabs",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "add-tabs",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "add-tabs",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "coldDeepLink": "/judges",
+    "loading": false
+  },
+  {
+    "click": "tabbar-add",
+    "url": "/\\/add$/",
+    "urlMs": 67,
+    "h1VisibleMs": 97
+  },
+  {
+    "label": "tabbar-add",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "tabbar-add",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "tabbar-add",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "tabbar-verify",
+    "url": "/\\/verify$/",
+    "urlMs": 2,
+    "h1VisibleMs": 41
+  },
+  {
+    "label": "tabbar-verify",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "tabbar-verify",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "tabbar-verify",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "tabbar-broken",
+    "url": "/\\/broken$/",
+    "urlMs": 55,
+    "h1VisibleMs": 65
+  },
+  {
+    "label": "tabbar-broken",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "tabbar-broken",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "tabbar-broken",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "tabbar-proof",
+    "url": "/\\/judges$/",
+    "urlMs": 11,
+    "h1VisibleMs": 52
+  },
+  {
+    "label": "tabbar-proof",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "tabbar-proof",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "tabbar-proof",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-sheet-lab",
+    "url": "/\\/lab$/",
+    "urlMs": 17,
+    "h1VisibleMs": 104
+  },
+  {
+    "label": "nav-sheet-lab",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-sheet-lab",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-sheet-lab",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "click": "nav-sheet-compare",
+    "url": "/\\/compare$/",
+    "urlMs": 6,
+    "h1VisibleMs": 27
+  },
+  {
+    "label": "nav-sheet-compare",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "nav-sheet-compare",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "nav-sheet-compare",
+    "delay": 300,
+    "loading": false
+  },
+  {
+    "label": "mobile-roll-tab-lab",
+    "delay": 0,
+    "loading": false
+  },
+  {
+    "label": "mobile-roll-tab-lab",
+    "delay": 100,
+    "loading": false
+  },
+  {
+    "label": "mobile-roll-tab-lab",
+    "delay": 300,
+    "loading": false
+  }
+]

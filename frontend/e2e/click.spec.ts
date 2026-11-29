@@ -65,6 +65,113 @@ test('roll: round card CTAs navigate', async ({ page }) => {
   await expect(page).toHaveURL(/\/verify$/);
 });
 
+test('roll: hero fits one screen — CTAs + mosaic above the fold (H-2)', async ({ page }) => {
+  // Judge 2 #4 H-2: CTAs were below the fold at both widths (desktop CTA
+  // bottom 1287 > 800px; mobile 1236 > 844px). The hero must fit ONE
+  // screen: the lowest CTA bottom and the FateField canvas bottom both sit
+  // inside the viewport, at 1280x800 desktop and 390x844 mobile.
+  // Judge 2 #5 item 7 sub-finding: at 390px the fixed tab bar covered the
+  // bottom ~22px of the second hero CTA at first paint — so on mobile the
+  // CTAs must also clear the tab bar's top edge, not just the viewport.
+  for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(vp);
+    await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1', { timeout: 15000 });
+    await page.waitForTimeout(400);
+    const boxes = await page.evaluate(() => {
+      const b = (el: Element | null) => (el ? el.getBoundingClientRect().bottom : -1);
+      const t = (el: Element | null) => (el ? el.getBoundingClientRect().top : -1);
+      return {
+        add: b(document.querySelector('[data-testid="roll-hero-add"]')),
+        verify: b(document.querySelector('[data-testid="roll-hero-verify"]')),
+        mosaic: b(document.querySelector('[aria-label^="96 bytes"]')),
+        tabbarTop: t(document.querySelector('.ag-tabbar')),
+      };
+    });
+    expect(Math.max(boxes.add, boxes.verify)).toBeLessThanOrEqual(vp.height);
+    expect(boxes.mosaic).toBeGreaterThan(0);
+    expect(boxes.mosaic).toBeLessThanOrEqual(vp.height);
+    if (vp.width === 390) {
+      expect(boxes.tabbarTop).toBeGreaterThan(0);
+      expect(Math.max(boxes.add, boxes.verify)).toBeLessThanOrEqual(boxes.tabbarTop - 8);
+    }
+  }
+});
+
+test('nav: route switches never show a loading state (instant navigation)', async ({ page }) => {
+  // User standing UX rule (2026-11-29): NO LOADING on navigation. Every
+  // lazy chunk is preloaded at idle + on hover/focus intent, and the
+  // Suspense fallback is null — so switching routes must render the target
+  // page immediately with no "Loading…" text at any sampled moment.
+  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await page.waitForSelector('h1', { timeout: 15000 });
+  await page.waitForTimeout(3000); // let the idle preload finish
+  const noLoading = async () => {
+    const text = await page.evaluate(() => document.body.innerText || '');
+    expect(text).not.toContain('Loading');
+  };
+  const steps: Array<[string, string, RegExp]> = [
+    ['nav-add', 'Add your randomness', /\/add$/],
+    ['nav-verify', 'Verify a round', /\/verify$/],
+    ['nav-broken', 'Broken randomness on QoreChain', /\/broken$/],
+  ];
+  for (const [testid, h1, url] of steps) {
+    await page.getByTestId(testid).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('h1', { hasText: h1 }).first()).toBeVisible();
+    await noLoading();
+  }
+  // Proof submenu: judges, lab, compare. (The submenu closes on every
+  // navigation, so each iteration re-opens it first.)
+  for (const [testid, h1, url] of [
+    ['nav-proof-for-judges', 'For judges — 60 seconds', /\/judges$/],
+    ['nav-proof-lab', 'Lab', /\/lab$/],
+    ['nav-proof-compare', 'Compare', /\/compare$/],
+  ] as Array<[string, string, RegExp]>) {
+    await page.getByTestId('nav-proof').click();
+    await page.getByTestId(testid).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('h1', { hasText: h1 }).first()).toBeVisible();
+    await noLoading();
+  }
+  // LIVE/LAB toggle + /add tabs switch instantly (state, no navigation).
+  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await page.getByTestId('roll-tab-lab').click();
+  await expect(page.getByTestId('roll-tab-lab')).toHaveAttribute('aria-selected', 'true');
+  await noLoading();
+  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await page.getByTestId('add-tab-anchor').click();
+  await page.getByTestId('add-tab-keeper').click();
+  await noLoading();
+});
+
+test('nav: cold deep link to /judges shows no loading state', async ({ page }) => {
+  // Fresh page, no idle preload yet: the chunk still fetches, but the
+  // fallback is null — the word "Loading" must never appear.
+  await page.goto('/judges?nolenis', { waitUntil: 'domcontentloaded' });
+  for (let i = 0; i < 10; i++) {
+    const text = await page.evaluate(() => document.body.innerText || '');
+    expect(text).not.toContain('Loading');
+    await page.waitForTimeout(100);
+  }
+  await expect(page.locator('h1', { hasText: 'For judges — 60 seconds' })).toBeVisible();
+});
+
+test('roll: ticker pause stops the marquees so the links can be tapped (C-34)', async ({ page }) => {  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await page.waitForSelector('h1', { timeout: 15000 });
+  const btn = page.getByTestId('roll-marquee-pause');
+  await expect(btn).toHaveText('Pause the tickers');
+  await btn.click();
+  await expect(btn).toHaveText('Resume the tickers');
+  const state = await page.evaluate(() => {
+    const t = document.querySelector('.ag-marquee__track') as HTMLElement | null;
+    return t ? getComputedStyle(t).animationPlayState : 'missing';
+  });
+  expect(state).toBe('paused');
+  await btn.click();
+  await expect(btn).toHaveText('Pause the tickers');
+});
+
 test('add: tabs switch guest / anchor / keeper', async ({ page }) => {
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('add-tab-anchor').click();
@@ -110,11 +217,14 @@ test('add: forget deletes the key from this browser (C-31)', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('Key forgotten');
 });
 
-test('add: check registration reports the honest status', async ({ page }) => {
+test('add: check registration reads the live registry', async ({ page }) => {
   await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
   await page.getByTestId('add-create-key').click();
   await page.getByTestId('add-check-registration').click();
-  await expect(page.getByRole('status')).toContainText('Registry not deployed yet');
+  // Live eth_call to the KeeperRegistry, or the honest error if the RPC
+  // is unreachable — never the old "Registry not deployed yet".
+  await expect(page.getByRole('status')).toContainText(/Registry live — 4 of 5 seats occupied|Could not read the registry/, { timeout: 30000 });
+  await expect(page.getByRole('status')).not.toContainText('not deployed');
 });
 
 test('add: review sheet opens without a sign button and closes', async ({ page }) => {
@@ -172,11 +282,23 @@ test('broken: opcode scan runs live or an honest error per row', async ({ page }
   }
 });
 
-test('judges: all 12 Run buttons report NOT RUN; no dead Open-a-round button', async ({ page }) => {
+test('judges: Run buttons read live where possible; the rest report NOT RUN with a reason', async ({ page }) => {
+  test.setTimeout(120000);
   await page.goto('/judges?nolenis', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Open a round' })).toHaveCount(0);
   await expect(page.getByTestId('judge-no-round')).toBeVisible();
-  for (let id = 1; id <= 12; id++) {
+  // Rows with real live reads (1: code presence, 3: round-2 value match,
+  // 4: seat match, 9: /api/health, 10: /ops/reverify.mjs fetch) report a
+  // live result or the honest RPC error — never the old "no LIVE
+  // deployment yet".
+  for (const id of [1, 3, 4, 9, 10]) {
+    await page.getByTestId(`judges-run-${id}`).click();
+    const row = page.getByTestId(`judges-run-${id}`).locator('xpath=ancestor::li[1]');
+    await expect(row).toContainText(/LIVE|PARTIAL|PASS|FAIL|Could not read/, { timeout: 60000 });
+    await expect(row).not.toContainText('no LIVE deployment yet');
+  }
+  // Rows with no live read yet report NOT RUN with the specific reason.
+  for (const id of [2, 5, 6, 7, 8, 11, 12]) {
     await page.getByTestId(`judges-run-${id}`).click();
     await expect(page.getByTestId(`judges-run-${id}`).locator('xpath=ancestor::li[1]')).toContainText('NOT RUN');
   }

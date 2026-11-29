@@ -125,7 +125,16 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
       >
         <span>Recompute all three arms</span>
       </button>
-      {recomputed && <p aria-live="polite" data-testid="ab-recomputed">{recomputed}</p>}
+      {recomputed && (
+        <p aria-live="polite" data-testid="ab-recomputed" style={{ overflowWrap: 'anywhere' }}>
+          {recomputed}
+        </p>
+      )}
+      {/* L-2 (2026-11-29): the recompute line carries a 66-char hex token
+          ("sha256 … = 0x…") with no break opportunity — without overflowWrap
+          it drove /lab @390 to overflowX 241 after clicking Recompute. Same
+          class as L-1 (Verify.tsx steps); the arm/control values above are
+          safe already via .ag-mono (overflow-wrap: anywhere in index.css). */}
 
       <h3 style={{ marginTop: 32 }}>The independent control — a separate LIVE round</h3>
       {demo.controlRound ? (

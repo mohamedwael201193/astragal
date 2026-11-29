@@ -168,7 +168,7 @@ export default function Judges() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <strong>{row.title}</strong>
                 <p style={{ margin: '4px 0 0', color: 'var(--ag-slate)' }}>{row.detail}</p>
-                {results[row.id] && <p role="status" style={{ margin: '8px 0 0' }}>{results[row.id]}</p>}
+                {results[row.id] && <p role="status" style={{ margin: '8px 0 0', overflowWrap: 'anywhere' }}>{results[row.id]}</p>}
               </div>
               <button data-testid={`judges-run-${row.id}`} type="button" className="ag-btn" onClick={() => void run(row.id)}>
                 <span>Run</span>

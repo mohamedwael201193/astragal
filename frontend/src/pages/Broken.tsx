@@ -112,7 +112,7 @@ export default function Broken() {
             </div>
           )}
           {peek.state === 'error' && (
-            <p role="alert">The eth_call failed: {peek.message}. The mined rows above still stand; check your connection and try again.</p>
+            <p role="alert" style={{ overflowWrap: 'anywhere' }}>The eth_call failed: {peek.message}. The mined rows above still stand; check your connection and try again.</p>
           )}
         </div>
         <p><code className="ag-mono">node ops/rand-probe.mjs</code> — run it yourself: deploys, calls, prints new hashes.</p>

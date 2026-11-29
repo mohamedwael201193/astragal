@@ -305,9 +305,11 @@ export default function Roll() {
         {/* Raffle strip + Dice — C-26: both cards were empty placeholders
             ("No raffle has run yet" / "No throws yet"). They now carry
             real recorded content: the raffle states why no raffle ran
-            (Round 2's only guest was the house guest, TEAM — 0 OUTSIDE
-            entrants, 0 of 0 paid outside), and Dice lists the last
-            throws, which are the three recorded RandProbe throws. */}
+            (no finalized round has ever had an OUTSIDE entrant — the
+            latest finalized round's only guest was the house guest, TEAM
+            — 0 of 0 paid outside), and Dice lists the last throws, which
+            are the three recorded RandProbe throws. R4-3: the reason
+            cites the standing state, not the first round (Round 2). */}
         <div className="ag-grid ag-grid--2" style={{ marginTop: 16 }}>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Raffle</h3>
@@ -315,7 +317,7 @@ export default function Roll() {
               <Tag kind="SNAPSHOT" title="Recorded snapshot" /> No raffle has run yet. TEAM entrants only so far — no
               OUTSIDE winner exists. Raffles paid to OUTSIDE addresses: <strong className="ag-num">0 of 0</strong>.
             </p>
-            <p style={{ color: 'var(--ag-slate)' }}>The raffle pays real testnet QOR from the beacon. The house guest still enters its own raffle — that is disclosed here, not hidden. Round 2 had 1 guest (house, TEAM) and 0 OUTSIDE entrants, so there was nobody outside to pay — no raffle ran.</p>
+            <p style={{ color: 'var(--ag-slate)' }}>The raffle pays real testnet QOR from the beacon. The house guest still enters its own raffle — that is disclosed here, not hidden. Round {latest.id} — the latest finalized round — had {latestRec.guestsIncluded} guest (house, TEAM) and 0 OUTSIDE entrants, and no finalized round so far has had an OUTSIDE entrant, so there was nobody outside to pay — no raffle ran.</p>
             <p><Link className="ag-tap" to="/judges">Outside counts on /judges</Link></p>
           </div>
           <div className="ag-card">
@@ -501,12 +503,12 @@ PREVRANDAO    = 0xff..ff
               {' '}— real output, 29 Nov 2026
             </p>
             <pre className="ag-mono" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
-{`SKIP R19 no LAB fault rounds recorded yet
+{`PASS R19 LIVE pair 12(reconstructed)+13(revealed): values match chain, both arms recompute==treatment!=drop, 30/30 rows mined status 1
 PASS R20 OUTSIDE seats=0 funding groups=0 team=4
 PASS R21 3 compare rows dated
-14 passed, 0 failed, 7 skipped`}
+15 passed, 0 failed, 6 skipped`}
             </pre>
-            <p style={{ color: '#a59e8f' }}>The real run: 14 checks pass — deployments, rounds, seats, scans and the receipt itself. The 7 skips are honest future work: the API backend (R12/R15), the full log recompute (R2, R6–R8), and the first LAB fault round (R19).</p>
+            <p style={{ color: '#a59e8f' }}>The real run: 15 checks pass — deployments, rounds, seats, scans and the receipt itself. The 6 skips are honest future work: the API backend (R12/R15) and the full log recompute (R2, R6–R8).</p>
           </div>
         </div>
       </section>

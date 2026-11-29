@@ -8,3 +8,5 @@ export * from './abi.mjs';
 export * from './domains.mjs';
 export * from './shamir.mjs';
 export * from './digests.mjs';
+export * from './independence.mjs';
+export * from './recompute.mjs';

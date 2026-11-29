@@ -10,11 +10,13 @@
         {
           "dealer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "secret": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+          "kind": "anchor",
           "term": "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377"
         },
         {
           "dealer": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "secret": "0x0000000000000000000000000000000000000000000000000000000000000457",
+          "kind": "guest",
           "term": "0x3cc4f686fc37320acf022ea30ebe8b0576b934c38a9e616cb21e69fe523ef62a"
         }
       ],
@@ -43,11 +45,13 @@
         {
           "dealer": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "secret": "0x0000000000000000000000000000000000000000000000000000000000000d05",
+          "kind": "anchor",
           "term": "0x8032d2eb34559d996349f6cd0a8bfbc5434ed7d2c68c98f798d562caacd53c3b"
         },
         {
           "dealer": "0x9999999999999999999999999999999999999999",
           "secret": "0x000000000000000000000000000000000000000000000000000000000000115c",
+          "kind": "anchor",
           "term": "0x9b6a4d9c62c3c4c9e9e30a963dd600b1914e288435a00248c390e366442b4a36"
         }
       ],
@@ -76,16 +80,19 @@
         {
           "dealer": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "secret": "0x00000000000000000000000000000000000000000000000000000000000015b3",
+          "kind": "guest",
           "term": "0x4a811645d9c7d71dd482e1a572372448fb6c954609be2afdcb8eb41cb8ad8c70"
         },
         {
           "dealer": "0x8888888888888888888888888888888888888888",
           "secret": "0x0000000000000000000000000000000000000000000000000000000000001a0a",
+          "kind": "guest",
           "term": "0xbeb5b388b5e3d8167b08b2b30c8182fc4422470050abfb2995deb2cb3d0b97cc"
         },
         {
           "dealer": "0x7777777777777777777777777777777777777777",
           "secret": "0x0000000000000000000000000000000000000000000000000000000000001e61",
+          "kind": "guest",
           "term": "0xb5d397d01c214cdc1b1e62c3173730f300aed97bb378df45c5d1586dbc7513a0"
         }
       ],

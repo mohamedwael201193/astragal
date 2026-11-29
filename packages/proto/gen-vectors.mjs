@@ -204,7 +204,7 @@ const digests = {
 // ---- Recompute vectors ----
 function recomputeCase(r, dealers) {
   // dealers: [{dealer, secret}]
-  const terms = dealers.map((d) => ({ dealer: d.dealer, secret: bx(d.secret), term: term(BigInt(r), d.dealer, d.secret) }));
+  const terms = dealers.map((d) => ({ dealer: d.dealer, secret: bx(d.secret), kind: d.kind, term: term(BigInt(r), d.dealer, d.secret) }));
   let acc = 0n;
   for (const t of terms) acc ^= BigInt(t.term);
   const accHex = bx(acc);
@@ -242,6 +242,99 @@ const recompute = {
   ],
 };
 
+// ---- A/B vectors (Spec 2.17) ----
+// Arms are computed here with roundValue directly; the node test calls
+// abArms()/abPair() and must reproduce every value below.
+function xorTerms(termHexes) {
+  let acc = 0n;
+  for (const t of termHexes) acc ^= BigInt(t);
+  return bx(acc);
+}
+function armsFor(c) {
+  const terms = c.terms.map((t) => t.term);
+  const x = c.terms[0];
+  const treatment = c.value;
+  const recompute = roundValue(CHAINID, CORE, BigInt(c.r), xorTerms(terms), c.anchorsIncluded, c.guestsIncluded);
+  const rest = terms.filter((t) => t !== x.term);
+  const drop = roundValue(
+    CHAINID,
+    CORE,
+    BigInt(c.r),
+    xorTerms(rest),
+    c.anchorsIncluded - (x.kind === 'anchor' ? 1 : 0),
+    c.guestsIncluded - (x.kind === 'guest' ? 1 : 0),
+  );
+  return {
+    chainid: bx(CHAINID),
+    core: CORE,
+    r: c.r,
+    terms,
+    xTerm: x.term,
+    xKind: x.kind,
+    value: treatment,
+    anchorsIncluded: c.anchorsIncluded,
+    guestsIncluded: c.guestsIncluded,
+    expected: {
+      treatment,
+      recompute,
+      drop,
+      recomputeEqualsTreatment: recompute.toLowerCase() === treatment.toLowerCase(),
+      dropDiffers: drop.toLowerCase() !== treatment.toLowerCase(),
+    },
+  };
+}
+function roundFor(r, dealers) {
+  const c = recomputeCase(r, dealers);
+  return { r: c.r, xSecret: bx(dealers[0].secret), arms: armsFor(c) };
+}
+function pairExpected(fault, control, labSecretReuse) {
+  const armsOk = (a) => a.arms.expected.recomputeEqualsTreatment && a.arms.expected.dropDiffers;
+  const xIncludedInBoth = armsOk(fault) && armsOk(control);
+  const valuesDiffer = fault.arms.expected.treatment.toLowerCase() !== control.arms.expected.treatment.toLowerCase();
+  const secretEqualLabOnly = labSecretReuse ? fault.xSecret === control.xSecret : null;
+  return {
+    xIncludedInBoth,
+    valuesDiffer,
+    secretEqualLabOnly,
+    ok: xIncludedInBoth && valuesDiffer && (labSecretReuse ? secretEqualLabOnly === true : true),
+  };
+}
+const ab = {
+  meta: { chainid: bx(CHAINID), core: CORE },
+  arms: recompute.cases.map((c) => armsFor(c)),
+  pairs: [
+    {
+      name: 'live-pair',
+      labSecretReuse: false,
+      fault: roundFor(7, [
+        { dealer: DEALER, secret: 2222n, kind: 'anchor' },
+        { dealer: GUEST, secret: 1111n, kind: 'guest' },
+      ]),
+      control: roundFor(8, [
+        { dealer: DEALER, secret: 3333n, kind: 'anchor' },
+        { dealer: GUEST, secret: 1111n, kind: 'guest' },
+      ]),
+      expected: null, // filled below (derived, not hardcoded)
+    },
+    {
+      name: 'lab-pair-secret-reuse',
+      labSecretReuse: true,
+      fault: roundFor(7, [
+        { dealer: DEALER, secret: 2222n, kind: 'anchor' },
+        { dealer: GUEST, secret: 1111n, kind: 'guest' },
+      ]),
+      control: roundFor(8, [
+        { dealer: DEALER, secret: 2222n, kind: 'anchor' },
+        { dealer: GUEST, secret: 1111n, kind: 'guest' },
+      ]),
+      expected: null, // filled below (derived, not hardcoded)
+    },
+  ],
+};
+for (const pair of ab.pairs) {
+  pair.expected = pairExpected(pair.fault, pair.control, pair.labSecretReuse);
+}
+
 mkdirSync(DIR, { recursive: true });
 writeFileSync(join(DIR, 'shamir.json'), JSON.stringify({ count: shamirCases.length, cases: shamirCases }, null, 2) + '\n');
 digests.count = digests.cases.length;
@@ -252,4 +345,5 @@ for (const c of recompute.cases) {
   c.derivesCount = c.derives.length;
 }
 writeFileSync(join(DIR, 'recompute.json'), JSON.stringify(recompute, null, 2) + '\n');
-console.log(`wrote ${shamirCases.length} shamir, ${digests.cases.length} digest, ${recompute.cases.length} recompute vectors to ${DIR}`);
+writeFileSync(join(DIR, 'ab.json'), JSON.stringify(ab, null, 2) + '\n');
+console.log(`wrote ${shamirCases.length} shamir, ${digests.cases.length} digest, ${recompute.cases.length} recompute, ${ab.arms.length} arms, ${ab.pairs.length} pair vectors to ${DIR}`);

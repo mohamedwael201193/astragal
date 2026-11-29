@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+    "core": "0x1111111111111111111111111111111111111111"
+  },
+  "arms": [
+    {
+      "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+      "core": "0x1111111111111111111111111111111111111111",
+      "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+      "terms": [
+        "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377",
+        "0x3cc4f686fc37320acf022ea30ebe8b0576b934c38a9e616cb21e69fe523ef62a"
+      ],
+      "xTerm": "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377",
+      "xKind": "anchor",
+      "value": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+      "anchorsIncluded": 1,
+      "guestsIncluded": 1,
+      "expected": {
+        "treatment": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+        "recompute": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+        "drop": "0xcc8e8454a5ffe5841f7073a762f9b3de0415310ac09e0855a651958b409a545f",
+        "recomputeEqualsTreatment": true,
+        "dropDiffers": true
+      }
+    },
+    {
+      "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+      "core": "0x1111111111111111111111111111111111111111",
+      "r": "0x0000000000000000000000000000000000000000000000000000000000000008",
+      "terms": [
+        "0x8032d2eb34559d996349f6cd0a8bfbc5434ed7d2c68c98f798d562caacd53c3b",
+        "0x9b6a4d9c62c3c4c9e9e30a963dd600b1914e288435a00248c390e366442b4a36"
+      ],
+      "xTerm": "0x8032d2eb34559d996349f6cd0a8bfbc5434ed7d2c68c98f798d562caacd53c3b",
+      "xKind": "anchor",
+      "value": "0x8ec4121e7ec3dc8917dbac02296477212f1c4f7d8aea9dd3ce5be8935b4333c3",
+      "anchorsIncluded": 2,
+      "guestsIncluded": 0,
+      "expected": {
+        "treatment": "0x8ec4121e7ec3dc8917dbac02296477212f1c4f7d8aea9dd3ce5be8935b4333c3",
+        "recompute": "0x8ec4121e7ec3dc8917dbac02296477212f1c4f7d8aea9dd3ce5be8935b4333c3",
+        "drop": "0x6a3d2e86d33598aecc0073e90c767e61c174526766dab22c083b3e5dad625351",
+        "recomputeEqualsTreatment": true,
+        "dropDiffers": true
+      }
+    },
+    {
+      "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+      "core": "0x1111111111111111111111111111111111111111",
+      "r": "0x0000000000000000000000000000000000000000000000000000000000000009",
+      "terms": [
+        "0x4a811645d9c7d71dd482e1a572372448fb6c954609be2afdcb8eb41cb8ad8c70",
+        "0xbeb5b388b5e3d8167b08b2b30c8182fc4422470050abfb2995deb2cb3d0b97cc",
+        "0xb5d397d01c214cdc1b1e62c3173730f300aed97bb378df45c5d1586dbc7513a0"
+      ],
+      "xTerm": "0x4a811645d9c7d71dd482e1a572372448fb6c954609be2afdcb8eb41cb8ad8c70",
+      "xKind": "guest",
+      "value": "0xf916d3923f9262c95603ed70c371c676c0d0fd55ba1f54fc3f9b05b42a64c231",
+      "anchorsIncluded": 0,
+      "guestsIncluded": 3,
+      "expected": {
+        "treatment": "0xf916d3923f9262c95603ed70c371c676c0d0fd55ba1f54fc3f9b05b42a64c231",
+        "recompute": "0xf916d3923f9262c95603ed70c371c676c0d0fd55ba1f54fc3f9b05b42a64c231",
+        "drop": "0x8124fce3291abf160dbce290efecc5f9ba3b19b7558e9d810c0867a5e5fc1460",
+        "recomputeEqualsTreatment": true,
+        "dropDiffers": true
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "name": "live-pair",
+      "labSecretReuse": false,
+      "fault": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "xSecret": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+        "arms": {
+          "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+          "core": "0x1111111111111111111111111111111111111111",
+          "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+          "terms": [
+            "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377",
+            "0x3cc4f686fc37320acf022ea30ebe8b0576b934c38a9e616cb21e69fe523ef62a"
+          ],
+          "xTerm": "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377",
+          "xKind": "anchor",
+          "value": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+          "anchorsIncluded": 1,
+          "guestsIncluded": 1,
+          "expected": {
+            "treatment": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+            "recompute": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+            "drop": "0xcc8e8454a5ffe5841f7073a762f9b3de0415310ac09e0855a651958b409a545f",
+            "recomputeEqualsTreatment": true,
+            "dropDiffers": true
+          }
+        }
+      },
+      "control": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000008",
+        "xSecret": "0x0000000000000000000000000000000000000000000000000000000000000d05",
+        "arms": {
+          "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+          "core": "0x1111111111111111111111111111111111111111",
+          "r": "0x0000000000000000000000000000000000000000000000000000000000000008",
+          "terms": [
+            "0x8032d2eb34559d996349f6cd0a8bfbc5434ed7d2c68c98f798d562caacd53c3b",
+            "0x56373c0f660deeb78e93f0387f48dda5c04198c6b470cf226ffd39a8c60b03e1"
+          ],
+          "xTerm": "0x8032d2eb34559d996349f6cd0a8bfbc5434ed7d2c68c98f798d562caacd53c3b",
+          "xKind": "anchor",
+          "value": "0xe5718784c58e1b5b5e204eb3245c8b797c90e412ab0bdf7802806945ac4fe4ce",
+          "anchorsIncluded": 1,
+          "guestsIncluded": 1,
+          "expected": {
+            "treatment": "0xe5718784c58e1b5b5e204eb3245c8b797c90e412ab0bdf7802806945ac4fe4ce",
+            "recompute": "0xe5718784c58e1b5b5e204eb3245c8b797c90e412ab0bdf7802806945ac4fe4ce",
+            "drop": "0x40a598bab4d7c027febe67839e3b9669928801e3b335e0c88f69912195c3c13c",
+            "recomputeEqualsTreatment": true,
+            "dropDiffers": true
+          }
+        }
+      },
+      "expected": {
+        "xIncludedInBoth": true,
+        "valuesDiffer": true,
+        "secretEqualLabOnly": null,
+        "ok": true
+      }
+    },
+    {
+      "name": "lab-pair-secret-reuse",
+      "labSecretReuse": true,
+      "fault": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+        "xSecret": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+        "arms": {
+          "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+          "core": "0x1111111111111111111111111111111111111111",
+          "r": "0x0000000000000000000000000000000000000000000000000000000000000007",
+          "terms": [
+            "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377",
+            "0x3cc4f686fc37320acf022ea30ebe8b0576b934c38a9e616cb21e69fe523ef62a"
+          ],
+          "xTerm": "0x67077284dff87c206106be9fccf9a49c8b8c54f2a957a50108bc88d4fd860377",
+          "xKind": "anchor",
+          "value": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+          "anchorsIncluded": 1,
+          "guestsIncluded": 1,
+          "expected": {
+            "treatment": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+            "recompute": "0x8e7135536e2e464ccb9ab955a4d3a2d14d4964be5dbe17e6233313938682f101",
+            "drop": "0xcc8e8454a5ffe5841f7073a762f9b3de0415310ac09e0855a651958b409a545f",
+            "recomputeEqualsTreatment": true,
+            "dropDiffers": true
+          }
+        }
+      },
+      "control": {
+        "r": "0x0000000000000000000000000000000000000000000000000000000000000008",
+        "xSecret": "0x00000000000000000000000000000000000000000000000000000000000008ae",
+        "arms": {
+          "chainid": "0x0000000000000000000000000000000000000000000000000000000000002648",
+          "core": "0x1111111111111111111111111111111111111111",
+          "r": "0x0000000000000000000000000000000000000000000000000000000000000008",
+          "terms": [
+            "0xffc7d8f19cd518612bd1b88b1864dfcdacb154f05ce59e325a215ae75f3709a0",
+            "0x56373c0f660deeb78e93f0387f48dda5c04198c6b470cf226ffd39a8c60b03e1"
+          ],
+          "xTerm": "0xffc7d8f19cd518612bd1b88b1864dfcdacb154f05ce59e325a215ae75f3709a0",
+          "xKind": "anchor",
+          "value": "0x39f386618dff5a59771d2acd726fdd6fdb422bcc0dae45d36e9b7c54f8f47461",
+          "anchorsIncluded": 1,
+          "guestsIncluded": 1,
+          "expected": {
+            "treatment": "0x39f386618dff5a59771d2acd726fdd6fdb422bcc0dae45d36e9b7c54f8f47461",
+            "recompute": "0x39f386618dff5a59771d2acd726fdd6fdb422bcc0dae45d36e9b7c54f8f47461",
+            "drop": "0x40a598bab4d7c027febe67839e3b9669928801e3b335e0c88f69912195c3c13c",
+            "recomputeEqualsTreatment": true,
+            "dropDiffers": true
+          }
+        }
+      },
+      "expected": {
+        "xIncludedInBoth": true,
+        "valuesDiffer": true,
+        "secretEqualLabOnly": true,
+        "ok": true
+      }
+    }
+  ]
+}

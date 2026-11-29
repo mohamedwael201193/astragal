@@ -586,7 +586,7 @@ contract ExampleCoinFlip is AstragalConsumerBase {
 
 // ---- src/AstragalRouter.sol ----
 /// @title IRouterConsumer
-/// @notice OutsideA-compatible callback shape: the consumer receives its request id and result.
+/// @notice an earlier provider hash-chain contract-compatible callback shape: the consumer receives its request id and result.
 interface IRouterConsumer {
     function onRandom(uint256 id, bytes32 result) external;
 }

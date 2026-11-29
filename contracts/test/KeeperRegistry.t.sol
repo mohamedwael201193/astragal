@@ -341,6 +341,57 @@ contract KeeperRegistryTest is AstragalTestBase {
         _slashAsCore(0, 6, 0.01 ether, settler);
     }
 
+    // ---- epoch-bound slash and refundTo (A1, A2) ----
+
+    /// @notice Seat 1 changes hands after epoch 0 froze: returns (old, new).
+    function _replaceSeat1AfterFreeze() internal returns (address oldKeeper, address newKeeper) {
+        oldKeeper = _claimSeat(1);
+        _freezeAsCore(0);
+        uint64 deadline = uint64(block.number) + 1000;
+        bytes32 leaveDigest = registry.digestSeatLeave(1, oldKeeper, deadline);
+        registry.leaveSeat(1, deadline, mockSign(oldKeeper, leaveDigest));
+        rollTo(601);
+        vm.prank(oldKeeper);
+        registry.withdrawBond(1);
+        newKeeper = makeAddr("replacementKeeper");
+        registerKey(newKeeper);
+        uint64 deadline2 = uint64(block.number) + 1000;
+        bytes32 d2 = registry.digestSeatClaim(1, newKeeper, _kem(1), newKeeper, deadline2);
+        registry.claimSeat{value: KEEPER_BOND}(1, newKeeper, _kem(1), newKeeper, deadline2, mockSign(newKeeper, d2));
+    }
+
+    function testSlashSkipsKeeperThatWasNotInTheEpoch() public {
+        (address oldKeeper, address newKeeper) = _replaceSeat1AfterFreeze();
+        assertEq(registry.keeperOf(0, 1), oldKeeper);
+        assertEq(registry.keeperOf(2, 1), newKeeper);
+        address settler = makeAddr("settlerA2");
+        uint256 deadBefore = DEAD.balance;
+        // A slash for epoch 0 must not touch the keeper that took the seat later.
+        _slashAsCore(0, 1, 0.05 ether, settler);
+        (,,, uint96 bond,,,) = registry.seatInfo(1);
+        assertEq(bond, KEEPER_BOND);
+        assertEq(registry.claimable(settler), 0);
+        assertEq(DEAD.balance, deadBefore);
+        // A slash for the epoch the new keeper holds still works.
+        _slashAsCore(2, 1, 0.05 ether, settler);
+        (,,, uint96 bond2,,,) = registry.seatInfo(1);
+        assertEq(bond2, KEEPER_BOND - 0.05 ether);
+        assertEq(registry.claimable(settler), 0.005 ether);
+    }
+
+    function testRefundToAtIsBoundToTheEpochKeeper() public {
+        (address oldKeeper, address newKeeper) = _replaceSeat1AfterFreeze();
+        assertEq(registry.refundToAt(0, 1), oldKeeper);
+        assertEq(registry.refundToAt(2, 1), newKeeper);
+        assertEq(registry.seatRefundTo(1), newKeeper);
+        // An empty seat has no refundTo.
+        assertEq(registry.refundToAt(0, 2), address(0));
+        vm.expectRevert(KeeperRegistry.BadSeat.selector);
+        registry.refundToAt(0, 0);
+        vm.expectRevert(KeeperRegistry.BadSeat.selector);
+        registry.refundToAt(0, 6);
+    }
+
     // ---- views ----
 
     function testOccupiedCountAndViews() public {

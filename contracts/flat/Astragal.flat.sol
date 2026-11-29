@@ -531,6 +531,7 @@ contract KeeperRegistry is PqBase {
     struct FrozenSeat {
         address keeper;
         bytes32 kemKeyHash;
+        address refundTo;
     }
 
     mapping(uint8 => Seat) private _seats;
@@ -633,6 +634,18 @@ contract KeeperRegistry is PqBase {
     /// @notice Just the keeper for a seat in an epoch (single-value view).
     function keeperOf(uint64 epoch, uint8 seat) external view returns (address keeper) {
         (keeper,) = _keeperAt(epoch, seat);
+    }
+
+    /// @notice refundTo that belongs to the keeper of `seat` in `epoch`: the
+    ///      frozen snapshot if the epoch is frozen, else the live seat if it is
+    ///      active in that epoch. Penalty credits for an epoch use this, so a
+    ///      seat that changed hands later cannot redirect the epoch keeper's pay.
+    function refundToAt(uint64 epoch, uint8 seat) external view returns (address) {
+        if (seat < 1 || seat > N) revert BadSeat();
+        if (_frozenFlag[epoch]) return _frozen[epoch][seat].refundTo;
+        Seat storage s = _seats[seat];
+        if (_active(s, epoch)) return s.refundTo;
+        return address(0);
     }
 
     /// @notice Just the refundTo for a live seat.
@@ -801,7 +814,8 @@ contract KeeperRegistry is PqBase {
         for (uint8 seat = 1; seat <= N; seat++) {
             Seat storage s = _seats[seat];
             if (_active(s, epoch)) {
-                _frozen[epoch][seat] = FrozenSeat({keeper: s.keeper, kemKeyHash: s.kemKeyHash});
+                _frozen[epoch][seat] =
+                    FrozenSeat({keeper: s.keeper, kemKeyHash: s.kemKeyHash, refundTo: s.refundTo});
                 count++;
             }
         }
@@ -818,6 +832,10 @@ contract KeeperRegistry is PqBase {
         if (seat < 1 || seat > N) revert BadSeat();
         Seat storage s = _seats[seat];
         if (s.keeper == address(0)) return;
+        // Slash only the keeper that held this seat in `epoch`. If the seat
+        // changed hands after the epoch froze, the live keeper is not at fault.
+        (address epochKeeper,) = _keeperAt(epoch, seat);
+        if (epochKeeper != s.keeper) return;
         uint256 slashed = amount > s.bond ? uint256(s.bond) : amount;
         if (slashed == 0) return;
         address keeper = s.keeper;
@@ -883,8 +901,8 @@ contract KeeperRegistry is PqBase {
 ///      two-contract flow is as atomic as the monolithic version.
 ///      The registry's `slash` is restricted to the core, so this contract
 ///      never calls it directly: it returns the withheld mask and the core
-///      performs the slashes in `settleApply`. `seatRefundTo` is a public
-///      view, so the penalty distribution reads it directly.
+///      performs the slashes in `settleApply`. `refundToAt(epoch, seat)` is a public
+///      view, so the penalty distribution reads the epoch keeper's refundTo.
 /// @notice The core's settlement-facing functions (implemented by Astragal).
 interface IAstragalCore {
     function settleRead(uint64 r, address anchor)
@@ -899,6 +917,7 @@ interface IAstragalCore {
             uint8 postedMask,
             uint8 ackedMask
         );
+    function roundEpoch(uint64 r) external view returns (uint64);
     function settleApply(
         uint64 r,
         address anchor,
@@ -944,11 +963,13 @@ contract AstragalSettlement {
         address refundTo;
         uint8 postedMask;
         uint8 ackedMask;
+        uint64 epoch;
     }
 
     function _read(uint64 r, address anchor) internal view returns (SettleInput memory inp) {
         (inp.status, inp.state, inp.settled, inp.bond, inp.refundTo, inp.postedMask, inp.ackedMask) =
             CORE.settleRead(r, anchor);
+        inp.epoch = CORE.roundEpoch(r);
     }
 
     /// @notice Packed settlement decision (one memory pointer).
@@ -1012,7 +1033,7 @@ contract AstragalSettlement {
             o.refunded = inp.bond - penalty;
             o.forfeited = penalty;
             (o.creditAccounts, o.creditAmounts, o.burnAmount) =
-                _penaltySplit(inp.refundTo, o.refunded, inp.postedMask, penalty);
+                _penaltySplit(inp, o.refunded, penalty);
         } else {
             revert NotReady();
         }
@@ -1051,16 +1072,16 @@ contract AstragalSettlement {
     ///      posted a valid share (credit to each seat's refundTo); rounding
     ///      remainder burned. A posting seat with no refundTo contributes its
     ///      share to the burn (mirrors the monolithic `_distributePenalty`).
-    function _penaltySplit(address refundTo, uint256 refunded, uint8 postedMask, uint256 penalty)
+    function _penaltySplit(SettleInput memory inp, uint256 refunded, uint256 penalty)
         internal
         view
         returns (address[] memory accounts, uint256[] memory amounts, uint256 burnAmount)
     {
-        uint8 posted = _popcount(postedMask);
+        uint8 posted = _popcount(inp.postedMask);
         if (posted == 0 || penalty == 0) {
             accounts = new address[](1);
             amounts = new uint256[](1);
-            accounts[0] = refundTo;
+            accounts[0] = inp.refundTo;
             amounts[0] = refunded;
             burnAmount = penalty;
             return (accounts, amounts, burnAmount);
@@ -1069,18 +1090,18 @@ contract AstragalSettlement {
         uint256 distributed = 0;
         uint256 seatCredits = 0;
         for (uint8 seat = 1; seat <= N; seat++) {
-            if ((postedMask & uint8(1 << (seat - 1))) == 0) continue;
-            if (REGISTRY.seatRefundTo(seat) == address(0)) continue;
+            if ((inp.postedMask & uint8(1 << (seat - 1))) == 0) continue;
+            if (REGISTRY.refundToAt(inp.epoch, seat) == address(0)) continue;
             seatCredits++;
         }
         accounts = new address[](1 + seatCredits);
         amounts = new uint256[](1 + seatCredits);
-        accounts[0] = refundTo;
+        accounts[0] = inp.refundTo;
         amounts[0] = refunded;
         uint256 i = 1;
         for (uint8 seat = 1; seat <= N; seat++) {
-            if ((postedMask & uint8(1 << (seat - 1))) == 0) continue;
-            address to = REGISTRY.seatRefundTo(seat);
+            if ((inp.postedMask & uint8(1 << (seat - 1))) == 0) continue;
+            address to = REGISTRY.refundToAt(inp.epoch, seat);
             if (to == address(0)) continue;
             accounts[i] = to;
             amounts[i] = per;
@@ -1654,6 +1675,12 @@ contract Astragal is PqBase, IAstragal {
         }
         (uint8 finalState, uint256 refunded, uint256 forfeited) = SETTLEMENT.settle(r, anchor, msg.sender);
         emit BondSettled(r, anchor, finalState, refunded, forfeited);
+    }
+
+    /// @notice Committee epoch a round was opened in (settlement uses it to
+    ///      pay and slash the keepers of that epoch).
+    function roundEpoch(uint64 r) external view returns (uint64) {
+        return _rounds[r].epoch;
     }
 
     /// @notice Settlement read API: the inputs `AstragalSettlement.settle`

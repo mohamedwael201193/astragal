@@ -197,7 +197,7 @@ assembly/return lines under --ir-minimum.
 Gate 3.G is therefore NOT closed by a literal 100% branch reading: the
 remaining 13 branches are **9 attribution artifacts + 4 unreachable
 guards** (corrected 2026-11-29, Builder 1 #6, J1-12 — own `forge coverage
---ir-minimum --report lcov` parse, verified against Judge 1's parse:
+--ir-minimum --report lcov` parse, verified against an independent review parse:
 4 `nonReentrant` modifier branches + 4 Shamir-`require` sides
 (`Shamir.sol:24, 25`, two sides each) + 1 Settlement `:148` fall-through
 = 9 artifacts; `Astragal.sol:721` `_closeAcks` continue +

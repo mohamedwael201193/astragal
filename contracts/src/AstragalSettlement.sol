@@ -21,8 +21,8 @@ import {IAstragal} from "./interfaces/IAstragal.sol";
 ///      two-contract flow is as atomic as the monolithic version.
 ///      The registry's `slash` is restricted to the core, so this contract
 ///      never calls it directly: it returns the withheld mask and the core
-///      performs the slashes in `settleApply`. `seatRefundTo` is a public
-///      view, so the penalty distribution reads it directly.
+///      performs the slashes in `settleApply`. `refundToAt(epoch, seat)` is a public
+///      view, so the penalty distribution reads the epoch keeper's refundTo.
 /// @notice The core's settlement-facing functions (implemented by Astragal).
 interface IAstragalCore {
     function settleRead(uint64 r, address anchor)
@@ -37,6 +37,7 @@ interface IAstragalCore {
             uint8 postedMask,
             uint8 ackedMask
         );
+    function roundEpoch(uint64 r) external view returns (uint64);
     function settleApply(
         uint64 r,
         address anchor,
@@ -82,11 +83,13 @@ contract AstragalSettlement {
         address refundTo;
         uint8 postedMask;
         uint8 ackedMask;
+        uint64 epoch;
     }
 
     function _read(uint64 r, address anchor) internal view returns (SettleInput memory inp) {
         (inp.status, inp.state, inp.settled, inp.bond, inp.refundTo, inp.postedMask, inp.ackedMask) =
             CORE.settleRead(r, anchor);
+        inp.epoch = CORE.roundEpoch(r);
     }
 
     /// @notice Packed settlement decision (one memory pointer).
@@ -150,7 +153,7 @@ contract AstragalSettlement {
             o.refunded = inp.bond - penalty;
             o.forfeited = penalty;
             (o.creditAccounts, o.creditAmounts, o.burnAmount) =
-                _penaltySplit(inp.refundTo, o.refunded, inp.postedMask, penalty);
+                _penaltySplit(inp, o.refunded, penalty);
         } else {
             revert NotReady();
         }
@@ -189,16 +192,16 @@ contract AstragalSettlement {
     ///      posted a valid share (credit to each seat's refundTo); rounding
     ///      remainder burned. A posting seat with no refundTo contributes its
     ///      share to the burn (mirrors the monolithic `_distributePenalty`).
-    function _penaltySplit(address refundTo, uint256 refunded, uint8 postedMask, uint256 penalty)
+    function _penaltySplit(SettleInput memory inp, uint256 refunded, uint256 penalty)
         internal
         view
         returns (address[] memory accounts, uint256[] memory amounts, uint256 burnAmount)
     {
-        uint8 posted = _popcount(postedMask);
+        uint8 posted = _popcount(inp.postedMask);
         if (posted == 0 || penalty == 0) {
             accounts = new address[](1);
             amounts = new uint256[](1);
-            accounts[0] = refundTo;
+            accounts[0] = inp.refundTo;
             amounts[0] = refunded;
             burnAmount = penalty;
             return (accounts, amounts, burnAmount);
@@ -207,18 +210,18 @@ contract AstragalSettlement {
         uint256 distributed = 0;
         uint256 seatCredits = 0;
         for (uint8 seat = 1; seat <= N; seat++) {
-            if ((postedMask & uint8(1 << (seat - 1))) == 0) continue;
-            if (REGISTRY.seatRefundTo(seat) == address(0)) continue;
+            if ((inp.postedMask & uint8(1 << (seat - 1))) == 0) continue;
+            if (REGISTRY.refundToAt(inp.epoch, seat) == address(0)) continue;
             seatCredits++;
         }
         accounts = new address[](1 + seatCredits);
         amounts = new uint256[](1 + seatCredits);
-        accounts[0] = refundTo;
+        accounts[0] = inp.refundTo;
         amounts[0] = refunded;
         uint256 i = 1;
         for (uint8 seat = 1; seat <= N; seat++) {
-            if ((postedMask & uint8(1 << (seat - 1))) == 0) continue;
-            address to = REGISTRY.seatRefundTo(seat);
+            if ((inp.postedMask & uint8(1 << (seat - 1))) == 0) continue;
+            address to = REGISTRY.refundToAt(inp.epoch, seat);
             if (to == address(0)) continue;
             accounts[i] = to;
             amounts[i] = per;

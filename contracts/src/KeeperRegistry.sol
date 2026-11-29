@@ -50,6 +50,7 @@ contract KeeperRegistry is PqBase {
     struct FrozenSeat {
         address keeper;
         bytes32 kemKeyHash;
+        address refundTo;
     }
 
     mapping(uint8 => Seat) private _seats;
@@ -152,6 +153,18 @@ contract KeeperRegistry is PqBase {
     /// @notice Just the keeper for a seat in an epoch (single-value view).
     function keeperOf(uint64 epoch, uint8 seat) external view returns (address keeper) {
         (keeper,) = _keeperAt(epoch, seat);
+    }
+
+    /// @notice refundTo that belongs to the keeper of `seat` in `epoch`: the
+    ///      frozen snapshot if the epoch is frozen, else the live seat if it is
+    ///      active in that epoch. Penalty credits for an epoch use this, so a
+    ///      seat that changed hands later cannot redirect the epoch keeper's pay.
+    function refundToAt(uint64 epoch, uint8 seat) external view returns (address) {
+        if (seat < 1 || seat > N) revert BadSeat();
+        if (_frozenFlag[epoch]) return _frozen[epoch][seat].refundTo;
+        Seat storage s = _seats[seat];
+        if (_active(s, epoch)) return s.refundTo;
+        return address(0);
     }
 
     /// @notice Just the refundTo for a live seat.
@@ -320,7 +333,8 @@ contract KeeperRegistry is PqBase {
         for (uint8 seat = 1; seat <= N; seat++) {
             Seat storage s = _seats[seat];
             if (_active(s, epoch)) {
-                _frozen[epoch][seat] = FrozenSeat({keeper: s.keeper, kemKeyHash: s.kemKeyHash});
+                _frozen[epoch][seat] =
+                    FrozenSeat({keeper: s.keeper, kemKeyHash: s.kemKeyHash, refundTo: s.refundTo});
                 count++;
             }
         }
@@ -337,6 +351,10 @@ contract KeeperRegistry is PqBase {
         if (seat < 1 || seat > N) revert BadSeat();
         Seat storage s = _seats[seat];
         if (s.keeper == address(0)) return;
+        // Slash only the keeper that held this seat in `epoch`. If the seat
+        // changed hands after the epoch froze, the live keeper is not at fault.
+        (address epochKeeper,) = _keeperAt(epoch, seat);
+        if (epochKeeper != s.keeper) return;
         uint256 slashed = amount > s.bond ? uint256(s.bond) : amount;
         if (slashed == 0) return;
         address keeper = s.keeper;

@@ -671,6 +671,25 @@
     },
     {
       "type": "function",
+      "name": "roundEpoch",
+      "inputs": [
+        {
+          "name": "r",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint64",
+          "internalType": "uint64"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "settleAnchor",
       "inputs": [
         {
@@ -1444,10 +1463,10 @@
       "inputs": []
     }
   ],
-  "abiSha256": "5f88d551fd657096ba41996d7c91cf9c8f94f366133e996325396d2a39df925c",
-  "bytecodeKeccak": "0x46cce6f56eed3fc3724a7faa4f150ec30b6b465dc8b483d24bac3502ba219683",
-  "deployedBytecodeKeccak": "0x7c63bdb525c3c1a80ab3439bdceda5f9cc6bebe356ec0f2bd62435ea42b39bcd",
-  "deployedSizeBytes": 21972,
+  "abiSha256": "8d8ef3ef1268d225ac49d764d78c811a75de9832834b3d35fa4c82863559d8f4",
+  "bytecodeKeccak": "0x95ac62961b13a1622dd190db143e3e00fffe9570af36893ca29b98c354c85d16",
+  "deployedBytecodeKeccak": "0x63fb78d1e3a85c2a0fbab44dd27cf9f949c6446753ae87565b9dfa16b1eb92ec",
+  "deployedSizeBytes": 22045,
   "frozenAt": "2026-11-29T03:56:45.306Z",
   "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
 }

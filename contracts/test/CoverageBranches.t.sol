@@ -92,7 +92,10 @@ contract BranchSettlementHarness is AstragalSettlement {
         view
         returns (address[] memory accounts, uint256[] memory amounts, uint256 burnAmount)
     {
-        return _penaltySplit(refundTo, refunded, postedMask, penalty);
+        SettleInput memory inp;
+        inp.refundTo = refundTo;
+        inp.postedMask = postedMask;
+        return _penaltySplit(inp, refunded, penalty);
     }
 }
 

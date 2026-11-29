@@ -518,6 +518,30 @@
     },
     {
       "type": "function",
+      "name": "refundToAt",
+      "inputs": [
+        {
+          "name": "epoch",
+          "type": "uint64",
+          "internalType": "uint64"
+        },
+        {
+          "name": "seat",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
       "name": "seatInfo",
       "inputs": [
         {
@@ -866,10 +890,10 @@
       "inputs": []
     }
   ],
-  "abiSha256": "1e09d1c0ee740a10a74f2082d978908043021d91ab18ccb0d21c1f16f4b1bd92",
-  "bytecodeKeccak": "0xf52c4d9caf90909280ca3305a4e7f923400712878d8035598235c9e318f28a5b",
-  "deployedBytecodeKeccak": "0xb49fcdcb9d883b0e234e45774dac5936aa5fb3e5f1e6de05c3e2027016baad57",
-  "deployedSizeBytes": 9219,
+  "abiSha256": "662f4837fad2f01c1cf9be6b6dce97b521ec283630fade4bdb336d03256db963",
+  "bytecodeKeccak": "0x81cfc4d46d4b83e3b5e1c48fddee126d6ab88759e9c2d4b617d2585a91792542",
+  "deployedBytecodeKeccak": "0xb888510eb06774d03719d3c04babaaf4eb9a26b57699a90e25e8d86f3587f944",
+  "deployedSizeBytes": 9576,
   "frozenAt": "2026-11-29T03:56:45.306Z",
   "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54"
 }

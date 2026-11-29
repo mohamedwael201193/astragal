@@ -565,6 +565,12 @@ contract Astragal is PqBase, IAstragal {
         emit BondSettled(r, anchor, finalState, refunded, forfeited);
     }
 
+    /// @notice Committee epoch a round was opened in (settlement uses it to
+    ///      pay and slash the keepers of that epoch).
+    function roundEpoch(uint64 r) external view returns (uint64) {
+        return _rounds[r].epoch;
+    }
+
     /// @notice Settlement read API: the inputs `AstragalSettlement.settle`
     ///      decides on. Public so the decision can be previewed off chain.
     function settleRead(uint64 r, address anchor)

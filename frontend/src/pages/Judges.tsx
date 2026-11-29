@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { JudgeContribute } from '../components/JudgeContribute';
 import { SeatTable } from '../components/SeatTable';
 import { API_URL, LIVE_CORE, LIVE_REGISTRY, LIVE_VIEWS, Tag, deployments, recordedRounds, recordedSeats, shortHash } from '../lib/labels';
+import { latestRecordedFinalizedId } from '../lib/featured';
 import { useLiveChain } from '../lib/live';
 import { readLiveChain, verifyDeployment } from '../lib/rpc';
 
@@ -59,10 +60,7 @@ export default function Judges() {
   const allRounds = chain.data
     ? chain.data.rounds.map((r) => ({ id: r.id, statusName: r.statusName }))
     : recordedRounds.rounds.map((r) => ({ id: r.round, statusName: r.statusName }));
-  const latestFinalized = [...allRounds].reverse().find((r) => r.statusName === 'Finalized');
-  const latestFinId =
-    latestFinalized?.id ??
-    [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized')?.round;
+  const latestFinId = latestRecordedFinalizedId(allRounds, recordedRounds.rounds);
   const latestRec = recordedRounds.rounds.find((r) => r.round === latestFinId)!;
   // Labelled history: the first finalized LIVE round, and the failed
   // first round. Never presented as current.

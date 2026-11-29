@@ -38,15 +38,18 @@ export function Story({ steps, preview }: { steps: Array<[string, string]>; prev
                   </span>
                   <div style={{ flex: 1 }}>
                     <h3 style={{ margin: 0 }}>{h}</h3>
-                    {/* C-6: the step paragraph used to animate height:'auto'
-                        (0.45s of LAYOUT per step change, on a 4x-throttled
-                        phone, inside a 300vh pin). The step switch is now
-                        instant — the row's opacity fade (compositor-only)
-                        is the transition. */}
-                    {i === step && <p style={{ margin: 0 }}>{p}</p>}
+                    {/* CLS (C-5): the paragraph + preview used to mount only
+                        on the active step, so every step change resized the
+                        LI and its siblings (desktop CLS 0.2839, mobile
+                        0.6258/0.298). Both wrappers are ALWAYS mounted with
+                        a min-height reserved for the TALLEST step body
+                        (measured 2026-11-29 in the real fonts: para 50px /
+                        card 216px desktop, 99px / 293px mobile) — the step
+                        switch now changes only opacity, never layout. */}
+                    <div className="ag-story__para">{i === step && <p style={{ margin: 0 }}>{p}</p>}</div>
                   </div>
                 </div>
-                {i === step && <div style={{ marginTop: 16 }}>{preview(step)}</div>}
+                <div className="ag-story__prev">{i === step && preview(step)}</div>
               </motion.li>
             ))}
           </ol>

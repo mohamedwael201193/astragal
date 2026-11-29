@@ -144,13 +144,13 @@ export default function Judges() {
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>For judges — 60 seconds</h1>
       <p className="ag-lead">
         Honest status: LIVE core deployed 29 Nov 2026 (<span className="ag-mono">{shortHash(LIVE_CORE)}</span>) —
-        Round {latestFinId} finalized — value{' '}
+        Round {latestFinId} finalized — the latest finalized round — value{' '}
         <span className="ag-mono">{shortHash(latestRec.value ?? '')}</span>{' '}
         <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
         {latestRec.valueOk
           ? 'verified byte-identical to the local recompute'
           : 'recorded value shown — local recompute not recorded for this round'}
-        ; Round {firstFinRec.round} was the first finalized LIVE round; Round {firstRec.round} failed with
+        ; Round {firstFinRec.round} was the first finalized LIVE round (rounds run in chain order — first ≠ latest); Round {firstRec.round} failed with
         zero commits. 4 TEAM seats claimed, status TEAM-HEAVY; no outside seat exists, no attack has been mined, no
         QCAI run has happened. Everything below reads live when it exists — and says NOT RUN until then. Nothing here
         is hard-coded to pass.

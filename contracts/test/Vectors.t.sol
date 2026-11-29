@@ -183,7 +183,7 @@ contract VectorsTest is AstragalTestBase {
 
     // ---- Shamir vectors ----
 
-    function testShamirVectors() public {
+    function testShamirVectors() public view {
         string memory json = vm.readFile("../packages/proto/vectors/shamir.json");
         uint256 n = _u(json, ".count");
         assertEq(n, 8, "shamir vector count");
@@ -284,7 +284,7 @@ contract VectorsTest is AstragalTestBase {
     }
 
     /// @notice Domain tags: TS keccak of the ASCII name must equal the on-chain tag.
-    function _checkDomainTags(string memory json) internal {
+    function _checkDomainTags(string memory json) internal pure {
         assertEq(_b(json, ".domains.DOM_SECRET"), keccak256("ASTRAGAL_SECRET_V1"));
         assertEq(_b(json, ".domains.DOM_SHARE"), keccak256("ASTRAGAL_SHARE_V1"));
         assertEq(_b(json, ".domains.DOM_COEF"), keccak256("ASTRAGAL_COEF_V1"));
@@ -301,14 +301,14 @@ contract VectorsTest is AstragalTestBase {
         assertEq(_b(json, ".domains.DOM_MIX"), keccak256("ASTRAGAL_MIX_V1"));
     }
 
-    function _checkSecretCommit(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkSecretCommit(string memory json, string memory inBase, bytes32 expected) internal view {
         uint64 r = uint64(_u(json, _p(inBase, "r")));
         address dealer = _a(json, _p(inBase, "dealer"));
         uint256 secret = _u(json, _p(inBase, "secret"));
         assertEq(expected, _fSecretCommit(vChainid, vCore, r, dealer, secret), "secretCommit");
     }
 
-    function _checkShareCommit(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkShareCommit(string memory json, string memory inBase, bytes32 expected) internal view {
         uint64 r = uint64(_u(json, _p(inBase, "r")));
         address anchor = _a(json, _p(inBase, "anchor"));
         uint8 seat = uint8(_u(json, _p(inBase, "seat")));
@@ -316,7 +316,7 @@ contract VectorsTest is AstragalTestBase {
         assertEq(expected, _fShareCommit(vChainid, vCore, r, anchor, seat, y), "shareCommit");
     }
 
-    function _checkGuestDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkGuestDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         uint64 r = uint64(_u(json, _p(inBase, "r")));
         address guest = _a(json, _p(inBase, "guest"));
         bytes32 commit = _b(json, _p(inBase, "secretCommit"));
@@ -335,7 +335,7 @@ contract VectorsTest is AstragalTestBase {
         uint64 deadline;
     }
 
-    function _checkAnchorDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkAnchorDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         AnchorInputs memory inp;
         inp.r = uint64(_u(json, _p(inBase, "r")));
         inp.anchor = _a(json, _p(inBase, "anchor"));
@@ -360,7 +360,7 @@ contract VectorsTest is AstragalTestBase {
         assertEq(expected, computed, "anchorDigest");
     }
 
-    function _checkAckDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkAckDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         uint64 r = uint64(_u(json, _p(inBase, "r")));
         uint8 seat = uint8(_u(json, _p(inBase, "seat")));
         address keeper = _a(json, _p(inBase, "keeper"));
@@ -378,7 +378,7 @@ contract VectorsTest is AstragalTestBase {
         uint64 deadline;
     }
 
-    function _checkSeatClaimDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkSeatClaimDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         SeatClaimInputs memory inp;
         inp.seat = uint8(_u(json, _p(inBase, "seat")));
         inp.keeper = _a(json, _p(inBase, "keeper"));
@@ -392,7 +392,7 @@ contract VectorsTest is AstragalTestBase {
         assertEq(expected, computed, "seatClaimDigest");
     }
 
-    function _checkSeatLeaveDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkSeatLeaveDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         uint8 seat = uint8(_u(json, _p(inBase, "seat")));
         address keeper = _a(json, _p(inBase, "keeper"));
         uint256 nonce = _u(json, _p(inBase, "nonce"));
@@ -400,27 +400,27 @@ contract VectorsTest is AstragalTestBase {
         assertEq(expected, _fSeatLeaveDigest(vChainid, vReg, seat, keeper, nonce, deadline), "seatLeaveDigest");
     }
 
-    function _checkRaffleEntryDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkRaffleEntryDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         uint256 raffleId = _u(json, _p(inBase, "raffleId"));
         address entrant = _a(json, _p(inBase, "entrant"));
         uint64 deadline = uint64(_u(json, _p(inBase, "deadline")));
         assertEq(expected, _fRaffleEntryDigest(vChainid, vRaffle, raffleId, entrant, deadline), "raffleEntryDigest");
     }
 
-    function _checkDicePlayDigest(string memory json, string memory inBase, bytes32 expected) internal {
+    function _checkDicePlayDigest(string memory json, string memory inBase, bytes32 expected) internal view {
         uint64 round = uint64(_u(json, _p(inBase, "round")));
         address player = _a(json, _p(inBase, "player"));
         uint64 deadline = uint64(_u(json, _p(inBase, "deadline")));
         assertEq(expected, _fDicePlayDigest(vChainid, vDice, round, player, deadline), "dicePlayDigest");
     }
 
-    function _checkPqMessage(string memory json, string memory inBase, string memory expected) internal {
+    function _checkPqMessage(string memory json, string memory inBase, string memory expected) internal pure {
         bytes32 digest = _b(json, _p(inBase, "digest"));
         string memory message = string.concat("qorechain-msg-v1|qorechain-diana|", vm.toString(digest));
         assertEq(expected, message, "pqMessage");
     }
 
-    function _checkDerive(string memory json, string memory db, bytes32 value) internal {
+    function _checkDerive(string memory json, string memory db, bytes32 value) internal pure {
         address consumer = _a(json, _p(db, "consumer"));
         bytes32 salt = _b(json, _p(db, "salt"));
         bytes32 expected = _b(json, _p(db, "value"));
@@ -429,7 +429,7 @@ contract VectorsTest is AstragalTestBase {
 
     // ---- recompute vectors ----
 
-    function testRecomputeVectors() public {
+    function testRecomputeVectors() public view {
         string memory json = vm.readFile("../packages/proto/vectors/recompute.json");
         uint256 n = _u(json, ".count");
         assertEq(n, 3, "recompute vector count");
@@ -438,7 +438,7 @@ contract VectorsTest is AstragalTestBase {
         }
     }
 
-    function _checkRecomputeCase(string memory json, uint256 i) internal {
+    function _checkRecomputeCase(string memory json, uint256 i) internal pure {
         uint256 chainid = _u(json, ".meta.chainid");
         address coreAddr = _a(json, ".meta.core");
         string memory base = string.concat(".cases[", vm.toString(i), "]");
@@ -462,7 +462,7 @@ contract VectorsTest is AstragalTestBase {
         _checkDerives(json, base, value);
     }
 
-    function _checkDerives(string memory json, string memory base, bytes32 value) internal {
+    function _checkDerives(string memory json, string memory base, bytes32 value) internal pure {
         uint256 nd = _u(json, _p(base, "derivesCount"));
         for (uint256 j; j < nd; j++) {
             string memory db = string.concat(base, ".derives[", vm.toString(j), "]");

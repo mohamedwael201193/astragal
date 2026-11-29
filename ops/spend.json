@@ -12,6 +12,20 @@
       ],
       "costQor": 0.06501675375,
       "at": "2026-11-29T02:12:47.862Z"
+    },
+    {
+      "probe": "P7",
+      "purpose": "size-probe-deploy",
+      "tx": "0xf8b0bb68fa582f47dfb61e624c1d87ab0d0a353707a3c14a2592e86dbe0aa09c",
+      "qor": "1.023750",
+      "ts": "2026-11-29T02:53:39.898Z"
+    },
+    {
+      "probe": "P7",
+      "purpose": "size-probe-deploy",
+      "tx": "0x2e19513ccbe465325e7accac1751c0488fc1346ab89b84e6661d3fcb7ff92632",
+      "qor": "1.170000",
+      "ts": "2026-11-29T02:54:14.864Z"
     }
   ],
   "spendCapQor": 350,

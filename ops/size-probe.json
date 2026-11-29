@@ -1,0 +1,16 @@
+{
+  "probe": "P7",
+  "artifactRuntimeBytes": 29032,
+  "limitBytes": 24576,
+  "deployer": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
+  "explorer": "https://explore.qore.network",
+  "note": "Explicit gas (no estimateGas): the RPC refuses eth_estimateGas for creations costing > ~5M gas (24,032 B runtime estimated 4,964,900 OK; 24,332 B failed) — a simulation cap, NOT proof of a size limit. This deploy bypasses estimation; only the mined receipt decides.",
+  "deployTx": "0x2e19513ccbe465325e7accac1751c0488fc1346ab89b84e6661d3fcb7ff92632",
+  "deployBlock": 10945521,
+  "gasUsed": 8000000,
+  "costQor": "1.170000",
+  "address": "0x22f3e38aa56b52a1ff945ce58165a63b14fc6b7c",
+  "receiptStatus": "reverted",
+  "verdict": "LIMIT_ENFORCED",
+  "refusedAt": "execution"
+}

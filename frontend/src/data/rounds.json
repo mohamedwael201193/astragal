@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T08:01:20.643Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshot 2026-11-29 (head 10957884) + live /api/rounds round 12 (as-of block 10958547)",
+  "generatedAt": "2026-11-29T08:22:41.229Z",
+  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots",
   "rounds": [
     {
       "round": 1,
@@ -176,6 +176,7 @@
       "openBlock": 10956305,
       "finalizeBlock": 10956505,
       "txs": {
+        "open": "0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6",
         "commitAnchor": "0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94",
         "commitGuest": "0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5",
         "revealGuest": "0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4",
@@ -219,6 +220,7 @@
       "openBlock": 10956539,
       "finalizeBlock": 10956733,
       "txs": {
+        "open": "0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0",
         "commitAnchor": "0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b",
         "commitGuest": "0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658",
         "revealGuest": "0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547",
@@ -232,22 +234,53 @@
     },
     {
       "round": 12,
-      "status": 1,
-      "statusName": "Open",
-      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
-      "valueOk": null,
-      "ready": false,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x67f28d66ed1fdbb8b131224aefa97827649e069f4905127edc4b65e138898fc2",
+      "valueOk": true,
+      "ready": true,
       "guestsIncluded": 1,
-      "anchorsIncluded": 0,
-      "isStrong": false,
+      "anchorsIncluded": 1,
+      "isStrong": true,
       "openBlock": 10958401,
-      "finalizeBlock": null,
+      "finalizeBlock": 10958604,
       "txs": {
-        "open": null,
-        "finalize": null
+        "open": "0xe2ff0b40d012cd0443a66741dd73aea965105c820fed40278c94740ce3f0be64",
+        "commitAnchor": "0x23ae3bd68280b0a09ecf0bdf1f40aeea0acb0391968e4c97f368d817af85ec66",
+        "commitGuest": "0x8b9ff12b5dabd751f25a26f1ac335abdfd8e8c6f40aac64924afc6609cf7fb3d",
+        "revealGuest": "0x20903e98bc874ce0fb435c6a4a7c3e89b79114ff69e6b0eb136a7609555ee08c",
+        "reconstruct": "0x7becfc4b287d65dc45f5bd0be9b2d2378bb73f284fbda742b991e4d8a6ac2660",
+        "settleAnchor": "0x19865fc19513ec7f95ee4a5c638986ff688940b38adef2d4ffa8eb4617dd547f",
+        "finalize": "0xdca04e6caeb5e8663983414c1394061cfa27257ef15eed807914ecc15d7fe63e",
+        "withdraw": "0xc4d006c3f1116629e513a48b305a8b6db0d5f33be9cc19e376dc799ccdfaa635"
       },
       "cause": null,
-      "note": "Open per live /api/rounds, as-of block 10958547, 2026-11-29: 1 anchor + 1 guest committed, guest included, acks not yet closed. Commit window ended block 10958501, ack window ends 10958561, reveal ends 10958591. Per-step tx record not filed yet."
+      "note": "A/B pair 2 FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). First runner withdraw() end-to-end (tx 0xc4d006c3…, block 10958638). Full tx set in evidence/rounds/12.json."
+    },
+    {
+      "round": 13,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x56035400b94be4e6c3bd924945d0dac62d61920a21ceec72b8e754211ec5d3c7",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10958639,
+      "finalizeBlock": 10958833,
+      "txs": {
+        "open": "0x9df19e9d47c1247b0b6df2f564447b2d7d43256df675027e26449c44511f2d30",
+        "commitAnchor": "0x5a1bd9843c829fbcb348fc9bab5349922706020e25b54e2ee2589dcf9dd52dbf",
+        "commitGuest": "0xc2e5b169cfc819721ebf5383bf27f1e8a3ff14387bc9cf4e4807f96942521d93",
+        "revealGuest": "0xe6cd56ec6342e5ae86af0798e736ce5b6ef0f3ec057d3543bf1c280855d937a7",
+        "revealAnchor": "0xbb571425ac2de8e9bea611d03b96ef45d2a52185e99d26b10701db321c530156",
+        "settleAnchor": "0xe3ef7a105ad45ab88c71d63de48476f474f62d9f60b7cf2f60ee4b64c0c8a6ee",
+        "finalize": "0x3332217b1ec1852ac4ef88062d2b78a3753fd14d244162e0aaebd206698fd9df",
+        "withdraw": "0x6db57b7598ed6891b3e78ba6f7058531d405bd90ee7a0deb77fae69b7bcf78f1"
+      },
+      "cause": null,
+      "note": "A/B pair 2 CONTROL arm: anchor reveals normally. Runner withdraw() end-to-end (tx 0x6db57b75…, block 10958874). Full tx set in evidence/rounds/13.json."
     }
   ]
 }

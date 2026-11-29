@@ -100,6 +100,48 @@
       "statusName": "Finalized",
       "value": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
       "valueOk": true
+    },
+    {
+      "round": 7,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xaef6ea7e88a6ef1fe6fd533769013cf546aebeea6e37a982a3240f79f6ad20e2",
+      "valueOk": true
+    },
+    {
+      "round": 8,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x2fbec2740c7e1d8f1fa4d8d61b2c8b968eda8b042ffec8f098f3ad1948d65fc3",
+      "valueOk": true
+    },
+    {
+      "round": 9,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c",
+      "valueOk": true
+    },
+    {
+      "round": 11,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908",
+      "valueOk": true
+    },
+    {
+      "round": 12,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x67f28d66ed1fdbb8b131224aefa97827649e069f4905127edc4b65e138898fc2",
+      "valueOk": true
+    },
+    {
+      "round": 13,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x56035400b94be4e6c3bd924945d0dac62d61920a21ceec72b8e754211ec5d3c7",
+      "valueOk": true
     }
   ],
   "cosmosTxs": [

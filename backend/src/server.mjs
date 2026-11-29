@@ -19,6 +19,7 @@ import { proxyRest, proxyRpc } from './proxy.mjs';
 import { archiveRound, readArchive } from './archive.mjs';
 import { proofTx, proofAddress } from './proof.mjs';
 import { health } from './health.mjs';
+import { startAutoDrive } from './autodrive.mjs';
 import { valueOf, xorTerms, termOf } from './proto.mjs';
 
 registerDefaultAbis();
@@ -423,4 +424,5 @@ server.listen(config.PORT, config.HOST, () => {
   // Fire-and-forget; a failed prime just means the first request is cold.
   latestRounds(20, 'live').catch(() => {});
   seatTable('live').catch(() => {});
+  startAutoDrive();
 });

@@ -61,6 +61,12 @@ const schema = z.object({
   GAS_RECONSTRUCT: z.coerce.number().int().default(250000), // was 88,000: 9.5% headroom over the measured 80,384 (eth_estimateGas at block 10958601, parent of the r12 reconstruct; r9 replays 80,372 — stable across rounds at 4 posted shares). Same incident class as GAS_FINALIZE 49,500: the relayer had never driven a reconstruct (live ones went via the runner at 500,000), so the thin margin had not bitten yet. 250,000 = 211% headroom, identical to the runner's limit (halved 500,000 -> 250,000 the same day); floor 125,000 charges +44,616 gas (~0.0065 QOR) per relayer reconstruct. A 5-share state would cost somewhat more (unmeasured); 250,000 covers it with room.
   // CORS / limits
   ALLOWED_ORIGINS: z.string().default(''),
+  // Always-on round driver (autodrive.mjs). Off unless AUTO_DRIVE=1; DRIVE_PAUSED=1 is the kill switch.
+  AUTO_DRIVE: z.string().default('0'),
+  DRIVE_PAUSED: z.string().default('0'),
+  DRIVE_IDLE_MIN: z.coerce.number().default(60),
+  DRIVE_MAX_PER_DAY: z.coerce.number().int().default(30),
+  DRIVE_TICK_S: z.coerce.number().default(15),
   UPSTASH_REDIS_REST_URL: z.string().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
 });

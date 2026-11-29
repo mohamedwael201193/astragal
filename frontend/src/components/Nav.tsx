@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { preloadRoute } from '../lib/preload';
 
 /** Single active chrome per breakpoint (patterns.md §4): matchMedia decides
  *  which chrome renders — desktop links OR mobile tab bar, never both in
@@ -54,7 +55,7 @@ export function Nav() {
             <>
               <nav className="ag-nav__links" aria-label="Sections">
                 {LINKS.map(([label, href]) => (
-                  <NavLink data-testid={`nav-${label.toLowerCase()}`} key={href} to={href} end={href === '/'}>
+                  <NavLink data-testid={`nav-${label.toLowerCase()}`} key={href} to={href} end={href === '/'} onMouseEnter={() => preloadRoute(href)} onFocus={() => preloadRoute(href)}>
                     {label}
                   </NavLink>
                 ))}
@@ -72,7 +73,7 @@ export function Nav() {
                   {proofOpen && (
                     <span style={{ position: 'absolute', top: '100%', right: 0, background: 'var(--ag-card)', border: '1px solid var(--ag-line)', borderRadius: 14, padding: 6, display: 'flex', flexDirection: 'column', minWidth: 170, boxShadow: '0 12px 32px rgba(23,19,15,0.16)' }}>
                       {PROOF_LINKS.map(([label, href]) => (
-                        <NavLink data-testid={`nav-proof-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} key={href} to={href} onClick={() => setProofOpen(false)} style={{ padding: '12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ag-ink)' }}>
+                        <NavLink data-testid={`nav-proof-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} key={href} to={href} onClick={() => setProofOpen(false)} onMouseEnter={() => preloadRoute(href)} onFocus={() => preloadRoute(href)} style={{ padding: '12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ag-ink)' }}>
                           {label}
                         </NavLink>
                       ))}
@@ -80,7 +81,7 @@ export function Nav() {
                   )}
                 </span>
               </nav>
-              <Link data-testid="nav-cta" className="ag-btn ag-btn--primary" style={{ minHeight: 44, padding: '10px 16px' }} to="/add">
+              <Link data-testid="nav-cta" className="ag-btn ag-btn--primary" style={{ minHeight: 44, padding: '10px 16px' }} to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>
                 <span>Add your randomness</span>
                 <span className="ag-btn__arrow" aria-hidden>→</span>
               </Link>
@@ -112,12 +113,12 @@ export function Nav() {
             </button>
             {[...LINKS, ...PROOF_LINKS].map(([label, href], i) => (
               <motion.div key={href} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 + i * 0.06 }}>
-                <Link data-testid={`nav-sheet-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} className="ag-sheet__link" to={href} onClick={() => setOpen(false)}>
+                <Link data-testid={`nav-sheet-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`} className="ag-sheet__link" to={href} onClick={() => setOpen(false)} onMouseEnter={() => preloadRoute(href)} onFocus={() => preloadRoute(href)}>
                   {label}
                 </Link>
               </motion.div>
             ))}
-<Link data-testid="nav-sheet-cta" className="ag-btn ag-btn--primary" to="/add" onClick={() => setOpen(false)} style={{ marginTop: 16, alignSelf: 'flex-start' }}>
+<Link data-testid="nav-sheet-cta" className="ag-btn ag-btn--primary" to="/add" onClick={() => setOpen(false)} onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')} style={{ marginTop: 16, alignSelf: 'flex-start' }}>
               <span>Add your randomness</span>
             </Link>
           </motion.div>
@@ -127,10 +128,10 @@ export function Nav() {
       {isMobile && (
         <nav className="ag-tabbar" aria-label="Primary">
           <NavLink data-testid="tabbar-roll" to="/" end>Roll</NavLink>
-          <NavLink data-testid="tabbar-add" to="/add">Add</NavLink>
-          <NavLink data-testid="tabbar-verify" to="/verify">Verify</NavLink>
-          <NavLink data-testid="tabbar-broken" to="/broken">Broken</NavLink>
-          <NavLink data-testid="tabbar-proof" to="/judges">Proof</NavLink>
+          <NavLink data-testid="tabbar-add" to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Add</NavLink>
+          <NavLink data-testid="tabbar-verify" to="/verify" onMouseEnter={() => preloadRoute('/verify')} onFocus={() => preloadRoute('/verify')}>Verify</NavLink>
+          <NavLink data-testid="tabbar-broken" to="/broken" onMouseEnter={() => preloadRoute('/broken')} onFocus={() => preloadRoute('/broken')}>Broken</NavLink>
+          <NavLink data-testid="tabbar-proof" to="/judges" onMouseEnter={() => preloadRoute('/judges')} onFocus={() => preloadRoute('/judges')}>Proof</NavLink>
         </nav>
       )}
     </>

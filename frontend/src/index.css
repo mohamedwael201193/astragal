@@ -1,39 +1,32 @@
-/* Astragal tokens — plan §5.1. Light default, prefers-color-scheme dark.
+/* Astragal tokens — "Night ledger" (identity rebuild, 2026-11-29, user
+   verdict: the bone/cream scheme read as cream to his eye). Dark-first,
+   ONE identity in both colour schemes — there is no prefers-color-scheme
+   block anymore, on purpose. This supersedes plan §5.1's light bone
+   palette on the user's direct order. Dealt, not defaulted: warm
+   near-black ink ground, bone text, oxide fire, ochre gold, verdigris
+   only for verified/live. Never violet. Contrast (computed 2026-11-29):
+   bone/ground 15.03, bone/card 13.71, ochre/ground 8.18,
+   verdigris/ground 8.59, oxide/ground 5.30, oxide/card 4.84,
+   slate/ground 6.97, ink-on-ochre 8.18 — all AA (>= 4.5:1).
    Prefix ag- throughout; this file coexists with Tailwind. */
 :root {
   --ag-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ag-gut: clamp(20px, 4vw, 56px);
-  --ag-paper: #efe8d8;
-  --ag-card: #f7f2e6;
-  --ag-ink: #17130f;
-  --ag-ochre: #b8731f;
-  --ag-verdigris: #2f7d6d;
-  --ag-oxide: #a8432f;
-  --ag-slate: #6b655a;
-  --ag-line: rgba(23, 19, 15, 0.14);
-  /* Text on ochre: ink passes (4.85:1); the old cream #fff8ec was 3.61:1 (C-2). */
+  --ag-paper: #17130e;
+  --ag-card: #221c15;
+  --ag-ink: #efe7d6;
+  --ag-ochre: #e0a04a;
+  --ag-verdigris: #5cc2ab;
+  --ag-oxide: #de6538;
+  --ag-slate: #a89e8a;
+  --ag-line: rgba(239, 231, 214, 0.16);
+  /* Text on ochre: ink on the bright ochre is 8.18:1. */
   --ag-ochre-ink: #17130f;
-  /* Darker text variants of the brand hues. The brand hues fail AA as text
-     on paper/card (ochre 3.12/3.41, verdigris 4.02/4.40); these pass:
-     ochre-text 5.26/5.74, verdigris-text 5.16/5.63 (C-2). Fills, bars and
-     SVG strokes keep the brand hues (non-text, 3:1 bar met). */
-  --ag-ochre-text: #835512;
-  --ag-verdigris-text: #256b5c;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ag-paper: #14110e;
-    --ag-card: #1d1914;
-    --ag-ink: #f1ead9;
-    --ag-ochre: #e0a04a;
-    --ag-verdigris: #5cc2ab;
-    --ag-oxide: #e27a63;
-    --ag-slate: #a59e8f;
-    --ag-line: rgba(241, 234, 217, 0.16);
-    --ag-ochre-ink: #17130f;
-    --ag-ochre-text: #e0a04a;
-    --ag-verdigris-text: #5cc2ab;
-  }
+  /* Text variants of the brand hues on the dark ground (all AA). */
+  --ag-ochre-text: #e0a04a;
+  --ag-verdigris-text: #5cc2ab;
+  /* The deeper stage surface (dark stage, receipt card). */
+  --ag-deep: #0e0c09;
 }
 * { box-sizing: border-box; }
 /* No global smooth scroll-behavior (C-6): it was Lenis's companion. With
@@ -64,7 +57,10 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
 .ag-num { font-variant-numeric: tabular-nums; }
 .ag-wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--ag-gut); }
-.ag-h1 { font-size: clamp(44px, 7.2vw, 92px); margin: 0; }
+/* The hero h1 carries its own weight (700): the shared h1/h2/h3 rule is
+   560, and the parent harsh review called "Roll the beacon." thin — the
+   headline is the page's one heavy moment. */
+.ag-h1 { font-size: clamp(44px, 7.2vw, 92px); font-weight: 700; margin: 0; }
 .ag-h2 { font-size: clamp(32px, 4.4vw, 56px); margin: 0; }
 .ag-lead { font-size: 19px; max-width: 34em; color: var(--ag-slate); }
 /* Prose measure: full-width paragraphs ran ~140 chars/line. */
@@ -89,7 +85,7 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 .ag-btn {
   position: relative; overflow: hidden; isolation: isolate;
   display: inline-flex; align-items: center; gap: 8px;
-  min-height: 48px; padding: 12px 22px; border-radius: 999px;
+  min-height: 48px; padding: 12px 22px; border-radius: 10px;
   font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
   border: 1px solid var(--ag-ink); background: transparent; color: var(--ag-ink);
   transition: color 0.35s var(--ag-ease);
@@ -129,7 +125,7 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 }
 .ag-nav__brand { display: flex; align-items: center; gap: 10px; font-family: Fraunces, serif; font-weight: 650; font-size: 20px; color: var(--ag-ink); text-decoration: none; padding-block: 8px; }
 .ag-nav__links { display: flex; gap: 4px; margin-left: auto; }
-.ag-nav__links a { padding: 12px; border-radius: 999px; color: var(--ag-ink); text-decoration: none; font-weight: 550; }
+.ag-nav__links a { padding: 12px; border-radius: 8px; color: var(--ag-ink); text-decoration: none; font-weight: 550; }
 .ag-nav__links a[aria-current="page"] { background: var(--ag-line); }
 .ag-nav__menu { display: inline-flex; margin-left: auto; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; background: none; border: 1px solid var(--ag-line); border-radius: 12px; color: var(--ag-ink); font: inherit; }
 
@@ -144,41 +140,52 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 @keyframes ag-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ag-marquee__item {
   display: inline-flex; gap: 8px; align-items: center; white-space: nowrap;
-  border: 1px solid var(--ag-line); border-radius: 999px; padding: 12px 14px;
+  border: 1px solid var(--ag-line); border-radius: 8px; padding: 12px 14px;
   background: var(--ag-card); color: var(--ag-ink); text-decoration: none; font-size: 13px;
 }
 
 /* Cards, tables, misc */
-.ag-card { background: var(--ag-card); border: 1px solid var(--ag-line); border-radius: 20px; padding: 24px; }
+.ag-card { background: var(--ag-card); border: 1px solid var(--ag-line); border-radius: 12px; padding: 24px; }
 .ag-grid { display: grid; gap: 16px; }
 @media (min-width: 900px) { .ag-grid--2 { grid-template-columns: 1fr 1fr; } .ag-grid--3 { grid-template-columns: repeat(3, 1fr); } }
-/* Hero backdrop (hero-full pass, 2026-11-29): a generated, text-free,
-   palette-locked photograph of real knucklebones on parchment
-   (public/hero-bg.webp, 1600px, 64KB), veiled in paper so the ink text
-   stays readable. The hero is a monument, not a void — and not a clone:
-   the backdrop is atmosphere, the bone mosaic and the throws ledger are
-   the real data. */
-.ag-hero-bg {
-  background-image:
-    linear-gradient(rgba(239, 232, 216, 0.87), rgba(239, 232, 216, 0.87)),
-    url('/hero-bg.webp');
-  background-size: cover;
-  background-position: center 82%;
+/* Hero — Fate Field (design bar D-1…D-9, 2026-11-29): ONE visual world,
+   full-bleed. The hero is exactly one screen: min-height 100svh minus the
+   sticky nav (~72px: 20px padding + ~31px brand line + 1px border), so its
+   bottom edge lands on the viewport's bottom edge. The FateField canvas
+   fills it edge to edge; the type sits over the artwork (position relative,
+   z-index 1). The h1 is monumental (clamp 64–148px, 10vw — one line at
+   1280px, two on a phone). Mobile bottom padding is 96px on purpose: the
+   fixed tab bar (~52px + safe-area) covers the viewport's bottom edge, and
+   Judge 2 #5 caught it covering ~22px of the second hero CTA at first
+   paint — the CTAs now end well above it. */
+.ag-hero--field { position: relative; overflow: hidden; min-height: calc(100svh - 96px); padding-block: 32px 24px; }
+.ag-hero__content { position: relative; z-index: 1; text-align: center; }
+.ag-hero--field .ag-h1 { font-size: clamp(64px, 10vw, 148px); }
+.ag-hero__ledger { color: var(--ag-slate); margin: 0 0 16px; }
+.ag-hero--field .ag-lead { margin: 16px auto 0; max-width: 40em; }
+.ag-hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+/* FateField canvas: absolute, fills the hero. The readout chip is the
+   hero's ledger line (H-3) — terminal microcopy over the mountains, bottom
+   left, aria-live. On phones it sits 76px up so the fixed tab bar never
+   covers it either. */
+.ag-fatefield { position: absolute; inset: 0; }
+.ag-fatefield canvas { display: block; width: 100%; height: 100%; }
+.ag-fatefield__readout {
+  position: absolute; left: var(--ag-gut); bottom: 20px; z-index: 2; margin: 0;
+  background: rgba(14, 12, 9, 0.85); border: 1px solid var(--ag-line); border-radius: 8px;
+  padding: 8px 12px; color: var(--ag-ink);
 }
-@media (prefers-color-scheme: dark) {
-  .ag-hero-bg {
-    background-image:
-      linear-gradient(rgba(20, 17, 14, 0.88), rgba(20, 17, 14, 0.88)),
-      url('/hero-bg.webp');
-  }
+@media (max-width: 860px) {
+  .ag-hero--field { padding-block: 24px 96px; }
+  /* The hero lead wraps to 5 lines at 19px on a 390px phone — 16px keeps
+     it to 4 and buys the ~30px the mobile hero needs. */
+  .ag-hero--field .ag-lead { font-size: 16px; }
+  /* The two hero CTAs need ~416px side by side and only have 350px — they
+     wrap to two rows. Make the wrap intentional: full-width stacked pills,
+     centred text, instead of two ragged centred rows. */
+  .ag-hero__ctas .ag-btn { flex: 1 1 100%; justify-content: center; }
+  .ag-fatefield__readout { bottom: 76px; }
 }
-
-/* Hero bone (H-2): the mosaic must fit one screen with the CTAs — the
-   520px bone made the hero ~1.7 screens tall (CTA bottom 1287 at an 800px
-   viewport). 240px desktop / 200px phone keeps the whole bone and the CTAs
-   above the fold. */
-.ag-hero-bone { width: 100%; max-width: 240px; margin-inline: auto; }
-@media (max-width: 860px) { .ag-hero-bone { max-width: 200px; } }
 
 /* Live strip: 2x2 on phones, 4 across from 860px. */
 .ag-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 28px; }
@@ -231,6 +238,14 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
    `.ag-sheet a` rule overrode it (specificity 0,1,1 vs 0,1,0) and clipped the
    label at 390px (C-8). */
 .ag-sheet__link { font-family: Fraunces, serif; font-size: 40px; color: var(--ag-ink); text-decoration: none; padding: 10px 0; }
+/* Footer grid (parent harsh review #1): the class existed in App.tsx
+   with NO rule — the footer was three stacked blocks, not a grid (the
+   single stacked column, the ~65px gaps, the empty right two-thirds).
+   Four columns above 860px, one below. */
+.ag-footgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding-block: 48px 32px; }
+@media (max-width: 860px) {
+  .ag-footgrid { grid-template-columns: 1fr; gap: 24px; padding-block: 32px 24px; }
+}
 /* Footer links: a real tap target, not a bare text line (touch targets, C-minor);
    ink, not the browser-default blue — the footer is bone, not a document.
    C-15: 12px block padding puts the footer rows at ~49px (>= 44). */
@@ -258,15 +273,18 @@ h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 560; line-heigh
 }
 
 /* Body links: ochre, never the browser-default blue (the footer and the
-   dark-stage "Run it yourself" link both rendered blue). Component links
-   (nav, tab bar, buttons, sheet, marquee, footer) set their own colour
-   and win by specificity; :visited is included so visited links never go
-   purple. */
-a, a:visited { color: var(--ag-ochre-text); }
-.ag-dark a, .ag-dark a:visited { color: #e0a04a; }
-.ag-dark { background: #17130f; color: #f1ead9; }
-.ag-dark .ag-card { background: #1d1914; border-color: rgba(241, 234, 217, 0.16); color: #f1ead9; }
-.ag-shatter-bit { display: inline-block; will-change: transform, opacity; }
+   dark-stage "Run it yourself" link both rendered blue) and never purple
+   when visited. :where() keeps this rule at ZERO specificity on purpose:
+   the plain `a:visited` (0,1,1) used to beat .ag-btn--primary (0,1,0),
+   so every VISITED primary link rendered ochre text on an ochre pill —
+   invisible until hover (parent harsh review #1: the nav CTA, the hero
+   CTA, the round-card CTA and the 404 link were all empty amber pills).
+   Component links (nav, tab bar, buttons, sheet, marquee, footer) set
+   their own colour and now always win. */
+:where(a, a:visited) { color: var(--ag-ochre-text); }
+:where(.ag-dark a, .ag-dark a:visited) { color: #e0a04a; }
+.ag-dark { background: var(--ag-deep); color: var(--ag-ink); }
+.ag-dark .ag-card { background: var(--ag-paper); border-color: rgba(239, 231, 214, 0.14); color: var(--ag-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .ag-marquee__track { animation: none; flex-wrap: wrap; width: auto; }

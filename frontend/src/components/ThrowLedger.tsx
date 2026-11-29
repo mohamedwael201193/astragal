@@ -14,7 +14,9 @@ export function ThrowLedger({ txs }: { txs: Array<{ block: number; tx: string }>
   const [hovered, setHovered] = useState<{ row: number; byte: number } | null>(null);
   const throws = txs.map((t) => throwOf(hexToBytes(t.tx)));
   return (
-    <div className="ag-card" style={{ textAlign: 'left', margin: '32px auto 0', maxWidth: 720 }}>
+    <div className="ag-card" style={{ textAlign: 'left', margin: '32px 0 0', maxWidth: 880 }}>
+      {/* Widened + left-anchored (parent harsh review #1): at 720px centred
+          the ledger read as a narrow island in dark space. */}
       <p className="ag-mono" style={{ margin: '0 0 4px', color: 'var(--ag-slate)' }}>
         <Tag kind="RECORDED" title="Recorded snapshot — three mined RandProbe transactions" />{' '}
         three recorded throws — one per snap tx · the mosaic above is 96 bytes from the same three transactions

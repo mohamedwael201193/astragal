@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Tag, shortHash, EXPLORER_TX } from '../lib/labels';
 import { hexToBytes, sha256Hex } from '../lib/throw';
 
@@ -134,7 +135,7 @@ export function AbPanel({ demo }: { demo: AbDemo }) {
             <a className="ag-mono" href={EXPLORER_TX(demo.controlRound.tx)}>
               control round tx {shortHash(demo.controlRound.tx)}
             </a>{' '}
-            · <a href={`/verify?round=${demo.controlRound.round}`}>Recompute it on /verify</a>
+            · <Link to={`/verify?round=${demo.controlRound.round}`}>Recompute it on /verify</Link>
           </p>
         </div>
       ) : (

@@ -2,24 +2,37 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Count, Rise, SvgCheck } from '../components/bits';
 import { BoneTray } from '../components/BoneTray';
-import { ByteField } from '../components/ByteField';
 import { ExpandingCta } from '../components/ExpandingCta';
+import { FateField } from '../components/FateField';
 import { SeatTable } from '../components/SeatTable';
 import { ThrowLedger } from '../components/ThrowLedger';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
-import { EXPLORER_ADDR, EXPLORER_TX, Tag, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
+import { EXPLORER_ADDR, EXPLORER_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
+import { useLiveChain } from '../lib/live';
 import { hexToBytes, snapshotArtefactBytes, throwOf } from '../lib/throw';
 
 const PHASES = ['Commit', 'Ack + guest reveal', 'Anchor reveal', 'Reconstruct', 'Final'];
 
 export default function Roll() {
   const snap = snapshot;
-  // No LIVE round exists yet: the strip renders the RECORDED snapshot and
-  // upgrades to LIVE when /api/round answers (useLiveWithSnapshot).
+  // The strip renders the RECORDED snapshot and upgrades to LIVE when
+  // /api/round answers (useLiveWithSnapshot).
   const live = useLiveWithSnapshot(snap, async () => null);
   const data = live.data;
-  const artefactBytes = snapshotArtefactBytes();
+  // J1-07: the rounds and seats come from the recorded data files AND a
+  // live eth_call read (useLiveChain). The page renders the RECORDED
+  // values immediately and flips the tags to LIVE when the read lands —
+  // never a spinner, never a denial of deployments that exist.
+  const chain = useLiveChain();
+  const r2rec = recordedRounds.rounds.find((r) => r.round === 2)!;
+  const r1rec = recordedRounds.rounds.find((r) => r.round === 1)!;
+  const r2live = chain.data?.rounds.find((r) => r.id === 2) ?? null;
+  const r2 = r2live
+    ? { statusName: r2live.statusName, value: r2live.value, ready: r2live.ready, guests: r2live.guests, strong: r2live.strong }
+    : { statusName: r2rec.statusName, value: r2rec.value, ready: r2rec.ready, guests: r2rec.guestsIncluded, strong: r2rec.isStrong ? 1 : 0 };
+  const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
+  const artefactBytes = snapshotArtefactBytes(snap.gap.snapTxs.map((t) => t.tx));
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
   const [roundTab, setRoundTab] = useState<'live' | 'lab'>('live');
   // C-34: the tickers pause on hover, but a touch screen has no hover — the
@@ -29,40 +42,37 @@ export default function Roll() {
 
   return (
     <main id="top">
-      {/* 1 — Artefact hero: a centred monument, not a split marketing hero
-          (identity audit, 2026-11-29). The two-column headline-left /
-          artefact-right layout with a filled pill + outline pill CTA pair
-          was Pocket Drop's hero beat for beat — same rhythm, different
-          words. Astragal's hero is the bone itself, centred, with the
-          throw read off it as a ledger. No lattice background (the
-          triangular mesh was Pocket Drop's hero visual, literally), no
-          magnetic buttons, no cursor follower.
-          Hero-full pass (2026-11-29): the monument alone still read as a
-          void on a flat field, so the hero now has a generated, text-free,
-          palette-locked backdrop (public/hero-bg.webp, knucklebones on
-          parchment, 64KB) veiled in paper. The throws ledger sits directly
-          BELOW the hero (its own section) — H-2: the hero must fit ONE
-          screen (CTAs above the fold at 800px desktop / 844px mobile), so
-          the ledger, the 520px bone and the 3-line caption could not stay
-          inside it. The hero is the backdrop + the bone + the CTAs; the
-          ledger is the first thing under it. */}
-      <section className="ag-hero-bg">
-        <div className="ag-wrap" style={{ paddingBlock: '32px 24px', textAlign: 'center' }}>
-          <p className="ag-mono" style={{ color: 'var(--ag-slate)', margin: '0 0 20px' }}>
-            ASTRAGAL · DIANA TESTNET 9800 · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
+      {/* 1 — Fate Field hero: ONE visual world, full-bleed (design bar
+          D-1…D-9, 2026-11-29, six references). The beacon's 96 real bytes
+          drawn as a mountain landscape under a monumental knucklebone in
+          concentric beacon rings — data-as-landscape (ref 1), code as a
+          sacred figure (ref 2), one throw radiating outward (ref 6). The
+          image IS the argument (ref 4): fate, drawn in public. Huge type
+          over the artwork, one claim, one CTA pair, no caption under the
+          visual (taste rule 1 — the provenance lives in the FateField's
+          own readout line, H-3). The old hero failed the bar three ways:
+          the 150–300px ByteField mosaic read as a Venn diagram, the
+          generated photo was invisible under its veil (H-4, deleted), and
+          the throw strip pushed the CTAs below the fold (H-2, H-5). The
+          ledger below the hero still carries the three throws with tx
+          links; the mosaic anchor Judge 2 passed (H-1) survives at
+          full-bleed scale — same 96 bytes, same hover-inspect. H-2 still
+          holds: the hero is exactly one screen (min-height 100svh minus
+          the nav), CTAs above the fold at 800px desktop / 844px mobile,
+          with bottom padding on phones so the fixed tab bar never covers
+          a CTA (Judge 2 #5 item 7 sub-finding). */}
+      <section className="ag-hero ag-hero--field">
+        <FateField bytes={artefactBytes} txs={snap.gap.snapTxs} />
+        <div className="ag-wrap ag-hero__content">
+          <p className="ag-mono ag-hero__ledger">
+            ASTRAGAL · DIANA TESTNET 9800 · LIVE · ROUND 2 FINALIZED · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
           </p>
           <Rise as="h1" className="ag-h1" text="Roll the beacon." />
-          <p className="ag-lead" style={{ margin: '20px auto 0', maxWidth: '40em' }}>
+          <p className="ag-lead">
             BLOCKHASH is 0 on QoreChain. Astragal is the post-quantum beacon: add entropy from a phone, read it from
             any contract, recompute it in your browser.
           </p>
-          <div className="ag-hero-bone" style={{ display: 'flex', justifyContent: 'center', marginTop: 24 }}>
-            <ByteField bytes={artefactBytes} label="96 bytes from three recorded RandProbe snapshot transactions." />
-          </div>
-          <p style={{ color: 'var(--ag-slate)', margin: '32px auto 0', maxWidth: 560 }}>
-            Hover a cell to read its byte. When the first LIVE round finalizes, this field shows its real 32-byte value.
-          </p>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 28 }}>
+          <div className="ag-hero__ctas">
             <Link data-testid="roll-hero-add" className="ag-btn ag-btn--primary" to="/add">
               <span>Add your randomness</span>
               <span className="ag-btn__arrow" aria-hidden>→</span>
@@ -77,7 +87,8 @@ export default function Roll() {
 
       {/* Throws ledger — the three recorded RandProbe throws (H-2: below the
           hero so the hero fits one screen; H-3: the mosaic provenance lives
-          here now, in the ledger line — the caption no longer carries it). */}
+          in the FateField readout above AND here — the caption no longer
+          carries it). */}
       <section className="ag-wrap" aria-label="Recorded throws">
         <ThrowLedger txs={snap.gap.snapTxs} />
       </section>
@@ -111,13 +122,14 @@ export default function Roll() {
           </div>
         </div>
         <p className="ag-wrap" style={{ color: 'var(--ag-slate)', paddingBottom: 20, marginTop: 0 }}>
-          Counts are addresses and reads, not people. Astragal rounds: none finalized yet — the first LIVE round will
-          appear here with its real counts. <Link to="/judges">See the judge checklist</Link>.
+          Counts are addresses and reads, not people. Astragal rounds: Round 2 finalized 29 Nov 2026 — value{' '}
+          <span className="ag-mono">{shortHash(r2.value)}</span>, 1 guest, 0 anchors (guest-only, not a strong
+          round). Round 1 failed with zero commits. <Link to="/judges">See the judge checklist</Link>.
         </p>
       </section>
 
       {/* Live round */}
-      <section className="ag-wrap" style={{ paddingBlock: 56 }} aria-label="Live round">
+      <section className="ag-wrap" style={{ paddingBlock: 48 }} aria-label="Live round">
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <h2 className="ag-h2" style={{ margin: 0 }}>The round</h2>
           <div role="tablist" aria-label="Instance" style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
@@ -125,6 +137,22 @@ export default function Roll() {
             <button data-testid="roll-tab-lab" type="button" role="tab" aria-selected={roundTab === 'lab'} className="ag-btn" style={{ minHeight: 44, padding: '10px 16px' }} onClick={() => setRoundTab('lab')}>LAB</button>
           </div>
         </div>
+        <p role="status" style={{ color: 'var(--ag-slate)', marginTop: 12 }}>
+          {roundTab === 'live' ? (
+            <>
+              LIVE instance · Round 2 finalized 29 Nov 2026 — value{' '}
+              <span className="ag-mono">{shortHash(r2.value)}</span>{' '}
+              <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
+              Finalize tx{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. No round is open right now.
+            </>
+          ) : (
+            <>
+              LAB instance · Core deployed 29 Nov 2026 (<span className="ag-mono">{shortHash(deployments.lab.contracts.astragal.address)}</span>) — no LAB round has run yet.
+            </>
+          )}
+        </p>
         {roundTab === 'lab' && (
           <p role="status" style={{ background: 'var(--ag-card)', border: '1px solid var(--ag-line)', borderRadius: 12, padding: 12 }}>
             LAB: shortened windows, team-run keepers, used for the attack lab and fast demos.
@@ -133,19 +161,31 @@ export default function Roll() {
         <div className="ag-phasebar" style={{ marginTop: 24 }} aria-label="Round phases">
           {PHASES.map((p, i) => (
             <div key={p} style={{ flex: 1 }}>
-              <div className="ag-phase"><i style={{ width: '0%' }} /></div>
+              <div className="ag-phase"><i style={{ width: r2.statusName === 'Finalized' ? '100%' : '0%' }} /></div>
               <p style={{ fontSize: 13, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
             </div>
           ))}
         </div>
         <div className="ag-grid ag-grid--2" style={{ marginTop: 28 }}>
           <div className="ag-card">
-            <h3 style={{ marginTop: 0 }}>No round is open</h3>
-            <p>Rounds open when the first LIVE deployment lands — the operator opens them from the CLI, and this card shows the live round then. A round takes about 5–6 minutes to finish.</p>
+            <h3 style={{ marginTop: 0 }}>Round 2 finalized <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} /></h3>
+            <p>
+              Value <span className="ag-mono" title={r2.value}>{shortHash(r2.value)}</span> — {r2.guests} guest, 0
+              anchors, guest-only round, <strong>not a strong round</strong> (isStrong=false: no anchor commits).
+              The value is byte-identical to the local recompute from the secret. Finalize tx{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. A round takes about 5–6 minutes to finish.
+            </p>
+            <p style={{ color: 'var(--ag-slate)' }}>
+              Round 1 failed — zero commits: the house guest held 0.05 QOR at commit time while commitGuest costs
+              ~0.22 QOR. finalize() on a zero-participant round sets Failed, as specified. Finalize tx{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r1rec.txs.finalize)}>{shortHash(r1rec.txs.finalize)}</a>
+              {' '}· block {r1rec.finalizeBlock?.toLocaleString()}.
+            </p>
             <BoneTray
               currentThrow={recordedThrow}
               phase="finalized"
-              caption="Throw derived from the first recorded RandProbe tx — the bones show how a throw is read from value bytes. No LIVE round exists yet."
+              caption="Throw derived from the first recorded RandProbe tx — the bones show how a throw is read from value bytes. The LIVE round value above is the real round-2 value."
               byteNote={(i) => `byte #${i} of the recorded tx hash · 0x${hexToBytes(snap.gap.snapTxs[0].tx)[i].toString(16).padStart(2, '0')} · face ${recordedThrow.faces[i]}`}
             />
             {/* Real gap between the two buttons: the first version separated
@@ -158,12 +198,27 @@ export default function Roll() {
           </div>
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Who is in this round</h3>
-            <p style={{ color: 'var(--ag-slate)' }}>
-              No contributors yet. Guests, anchors and keepers will be split TEAM vs OUTSIDE here, using
-              ops/accounts.json. Labels are ours — see <Link to="/judges">/judges</Link>.
+            <p>
+              Guest: house guest{' '}
+              {/* Address from evidence/rounds/2.json (guest) — the TEAM
+                  house guest, in ops/accounts.json as house-guest. */}
+              <a className="ag-mono" href={EXPLORER_ADDR('0x463D25991dc1c4191a5EC8e93C87516FB1367F16')}>0x463D…7F16</a>
+              {' '}· committed + revealed. Keepers: 4 of 5 seats claimed, all TEAM (house keepers 1–4). Anchors: 0
+              — no anchors participated; strong rounds need anchor commits.
             </p>
             <h3>What happened</h3>
-            <p style={{ color: 'var(--ag-slate)' }}>No events yet. RoundOpened, commits, acks, reveals, reconstruct and finalize will list here with tx links.</p>
+            <p style={{ color: 'var(--ag-slate)' }}>
+              Round 2: opened{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.open)}>{shortHash(r2rec.txs.open)}</a>
+              {' '}· block {r2rec.openBlock.toLocaleString()} · commit{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.commitGuest!)}>{shortHash(r2rec.txs.commitGuest!)}</a>
+              {' '}· reveal{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.revealGuest!)}>{shortHash(r2rec.txs.revealGuest!)}</a>
+              {' '}· finalized{' '}
+              <a className="ag-mono" href={EXPLORER_TX(r2rec.txs.finalize)}>{shortHash(r2rec.txs.finalize)}</a>
+              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. Round 1: opened block{' '}
+              {r1rec.openBlock.toLocaleString()}, finalized Failed block {r1rec.finalizeBlock?.toLocaleString()}.
+            </p>
           </div>
         </div>
 
@@ -187,7 +242,7 @@ export default function Roll() {
       </section>
 
       {/* 3 — Proof marquee (CL-1: receipts first — the judge reads the records before the mechanism) */}
-      <section style={{ paddingBlock: 56 }} aria-label="Proof records">
+      <section style={{ paddingBlock: 48 }} aria-label="Proof records">
         <div className="ag-wrap">
           <Rise as="h2" className="ag-h2" text="The chain keeps the receipts." />
           <p className="ag-lead">Real records, clickable. Nothing here is a mock.</p>
@@ -252,11 +307,11 @@ export default function Roll() {
       />
 
       {/* 5 — Shatter */}
-      <section className="ag-wrap" style={{ paddingBlock: 56 }}>
+      <section className="ag-wrap" style={{ paddingBlock: 40 }}>
         <Rise as="h2" className="ag-h2" text="The old randomness is already broken." />
         <p className="ag-lead">Scroll — the legacy value falls apart. The beacon value holds.</p>
         <div style={{ marginTop: 28 }}>
-          <Shatter legacy="BLOCKHASH  0x0000…0000" steady="ASTRAGAL — first LIVE round not finalized yet" />
+          <Shatter legacy="BLOCKHASH  0x0000…0000" steady={`ASTRAGAL — Round 2 finalized · value ${shortHash(r2.value)}`} />
         </div>
         <p style={{ color: 'var(--ag-slate)' }}>
           <Link to="/broken">See the experiment</Link> — three mined transactions, decoded logs, and the five
@@ -265,7 +320,7 @@ export default function Roll() {
       </section>
 
       {/* 6 — Dark stage */}
-      <section className="ag-dark" data-dark style={{ paddingBlock: 72 }}>
+      <section className="ag-dark" data-dark style={{ paddingBlock: 56 }}>
         <div className="ag-wrap">
           <Rise as="h2" className="ag-h2" text="One value. Five keepers. No single party decides it." />
           <div className="ag-grid ag-grid--2" style={{ marginTop: 28 }}>
@@ -292,7 +347,7 @@ export default function Roll() {
                   <circle cx="60" cy="180" r="16" />
                   <circle cx="60" cy="230" r="16" fill="#5CC2AB" />
                 </g>
-                <g fill="#F1EAD9" fontSize="13" fontFamily="JetBrains Mono, monospace">
+                <g fill="#EFE7D6" fontSize="13" fontFamily="JetBrains Mono, monospace">
                   <text x="90" y="35">1 · phone commits</text>
                   <text x="90" y="85">2 · keepers ack (4 of 5)</text>
                   <text x="90" y="135">3 · guests + anchors reveal</text>
@@ -308,19 +363,27 @@ export default function Roll() {
 BLOCKHASH(n-1) = 0x00..00
 BLOCKHASH(n-2) = 0x00..00
 PREVRANDAO    = 0xff..ff
-# three mined txs, blocks 10891083 / 85 / 87`}
+# three mined txs, blocks 10943817 / 18 / 19`}
               </pre>
-              <p style={{ marginBottom: 0 }}><Link className="ag-tap" to="/broken">Run it yourself</Link></p>
+              <p style={{ color: 'var(--ag-slate)' }}>
+                The probe is the experiment, not the claim: it calls peek() on RandProbe and prints what the chain
+                returns.
+              </p>
+              <p style={{ marginBottom: 0 }}>
+                Probe{' '}
+                <a className="ag-mono ag-addr" href={EXPLORER_ADDR(snap.gap.randProbe)}>{shortHash(snap.gap.randProbe)}</a>
+                {' '}· <Link className="ag-tap" to="/broken">Run it yourself</Link>
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* 7 — Checklist & receipt */}
-      <section className="ag-wrap" style={{ paddingBlock: 56 }}>
+      <section className="ag-wrap" style={{ paddingBlock: 48 }}>
         <div className="ag-grid ag-grid--2">
           <div>
-            <Rise as="h2" className="ag-h2" text="Sixty seconds to certain." />
+            <Rise as="h2" className="ag-h2" text="The record, check by check." />
             <ul style={{ listStyle: 'none', padding: 0, marginTop: 24, display: 'grid', gap: 16 }}>
               {[
                 ['Open /judges', 'Twelve live reads. No hard-coded PASS.'],
@@ -336,23 +399,28 @@ PREVRANDAO    = 0xff..ff
             </ul>
           </div>
           <div className="ag-card ag-dark" data-dark>
-            <p className="ag-mono" style={{ marginTop: 0, color: '#a59e8f' }}>$ node ops/reverify.mjs — real output, 29 Nov 2026</p>
+            <p className="ag-mono" style={{ marginTop: 0, color: '#a59e8f' }}>
+              $ node{' '}
+              <a href="/ops/reverify.mjs">ops/reverify.mjs</a>
+              {' '}— real output, 29 Nov 2026
+            </p>
             <pre className="ag-mono" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
 {`SKIP R19 no LAB fault rounds recorded yet
-SKIP R20 no seats.json yet
-SKIP R21 no compare.json yet
-1 passed, 0 failed, 20 skipped`}
+PASS R20 OUTSIDE seats=0 funding groups=0 team=4
+PASS R21 3 compare rows dated
+14 passed, 0 failed, 7 skipped`}
             </pre>
-            <p style={{ color: '#a59e8f' }}>The real run: R16 passes (README hashes), the other 20 checks skip honestly — nothing is claimed that the chain doesn&apos;t show. When the first round finalizes, the SKIP lines turn into PASS lines.</p>
+            <p style={{ color: '#a59e8f' }}>The real run: 14 checks pass — deployments, rounds, seats, scans and the receipt itself. The 7 skips are honest future work: the API backend (R12/R15), the full log recompute (R2, R6–R8), and the first LAB fault round (R19).</p>
           </div>
         </div>
       </section>
 
-      {/* Seat table preview (launch = TEAM-HEAVY, J1-02) */}
+      {/* Seat table preview (launch = TEAM-HEAVY, J1-02 — now a chain fact:
+          4 TEAM seats claimed, occupiedCount(0)==4, keepers match seats.json) */}
       <section className="ag-wrap" style={{ paddingBlock: 24 }}>
         <h2 className="ag-h2">Who operates what</h2>
         <div style={{ marginTop: 20 }}>
-          <SeatTable seats={[]} source="snapshot" />
+          <SeatTable seats={recordedSeats()} source={chain.isLive ? 'live' : 'snapshot'} />
         </div>
         <p><Link className="ag-tap" to="/judges">Full seat table on /judges</Link></p>
       </section>

@@ -48,12 +48,11 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
         <p>
           Independence status:{' '}
           <span className="ag-status ag-status--team-heavy">TEAM-HEAVY</span>{' '}
-          <Tag kind="SNAPSHOT" title="Launch plan, not a chain read — the registry is not deployed yet" />
+          <Tag kind="SNAPSHOT" title="Launch plan, not a chain read" />
         </p>
         <p style={{ color: 'var(--ag-slate)' }}>
-          No seats have been read from the chain yet — the KeeperRegistry is not deployed. The launch plan is 4 TEAM
-          seats of 5, status TEAM-HEAVY, shown here as a plan and not as a chain fact. The first real seat-claim
-          transactions will fill this table, with funding trace per seat. The team never lends a bond to a seat
+          No seats recorded yet — the table fills from the first claim transactions, with funding trace per seat.
+          The launch plan is 4 TEAM seats of 5, status TEAM-HEAVY. The team never lends a bond to a seat
           counted as OUTSIDE.
         </p>
       </div>

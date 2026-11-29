@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Nav } from './components/Nav';
+import { preloadAllRoutes, preloadRoute } from './lib/preload';
 import Roll from './pages/Roll';
 
 const Add = lazy(() => import('./pages/Add'));
@@ -21,29 +22,50 @@ function ScrollToTop() {
 
 export function Footer() {
   return (
-    <footer style={{ borderTop: '1px solid var(--ag-line)', marginTop: 64 }}>
+    <footer style={{ borderTop: '1px solid var(--ag-line)' }}>
+      {/* Real footer (parent harsh review #1): the first footer was a
+          single stacked column with ~65px gaps, the right two-thirds
+          empty, no copyright/year/contact/status/"Open the app", a ~140px
+          void above it, and "Roll" twice (a "Roll" column heading AND a
+          "Roll" link). The .ag-footgrid class it used had NO CSS rule —
+          the three divs were never a grid at all. Now: four columns,
+          copyright + year, status, contact, "Open the app", no duplicated
+          nav. The 64px top margin is gone (the CTA band already pads 32px
+          below itself); the void above the footer was margin + band
+          padding stacked. */}
       <div className="ag-wrap ag-footgrid">
         <div>
           <p style={{ fontFamily: 'Fraunces, serif', fontWeight: 650, margin: '0 0 8px' }}>Astragal</p>
           <p style={{ color: 'var(--ag-slate)', margin: 0 }}>
             A post-quantum randomness beacon for QoreChain. Testnet. Diana 9800. No real value.
           </p>
+          <p style={{ color: 'var(--ag-slate)', margin: '16px 0 0' }}>
+            © 2026 Astragal · Status: testnet — LIVE core deployed, Round 2 finalized 29 Nov 2026.
+          </p>
         </div>
         <div>
-          <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Roll</p>
+          <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Pages</p>
           <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Link to="/">Roll</Link>
-            <Link to="/add">Add your randomness</Link>
-            <Link to="/verify">Verify a round</Link>
-            <Link to="/broken">Broken randomness</Link>
+            <Link to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Add your randomness</Link>
+            <Link to="/verify" onMouseEnter={() => preloadRoute('/verify')} onFocus={() => preloadRoute('/verify')}>Verify a round</Link>
+            <Link to="/broken" onMouseEnter={() => preloadRoute('/broken')} onFocus={() => preloadRoute('/broken')}>Broken randomness</Link>
           </p>
         </div>
         <div>
           <p style={{ fontWeight: 650, margin: '0 0 8px' }}>Proof</p>
           <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <Link to="/judges">For judges</Link>
-            <Link to="/lab">Lab</Link>
-            <Link to="/compare">Compare</Link>
+            <Link to="/judges" onMouseEnter={() => preloadRoute('/judges')} onFocus={() => preloadRoute('/judges')}>For judges</Link>
+            <Link to="/lab" onMouseEnter={() => preloadRoute('/lab')} onFocus={() => preloadRoute('/lab')}>Lab</Link>
+            <Link to="/compare" onMouseEnter={() => preloadRoute('/compare')} onFocus={() => preloadRoute('/compare')}>Compare</Link>
+          </p>
+        </div>
+        <div>
+          <p style={{ fontWeight: 650, margin: '0 0 8px' }}>App</p>
+          <p className="ag-footlinks" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <Link to="/add" onMouseEnter={() => preloadRoute('/add')} onFocus={() => preloadRoute('/add')}>Open the app</Link>
+            <a href="https://github.com/mohamedwael201193/astragal">Source on GitHub</a>
+            <a href="/ops/reverify.mjs">Run the receipt yourself</a>
           </p>
         </div>
       </div>
@@ -56,14 +78,37 @@ export function Footer() {
 }
 
 export default function App() {
+  // Instant navigation (user standing UX rule, 2026-11-29): preload every
+  // route chunk at idle after first paint, so the first click on any nav
+  // link renders from cache. requestIdleCallback with a 2s timeout, plus a
+  // setTimeout safety net in case idle never fires on a busy main thread.
+  useEffect(() => {
+    const ric = (window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }).requestIdleCallback;
+    if (ric) {
+      const id = ric(preloadAllRoutes, { timeout: 2000 });
+      const t = window.setTimeout(preloadAllRoutes, 3000);
+      return () => {
+        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+        window.clearTimeout(t);
+      };
+    }
+    const t = window.setTimeout(preloadAllRoutes, 800);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <>
       <Nav />
       <ScrollToTop />
       {/* Roll loads eagerly: the landing chunk mounted late and the footer
           jumped once (CLS 0.3538, C-5). The other routes stay lazy behind a
-          reserved-height fallback so their swap cannot shift the footer. */}
-      <Suspense fallback={<main className="ag-wrap" style={{ paddingBlock: 80, minHeight: '60vh' }}>Loading…</main>}>
+          NULL fallback — never a "Loading…" state (user standing UX rule):
+          the chunks are preloaded at idle + on hover/focus intent, so the
+          fallback should never render; if one ever does, it renders
+          nothing rather than a spinner. */}
+      <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Roll />} />
           <Route path="/add" element={<Add />} />

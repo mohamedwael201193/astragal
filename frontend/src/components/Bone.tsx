@@ -2,11 +2,20 @@ import { motion, useReducedMotion } from 'framer-motion';
 import type { Face } from '../lib/throw';
 
 /**
- * One knucklebone (astragalus) as inline SVG. The bone is an elongated,
- * slightly waisted shape; the face value is carved as pips:
- * 1 = single centre pip, 3 = diagonal three, 4 = four corners, 6 = two
- * columns of three. No stock art, no emoji — the motif is drawn from the
- * plan §5.1 description.
+ * One knucklebone (astragalus) as inline SVG — redrawn 2026-11-29 (parent
+ * harsh review #1): the first path was a figure-8 (two stacked circles
+ * with a deep waist) whose pips read as the digit "8", and the face number
+ * sat at y=97 — half-clipped at the bottom of the bone in the amber band.
+ * The new path is ONE elongated body (66 wide, 84 tall) with a shallow
+ * 4px waist, rounded ends and a central ridge: a knucklebone, not two
+ * circles. The face value is carved as pips (1 = centre, 3 = diagonal,
+ * 4 = corners, 6 = two columns of three) and the number sits INSIDE the
+ * bone at y=88, where it cannot clip.
+ *
+ * Every bone on the site is interactive: hover/focus inspects the byte
+ * and the bone tumbles in on mount. (The hero throw strip used to render
+ * the same bones as a static display — the strip is gone with the Fate
+ * Field hero, so the prop is gone too: no dead code.)
  */
 export function Bone({
   face,
@@ -24,9 +33,9 @@ export function Bone({
   const still = useReducedMotion();
   const pips: Record<Face, Array<[number, number]>> = {
     1: [[50, 50]],
-    3: [[30, 28], [50, 50], [70, 72]],
-    4: [[32, 30], [68, 30], [32, 70], [68, 70]],
-    6: [[32, 26], [68, 26], [32, 50], [68, 50], [32, 74], [68, 74]],
+    3: [[36, 30], [50, 50], [64, 70]],
+    4: [[38, 30], [62, 30], [38, 70], [62, 70]],
+    6: [[38, 28], [62, 28], [38, 50], [62, 50], [38, 72], [62, 72]],
   };
   return (
     <motion.svg
@@ -39,7 +48,7 @@ export function Bone({
       onPointerLeave={() => onLeave?.()}
       onFocus={() => onHover?.(index)}
       onBlur={() => onLeave?.()}
-      initial={still ? false : { rotate: -140 + index * 55, y: -26, opacity: 0 }}
+      initial={!still ? { rotate: -140 + index * 55, y: -26, opacity: 0 } : false}
       animate={
         landed
           ? { rotate: [-8 + index * 5, 4 - index * 3, 0], y: 0, opacity: 1 }
@@ -52,20 +61,20 @@ export function Bone({
       }
       style={{ width: '100%', height: 'auto', maxWidth: 132 }}
     >
-      {/* bone body: waisted astragalus silhouette */}
+      {/* bone body: one elongated astragalus — shallow waist, rounded ends */}
       <path
-        d="M50 6 C66 6 78 16 80 30 C82 44 74 50 74 50 C74 50 82 56 80 70 C78 84 66 94 50 94 C34 94 22 84 20 70 C18 56 26 50 26 50 C26 50 18 44 20 30 C22 16 34 6 50 6 Z"
+        d="M50 8 C66 8 80 16 82 32 C83 42 80 47 78 50 C80 53 83 58 82 68 C80 84 66 92 50 92 C34 92 20 84 18 68 C17 58 20 53 22 50 C20 47 17 42 18 32 C20 16 34 8 50 8 Z"
         fill="var(--ag-card)"
         stroke="var(--ag-ochre)"
         strokeWidth="2.5"
       />
       {/* carved ridge lines */}
-      <path d="M30 34 Q50 26 70 34" fill="none" stroke="var(--ag-ochre)" strokeWidth="1.4" opacity="0.55" />
-      <path d="M30 66 Q50 74 70 66" fill="none" stroke="var(--ag-ochre)" strokeWidth="1.4" opacity="0.55" />
+      <path d="M34 34 Q50 28 66 34" fill="none" stroke="var(--ag-ochre)" strokeWidth="1.4" opacity="0.55" />
+      <path d="M34 66 Q50 72 66 66" fill="none" stroke="var(--ag-ochre)" strokeWidth="1.4" opacity="0.55" />
       {pips[face].map(([cx, cy], i) => (
         <circle key={i} cx={cx} cy={cy} r={face === 1 ? 7 : 5} fill="var(--ag-ink)" />
       ))}
-      <text x="50" y="97" textAnchor="middle" fontSize="9" fill="var(--ag-slate)" fontFamily="JetBrains Mono, monospace">
+      <text x="50" y="88" textAnchor="middle" fontSize="8" fill="var(--ag-slate)" fontFamily="JetBrains Mono, monospace">
         {face}
       </text>
     </motion.svg>

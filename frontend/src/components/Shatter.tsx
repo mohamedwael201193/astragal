@@ -8,17 +8,19 @@ import { useScrollProgress } from '../lib/scrollProgress';
  * scrolled — mid-scroll the fragments overlapped each other and the card
  * heading ("BLOC / KHAS / H 0 / x000 / 0…00 / 00") and the text was
  * illegible at every intermediate scroll position by design. The string
- * now renders WHOLE at every scroll position (struck-through in oxide,
- * dimmed — it is broken, and you can read that it is broken).
- *
- * Round-2 re-test R7-4: the fracture line ALSO drew across the text —
- * the zigzag SVG sat absolutely positioned over the legacy line, so a
- * red zigzag struck through "BLOCKHASH 0x0000…0000". The crack now
+ * now renders WHOLE at every scroll position, dimmed in oxide — it
+ * is broken, and you can read that it is broken. The fracture line
  * draws in its own band BELOW the legacy value (same scroll-driven
  * stroke-draw, same path, same timing) — the fracture is still there,
- * it just never crosses a glyph. The deliberate single line-through
- * on the text itself stays: one thin oxide rule through dimmed text
- * reads as "broken", and the value stays legible.
+ * it just never crosses a glyph.
+ *
+ * Coordinator decision (round-2 re-test follow-up, J2 round 15): NO
+ * glyph may be struck — the earlier version kept a line-through on the
+ * text itself plus a zigzag over it, and a judge reads a red line
+ * crossing glyphs as a rendering bug. The line-through is gone too:
+ * the "old way is broken" intent now rides on the dimmed oxide
+ * colour, the "The old way" label, the crack band below, and the
+ * caption — never on a line through text.
  * Right (ochre, steady): the beacon value card holds.
  * The crack is scroll-driven (user-controlled, like the story's progress
  * bar) — it is a plain SVG path whose stroke-dashoffset is written
@@ -57,10 +59,12 @@ export function Shatter({ legacy, steady }: { legacy: string; steady: string }) 
               fontSize: 15,
               lineHeight: 1.9,
               whiteSpace: 'pre',
-              textDecoration: 'line-through',
-              textDecorationColor: 'var(--ag-oxide)',
-              textDecorationThickness: 2,
-              opacity: 0.75,
+              /* R7-5: no line-through — coordinator decision, no glyph may
+                 be struck. The broken-ness reads from the dimmed oxide
+                 colour + the crack band below + the caption. Oxide on the
+                 card is 4.84:1, still legible at 0.85 opacity. */
+              color: 'var(--ag-oxide)',
+              opacity: 0.85,
             }}
             aria-label={legacy}
           >

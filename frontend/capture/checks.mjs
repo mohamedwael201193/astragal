@@ -27,6 +27,10 @@ mPage.on('pageerror', (e) => mErrs.push(String(e)));
 const cdp = await mCtx.newCDPSession(mPage);
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 await mPage.goto(`${BASE}/?nolenis`, { waitUntil: 'networkidle' });
+// networkidle can fire before React mounts on a cold vite dev server —
+// wait for the real render before the perf scroll measures H.
+await mPage.waitForSelector('h1', { timeout: 15000 });
+await mPage.waitForFunction(() => document.documentElement.scrollHeight > 3000, null, { timeout: 15000 });
 const overflowM = await mPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const perf = await mPage.evaluate(async () => {
   const H = document.documentElement.scrollHeight - innerHeight;

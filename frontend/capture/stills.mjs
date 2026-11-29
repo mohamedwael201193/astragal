@@ -23,7 +23,22 @@ async function shoot(which, vp, mobile) {
     if (m.type() === 'error') errors.push(`${which}: ${m.text()}`);
   });
   await page.goto(`${BASE}/?nolenis`, { waitUntil: 'networkidle' });
+  // networkidle can fire before React mounts on a cold vite dev server
+  // (H then measures ~800 and every frac target lands near the top).
+  // Wait for the real render before measuring H.
+  await page.waitForSelector('h1', { timeout: 15000 });
+  await page.waitForFunction(() => document.documentElement.scrollHeight > 3000, null, { timeout: 15000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1000);
   const H = await page.evaluate(() => document.documentElement.scrollHeight);
+  // html has scroll-behavior: smooth, so a bare scrollTo() animates and a
+  // 700ms wait catches the page mid-scroll. Scroll instantly and wait
+  // until scrollY actually settles before each shot.
+  async function toY(y) {
+    await page.evaluate((yy) => scrollTo({ top: yy, behavior: 'instant' }), y);
+    await page.waitForFunction((yy) => Math.abs(window.scrollY - yy) < 3, y, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(600);
+  }
   const shots = [
     ['hero', 0],
     ['strip', 0.12],
@@ -36,12 +51,10 @@ async function shoot(which, vp, mobile) {
     ['cta', 0.97],
   ];
   for (const [name, frac] of shots) {
-    await page.evaluate((y) => scrollTo(0, y), Math.round(H * frac));
-    await page.waitForTimeout(700);
+    await toY(Math.round(H * frac));
     await page.screenshot({ path: path.join(outDir, `${which}-${name}.png`) });
   }
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(400);
+  await toY(0);
   await page.screenshot({ path: path.join(outDir, `${which}-fullpage.png`), fullPage: true });
   await ctx.close();
 }

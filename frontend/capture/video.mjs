@@ -34,6 +34,10 @@ page.on('console', (m) => {
 });
 const t0 = Date.now();
 await page.goto(`${BASE}/?nolenis`, { waitUntil: 'networkidle' });
+// networkidle can fire before React mounts on a cold vite dev server —
+// wait for the real render before measuring H (see capture/stills.mjs).
+await page.waitForSelector('h1', { timeout: 15000 });
+await page.waitForFunction(() => document.documentElement.scrollHeight > 3000, null, { timeout: 15000 });
 const start = (Date.now() - t0) / 1000;
 await page.evaluate(() => {
   window.__glide = (y, ms) =>

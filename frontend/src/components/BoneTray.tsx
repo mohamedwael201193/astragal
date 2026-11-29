@@ -51,7 +51,7 @@ export function BoneTray({
             {currentThrow.venus ? ' — Venus.' : ' — not Venus.'}
           </span>
         ) : (
-          <span style={{ color: 'var(--ag-slate)' }}>No round is open right now. Rounds open when the operator opens them from the CLI — about 5–6 minutes to finish.</span>
+          <span style={{ color: 'var(--ag-slate)' }}>No round is in its commit window right now. Rounds open when the operator opens them from the CLI — about 5–6 minutes to finish.</span>
         )}
       </div>
       {phase === 'finalized' && (

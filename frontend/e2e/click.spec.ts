@@ -364,10 +364,14 @@ test('judges: Run buttons read live where possible; the rest report NOT RUN with
   }
 });
 
-test('lab: A/B empty state, no dead controls', async ({ page }) => {
+test('lab: A/B pair mined — fault 9 + control 11, recompute works', async ({ page }) => {
   await page.goto('/lab?nolenis', { waitUntil: 'networkidle' });
-  await expect(page.getByText('A/B fault demo — no LIVE fault round yet')).toBeVisible();
-  await expect(page.locator('main button')).toHaveCount(0);
+  await expect(page.getByText('Fault round #9')).toBeVisible();
+  await expect(page.getByText('Control round #11')).toBeVisible();
+  await expect(page.getByText('Pair ok:')).toBeVisible();
+  await expect(page.getByTestId('ab-recompute')).toHaveCount(1);
+  await page.getByTestId('ab-recompute').click();
+  await expect(page.getByTestId('ab-recomputed')).toContainText('Treatment equals the control recompute');
 });
 
 test('compare: counters render, no buttons on the page', async ({ page }) => {

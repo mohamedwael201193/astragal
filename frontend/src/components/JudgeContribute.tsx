@@ -24,8 +24,9 @@ export function JudgeContribute({ openRound }: { openRound: number | null }) {
       <h2 style={{ marginTop: 0 }}>Contribute as a judge</h2>
       {openRound === null ? (
         <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
-          No round is open right now. Rounds open when the operator opens them from the CLI — Round 2 finalized 29
-          Nov 2026, and the next round opens the same way. Nothing to open from this page yet.
+          Rounds 7 and 8 are still Open but past their commit windows, so there is nothing to contribute to right
+          now. Rounds open when the operator opens them from the CLI — round 11 finalized 29 Nov 2026, and the next
+          round opens the same way. Nothing to open from this page yet.
         </p>
       ) : (
         <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>

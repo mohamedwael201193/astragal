@@ -32,6 +32,14 @@ export default function Roll() {
     ? { statusName: r2live.statusName, value: r2live.value, ready: r2live.ready, guests: r2live.guests, strong: r2live.strong }
     : { statusName: r2rec.statusName, value: r2rec.value ?? '', ready: r2rec.ready, guests: r2rec.guestsIncluded, strong: r2rec.isStrong ? 1 : 0 };
   const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
+  // J1-07: the open-round line is derived, never hard-coded — live chain
+  // read when it lands, recorded rounds.json (through 11) otherwise.
+  // Rounds 7/8 are Open (never finalized); 11 is the latest Finalized.
+  const allRounds = chain.data
+    ? chain.data.rounds.map((r) => ({ id: r.id, statusName: r.statusName }))
+    : recordedRounds.rounds.map((r) => ({ id: r.round, statusName: r.statusName }));
+  const openRoundIds = allRounds.filter((r) => r.statusName === 'Open').map((r) => r.id);
+  const latestFinalized = [...allRounds].reverse().find((r) => r.statusName === 'Finalized');
   const artefactBytes = snapshotArtefactBytes(snap.gap.snapTxs.map((t) => t.tx));
   const recordedThrow = throwOf(hexToBytes(snap.gap.snapTxs[0].tx));
   // C-26: the Dice card lists the last throws — these are them, the
@@ -68,7 +76,7 @@ export default function Roll() {
         <FateField bytes={artefactBytes} txs={snap.gap.snapTxs} />
         <div className="ag-wrap ag-hero__content">
           <p className="ag-mono ag-hero__ledger">
-            ASTRAGAL · DIANA TESTNET 9800 · LIVE · ROUND 2 FINALIZED · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
+            ASTRAGAL · DIANA TESTNET 9800 · LIVE · ROUND {latestFinalized?.id ?? 11} FINALIZED · COMMITTEE 5 · THRESHOLD 3 · ACK QUORUM 4
           </p>
           <Rise as="h1" className="ag-h1" text="Roll the beacon." />
           <p className="ag-lead">
@@ -148,7 +156,10 @@ export default function Roll() {
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}
               <a className="ag-mono ag-addr" href={EXPLORER_TX(r2rec.txs.finalize ?? '')}>{shortHash(r2rec.txs.finalize ?? '')}</a>
-              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}. No round is open right now.
+              {' '}· block {r2rec.finalizeBlock?.toLocaleString()}.{' '}
+              {openRoundIds.length > 0
+                ? `Rounds ${openRoundIds.join(' and ')} are still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
+                : 'No round is open right now.'}
             </>
           ) : (
             <>

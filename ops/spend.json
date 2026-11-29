@@ -272,8 +272,39 @@
       "costQor": 0.75664645875,
       "note": "Per-account gas from receipts: anchor 0.40974379875, guest 0.123343155, each keeper 0.05588987625 x4. Excludes bonds (0.4 out, 0.38 refunded via withdraw tx 0x1b7eb33b...; net bond cost 0.02 = 10% recon penalty on fault round 9). Failed rounds 7/8 bonds (0.4) FORFEITED by design (certified anchor never revealed) — not recoverable. Round 6 bond refunded in full (Uncertified).",
       "at": "2026-11-29T07:37:23.939Z"
+    },
+    {
+      "probe": "J1-15-finalize-oog",
+      "purpose": "two relayed finalize(7)/(8) REVERTED out of gas (backend GAS_FINALIZE was 49,500; estimate 55,129)",
+      "txs": [
+        "0x79255dabf471843065e356b95c5652f905414f8701f521399293a46d6f4d9fd4",
+        "0x3774ff372d6d4c61331daf97f9aa16ca90cf36f0cd6e550e00180dea08cab7b1"
+      ],
+      "costQor": 0.01447875,
+      "at": "2026-11-29T07:56:00.000Z",
+      "note": "49,500 gas each at 146.25 gwei. Burned, not refunded. Fixed the same day: GAS_FINALIZE default 49,500 -> 150,000 (backend/src/config.mjs)."
+    },
+    {
+      "probe": "J1-15-finalize-7-8",
+      "purpose": "finalize rounds 7+8 (late, guest-only) via anchor wallet",
+      "txs": [
+        "0x5e6b8ac0fe688a71b66b10f534b9c97f7ecf1c6d02d3c576085ce7a95e740ed9",
+        "0x71907a9ffa3723a453c7225c8004a915220e663871b8f7b91ca72258b35b64ad"
+      ],
+      "costQor": 0.01755,
+      "at": "2026-11-29T07:57:51.213Z",
+      "note": "60,000 gas each (50%-of-limit floor on the 120,000 limit) at 146.25 gwei. Values 0xaef6ea7e... (r7) + 0x2fbec274... (r8); both recompute PASS."
+    },
+    {
+      "probe": "A19-pair-live-2",
+      "purpose": "A/B pair 2 live gas (30 txs, rounds 12+13) — first runner withdraw() end-to-end (x2)",
+      "anchor": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "tx": "30 txs in frontend/src/data/lab.json",
+      "costQor": 0.78411835125,
+      "note": "Per-account gas from receipts: anchor undefined, guest undefined, each keeper 0.43719638625 / 0.123364215 / 0.05588987625 / 0.05588987625 / 0.05588987625 / 0.05588812125. Bonds 0.4 out, 0.38 refunded via the runner withdraw() txs 0xc4d006c3... (fault, block 10958638) + 0x6db57b75... (control, block 10958874) — balance reconciliation exact (anchor 1.27704323625 -> 0.81984685, delta -0.45719638625 = gas 0.43719638625 + net bond 0.02). Excludes bonds (net bond cost 0.02 = 10% recon penalty on fault round 12).",
+      "at": "2026-11-29T08:19:14.236Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 9.29532869575
+  "totalDrawnQor": 10.111475797
 }

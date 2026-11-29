@@ -208,3 +208,120 @@ on LAB, the secret-equality check (Layer 2).
   (X excluded) — an ILLUSTRATION computed from public data, labelled.
 - Neither arm proves bias is impossible. Bias is priced, not
   eliminated (one anchor bond per biased bit).
+
+## Builder 1 #6 (2026-11-29) — re-review #2 fixes (J1-11, J1-12, J1-14, J1-15, P15, PAUSE, GAS_FINALIZE)
+
+### J1-11 — claim-lint ships broken (FIXED)
+`scripts/claim-lint.sh` excluded itself from its own scans (its header IS
+the ban record — it quotes the banned phrases and TODO as rule text) and
+the `users` warning now allows "keyboard users" (people, not addresses).
+`bash scripts/claim-lint.sh` → PASS; `--strict` → PASS. Usable as a CI gate.
+
+### J1-12 — COVERAGE.md branch arithmetic (FIXED)
+Own `forge coverage --ir-minimum --report lcov` parse reproduces Judge 1
+exactly: 13 uncovered src branches = **9 attribution artifacts** (4
+`nonReentrant` modifier branches + 4 Shamir-`require` sides, `:24`/`:25`
+two sides each + 1 Settlement `:148` fall-through) + **4 unreachable
+guards** (`Astragal.sol:721` continue, `:737` burn `!ok`,
+`KeeperRegistry.sol:349` slash-burn `!ok`, `Shamir.sol:90` `m == 0`).
+Settlement `:155` is an uncovered *line* on the `:148` path, not a branch
+— the doc had double-counted it. Net total still 13; "no reachable branch
+untested" unchanged. Suite 219/219; src 97.3% lines (1008/1036), 95.42%
+branches (271/284).
+
+### J1-14 — pair not archived (FIXED)
+- `evidence/rounds/9.json` + `11.json`: full tx data (all 28 lab rows +
+  the shared `withdraw()` tx `0x1b7eb33b…`, block 10957110), values, arms,
+  xSecrets (public on chain), pair verdict, Judge 1 recompute note.
+- `evidence/rounds/7.json` + `8.json`: same shape for the late-finalized
+  rounds (see J1-15), plus `7-recompute.json` / `8-recompute.json` PASS
+  (`ops/recompute-round2.mjs --round N`, generalized from round 2).
+- `frontend/src/data/rounds.json`: rounds 1–11, live-verified; every one
+  of its 42 txs re-checked mined status 1 with matching block.
+- `frontend/src/data/results.json` rounds: 2, 7, 8, 9, 11 (was: 2 only).
+- `ops/reverify.mjs` R19 now checks the LIVE pair: pair.ok, valuesDiffer,
+  both arms recompute==treatment!=drop, AND both recorded values equal
+  `Views.randomness()` read live via eth_call. Run 2026-11-29 with API_URL:
+  **17 passed, 0 failed, 4 skipped** (was 16/0/5); R19 PASS, R5 counts 5.
+
+### J1-15 — rounds 7/8 Open, round 10 abandoned (FIXED, on chain)
+Rounds 7/8 CAN be finalized: the late path needs only block ≥ reconEnd
+and ≥ 1 participant — both had a revealed guest (1 included term). They
+sat Open because the driver's `sweepDue` only covers last−2..last rounds.
+- First attempt via backend `/api/finalize` REVERTED out of gas — twice
+  (`0x79255dab…`, `0x3774ff37…`, gasUsed == limit 49,500, 0.00724 QOR
+  burned each). Root cause: backend `GAS_FINALIZE` default 49,500 is
+  below the Finalized-path cost (`eth_estimateGas` 55,129; the Failed
+  path is only 29,693, which is why the driver never hit it). Same class
+  as the GAS_REVEAL 66k incident. Fixed: default 150,000 in
+  `backend/src/config.mjs` (runner's proven limit is 300,000; the chain's
+  50%-of-limit floor makes 150k charge 75k worst case). The relayer's
+  `simulate()` cannot catch this — simulation estimates gas, the sent tx
+  uses the explicit limit.
+- Finalized by hand with the anchor wallet
+  (`ops/finalize-stale-rounds.mjs`, new tool, gas 120,000, charged
+  60,000 = the floor): round 7 tx `0x5e6b8ac0…`, block 10957992, value
+  `0xaef6ea7e…`; round 8 tx `0x71907a9f…`, block 10957994, value
+  `0x2fbec274…`. Both confirmed Finalized via the live backend
+  (`/api/round/7`, `/api/round/8`) and by independent recompute PASS.
+  The anchor bonds (0.2 QOR each) were already settled/forfeited
+  (BondSettled finalState 7) and are NOT recoverable — by design.
+- Round 10 stays Failed (zero commits; opened mid-pair — see PAUSE
+  below). Its disposition is recorded in `rounds.json`, not faked.
+- No Open round remains on chain (lastRound 11; reverify R15 PASS).
+
+### P15 — 202 + polling fallback (IMPLEMENTED, live check owed)
+- New `backend/src/jobs.mjs`: in-memory job store (`createJob`,
+  `getJob`, `runRelayJob`); `POST /api/commit/anchor` returns **202**
+  in ~45 ms with `{jobId, poll: /api/jobs/:id}` and the receipt wait runs
+  in the background; `GET /api/jobs/:id` reports pending / mined /
+  failed (404 on unknown id, incl. jobs lost to a restart — documented,
+  jobs are in-memory only; re-submit is fail-closed, the contract rejects
+  a duplicate commit in simulation). `?sync=1` keeps the old blocking
+  200. `keeper/anchor.mjs` polls the job (2 s interval, 120 s timeout)
+  and throws on failed/timeout — a 202 is acceptance, never a mined
+  commit. Backend suite 23/23 (4 new job tests).
+- Proven locally (dummy throwaway relayer key, real Diana RPC):
+  well-formed commit → 202 in 45 ms → polls pending → **failed** with
+  `RelayerWindowUnavailable` (dummy key has no window; nothing sent, 0
+  QOR). The failure path is the point: the job records the relay's own
+  error code. Live 202 check on the deployed backend is owed after the
+  Render auto-deploy lands (this push).
+
+### PAUSE — durable committed flag (FIXED, dry-run proven)
+- `keeper/driver.mjs`: PAUSE check moved to startup, BEFORE the sweep
+  (the old check was inside the tick loop, after the sweep — and the file
+  was untracked, so a fresh checkout never saw it).
+- `.github/workflows/drive.yml`: first step checks for committed
+  `ops/PAUSE` and skips the whole run (no npm ci, no driver, no
+  artifact) when present.
+- `ops/PAUSE.md`: how to pause (commit an empty `ops/PAUSE`; remove to
+  resume) and what it does NOT do (no finalizing already-open rounds,
+  no blocking direct relayer calls, no cancelling a running workflow).
+- Dry-run proof 2026-11-29: with `ops/PAUSE` present the driver exits 0
+  with `driver-paused` 1 ms after start and no sweep; without it the same
+  command runs the startup sweep (head 10958355, lastRound 11). The flag
+  file itself is NOT committed — the driver is live. `drive.yml` parses
+  as valid YAML.
+
+### GAS_FINALIZE — see J1-15 above (backend default 49,500 → 150,000)
+
+### Withdraw end-to-end — PROVEN LIVE (second pair, rounds 12/13)
+The A19 runner ran a full second pair on LIVE 2026-11-29 (08:07–08:19 UTC)
+and its `withdraw()` after each `settleAnchor` executed both times:
+fault withdraw tx `0xc4d006c3…` (round 12, block 10958638) and control
+withdraw tx `0x6db57b75…` (round 13, block 10958874), both status 1.
+BondSettled refunds were 0.18 QOR (round 12, finalState 5 Reconstructed)
++ 0.20 QOR (round 13, finalState 4 Revealed). Balance reconciliation is
+exact: anchor `0xE173…1c4d` 1.27704323625 QOR (block 10958400) →
+0.81984685 now, delta −0.45719638625 = pair gas 0.43719638625 + net bond
+0.02. (An apparent 0.0366 gap in the first reconciliation was the
+reconstruct tx itself — sent from the anchor wallet at 500,000 gas, 250,000
+charged — which the first tally had missed; the nonce sequence 27–40
+plus the missing nonce 30 identified it.) Pair-2 gas 0.7841 QOR total
+(anchor 0.4372, guest 0.1234, keepers ~0.0559 each). Pair verdict ok,
+both arms recompute==treatment!=drop; `evidence/rounds/12.json` +
+`13.json` archived; `rounds.json` now covers rounds 1–13 (60 txs,
+re-verified 0 problems) and reverify R19 passes on the new pair
+(17/0/4 with API_URL). This closes the old item 7 above ("not yet run
+end-to-end in the runner").

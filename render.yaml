@@ -33,23 +33,36 @@ services:
         value: window
       - key: RELAYER_LOW_BALANCE_QOR
         value: "20"
-      # Contract addresses: set after deploy (empty = endpoints answer 503).
+      # Contract addresses: Phase 6 deploy on Diana (commit 72d76e0, frozen
+      # ABI a505e33, contracts/deployments/diana.json). Empty = 503.
       - key: ASTRAGAL_LIVE
-        value: ""
+        value: "0xd800512a7a9437d5645102310f84c5d6a4c09a74"
       - key: REGISTRY_LIVE
-        value: ""
+        value: "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3"
+      - key: VIEWS_LIVE
+        value: "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d"
       - key: ASTRAGAL_LAB
-        value: ""
+        value: "0xb248744b951409a1a0c5be4b5587b056a7765747"
       - key: REGISTRY_LAB
-        value: ""
+        value: "0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7"
+      - key: VIEWS_LAB
+        value: "0x5af4eb84654db3051ad453b10b0aa941a4dc7049"
       - key: RAFFLE_LIVE
-        value: ""
+        value: "0x8f18559273e9810e0895a7756101773af373e4d7"
+      - key: RAFFLE_LAB
+        value: "0xdb6c601603fae37e2403bc5ea489a68b4a5a23c2"
       - key: DICE_LIVE
-        value: ""
+        value: "0x8603be2412967e7247a52fe33756073555d8a1b0"
+      - key: DICE_LAB
+        value: "0xb344c556f7f354450ed9b7a092dc76feadf7dad9"
       - key: ROUTER_LIVE
-        value: ""
+        value: "0x48e0209f8a1a47788c0a789fb068d35c7773866e"
+      - key: ROUTER_LAB
+        value: "0xb1b3d4a7d4b8d90696660640a355a11d747e3954"
+      # SPONSOR operator is still the INTERIM deployer (Phase 6 note) —
+      # re-deploy with operator=relayer once the relayer account exists.
       - key: SPONSOR_CONTRACT
-        value: ""
+        value: "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080"
       # RELAYER_SECP_KEY: SECRET — set in the Render dashboard only.
       - key: ALLOWED_ORIGINS
-        value: ""
+        value: "https://astragal-ten.vercel.app"

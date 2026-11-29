@@ -17,8 +17,10 @@ const schema = z.object({
   // Contract addresses (empty until deployed; endpoints that need them answer 503)
   ASTRAGAL_LIVE: optAddr,
   REGISTRY_LIVE: optAddr,
+  VIEWS_LIVE: optAddr,
   ASTRAGAL_LAB: optAddr,
   REGISTRY_LAB: optAddr,
+  VIEWS_LAB: optAddr,
   RAFFLE_LIVE: optAddr,
   DICE_LIVE: optAddr,
   RAFFLE_LAB: optAddr,

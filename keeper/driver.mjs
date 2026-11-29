@@ -12,7 +12,7 @@
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { publicClient, headBlock, log, sleep, spaced } from './lib/chain.mjs';
-import { ASTRAGAL_ABI } from '../backend/src/abi/astragal.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -21,6 +21,8 @@ const apiUrl = (flag('--relay') ?? process.env.API_URL ?? '').replace(/\/$/, '')
 const astragalAddr = (flag('--astragal') ?? process.env.ASTRAGAL_LIVE ?? '').toLowerCase();
 const budgetPath = flag('--budget') ?? 'ops/budget.json';
 const ASTRAGAL = { address: astragalAddr, abi: ASTRAGAL_ABI };
+const viewsAddr = (flag('--views') ?? process.env.VIEWS_LIVE ?? process.env.VIEWS_LAB ?? '').toLowerCase();
+const VIEWS = { address: viewsAddr, abi: VIEWS_ABI };
 
 async function loadBudget() {
   try { return JSON.parse(await readFile(budgetPath, 'utf8')); } catch {
@@ -52,17 +54,17 @@ async function main() {
         && health.relayer.balanceQor < (budget.relayerFloorQor ?? 20);
       if (relayerLow) { log({ event: 'driver-budget-guard', balanceQor: health.relayer.balanceQor }); await sleep(60000); continue; }
       const head = await headBlock();
-      const last = Number(await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'lastRound' })));
+      const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
       let openRound = null;
       if (last) {
-        const timing = (await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
-        const status = Number(await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'status', args: [BigInt(last)] })));
+        const timing = (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
+        const status = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'status', args: [BigInt(last)] })));
         const [, commitEnd, ackEnd, revealEnd, reconEnd] = timing;
         if (status === 1 && head < commitEnd - 60) openRound = last;
         // Permissionless steps for the latest rounds.
         for (let r = Math.max(1, last - 2); r <= last; r++) {
-          const t = r === last ? timing : (await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'timing', args: [BigInt(r)] }))).map(Number);
-          const st = r === last ? status : Number(await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'status', args: [BigInt(r)] })));
+          const t = r === last ? timing : (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(r)] }))).map(Number);
+          const st = r === last ? status : Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'status', args: [BigInt(r)] })));
           const [, ce, ae, re, rc] = t;
           if (st === 1 && head >= ae) { try { await post('/api/close-acks', { round: r }); log({ event: 'close-acks', round: r }); } catch {} }
           if (st === 1 && head >= re) { try { const j = await post('/api/finalize', { round: r }); log({ event: 'finalized', round: r, txHash: j.txHash }); } catch {} }

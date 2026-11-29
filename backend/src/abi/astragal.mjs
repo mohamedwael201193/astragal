@@ -1,58 +1,36 @@
-// SCAFFOLD ABI — transcribed from Spec 3.6. NOT the frozen ABI.
-// Builder 1's contracts/script/export-abi.mjs overwrites this directory at
-// gate 2.G; scripts/sync-abi.mjs then copies it to backend/keeper/frontend.
-// Do not hand-edit after the freeze.
-export const ASTRAGAL_ABI = [
-  { type: 'function', name: 'lastRound', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint64' }] },
-  { type: 'function', name: 'status', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }], outputs: [{ type: 'uint8' }] },
-  { type: 'function', name: 'timing', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }], outputs: [{ type: 'uint64' }, { type: 'uint64' }, { type: 'uint64' }, { type: 'uint64' }, { type: 'uint64' }] },
-  { type: 'function', name: 'randomness', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }], outputs: [{ type: 'bytes32' }, { type: 'bool' }] },
-  { type: 'function', name: 'requireRandomness', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }], outputs: [{ type: 'bytes32' }] },
-  { type: 'function', name: 'isStrong', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }], outputs: [{ type: 'bool' }] },
-  { type: 'function', name: 'strength', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }], outputs: [{ type: 'uint8' }, { type: 'uint16' }] },
-  { type: 'function', name: 'derive', stateMutability: 'view', inputs: [{ name: 'round', type: 'uint64' }, { name: 'consumer', type: 'address' }, { name: 'salt', type: 'bytes32' }], outputs: [{ type: 'bytes32' }] },
-  { type: 'function', name: 'openRoundFor', stateMutability: 'view', inputs: [{ name: 'minLead', type: 'uint32' }], outputs: [{ type: 'uint64' }] },
-  { type: 'function', name: 'openRound', stateMutability: 'nonpayable', inputs: [], outputs: [{ type: 'uint64' }] },
-  { type: 'function', name: 'precompiles', stateMutability: 'pure', inputs: [], outputs: [{ type: 'address' }, { type: 'address' }] },
-  { type: 'function', name: 'round', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }], outputs: [{ type: 'tuple', components: [
-    { name: 'openBlock', type: 'uint64' }, { name: 'epoch', type: 'uint64' }, { name: 'status', type: 'uint8' },
-    { name: 'anchorCount', type: 'uint8' }, { name: 'guestCount', type: 'uint16' }, { name: 'anchorsIncluded', type: 'uint8' },
-    { name: 'guestsIncluded', type: 'uint16' }, { name: 'unresolved', type: 'uint8' }, { name: 'acksClosed', type: 'bool' },
-    { name: 'ackSeats', type: 'uint8' }, { name: 'certifiedMask', type: 'uint8' }, { name: 'acc', type: 'bytes32' }, { name: 'value', type: 'bytes32' } ] }] },
-  { type: 'function', name: 'anchorOf', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'a', type: 'address' }], outputs: [{ type: 'tuple', components: [
-    { name: 'secretCommit', type: 'bytes32' }, { name: 'sharesRoot', type: 'bytes32' }, { name: 'refundTo', type: 'address' },
-    { name: 'bond', type: 'uint96' }, { name: 'index', type: 'uint8' }, { name: 'ackedMask', type: 'uint8' },
-    { name: 'postedMask', type: 'uint8' }, { name: 'state', type: 'uint8' } ] }] },
-  { type: 'function', name: 'anchorAtIndex', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'i', type: 'uint8' }], outputs: [{ type: 'address' }] },
-  { type: 'function', name: 'guestCommitOf', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'g', type: 'address' }], outputs: [{ type: 'bytes32' }] },
-  { type: 'function', name: 'sharePosted', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'a', type: 'address' }, { name: 'seat', type: 'uint8' }], outputs: [{ type: 'bool' }, { type: 'uint256' }] },
-  { type: 'function', name: 'digestGuest', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'g', type: 'address' }, { name: 'secretCommit', type: 'bytes32' }, { name: 'deadline', type: 'uint64' }], outputs: [{ type: 'bytes32' }] },
-  { type: 'function', name: 'digestAnchor', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'a', type: 'address' }, { name: 'secretCommit', type: 'bytes32' }, { name: 'sharesRoot', type: 'bytes32' }, { name: 'envelopesRoot', type: 'bytes32' }, { name: 'refundTo', type: 'address' }, { name: 'deadline', type: 'uint64' }], outputs: [{ type: 'bytes32' }] },
-  { type: 'function', name: 'digestAck', stateMutability: 'view', inputs: [{ name: 'r', type: 'uint64' }, { name: 'seat', type: 'uint8' }, { name: 'keeper', type: 'address' }, { name: 'mask', type: 'uint8' }, { name: 'deadline', type: 'uint64' }], outputs: [{ type: 'bytes32' }] },
-  { type: 'function', name: 'commitGuest', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'guest', type: 'address' }, { name: 'secretCommit', type: 'bytes32' }, { name: 'deadline', type: 'uint64' }, { name: 'sig', type: 'bytes' }], outputs: [] },
-  { type: 'function', name: 'commitAnchor', stateMutability: 'payable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'anchor', type: 'address' }, { name: 'secretCommit', type: 'bytes32' }, { name: 'shareCommits', type: 'bytes32[]' }, { name: 'envelopesRoot', type: 'bytes32' }, { name: 'refundTo', type: 'address' }, { name: 'deadline', type: 'uint64' }, { name: 'sig', type: 'bytes' }, { name: 'envelopes', type: 'bytes[]' }], outputs: [] },
-  { type: 'function', name: 'ack', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'seat', type: 'uint8' }, { name: 'anchorMask', type: 'uint8' }, { name: 'deadline', type: 'uint64' }, { name: 'sig', type: 'bytes' }], outputs: [] },
-  { type: 'function', name: 'revealGuest', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'guest', type: 'address' }, { name: 'secret', type: 'uint256' }], outputs: [] },
-  { type: 'function', name: 'closeAcks', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }], outputs: [] },
-  { type: 'function', name: 'revealAnchor', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'anchor', type: 'address' }, { name: 'secret', type: 'uint256' }, { name: 'seed', type: 'bytes32' }, { name: 'shareCommits', type: 'bytes32[]' }], outputs: [] },
-  { type: 'function', name: 'postShare', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'anchor', type: 'address' }, { name: 'seat', type: 'uint8' }, { name: 'y', type: 'uint256' }, { name: 'shareCommits', type: 'bytes32[]' }], outputs: [] },
-  { type: 'function', name: 'reconstruct', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'anchor', type: 'address' }, { name: 'seats', type: 'uint8[]' }, { name: 'sClaim', type: 'uint256' }, { name: 'shareCommits', type: 'bytes32[]' }], outputs: [] },
-  { type: 'function', name: 'finalize', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }], outputs: [] },
-  { type: 'function', name: 'settleAnchor', stateMutability: 'nonpayable', inputs: [{ name: 'r', type: 'uint64' }, { name: 'anchor', type: 'address' }], outputs: [] },
-  { type: 'function', name: 'withdraw', stateMutability: 'nonpayable', inputs: [], outputs: [] },
-  { type: 'event', name: 'RoundOpened', inputs: [{ name: 'round', type: 'uint64', indexed: true }, { name: 'epoch', type: 'uint64' }, { name: 'openBlock', type: 'uint64' }, { name: 'commitEnd', type: 'uint64' }, { name: 'ackEnd', type: 'uint64' }, { name: 'revealEnd', type: 'uint64' }, { name: 'reconEnd', type: 'uint64' }] },
-  { type: 'event', name: 'RoundFinalized', inputs: [{ name: 'round', type: 'uint64', indexed: true }, { name: 'value', type: 'bytes32' }, { name: 'anchorsIncluded', type: 'uint8' }, { name: 'guestsIncluded', type: 'uint16' }] },
-  { type: 'event', name: 'RoundFailed', inputs: [{ name: 'round', type: 'uint64', indexed: true }] },
-  { type: 'event', name: 'GuestCommitted', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'guest', type: 'address', indexed: true }, { name: 'secretCommit', type: 'bytes32' }] },
-  { type: 'event', name: 'AnchorCommitted', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'index', type: 'uint8' }, { name: 'secretCommit', type: 'bytes32' }, { name: 'sharesRoot', type: 'bytes32' }, { name: 'envelopesRoot', type: 'bytes32' }, { name: 'refundTo', type: 'address' }, { name: 'shareCommits', type: 'bytes32[]' }] },
-  { type: 'event', name: 'EnvelopeSealed', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'seat', type: 'uint8', indexed: true }, { name: 'envelope', type: 'bytes' }] },
-  { type: 'event', name: 'Acked', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'seat', type: 'uint8', indexed: true }, { name: 'keeper', type: 'address' }, { name: 'anchorMask', type: 'uint8' }] },
-  { type: 'event', name: 'AcksClosed', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'certifiedMask', type: 'uint8' }, { name: 'unresolved', type: 'uint8' }] },
-  { type: 'event', name: 'GuestRevealed', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'guest', type: 'address', indexed: true }, { name: 'secret', type: 'uint256' }] },
-  { type: 'event', name: 'AnchorRevealed', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'secret', type: 'uint256' }] },
-  { type: 'event', name: 'SharePosted', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'seat', type: 'uint8', indexed: true }, { name: 'y', type: 'uint256' }] },
-  { type: 'event', name: 'AnchorReconstructed', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'secret', type: 'uint256' }] },
-  { type: 'event', name: 'DealingFraudProven', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'interpolated', type: 'uint256' }] },
-  { type: 'event', name: 'BondSettled', inputs: [{ name: 'r', type: 'uint64', indexed: true }, { name: 'anchor', type: 'address', indexed: true }, { name: 'finalState', type: 'uint8' }, { name: 'refunded', type: 'uint256' }, { name: 'forfeited', type: 'uint256' }] },
-];
-export default ASTRAGAL_ABI;
+// FROZEN ABIs (gate 2.G, commit a505e33, source cef4c4d, solc 0.8.28).
+// Loads contracts/abi/*.json as synced by scripts/sync-abi.mjs and FAILS
+// FAST at import if any abiSha256 drifts from FREEZE.json — a stale or
+// hand-edited ABI must never silently relay against the wrong contract.
+// The pre-freeze scaffold (transcribed from Spec 3.6) is gone: the frozen
+// core NO LONGER contains the view/digest functions — those live in
+// AstragalViews (VIEWS_ABI) and must be read from the Views address, not
+// the core. See backend/src/round.mjs viewsFor().
+// Do not hand-edit: re-run contracts/script/export-abi.mjs + sync-abi.mjs.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+function loadFrozen(name) {
+  const freeze = JSON.parse(readFileSync(new URL('./FREEZE.json', import.meta.url), 'utf8'));
+  const entry = freeze.contracts[name];
+  if (!entry) throw new Error(`frozen ABI ${name} missing from FREEZE.json`);
+  const doc = JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), 'utf8'));
+  const hash = createHash('sha256').update(JSON.stringify(doc.abi)).digest('hex');
+  if (hash !== doc.abiSha256) throw new Error(`frozen ABI ${name}: abiSha256 mismatch in ${name}.json`);
+  if (hash !== entry.abiSha256) throw new Error(`frozen ABI ${name}: abiSha256 drift vs FREEZE.json`);
+  if (doc.frozenAt !== freeze.frozenAt || doc.sourceCommit !== freeze.sourceCommit) {
+    throw new Error(`frozen ABI ${name}: freeze stamp drift vs FREEZE.json`);
+  }
+  return doc.abi;
+}
+
+export const ASTRAGAL_ABI = loadFrozen('Astragal');
+export const VIEWS_ABI = loadFrozen('AstragalViews');
+
+const FREEZE = JSON.parse(readFileSync(new URL('./FREEZE.json', import.meta.url), 'utf8'));
+export const ABI_FREEZE = {
+  gate: FREEZE.gate,
+  frozenAt: FREEZE.frozenAt,
+  sourceCommit: FREEZE.sourceCommit,
+  solc: FREEZE.solc,
+};

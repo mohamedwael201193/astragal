@@ -10,10 +10,10 @@
 // After revealEnd: postShare for certified-unrevealed anchors I acked;
 // reconstruct when >= T shares are posted. Shares are erased after settle.
 import { encodeAbiParameters, keccak256, decodeEventLog } from 'viem';
-import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, restGet, kemKeyOf, toQor1, log, sleep, spaced } from './lib/chain.mjs';
+import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, restGet, kemKeyOf, toQor1, log, sleep, spaced, REST } from './lib/chain.mjs';
 import { loadState, saveState, eraseRoundSecrets } from './lib/state.mjs';
 import { openShare, kemKeyHash } from './lib/seal.mjs';
-import { ASTRAGAL_ABI } from '../backend/src/abi/astragal.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
 import { REGISTRY_ABI } from '../backend/src/abi/others.mjs';
 import { ackDigest, shareCommit, checkInterpolation, pqMessage } from '../backend/src/proto.mjs';
 
@@ -24,12 +24,17 @@ const secretsPath = flag('--secrets') ?? process.env.KEEPER_SECRETS ?? 'keeper-s
 const apiUrl = (flag('--relay') ?? process.env.API_URL ?? '').replace(/\/$/, '');
 const astragalAddr = (flag('--astragal') ?? process.env.ASTRAGAL_LIVE ?? process.env.ASTRAGAL_LAB ?? '').toLowerCase();
 const registryAddr = (flag('--registry') ?? process.env.REGISTRY_LIVE ?? process.env.REGISTRY_LAB ?? '').toLowerCase();
+const viewsAddr = (flag('--views') ?? process.env.VIEWS_LIVE ?? process.env.VIEWS_LAB ?? '').toLowerCase();
 const statePath = flag('--state') ?? 'keeper-state.json';
 const ASTRAGAL = { address: astragalAddr, abi: ASTRAGAL_ABI };
+const VIEWS = { address: viewsAddr, abi: VIEWS_ABI };
 const REGISTRY = { address: registryAddr, abi: REGISTRY_ABI };
 
 function needAddr() {
   if (!astragalAddr || !registryAddr) throw new Error('set --astragal/--registry or ASTRAGAL_LIVE/REGISTRY_LIVE env');
+}
+function needViews() {
+  if (!viewsAddr) throw new Error('set --views or VIEWS_LIVE/VIEWS_LAB env (frozen ABIs: reads live in AstragalViews, not the core)');
 }
 
 async function signMldsa(secrets, digest) {
@@ -52,11 +57,47 @@ async function postApi(path, body) {
   return j;
 }
 
+/// Minimal EthBroadcaster over the LCD broadcast endpoint (same shape as
+/// ops/window.mjs restBroadcaster, for the register bootstrap tx).
+function restBroadcaster(rest) {
+  return {
+    async broadcastTx(txBytes) {
+      const res = await fetch(`${rest}/cosmos/tx/v1beta1/txs`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ tx_bytes: Buffer.from(txBytes).toString('base64'), mode: 'BROADCAST_MODE_SYNC' }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`HTTP ${res.status} broadcast: ${JSON.stringify(j).slice(0, 200)}`);
+      const tr = j.tx_response ?? {};
+      return {
+        code: Number(tr.code ?? 0),
+        transactionHash: tr.txhash ?? '',
+        height: Number(tr.height ?? 0),
+        gasUsed: BigInt(tr.gas_used ?? 0),
+        gasWanted: BigInt(tr.gas_wanted ?? 0),
+        rawLog: tr.raw_log ?? '',
+      };
+    },
+  };
+}
+
 async function readRound(r) {
-  const [round, timing] = await spaced(() => Promise.all([
-    publicClient.readContract({ ...ASTRAGAL, functionName: 'round', args: [BigInt(r)] }),
-    publicClient.readContract({ ...ASTRAGAL, functionName: 'timing', args: [BigInt(r)] }),
+  // Views, not core: frozen round()/timing() live in AstragalViews.
+  // round() returns 13 UNNAMED values; map positionally (same order as the
+  // scaffold tuple): openBlock, epoch, status, anchorCount, guestCount,
+  // anchorsIncluded, guestsIncluded, unresolved, acksClosed, ackSeats,
+  // certifiedMask, acc, value.
+  const [raw, timing] = await spaced(() => Promise.all([
+    publicClient.readContract({ ...VIEWS, functionName: 'round', args: [BigInt(r)] }),
+    publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(r)] }),
   ]));
+  const round = {
+    openBlock: raw[0], epoch: raw[1], status: raw[2], anchorCount: raw[3],
+    guestCount: raw[4], anchorsIncluded: raw[5], guestsIncluded: raw[6],
+    unresolved: raw[7], acksClosed: raw[8], ackSeats: raw[9],
+    certifiedMask: raw[10], acc: raw[11], value: raw[12],
+  };
   return { round, timing: timing.map(Number) };
 }
 
@@ -67,6 +108,7 @@ async function mySeat(seat) {
 
 async function runLoop(secrets, seat) {
   needAddr();
+  needViews();
   const account = accountFromSecrets(secrets);
   const wallet = walletFromSecrets(secrets);
   const state = await loadState(statePath, { acked: {}, posted: {}, shares: {} });
@@ -75,7 +117,7 @@ async function runLoop(secrets, seat) {
   for (;;) {
     try {
       const head = await headBlock();
-      const last = Number(await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'lastRound' })));
+      const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
       for (let r = Math.max(1, last - 2); r <= last; r++) {
         const { round, timing } = await readRound(r);
         const [, commitEnd, ackEnd, revealEnd, reconEnd] = timing;
@@ -120,7 +162,7 @@ async function runLoop(secrets, seat) {
           if (mask !== 0 || anchors.length > 0) {
             const deadline = head + 30;
             const local = ackDigest(astragalAddr, r, seat, account.address, mask, deadline);
-            const onchain = await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'digestAck', args: [BigInt(r), seat, account.address, mask, BigInt(deadline)] }));
+            const onchain = await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'digestAck', args: [BigInt(r), seat, account.address, mask, BigInt(deadline)] }));
             if (local.toLowerCase() !== onchain.toLowerCase()) { log({ event: 'ack-digest-mismatch-refuse', round: r }); continue; }
             const sig = await signMldsa(secrets, local);
             const body = { round: r, seat, mask, deadline, sig };
@@ -140,7 +182,7 @@ async function runLoop(secrets, seat) {
           for (const key of Object.keys(state.shares)) {
             const [rr, anchor] = key.split(':');
             if (Number(rr) !== r || state.posted[key]) continue;
-            const a = await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'anchorOf', args: [BigInt(r), anchor] }));
+            const a = await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'anchorOf', args: [BigInt(r), anchor] }));
             if (a.state !== 3) continue; // Certified only
             const shareCommits = (await spaced(() => publicClient.getLogs({ address: astragalAddr, fromBlock: BigInt(timing[0]), toBlock: BigInt(head) })))
               .map((x) => { try { return decodeEventLog({ abi: ASTRAGAL_ABI, data: x.data, topics: x.topics }); } catch { return null; } })
@@ -163,7 +205,7 @@ async function runLoop(secrets, seat) {
             if (Number(rr) !== r || state.reconstructed?.[key]) continue;
             const posted = [];
             for (let s = 1; s <= 5; s++) {
-              const [ok, y] = await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'sharePosted', args: [BigInt(r), anchor, s] }));
+              const [ok, y] = await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'sharePosted', args: [BigInt(r), anchor, s] }));
               if (ok) posted.push({ seat: s, y });
             }
             if (posted.length >= 3) {
@@ -246,12 +288,68 @@ if (cmd === 'check') {
   process.exit(0);
 }
 if (cmd === 'register') {
-  // MsgRegisterPQCKeyV2 with PoP + MsgRegisterKEMKey, hybrid-signed via
-  // @qorechain/sdk EthNativeSigner. Full flow needs the SDK; this scaffold
-  // prints the exact steps and exits non-zero until the SDK path is wired
-  // (Phase 4 step 2, after npm ci). Never print secrets.
-  console.log(JSON.stringify({ error: 'register needs @qorechain/sdk (EthNativeSigner, buildRegisterPqcKeyMsg, signProofOfPossession, pqcMsg.registerKemKey); wire in Phase 4 after npm ci', account: accountFromSecrets(secrets).address }));
-  process.exit(2);
+  // Real flow (wired 2026-11-29, @qorechain/sdk 0.14 + @qorechain/pqc +
+  // @qorechain/qoreseal): ONE classical-signed bootstrap tx carrying
+  // MsgRegisterPQCKeyV2 (with proof of possession, chain v3.2.3) +
+  // MsgRegisterKEMKey (ML-KEM-1024 from kemSeed). Classical signMode is
+  // ONLY for this bootstrap message (SDK docs); afterwards the account
+  // signs hybrid. The PQC key registered is mldsa87.keygen(pqcSecret) —
+  // the SAME key signMldsa() signs digests with. The KEM key is
+  // sealKeysFromSeed(kemSeed).mlkemPublicKey (1,568 B, validated before
+  // broadcast). Re-registering the same key fails on chain (code 7), so
+  // an already-registered account exits 0. Never print secrets.
+  // Message construction was verified offline 2026-11-29 with ephemeral
+  // keys: PoP signs + verifies, both msgs build with the right type URLs,
+  // KEM key validates. Live run needs a funded secrets file (~0.13 QOR).
+  const account = accountFromSecrets(secrets);
+  const qor1 = toQor1(account.address);
+  const already = await restGet(`/qorechain/pqc/v1/account/${qor1}`).catch(() => null);
+  const alreadyKem = await kemKeyOf(qor1);
+  if ((already?.key?.public_key ?? already?.public_key) && alreadyKem) {
+    console.log(JSON.stringify({ already: true, address: account.address, qor1, kemKeyHash: kemKeyHash(alreadyKem) }));
+    process.exit(0);
+  }
+  const sdk = await import('@qorechain/sdk');
+  const { mldsa87 } = await import('@qorechain/pqc');
+  const seal = await import('@qorechain/qoreseal');
+  const pqcSeed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
+  const keypair = mldsa87.keygen(new Uint8Array(pqcSeed));
+  const pop = sdk.signProofOfPossession({ chainId: 'qorechain-diana', account: qor1, algorithmId: 1, keypair });
+  if (!sdk.verifyProofOfPossession({ chainId: 'qorechain-diana', account: qor1, algorithmId: 1, publicKey: keypair.publicKey, proof: pop })) {
+    throw new Error('proof of possession failed local verification — refusing to broadcast');
+  }
+  const kemPub = seal.sealKeysFromSeed(Buffer.from(String(secrets.kemSeed).replace(/^0x/, ''), 'hex')).mlkemPublicKey;
+  sdk.validateKemPublicKey(kemPub, sdk.KEM_ALGORITHM_ML_KEM_1024);
+  const secpBytes = Buffer.from(String(secrets.secp).replace(/^0x/, ''), 'hex');
+  const unified = sdk.unifiedAccountFromSeed(new Uint8Array(secpBytes), { pqcSecret: new Uint8Array(pqcSeed) });
+  if (unified.evm.toLowerCase() !== account.address.toLowerCase()) {
+    throw new Error('unified account does not match the secrets-file secp address — refusing to register the wrong account');
+  }
+  const signer = new sdk.EthNativeSigner(unified, { signMode: 'classical', rest: REST });
+  const msgs = [
+    sdk.buildRegisterPqcKeyMsg(qor1, { pqcKeypair: keypair, proofOfPossession: pop }),
+    sdk.msg.pqc.registerKemKey({ sender: qor1, algorithmId: sdk.KEM_ALGORITHM_ML_KEM_1024, publicKey: kemPub }),
+  ];
+  const auth = await restGet(`/cosmos/auth/v1beta1/accounts/${qor1}`);
+  const acct = auth.account ?? {};
+  const gasPrice = await sdk.recommendedGasPriceUqor({ rest: REST });
+  const fee = sdk.calculateFee(1_000_000, `${gasPrice}uqor`);
+  const res = await signer.signAndBroadcast(restBroadcaster(REST), {
+    chainId: 'qorechain-diana', messages: msgs, fee,
+    accountNumber: BigInt(acct.account_number ?? '0'),
+    sequence: BigInt(acct.sequence ?? '0'),
+    memo: 'astragal keeper register',
+  });
+  if (res.code !== 0) throw new Error(`register failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
+  // Read-back: both keys must now be on chain.
+  const kemAfter = await kemKeyOf(qor1);
+  console.log(JSON.stringify({
+    registered: true, address: account.address, qor1,
+    txHash: res.transactionHash, height: res.height,
+    pqcPublicKeyHash: keccak256(`0x${Buffer.from(keypair.publicKey).toString('hex')}`),
+    kemKeyHash: kemAfter ? kemKeyHash(kemAfter) : null,
+  }));
+  process.exit(0);
 }
 if (cmd === 'claim-seat') {
   needAddr();
@@ -262,7 +360,7 @@ if (cmd === 'claim-seat') {
   if (!kem) { console.error('no KEM key registered on chain; run register first'); process.exit(2); }
   const head = await headBlock();
   const deadline = head + 100;
-  const nonce = await publicClient.readContract({ ...REGISTRY, functionName: 'nonces', args: [account.address] }).catch(() => 0n);
+  const nonce = await publicClient.readContract({ ...REGISTRY, functionName: 'claimNonce', args: [seat] });
   const { seatClaimDigest } = await import('../backend/src/proto.mjs');
   const digest = seatClaimDigest(registryAddr, seat, account.address, kemKeyHash(kem), flag('--refund'), nonce, deadline);
   const sig = await signMldsa(secrets, digest);
@@ -277,7 +375,7 @@ if (cmd === 'leave') {
   const account = accountFromSecrets(secrets);
   const head = await headBlock();
   const deadline = head + 100;
-  const nonce = await publicClient.readContract({ ...REGISTRY, functionName: 'nonces', args: [account.address] }).catch(() => 0n);
+  const nonce = await publicClient.readContract({ ...REGISTRY, functionName: 'claimNonce', args: [seat] });
   const { seatLeaveDigest } = await import('../backend/src/proto.mjs');
   const digest = seatLeaveDigest(registryAddr, seat, account.address, nonce, deadline);
   const sig = await signMldsa(secrets, digest);

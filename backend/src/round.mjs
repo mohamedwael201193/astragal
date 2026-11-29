@@ -4,7 +4,7 @@
 import { decodeEventLog, keccak256, toHex } from 'viem';
 import { config } from './config.mjs';
 import { publicClient, getLogsPaged, headBlock, withRetry } from './chain.mjs';
-import { ASTRAGAL_ABI } from './abi/astragal.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from './abi/astragal.mjs';
 
 export const STATUS = ['None', 'Open', 'Finalized', 'Failed'];
 const cache = new Map(); // key -> { at, value }
@@ -24,17 +24,40 @@ export function contractFor(instance) {
   return { address: addr, abi: ASTRAGAL_ABI };
 }
 
+// Views (Spec 3.6, gate 2.G split): the frozen core NO LONGER exposes the
+// read functions — round/timing/randomness/strength/isStrong/lastRound/
+// derive/digest*/status/openRoundFor/anchorOf/... live ONLY in AstragalViews
+// and must be called against the Views address. Writes and events stay on
+// the core (contractFor). Frozen Views round() returns 13 UNNAMED values —
+// order per contracts/src/AstragalViews.sol (openBlock, epoch, status,
+// anchorCount, guestCount, anchorsIncluded, guestsIncluded, unresolved,
+// acksClosed, ackSeats, certifiedMask, acc, value); callers must map
+// positionally, never by name (see roundFields below).
+export function viewsFor(instance) {
+  const addr = instance === 'lab' ? config.VIEWS_LAB : config.VIEWS_LIVE;
+  if (!addr) return null;
+  return { address: addr, abi: VIEWS_ABI };
+}
+
+export function roundFields(raw) {
+  const [openBlock, epoch, status, anchorCount, guestCount, anchorsIncluded,
+    guestsIncluded, unresolved, acksClosed, ackSeats, certifiedMask, acc, value] = raw;
+  return { openBlock, epoch, status, anchorCount, guestCount, anchorsIncluded,
+    guestsIncluded, unresolved, acksClosed, ackSeats, certifiedMask, acc, value };
+}
+
 export async function roundSnapshot(id, instance = 'live') {
   return cached(`round:${instance}:${id}`, async () => {
-    const c = contractFor(instance);
-    if (!c) throw Object.assign(new Error('contract not deployed for this instance'), { status: 503, code: 'ContractUnset' });
+    const v = viewsFor(instance);
+    if (!v) throw Object.assign(new Error('views contract not deployed for this instance'), { status: 503, code: 'ContractUnset' });
     const r = BigInt(id);
-    const [round, timing, randomness, strength] = await withRetry(() => Promise.all([
-      publicClient.readContract({ ...c, functionName: 'round', args: [r] }),
-      publicClient.readContract({ ...c, functionName: 'timing', args: [r] }),
-      publicClient.readContract({ ...c, functionName: 'randomness', args: [r] }),
-      publicClient.readContract({ ...c, functionName: 'strength', args: [r] }),
+    const [rawRound, timing, randomness, strength] = await withRetry(() => Promise.all([
+      publicClient.readContract({ ...v, functionName: 'round', args: [r] }),
+      publicClient.readContract({ ...v, functionName: 'timing', args: [r] }),
+      publicClient.readContract({ ...v, functionName: 'randomness', args: [r] }),
+      publicClient.readContract({ ...v, functionName: 'strength', args: [r] }),
     ]), { label: `round:${id}` });
+    const round = roundFields(rawRound);
     const head = await headBlock();
     const [openBlock, commitEnd, ackEnd, revealEnd, reconEnd] = timing.map(Number);
     return {
@@ -47,7 +70,7 @@ export async function roundSnapshot(id, instance = 'live') {
       unresolved: Number(round.unresolved), acksClosed: round.acksClosed,
       ackSeats: round.ackSeats, certifiedMask: round.certifiedMask,
       value: randomness[1] ? randomness[0] : null, ready: randomness[1],
-      strong: await publicClient.readContract({ ...c, functionName: 'isStrong', args: [r] }),
+      strong: await publicClient.readContract({ ...v, functionName: 'isStrong', args: [r] }),
       anchorsIncludedCount: Number(strength[0]), guestsIncludedCount: Number(strength[1]),
       asOfBlock: head,
     };
@@ -55,9 +78,9 @@ export async function roundSnapshot(id, instance = 'live') {
 }
 
 export async function latestRounds(limit = 20, instance = 'live') {
-  const c = contractFor(instance);
-  if (!c) throw Object.assign(new Error('contract not deployed for this instance'), { status: 503, code: 'ContractUnset' });
-  const last = Number(await publicClient.readContract({ ...c, functionName: 'lastRound' }));
+  const v = viewsFor(instance);
+  if (!v) throw Object.assign(new Error('views contract not deployed for this instance'), { status: 503, code: 'ContractUnset' });
+  const last = Number(await publicClient.readContract({ ...v, functionName: 'lastRound' }));
   const ids = [];
   for (let i = last; i > 0 && ids.length < limit; i--) ids.push(i);
   return Promise.all(ids.map((id) => roundSnapshot(id, instance)));

@@ -59,7 +59,13 @@ export async function restGet(path) {
     return res.json();
   });
 }
-// qor1 bech32 for a 0x address (same 20 bytes).
+// qor1 bech32 for a 0x address (same 20 bytes). BIP-173: the checksum
+// polymod runs over hrpExpand(hrp) + data + 6 zeros, where hrpExpand is
+// [c>>5 for c in hrp] + [0] + [c&31 for c in hrp]. The earlier version
+// omitted the LOW parts ([c&31]), so every qor1 it produced had a wrong
+// checksum and the chain refused it ("decoding bech32 failed") — the
+// anchor could never fetch KEM keys and no keeper flow could resolve its
+// qor1. Fixed 2026-11-29; verified against @qorechain/sdk evmToQor.
 export function toQor1(address) {
   const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
   const bytes = Buffer.from(address.slice(2), 'hex');
@@ -68,6 +74,7 @@ export function toQor1(address) {
   if (bits) words.push((acc << (5 - bits)) & 31);
   const hrp = 'qor';
   const data = [...hrp].map((c) => c.charCodeAt(0) >> 5);
+  const low = [...hrp].map((c) => c.charCodeAt(0) & 31);
   const polymod = (vals) => {
     let chk = 1;
     for (const v of vals) {
@@ -77,7 +84,7 @@ export function toQor1(address) {
     }
     return chk;
   };
-  const pm = polymod([...data, 0, ...words, 0, 0, 0, 0, 0, 0]) ^ 1;
+  const pm = polymod([...data, 0, ...low, ...words, 0, 0, 0, 0, 0, 0]) ^ 1;
   const cs = Array.from({ length: 6 }, (_, i) => (pm >> (5 * (5 - i))) & 31);
   return `qor1${[...words, ...cs].map((w) => CHARSET[w]).join('')}`;
 }

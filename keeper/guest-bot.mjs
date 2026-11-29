@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, log, sleep, spaced } from './lib/chain.mjs';
 import { loadState, saveState } from './lib/state.mjs';
 import { secretCommit, guestDigest, pqMessage, P } from '../backend/src/proto.mjs';
-import { ASTRAGAL_ABI } from '../backend/src/abi/astragal.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -15,6 +15,8 @@ const apiUrl = (flag('--relay') ?? process.env.API_URL ?? '').replace(/\/$/, '')
 const astragalAddr = (flag('--astragal') ?? process.env.ASTRAGAL_LIVE ?? process.env.ASTRAGAL_LAB ?? '').toLowerCase();
 const statePath = flag('--state') ?? 'guest-state.json';
 const ASTRAGAL = { address: astragalAddr, abi: ASTRAGAL_ABI };
+const viewsAddr = (flag('--views') ?? process.env.VIEWS_LIVE ?? process.env.VIEWS_LAB ?? '').toLowerCase();
+const VIEWS = { address: viewsAddr, abi: VIEWS_ABI };
 
 async function signMldsa(secrets, digest) {
   const { mldsa87 } = await import('@qorechain/pqc');
@@ -35,9 +37,9 @@ async function main() {
   for (;;) {
     try {
       const head = await headBlock();
-      const last = Number(await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'lastRound' })));
+      const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
       if (last) {
-        const timing = (await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
+        const timing = (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
         const [, commitEnd, ackEnd] = timing;
         if (!state.secrets[last] && head < commitEnd - 5) {
           const s = randomScalar();

@@ -5,10 +5,15 @@
 import { config, hasRelayerKey } from './config.mjs';
 import { publicClient, headBlock, relayerAddress } from './chain.mjs';
 import { relayerBalanceQor, windowStatus } from './relayer.mjs';
-import { contractFor } from './round.mjs';
+import { viewsFor } from './round.mjs';
 
-function qor1From0x(address) {
+export function qor1From0x(address) {
   // bech32 encode of the same 20 bytes, prefix 'qor'. Pure JS, no dep.
+  // BIP-173 hrp expansion is [c>>5 ...] + [0] + [c&31 ...] — the earlier
+  // copy (and keeper/lib/chain.mjs toQor1) omitted the LOW parts, which
+  // produced a wrong checksum: every qor1 ended ...avvznpc instead of the
+  // valid ...a6frcus and the chain refused it ("decoding bech32 failed").
+  // Fixed 2026-11-29; cross-checked against @qorechain/sdk evmToQor.
   const bytes = Buffer.from(address.slice(2), 'hex');
   const words = bech32ToWords(bytes);
   return `qor1${bech32Encode(words)}`;
@@ -21,10 +26,11 @@ function bech32ToWords(bytes) {
   return out;
 }
 function bech32Encode(words) {
-  // checksum over hrp 'qor' (polymod); standard bech32.
+  // checksum over hrp 'qor' (polymod); standard bech32 (BIP-173 hrpExpand).
   const hrp = 'qor';
   const values = [...hrp].map((c) => c.charCodeAt(0) >> 5);
-  const data = [...values, 0, ...words];
+  const low = [...hrp].map((c) => c.charCodeAt(0) & 31);
+  const data = [...values, 0, ...low, ...words];
   const polymod = (vals) => {
     let chk = 1;
     for (const v of vals) {
@@ -59,14 +65,15 @@ export async function health() {
   const contracts = {
     astragalLive: config.ASTRAGAL_LIVE || null, registryLive: config.REGISTRY_LIVE || null,
     astragalLab: config.ASTRAGAL_LAB || null, registryLab: config.REGISTRY_LAB || null,
+    viewsLive: config.VIEWS_LIVE || null, viewsLab: config.VIEWS_LAB || null,
     raffleLive: config.RAFFLE_LIVE || null, routerLive: config.ROUTER_LIVE || null,
     sponsor: config.SPONSOR_CONTRACT || null,
   };
   let lastFinalized = null;
   try {
-    const c = contractFor('live');
-    if (c) {
-      const last = Number(await publicClient.readContract({ ...c, functionName: 'lastRound' }));
+    const v = viewsFor('live');
+    if (v) {
+      const last = Number(await publicClient.readContract({ ...v, functionName: 'lastRound' }));
       lastFinalized = last;
     }
   } catch { /* health must not fail on a contract read */ }

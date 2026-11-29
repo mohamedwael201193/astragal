@@ -82,3 +82,55 @@ describe('proto (Spec 2.4)', () => {
     expect(v).toMatch(/^0x[0-9a-f]{64}$/);
   });
 });
+
+// Frozen ABI swap (gate 2.G) + bech32 fix (2026-11-29). Importing the
+// loaders throws on any abiSha256 drift vs FREEZE.json, so these tests
+// also pin the shape the call sites depend on.
+describe('frozen abi (gate 2.G)', () => {
+  it('loads the frozen core + views + registry ABIs', async () => {
+    const { ASTRAGAL_ABI, VIEWS_ABI, ABI_FREEZE } = await import('../src/abi/astragal.mjs');
+    const { REGISTRY_ABI, RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI } = await import('../src/abi/others.mjs');
+    expect(ABI_FREEZE.gate).toBe('2.G');
+    expect(ABI_FREEZE.sourceCommit).toBe('cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54');
+    const fns = (abi) => new Set(abi.filter((e) => e.type === 'function').map((e) => e.name));
+    // Writes the relayer uses are on the core, byte-identical to the scaffold.
+    for (const fn of ['openRound', 'commitGuest', 'commitAnchor', 'revealGuest', 'revealAnchor', 'ack', 'postShare', 'reconstruct', 'closeAcks', 'finalize', 'settleAnchor']) {
+      expect(fns(ASTRAGAL_ABI).has(fn)).toBe(true);
+    }
+    // Reads moved to Views at the P7 split — the core must NOT have them.
+    for (const fn of ['round', 'timing', 'randomness', 'strength', 'isStrong', 'lastRound', 'digestAck', 'digestGuest', 'digestAnchor', 'anchorOf', 'sharePosted']) {
+      expect(fns(ASTRAGAL_ABI).has(fn)).toBe(false);
+      expect(fns(VIEWS_ABI).has(fn)).toBe(true);
+    }
+    expect(fns(REGISTRY_ABI).has('claimNonce')).toBe(true);
+    expect(fns(REGISTRY_ABI).has('nonces')).toBe(false);
+    for (const fn of ['enterSigned', 'createRaffle', 'draw']) expect(fns(RAFFLE_ABI).has(fn)).toBe(true);
+    expect(fns(ROUTER_ABI).has('fulfil')).toBe(true);
+    expect(fns(DICE_ABI).has('play')).toBe(true);
+    expect(fns(SPONSOR_ABI).has('drip')).toBe(true);
+  });
+  it('roundFields maps the 13 unnamed Views values positionally', async () => {
+    const { roundFields } = await import('../src/round.mjs');
+    const raw = [10n, 2n, 1, 3, 5, 2, 4, 0, true, 5, 7, `0x${'aa'.repeat(32)}`, `0x${'bb'.repeat(32)}`];
+    const r = roundFields(raw);
+    expect(r).toMatchObject({ openBlock: 10n, epoch: 2n, status: 1, anchorCount: 3, guestCount: 5, anchorsIncluded: 2, guestsIncluded: 4, unresolved: 0, acksClosed: true, ackSeats: 5, certifiedMask: 7 });
+  });
+});
+
+describe('bech32 qor1 (2026-11-29 fix)', () => {
+  // Expected values come from @qorechain/sdk evmToQor (independent oracle),
+  // NOT from the code under test. The pre-fix code ended the deployer
+  // address ...avvznpc; the valid checksum ends ...a6frcus (chain 400s the
+  // old one: "invalid checksum (expected 6frcus got vvznpc)").
+  const VECTORS = [
+    ['0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd', 'qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus'],
+    ['0xd800512a7a9437d5645102310f84c5d6a4c09a74', 'qor1mqq9z2n6jsma2ez3qgcslpx966jvpxn5mge90j'],
+    ['0x0000000000000000000000000000000000000000', 'qor1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq8ghujl'],
+    ['0xffffffffffffffffffffffffffffffffffffffff', 'qor1lllllllllllllllllllllllllllllllltekn44'],
+    ['0x1111111111111111111111111111111111111111', 'qor1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg34kqp8d'],
+  ];
+  it('health qor1From0x matches the SDK oracle on all vectors', async () => {
+    const { qor1From0x } = await import('../src/health.mjs');
+    for (const [addr, want] of VECTORS) expect(qor1From0x(addr)).toBe(want);
+  });
+});

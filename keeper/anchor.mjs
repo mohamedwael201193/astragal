@@ -11,7 +11,7 @@ import { encodeAbiParameters } from 'viem';
 import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, kemKeyOf, toQor1, log, sleep, spaced } from './lib/chain.mjs';
 import { loadState, saveState, eraseRoundSecrets } from './lib/state.mjs';
 import { sealShare, kemKeyHash } from './lib/seal.mjs';
-import { ASTRAGAL_ABI } from '../backend/src/abi/astragal.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
 import { REGISTRY_ABI } from '../backend/src/abi/others.mjs';
 import { dealShares, shareCommit, sharesRootOf, envelopesRootOf, anchorDigest, pqMessage, P } from '../backend/src/proto.mjs';
 
@@ -25,6 +25,8 @@ const astragalAddr = (flag('--astragal') ?? process.env.ASTRAGAL_LIVE ?? process
 const registryAddr = (flag('--registry') ?? process.env.REGISTRY_LIVE ?? process.env.REGISTRY_LAB ?? '').toLowerCase();
 const statePath = flag('--state') ?? 'anchor-state.json';
 const ASTRAGAL = { address: astragalAddr, abi: ASTRAGAL_ABI };
+const viewsAddr = (flag('--views') ?? process.env.VIEWS_LIVE ?? process.env.VIEWS_LAB ?? '').toLowerCase();
+const VIEWS = { address: viewsAddr, abi: VIEWS_ABI };
 const ANCHOR_BOND = BigInt(process.env.ANCHOR_BOND_WEI ?? 200000000000000000n); // 0.2 QOR LIVE
 
 async function signMldsa(secrets, digest) {
@@ -54,9 +56,9 @@ async function main() {
   let done = 0;
   while (done < roundsWanted) {
     const head = await headBlock();
-    const last = Number(await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'lastRound' })));
+    const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
     if (!last) { log({ event: 'no-round-open' }); await sleep(10000); continue; }
-    const timing = (await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
+    const timing = (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
     const [openBlock, commitEnd, ackEnd, revealEnd] = timing;
     if (state.secrets[last]) {
       // Reveal phase: submit revealAnchor in [ackEnd, revealEnd).
@@ -108,7 +110,7 @@ async function main() {
       const sc = secretCommit(astragalAddr, last, account.address, s);
       const deadline = head + 60;
       const digest = anchorDigest(astragalAddr, last, account.address, sc, sharesRoot, envelopesRoot, account.address, ANCHOR_BOND, deadline);
-      const onchain = await spaced(() => publicClient.readContract({ ...ASTRAGAL, functionName: 'digestAnchor', args: [BigInt(last), account.address, sc, sharesRoot, envelopesRoot, account.address, BigInt(deadline)] }));
+      const onchain = await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'digestAnchor', args: [BigInt(last), account.address, sc, sharesRoot, envelopesRoot, account.address, BigInt(deadline)] }));
       if (digest.toLowerCase() !== onchain.toLowerCase()) { log({ event: 'anchor-digest-mismatch-refuse', round: last }); throw new Error('anchor digest mismatch'); }
       const sig = await signMldsa(secrets, digest);
       state.secrets[last] = { s: s.toString(), seed, shareCommits };

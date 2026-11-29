@@ -10,8 +10,8 @@ import { encodeFunctionData, decodeErrorResult } from 'viem';
 import { config, hasRelayerKey } from './config.mjs';
 import { publicClient, relayerWallet, gasPrice13, headBlock } from './chain.mjs';
 import { decodeRevert, isWindowError, httpError } from './errors.mjs';
-import { ASTRAGAL_ABI } from './abi/astragal.mjs';
-import { RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI } from './abi/others.mjs';
+import { ASTRAGAL_ABI, VIEWS_ABI } from './abi/astragal.mjs';
+import { RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI, REGISTRY_ABI } from './abi/others.mjs';
 
 export const EXPLORER = 'https://explore.qore.network/tx/';
 const ANCHOR_BOND_WEI = 200000000000000000n; // 0.2 QOR (LIVE); LAB uses 0.02 — set via env override below
@@ -83,7 +83,7 @@ export function decodeAbiError(err) {
   try {
     const data = err?.cause?.data ?? err?.data;
     if (typeof data === 'string' && data.startsWith('0x')) {
-      const all = [...ASTRAGAL_ABI, ...RAFFLE_ABI, ...ROUTER_ABI, ...DICE_ABI];
+      const all = [...ASTRAGAL_ABI, ...VIEWS_ABI, ...REGISTRY_ABI, ...RAFFLE_ABI, ...ROUTER_ABI, ...DICE_ABI, ...SPONSOR_ABI];
       return decodeErrorResult({ abi: all, data });
     }
   } catch { /* fall through */ }

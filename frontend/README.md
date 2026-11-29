@@ -92,6 +92,3 @@ the e2e run or `capture/stills.mjs` when added).
 - [ ] Replace the Judges/Lab “NOT RUN” stubs with live reads (12 rows, attack
   receipts, A/B LIVE fault round + LIVE control round).
   prototype dir out of the repo (it is the scratch prototype, not the app).
-- [ ] Commits as DEVMO <72895329+mohamedwael201193@users.noreply.github.com>,
-  author AND committer, no AI/co-author text outside AI_USAGE.md; push
-  straight to main; verify the live auto-deploy bundle after every push.

@@ -51,7 +51,7 @@ export function Shatter({ legacy, steady }: { legacy: string; steady: string }) 
   return (
     <div ref={ref} className="ag-grid ag-grid--2" style={{ alignItems: 'stretch' }}>
       <div className="ag-card ag-dark" data-dark>
-        <p style={{ color: '#a59e8f', marginTop: 0 }}>The old way — inside a real transaction</p>
+        <p style={{ color: '#6b6352', marginTop: 0 }}>The old way — inside a real transaction</p>
         <p style={{ margin: 0 }}>
           <span
             className="ag-mono"
@@ -89,7 +89,7 @@ export function Shatter({ legacy, steady }: { legacy: string; steady: string }) 
             />
           </svg>
         </div>
-        <p style={{ color: '#a59e8f' }}>BLOCKHASH returns zero. PREVRANDAO is a constant. Any draw built on them is decided before it is drawn.</p>
+        <p style={{ color: '#6b6352' }}>BLOCKHASH returns zero. PREVRANDAO is a constant. Any draw built on them is decided before it is drawn.</p>
       </div>
       <div className="ag-card" style={{ borderColor: 'var(--ag-ochre)', borderWidth: 2 }}>
         <p style={{ color: 'var(--ag-slate)', marginTop: 0 }}>The beacon — one value, many parties</p>

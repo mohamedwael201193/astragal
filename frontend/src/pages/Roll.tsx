@@ -533,7 +533,7 @@ PREVRANDAO    = 0xff..ff
             </ul>
           </div>
           <div className="ag-card ag-dark" data-dark>
-            <p className="ag-mono" style={{ marginTop: 0, color: '#a59e8f' }}>
+            <p className="ag-mono" style={{ marginTop: 0, color: '#6b6352' }}>
               $ node{' '}
               <a className="ag-tap" href="/ops/reverify.mjs">ops/reverify.mjs</a>
               {' '}— real output, 29 Nov 2026
@@ -544,7 +544,7 @@ PASS R20 OUTSIDE seats=0 funding groups=0 team=4
 PASS R21 3 compare rows dated
 15 passed, 0 failed, 6 skipped`}
             </pre>
-            <p style={{ color: '#a59e8f' }}>The real run: 15 checks pass — deployments, rounds, seats, scans and the receipt itself. The 6 skips are honest future work: the API backend (R12/R15) and the full log recompute (R2, R6–R8).</p>
+            <p style={{ color: '#6b6352' }}>The real run: 15 checks pass — deployments, rounds, seats, scans and the receipt itself. The 6 skips are honest future work: the API backend (R12/R15) and the full log recompute (R2, R6–R8).</p>
           </div>
         </div>
       </section>

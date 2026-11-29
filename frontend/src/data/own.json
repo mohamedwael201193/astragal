@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T04:59:21.829Z",
+  "generatedAt": "2026-11-29T06:42:04.330Z",
   "source": "ops/accounts.json verbatim (R14 compares the two)",
   "accounts": [
     {
@@ -41,6 +41,18 @@
       "address": "0x7b5a26e31bd86f2cbfe21e4ce5614a38dc1f9daa",
       "label": "TEAM",
       "role": "sponsor-contract"
+    },
+    {
+      "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+      "label": "TEAM",
+      "role": "sponsor-contract",
+      "note": "LIVE sponsor since 2026-11-29 re-deploy, operator=relayer; supersedes 0xd572e10a (still holds its 1 QOR, drip-only)"
+    },
+    {
+      "address": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
+      "label": "TEAM",
+      "role": "house-anchor",
+      "note": "House anchor 1, created 2026-11-29 for the A/B pair (Dock 1); PQC+PoP and ML-KEM-1024 registered, funded 1.5 QOR"
     }
   ]
 }

@@ -110,11 +110,21 @@ test('nav: route switches never show a loading state (instant navigation)', asyn
     const text = await page.evaluate(() => document.body.innerText || '');
     expect(text).not.toContain('Loading');
   };
-  const steps: Array<[string, string, RegExp]> = [
-    ['nav-add', 'Add your randomness', /\/add$/],
-    ['nav-verify', 'Verify a round', /\/verify$/],
-    ['nav-broken', 'Broken randomness on QoreChain', /\/broken$/],
-  ];
+  // Mobile renders the tab bar + menu sheet INSTEAD of the desktop links
+  // (Nav renders one chrome per breakpoint — nav-add etc. do not exist in
+  // the DOM below 900px), so the test uses the viewport's own controls.
+  const isMobile = (page.viewportSize()?.width ?? 1280) < 900;
+  const steps: Array<[string, string, RegExp]> = isMobile
+    ? [
+        ['tabbar-add', 'Add your randomness', /\/add$/],
+        ['tabbar-verify', 'Verify a round', /\/verify$/],
+        ['tabbar-broken', 'Broken randomness on QoreChain', /\/broken$/],
+      ]
+    : [
+        ['nav-add', 'Add your randomness', /\/add$/],
+        ['nav-verify', 'Verify a round', /\/verify$/],
+        ['nav-broken', 'Broken randomness on QoreChain', /\/broken$/],
+      ];
   for (const [testid, h1, url] of steps) {
     await page.getByTestId(testid).click();
     await expect(page).toHaveURL(url);
@@ -122,17 +132,35 @@ test('nav: route switches never show a loading state (instant navigation)', asyn
     await noLoading();
   }
   // Proof submenu: judges, lab, compare. (The submenu closes on every
-  // navigation, so each iteration re-opens it first.)
-  for (const [testid, h1, url] of [
-    ['nav-proof-for-judges', 'For judges — 60 seconds', /\/judges$/],
-    ['nav-proof-lab', 'Lab', /\/lab$/],
-    ['nav-proof-compare', 'Compare', /\/compare$/],
-  ] as Array<[string, string, RegExp]>) {
-    await page.getByTestId('nav-proof').click();
-    await page.getByTestId(testid).click();
-    await expect(page).toHaveURL(url);
-    await expect(page.locator('h1', { hasText: h1 }).first()).toBeVisible();
+  // navigation, so each iteration re-opens it first.) On mobile the Proof
+  // tab goes straight to /judges and Lab/Compare live in the menu sheet.
+  if (isMobile) {
+    await page.getByTestId('tabbar-proof').click();
+    await expect(page).toHaveURL(/\/judges$/);
+    await expect(page.locator('h1', { hasText: 'For judges — 60 seconds' }).first()).toBeVisible();
     await noLoading();
+    for (const [testid, h1, url] of [
+      ['nav-sheet-lab', 'Lab', /\/lab$/],
+      ['nav-sheet-compare', 'Compare', /\/compare$/],
+    ] as Array<[string, string, RegExp]>) {
+      await page.getByTestId('nav-menu').click();
+      await page.getByTestId(testid).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.locator('h1', { hasText: h1 }).first()).toBeVisible();
+      await noLoading();
+    }
+  } else {
+    for (const [testid, h1, url] of [
+      ['nav-proof-for-judges', 'For judges — 60 seconds', /\/judges$/],
+      ['nav-proof-lab', 'Lab', /\/lab$/],
+      ['nav-proof-compare', 'Compare', /\/compare$/],
+    ] as Array<[string, string, RegExp]>) {
+      await page.getByTestId('nav-proof').click();
+      await page.getByTestId(testid).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.locator('h1', { hasText: h1 }).first()).toBeVisible();
+      await noLoading();
+    }
   }
   // LIVE/LAB toggle + /add tabs switch instantly (state, no navigation).
   await page.goto('/?nolenis', { waitUntil: 'networkidle' });
@@ -287,19 +315,51 @@ test('judges: Run buttons read live where possible; the rest report NOT RUN with
   await page.goto('/judges?nolenis', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Open a round' })).toHaveCount(0);
   await expect(page.getByTestId('judge-no-round')).toBeVisible();
+  // Let the mount-time live-chain query settle before clicking: it changes
+  // row content when it resolves/fails (in this VM the RPC is unreachable,
+  // so it renders the honest error), and a click mid-shift lands on the
+  // sticky nav / neighbouring card instead of the button. Scroll each
+  // button to the viewport CENTRE first (the sticky nav covers anything
+  // scrolled to the top edge), wait until its box is unchanged for a full
+  // second, then click at its centre coordinates — Playwright's own
+  // re-scroll re-races the shift, so the test drives the click point.
+  await page.waitForTimeout(2500);
+  const clickRun = async (id: number) => {
+    const btn = page.getByTestId(`judges-run-${id}`);
+    await btn.evaluate(async (el) => {
+      el.scrollIntoView({ block: 'center' });
+      const start = performance.now();
+      let last = '';
+      let stableSince = 0;
+      for (;;) {
+        const r = el.getBoundingClientRect();
+        const key = `${r.x}|${r.y}|${r.width}|${r.height}`;
+        const now = performance.now();
+        if (key === last) {
+          if (now - stableSince > 1000 || now - start > 10000) return;
+        } else {
+          last = key;
+          stableSince = now;
+        }
+        await new Promise((res) => setTimeout(res, 100));
+      }
+    });
+    const box = await btn.boundingBox();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  };
   // Rows with real live reads (1: code presence, 3: round-2 value match,
   // 4: seat match, 9: /api/health, 10: /ops/reverify.mjs fetch) report a
   // live result or the honest RPC error — never the old "no LIVE
   // deployment yet".
   for (const id of [1, 3, 4, 9, 10]) {
-    await page.getByTestId(`judges-run-${id}`).click();
+    await clickRun(id);
     const row = page.getByTestId(`judges-run-${id}`).locator('xpath=ancestor::li[1]');
     await expect(row).toContainText(/LIVE|PARTIAL|PASS|FAIL|Could not read/, { timeout: 60000 });
     await expect(row).not.toContainText('no LIVE deployment yet');
   }
   // Rows with no live read yet report NOT RUN with the specific reason.
   for (const id of [2, 5, 6, 7, 8, 11, 12]) {
-    await page.getByTestId(`judges-run-${id}`).click();
+    await clickRun(id);
     await expect(page.getByTestId(`judges-run-${id}`).locator('xpath=ancestor::li[1]')).toContainText('NOT RUN');
   }
 });

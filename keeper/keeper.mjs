@@ -149,7 +149,11 @@ export async function runLoop(secrets, seat, opts = {}) {
   const persist = opts.state && !opts.statePath ? async () => {} : () => saveState(stPath, state);
   log({ event: 'keeper-start', seat, keeper: account.address, api: apiUrl || 'direct-only' });
   const tickMs = opts.tickMs ?? (process.env.LAB ? 2000 : 3000);
+  // opts.rl = { standDownMs(), note(err), ok() }: the worker's shared 429 backoff (optional; the CLI has none).
+  const rl = opts.rl ?? null;
   while (!opts.signal?.aborted) {
+    const wait = rl?.standDownMs?.() ?? 0;
+    if (wait > 0) await sleep(wait);
     try {
       const head = await memo('head', 2500, () => headBlock());
       const last = Number(await memo('last', 2500, () => spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' }))));
@@ -271,7 +275,9 @@ export async function runLoop(secrets, seat, opts = {}) {
           await persist();
         }
       }
+      rl?.ok?.();
     } catch (err) {
+      rl?.note?.(err);
       log({ event: 'tick-error', error: String(err?.message ?? err).slice(0, 200) });
     }
     await sleep(tickMs);

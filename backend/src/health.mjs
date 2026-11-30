@@ -67,7 +67,7 @@ export function qor1To0x(qor1) {
   return `0x${Buffer.from(bytes).toString('hex')}`;
 }
 
-export async function health() {
+async function computeHealth() {
   // Instant-navigation rule (user standing order 2026-11-29): /api/health
   // is the liveness probe the frontend hits on load, so its four chain
   // reads run CONCURRENTLY (was sequential: head -> balance -> window ->
@@ -107,4 +107,37 @@ export async function health() {
     relayMode: 'window', // hybrid lane NOT used (P3)
     warnings,
   };
+}
+
+// /api/health never waits on the chain. The Render health check times out after 5 s, and the chain calls
+// retry with backoff when the shared per-IP limit answers 429, so a request that awaited them could hang and
+// get the instance restarted. A snapshot is refreshed in the background (at most one refresh at a time, 30 s
+// apart) and served with its age; before the first snapshot it answers a warming-up object.
+let snap = null;
+let snapAt = 0;
+let refreshing = false;
+const REFRESH_TIMEOUT_MS = 8000;
+// One computeHealth at a time: `refreshing` clears only when that computation settles, even if it runs past
+// the 8 s mark (the timeout only logs), so slow chain reads can never pile up behind each other.
+export function refreshHealth() {
+  if (refreshing) return;
+  refreshing = true;
+  const timer = setTimeout(() => console.log(JSON.stringify({ service: 'astragal-health', event: 'refresh-slow', afterMs: REFRESH_TIMEOUT_MS })), REFRESH_TIMEOUT_MS);
+  computeHealth()
+    .then((h) => { if (h.headBlock !== null) { snap = h; snapAt = Date.now(); } else console.log(JSON.stringify({ service: 'astragal-health', event: 'refresh-no-head' })); })
+    .catch((err) => console.log(JSON.stringify({ service: 'astragal-health', event: 'refresh-failed', msg: String(err?.message ?? err).slice(0, 120) })))
+    .finally(() => { clearTimeout(timer); refreshing = false; });
+}
+export async function health() {
+  const age = snap ? Math.round((Date.now() - snapAt) / 1000) : null;
+  if (age === null || age >= 30) refreshHealth();
+  if (!snap) {
+    return {
+      network: 'diana-testnet', ok: false, commit: process.env.RENDER_GIT_COMMIT ?? null, headBlock: null,
+      relayer: null, window: null, lastFinalizedRound: null, relayMode: 'window',
+      warnings: ['health-warming-up'], stale: true, ageSeconds: null,
+    };
+  }
+  const stale = age > 120;
+  return { ...snap, ok: snap.ok && !stale, ageSeconds: age, stale, commit: process.env.RENDER_GIT_COMMIT ?? null };
 }

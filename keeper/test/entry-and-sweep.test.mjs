@@ -40,3 +40,18 @@ describe('sweepPlan', () => {
     expect(sweepPlan(['6'], 7, 350, timings)).toEqual({ erase: [], reveal: [] });
   });
 });
+
+import { readFileSync, statSync, readdirSync } from 'node:fs';
+import { loadState, saveState } from '../lib/state.mjs';
+describe('saveState', () => {
+  it('writes a 0600 file atomically and leaves no temp file', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'state-'));
+    const p = join(d, 's.json');
+    await saveState(p, { a: 1 });
+    await saveState(p, { a: 2, secrets: { 5: { s: 'x' } } });
+    expect(JSON.parse(readFileSync(p, 'utf8')).a).toBe(2);
+    expect(statSync(p).mode & 0o777).toBe(0o600);
+    expect(readdirSync(d)).toEqual(['s.json']);
+    expect((await loadState(p, {})).a).toBe(2);
+  });
+});

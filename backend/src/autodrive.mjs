@@ -5,6 +5,7 @@
 // opened. Cost cap: at most DRIVE_MAX_PER_DAY opens per UTC day, and nothing is sent while the
 // relayer balance is below RELAYER_LOW_BALANCE_QOR. Kill switch: AUTO_DRIVE != '1' or DRIVE_PAUSED=1.
 // No secrets are logged.
+import { backingOff, isRateLimit, noteRateLimit, noteSuccess } from './backoff.mjs';
 import { config } from './config.mjs';
 import { publicClient, headBlock } from './chain.mjs';
 import { relay, relayerBalanceQor } from './relayer.mjs';
@@ -93,8 +94,11 @@ export function startAutoDrive() {
   log('started', { idleMin: Number(config.DRIVE_IDLE_MIN), maxPerDay: Number(config.DRIVE_MAX_PER_DAY), tickS: Number(config.DRIVE_TICK_S) });
   let busy = false;
   setInterval(async () => {
-    if (busy || config.DRIVE_PAUSED === '1') return;
+    if (busy || config.DRIVE_PAUSED === '1' || backingOff()) return;
     busy = true;
-    try { await driveOnce(); } catch (err) { log('tick-error', { msg: String(err?.message ?? err).slice(0, 160) }); } finally { busy = false; }
+    try { await driveOnce(); noteSuccess(); } catch (err) {
+      if (isRateLimit(err)) log('tick-rate-limited', { backoffMs: noteRateLimit() });
+      else log('tick-error', { msg: String(err?.message ?? err).slice(0, 160) });
+    } finally { busy = false; }
   }, Number(config.DRIVE_TICK_S) * 1000).unref?.();
 }

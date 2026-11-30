@@ -21,6 +21,7 @@
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { backingOff, isRateLimit, keeperStandDownMs, noteRateLimit, noteSuccess } from './backoff.mjs';
 import { config } from './config.mjs';
 import { publicClient, headBlock } from './chain.mjs';
 import { relay } from './relayer.mjs';
@@ -30,6 +31,12 @@ import { contractFor, viewsFor } from './round.mjs';
 // submit. Render's disk is ephemeral: a redeploy, env change or OOM restart wipes it, so never redeploy or
 // change env while a round is open. Keys themselves are never written; they live in memory only.
 const STATE_DIR = process.env.WORKER_STATE_DIR || join(tmpdir(), 'astragal-worker');
+// Keepers and the anchor consult the shared 429 backoff, capped at 60 s per stand-down.
+const RL = {
+  standDownMs: () => keeperStandDownMs(),
+  note: (err) => { if (isRateLimit(err)) noteRateLimit(); },
+  ok: () => noteSuccess(),
+};
 const KEEPER_TICK_MS = 6000;
 const STAGGER_MS = 1500;
 const GUARD_EVERY_MS = 90_000;
@@ -120,7 +127,7 @@ async function forever(name, fn, signal, afterCleanExitMs = 0) {
   while (!signal.aborted) {
     const t0 = Date.now();
     let clean = false;
-    try { await fn(); clean = true; } catch { log('loop-error', { name }); }
+    try { await fn(); clean = true; } catch (e) { if (isRateLimit(e)) log('loop-rate-limited', { name, backoffMs: noteRateLimit() }); else log('loop-error', { name }); }
     if (signal.aborted) break;
     failures = clean || Date.now() - t0 > 120_000 ? 0 : failures + 1;
     await sleep(clean ? afterCleanExitMs : backoffMs(failures), signal);
@@ -151,18 +158,21 @@ export function startWorker() {
       const statePath = join(STATE_DIR, `keeper-${i + 1}-state.json`);
       void (async () => {
         await sleep(i * STAGGER_MS, abort.signal);
-        await forever(n, () => keeper.runLoop(v.parsed[n], i + 1, { state, statePath, tickMs: KEEPER_TICK_MS, signal: abort.signal }), abort.signal);
+        await forever(n, () => keeper.runLoop(v.parsed[n], i + 1, { state, statePath, tickMs: KEEPER_TICK_MS, signal: abort.signal, rl: RL }), abort.signal);
       })();
     });
     const anchorState = { secrets: {} };
-    void forever('anchor', () => anchor.runAnchor({ secrets: v.parsed.anchor, state: anchorState, statePath: join(STATE_DIR, 'anchor-state.json'), rounds: 1, signal: abort.signal }), abort.signal, 20_000);
+    void forever('anchor', () => anchor.runAnchor({ secrets: v.parsed.anchor, state: anchorState, statePath: join(STATE_DIR, 'anchor-state.json'), rl: RL, rounds: 1, signal: abort.signal }), abort.signal, 20_000);
     log('started', { keepers: 4, keeperTickMs: KEEPER_TICK_MS, anchor: 1, mode: 'single process, keys in memory, round state in 0600 files on the instance disk (ephemeral)' });
   })();
   let busy = false;
   const guard = setInterval(async () => {
-    if (busy || config.DRIVE_PAUSED === '1') return;
+    if (busy || config.DRIVE_PAUSED === '1' || backingOff()) return;
     busy = true;
-    try { await staleGuard(); } catch (err) { log('guard-error', { msg: String(err?.message ?? err).slice(0, 160) }); } finally { busy = false; }
+    try { await staleGuard(); noteSuccess(); } catch (err) {
+      if (isRateLimit(err)) log('guard-rate-limited', { backoffMs: noteRateLimit() });
+      else log('guard-error', { msg: String(err?.message ?? err).slice(0, 160) });
+    } finally { busy = false; }
   }, GUARD_EVERY_MS);
   guard.unref?.();
   return function stop() {

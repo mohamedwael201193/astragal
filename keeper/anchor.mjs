@@ -110,6 +110,8 @@ export async function runAnchor(opts = {}) {
   }
   let done = 0;
   while (done < roundsWanted && !opts.signal?.aborted) {
+    const wait = opts.rl?.standDownMs?.() ?? 0;
+    if (wait > 0) await sleep(wait);
     const head = await headBlock();
     const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
     if (!last) { log({ event: 'no-round-open' }); await sleep(10000); continue; }

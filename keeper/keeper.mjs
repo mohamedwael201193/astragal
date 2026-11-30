@@ -54,24 +54,69 @@ function needViews() {
 
 async function unifiedFromSecrets(secrets) {
   // The SDK-canonical account for a secp seed: pqc is shake256-derived
-  // from pqcSecret (NOT mldsa87.keygen — that is a DIFFERENT key). The
-  // key registered on chain, the key EthNativeSigner hybrid-signs with,
-  // and the key signMldsa() signs digests with must all be unified.pqc.
+  // from pqcSecret (NOT mldsa87.keygen — that is a DIFFERENT key). The key
+  // registered on chain and the key EthNativeSigner hybrid-signs with are
+  // unified.pqc for some accounts and mldsa87.keygen for others (the house
+  // keepers are keygen, measured 2026-11-30), so signMldsa() reads the
+  // registered key instead of assuming either one.
   const sdk = await import('@qorechain/sdk');
   const secpBytes = Buffer.from(String(secrets.secp).replace(/^0x/, ''), 'hex');
   const pqcSeed = Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex');
   return sdk.unifiedAccountFromSeed(new Uint8Array(secpBytes), { pqcSecret: new Uint8Array(pqcSeed) });
 }
 
-async function signMldsa(secrets, digest) {
-  // ML-DSA-87 sign of the QoreSign message with the account's REGISTERED
-  // key (unified.pqc — see unifiedFromSecrets). @qorechain/pqc:
-  // sign(secretKey, message, {hedged}) (sync; deterministic by default,
-  // reproducible against the cross-language test vectors).
-  const { mldsa87 } = await import('@qorechain/pqc');
+/** Pure: which PQ candidate the key registered on chain matches, or null. */
+export function pickSigningKeyName(registered, keygenPk, unifiedPk) {
+  const same = (a) => Boolean(a && registered && Buffer.from(a).equals(Buffer.from(registered)));
+  if (same(keygenPk)) return 'keygen';
+  if (same(unifiedPk)) return 'unified';
+  return null;
+}
+
+const PK_TTL_MS = 5 * 60_000; // a key can be re-registered; never trust a stale read
+const registeredPkCache = new Map(); // qor1 -> { pk, at }
+async function registeredPkFor(qor1) {
+  const hit = registeredPkCache.get(qor1);
+  if (hit && Date.now() - hit.at < PK_TTL_MS) return hit.pk;
+  const j = await restGet(`/qorechain/pqc/v1/account/${qor1}`);
+  const b64 = j?.account?.public_key ?? j?.public_key;
+  if (!b64) throw new Error(`${qor1} has no PQ key registered on chain; refusing to sign`);
+  const pk = Uint8Array.from(Buffer.from(b64, 'base64'));
+  registeredPkCache.set(qor1, { pk, at: Date.now() });
+  return pk;
+}
+// keygen() costs ~0.8 s; derive each candidate once per process. The secrets are
+// already resident in this process for its whole life, so memoising the keypair
+// adds no new exposure (zeroising a memoised key would break the next sign).
+const keypairCache = new Map(); // qor1 -> { keygen, unified }
+async function keypairsFor(secrets) {
   const unified = await unifiedFromSecrets(secrets);
+  const qor1 = toQor1(unified.evm);
+  const hit = keypairCache.get(qor1);
+  if (hit) return { qor1, unified, keygen: hit.keygen };
+  const { mldsa87 } = await import('@qorechain/pqc');
+  const seed = new Uint8Array(Buffer.from(String(secrets.pqcSecret).replace(/^0x/, ''), 'hex'));
+  const keygen = mldsa87.keygen(seed);
+  keypairCache.set(qor1, { keygen });
+  return { qor1, unified, keygen };
+}
+
+async function signMldsa(secrets, digest) {
+  // ML-DSA-87 sign of the QoreSign message with the key the chain actually has
+  // REGISTERED for this account. This used to sign with unified.pqc on the
+  // assumption that it is the registered key; for the house keepers it is not —
+  // the chain holds mldsa87.keygen(pqcSecret) — so every relayed ack reverted
+  // BadSignature at _requireSig and only the direct send (msg.sender == keeper,
+  // where ack skips the check) ever landed. Measured 2026-11-30 on round 23:
+  // four ack-relay-failed BadSignature, four acked-direct. The key is read from
+  // the chain and the matching candidate signs; if neither matches, refuse.
+  const { mldsa87 } = await import('@qorechain/pqc');
+  const { qor1, unified, keygen } = await keypairsFor(secrets);
+  const registered = await registeredPkFor(qor1);
+  const which = pickSigningKeyName(registered, keygen.publicKey, unified.pqc.publicKey);
+  if (!which) throw new Error(`${qor1} registered a PQ key that neither candidate reproduces; refusing to sign`);
   const msg = new TextEncoder().encode(pqMessage(digest));
-  const sig = mldsa87.sign(unified.pqc.secretKey, msg);
+  const sig = mldsa87.sign(which === 'keygen' ? keygen.secretKey : unified.pqc.secretKey, msg);
   return `0x${Buffer.from(sig).toString('hex')}`;
 }
 
@@ -227,10 +272,13 @@ export async function runLoop(secrets, seat, opts = {}) {
             const local = ackDigest(astragalAddr, r, seat, account.address, mask, deadline);
             const onchain = await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'digestAck', args: [BigInt(r), seat, account.address, mask, BigInt(deadline)] }));
             if (local.toLowerCase() !== onchain.toLowerCase()) { log({ event: 'ack-digest-mismatch-refuse', round: r }); continue; }
-            const sig = await signMldsa(secrets, local);
-            const body = { round: r, seat, mask, deadline, sig };
+            // Signing happens inside the try: a failed key lookup or a refused
+            // sign must not stop the ack, because the DIRECT send from the
+            // keeper's own account skips the on-chain signature check
+            // (msg.sender == keeperOf), so it can carry an empty sig.
             try {
-              const res = await postApi('/api/ack', body);
+              const sig = await signMldsa(secrets, local);
+              const res = await postApi('/api/ack', { round: r, seat, mask, deadline, sig });
               log({ event: 'acked-via-relay', round: r, seat, mask, txHash: res.txHash });
             } catch (relayErr) {
               // The relayer path is the primary one: say WHY it failed before
@@ -240,7 +288,7 @@ export async function runLoop(secrets, seat, opts = {}) {
               log({ event: 'ack-relay-failed', round: r, seat, err: String(relayErr?.message ?? relayErr).slice(0, 300) });
               const why = await evmWindowDead();
               if (why) { log({ event: 'ack-skipped-window-dead', round: r, seat, reason: why }); continue; }
-              const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'ack', args: [BigInt(r), seat, mask, BigInt(deadline), sig], gas: 319000n, gasPrice: await gasPrice13(), type: 'legacy' });
+              const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'ack', args: [BigInt(r), seat, mask, BigInt(deadline), '0x'], gas: 319000n, gasPrice: await gasPrice13(), type: 'legacy' });
               log({ event: 'acked-direct', round: r, seat, mask, txHash: hash });
             }
             state.acked[r] = true;

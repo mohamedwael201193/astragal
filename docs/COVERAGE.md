@@ -1,5 +1,7 @@
 # Astragal — coverage + mutation report (2026-11-29)
 
+> Suite count 222 on 2026-11-30; the table below is from the 2026-11-29 run.
+
 ## How to run
 
 ```sh
@@ -111,7 +113,7 @@ Each mutant was applied to `src/`, the full default suite run, then reverted
 `contracts/test/CoverageBranches.t.sol` (30 tests) closes 29 of the 42
 branches the 189-test run left uncovered. Full suite is now **219/219**.
 `FOUNDRY_PROFILE=coverage forge coverage --ir-minimum --report summary`
-(2026-11-29, 219 tests):
+(2026-11-29, 219 tests; 2026-11-30, 222 tests):
 
 | File | % Lines | % Statements | % Branches | % Funcs |
 |---|---|---|---|---|

@@ -20,6 +20,7 @@ import { archiveRound, readArchive } from './archive.mjs';
 import { proofTx, proofAddress } from './proof.mjs';
 import { health } from './health.mjs';
 import { startAutoDrive } from './autodrive.mjs';
+import { startWorker } from './worker.mjs';
 import { valueOf, xorTerms, termOf } from './proto.mjs';
 
 registerDefaultAbis();
@@ -425,4 +426,7 @@ server.listen(config.PORT, config.HOST, () => {
   latestRounds(20, 'live').catch(() => {});
   seatTable('live').catch(() => {});
   startAutoDrive();
+  let stopWorker = () => {};
+  try { stopWorker = startWorker(); } catch (err) { console.error(JSON.stringify({ service: 'astragal-worker', event: 'start-failed', msg: String(err?.message ?? err).slice(0, 120) })); }
+  for (const sig of ['SIGTERM', 'SIGINT']) process.once(sig, () => { stopWorker(); process.exit(0); });
 });

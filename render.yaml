@@ -10,7 +10,7 @@ services:
     plan: starter
     region: frankfurt
     rootDir: backend
-    buildCommand: npm ci
+    buildCommand: npm ci && npm ci --prefix ../keeper
     startCommand: node src/server.mjs
     healthCheckPath: /api/health
     autoDeploy: true

@@ -33,6 +33,20 @@ export function relayerAddress() {
   return privateKeyToAccount(config.RELAYER_SECP_KEY).address;
 }
 
+// A house keeper's own EVM wallet, used only as a driver fallback when the
+// relayer's window is not live (see pickDriverSender in relayer.mjs). The
+// keeper's window allows the Astragal contracts, and openRound / closeAcks /
+// finalize / settleAnchor are permissionless, so this sends the same calls.
+const keeperWallets = new Map();
+export function keeperWallet(name, secpKey) {
+  if (!secpKey) return null;
+  if (!keeperWallets.has(name)) {
+    const account = privateKeyToAccount(secpKey);
+    keeperWallets.set(name, createWalletClient({ chain: diana, transport: http(config.EVM_RPC_URL), account }));
+  }
+  return keeperWallets.get(name);
+}
+
 // --- shared spacing / retry -----------------------------------------------
 let lastCallAt = 0;
 async function spaceCalls() {

@@ -39,13 +39,13 @@ export function registerDefaultAbis() {
 }
 
 // Simulate first; on revert throw a 422 with the decoded custom error.
-export async function simulate({ address, abi, functionName, args, value = 0n }) {
-  const wallet = relayerWallet();
-  if (!wallet) throw httpError(503, 'RelayerUnavailable', 'relayer key not configured');
+export async function simulate({ address, abi, functionName, args, value = 0n, account }) {
+  const sender = account ?? relayerWallet()?.account;
+  if (!sender) throw httpError(503, 'RelayerUnavailable', 'relayer key not configured');
   try {
     await publicClient.simulateContract({
       address, abi, functionName, args, value,
-      account: wallet.account, gasPrice: await gasPrice13(),
+      account: sender, gasPrice: await gasPrice13(),
     });
   } catch (err) {
     if (isWindowError(err)) throw httpError(503, 'RelayerWindowUnavailable', 'EVM window closed or exhausted; self-relay or retry after renewal');
@@ -56,17 +56,108 @@ export async function simulate({ address, abi, functionName, args, value = 0n })
   }
 }
 
-export async function relay({ address, abi, functionName, args, value = 0n, gas }) {
-  const wallet = relayerWallet();
-  if (!wallet) throw httpError(503, 'RelayerUnavailable', 'relayer key not configured');
-  await simulate({ address, abi, functionName, args, value });
+// --- Driver sender selection -------------------------------------------------
+// The relayer is preferred while its EVM window is live. When it is not, the
+// same permissionless calls are sent from a house keeper's own EVM account,
+// whose window allows the Astragal contracts. Why this exists (measured
+// 2026-11-30): the driver's only sender used to be the relayer, the relayer
+// window lasts ~17,280 blocks (~7 h), and the API holds the relayer's classical
+// key only — a window open is a hybrid-signed cosmos tx — so a dead relayer
+// window stopped rounds entirely and nothing in the service could renew it.
+// This adds no secret: the keeper keys are already in KEEPER_SECRETS_JSON.
+const fallbackSenders = [];
+export function setFallbackSenders(list) {
+  fallbackSenders.length = 0;
+  fallbackSenders.push(...(list ?? []));
+}
+export function fallbackSenderNames() {
+  return fallbackSenders.map((s) => s.name);
+}
+
+// Targets the keeper windows admit. The worker sets this to the same list the
+// window keeper opens the windows with (core + registry); a keeper-sent call to
+// anything else is refused by the chain at broadcast, so the driver refuses it
+// here instead of burning a send.
+const fallbackTargets = new Set();
+export function setFallbackTargets(list) {
+  fallbackTargets.clear();
+  for (const a of list ?? []) if (a) fallbackTargets.add(String(a).toLowerCase());
+}
+export function fallbackTargetsList() { return [...fallbackTargets]; }
+
+/**
+ * Pure: why the driver may not send this call from a keeper account, or null.
+ * `keeperFallback: false` marks a call that must never leave from a keeper:
+ * on chain, `ack` skips its ML-DSA check when msg.sender is the seat's keeper
+ * (Astragal.sol, `if (msg.sender != keeper) _requireSig(...)`), and the first
+ * fallback sender IS keeperOf(9, 1), so a keeper-sent ack would accept an
+ * unauthenticated payload. A keeper window also only admits the targets it was
+ * opened for, so a raffle/dice/router/sponsor relay cannot use the fallback.
+ */
+export function driverRefusal(kind, keeperFallback, address) {
+  if (kind !== 'keeper') return null;
+  if (!keeperFallback) {
+    return { code: 'RelayerWindowUnavailable', message: 'this call is relayer-only: a keeper-sent call would skip an on-chain authorisation check; retry once the relayer window is renewed' };
+  }
+  if (!fallbackTargets.has(String(address ?? '').toLowerCase())) {
+    return { code: 'RelayerWindowUnavailable', message: `relayer window down and the keeper windows do not admit ${address}; this call needs the relayer` };
+  }
+  return null;
+}
+
+/** Pure: pick the sender kind from the window facts. Tested without a network. */
+export function chooseDriverSender(relayerLive, keeperLives = []) {
+  if (relayerLive) return { kind: 'relayer', name: 'relayer' };
+  const k = keeperLives.find((x) => x.live && Number(x.remainingTxs ?? 0) > 0 && Number(x.remainingBlocks ?? 0) > 0);
+  return k ? { kind: 'keeper', name: k.name } : null;
+}
+
+let senderPick = { at: 0, value: null };
+export function resetDriverSender() { senderPick = { at: 0, value: null }; }
+
+/** Resolve the wallet the driver should use now (30 s cache). */
+export async function pickDriverSender({ maxAgeMs = 30_000 } = {}) {
+  if (senderPick.value && Date.now() - senderPick.at < maxAgeMs) return senderPick.value;
+  const { qor1From0x } = await import('./health.mjs');
+  const relayer = relayerWallet();
+  let relayerLive = false;
+  if (relayer) {
+    const w = await windowStatus(qor1From0x(relayer.account.address)).catch(() => ({ live: false }));
+    relayerLive = Boolean(w?.live) && Number(w?.remainingTxs ?? 0) > 0 && Number(w?.remainingBlocks ?? 0) > 0;
+  }
+  const lives = [];
+  for (const s of fallbackSenders) {
+    const w = await windowStatus(qor1From0x(s.wallet.account.address)).catch(() => ({ live: false }));
+    lives.push({ name: s.name, live: Boolean(w?.live), remainingBlocks: Number(w?.remainingBlocks ?? 0), remainingTxs: Number(w?.remainingTxs ?? 0) });
+  }
+  const pick = chooseDriverSender(relayerLive, lives);
+  const wallet = pick?.kind === 'relayer' ? relayer : fallbackSenders.find((s) => s.name === pick?.name)?.wallet;
+  const value = wallet ? { ...pick, wallet } : null;
+  senderPick = { at: Date.now(), value };
+  return value;
+}
+
+export async function relay({ address, abi, functionName, args, value = 0n, gas, keeperFallback = true }) {
+  const sender = await pickDriverSender();
+  if (!sender) throw httpError(503, 'RelayerUnavailable', 'no driver sender: relayer key not configured and no keeper window is live');
+  const refusal = driverRefusal(sender.kind, keeperFallback, address);
+  if (refusal) throw httpError(503, refusal.code, refusal.message);
+  try {
+    await simulate({ address, abi, functionName, args, value, account: sender.wallet.account });
+  } catch (err) {
+    // A pick is cached for 30 s; if this sender cannot even simulate, drop it so
+    // the next attempt re-reads the windows instead of repeating a dead choice.
+    resetDriverSender();
+    throw err;
+  }
   let hash;
   try {
-    hash = await wallet.writeContract({
+    hash = await sender.wallet.writeContract({
       address, abi, functionName, args, value,
       gas: BigInt(gas), gasPrice: await gasPrice13(), type: 'legacy',
     });
   } catch (err) {
+    resetDriverSender();
     if (isWindowError(err)) throw httpError(503, 'RelayerWindowUnavailable', 'EVM window closed or exhausted; self-relay or retry after renewal');
     throw httpError(502, 'BroadcastFailed', String(err?.message ?? err).slice(0, 300));
   }
@@ -75,7 +166,7 @@ export async function relay({ address, abi, functionName, args, value = 0n, gas 
     throw httpError(502, 'MinedReverted', `tx ${hash} mined but reverted`);
   }
   return {
-    ok: true, txHash: hash, status: 'success',
+    ok: true, txHash: hash, status: 'success', via: sender.name, sender: sender.wallet.account.address,
     blockNumber: Number(receipt.blockNumber), gasUsed: receipt.gasUsed.toString(),
     explorer: `${EXPLORER}${hash}`,
   };

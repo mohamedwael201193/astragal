@@ -24,8 +24,8 @@ import { join } from 'node:path';
 import { backingOff, isRateLimit, keeperStandDownMs, noteRateLimit, noteSuccess } from './backoff.mjs';
 import { setWorkerUp } from './opengate.mjs';
 import { config } from './config.mjs';
-import { publicClient, headBlock } from './chain.mjs';
-import { relay } from './relayer.mjs';
+import { publicClient, headBlock, keeperWallet } from './chain.mjs';
+import { relay, setFallbackSenders, setFallbackTargets } from './relayer.mjs';
 import { contractFor, viewsFor } from './round.mjs';
 
 // Round state (acks, posted shares, the anchor's per-round secret) is written to 0600 files here BEFORE each
@@ -200,6 +200,24 @@ export function startWorker() {
       }
     }
     setWorkerUp(true);
+    // Driver sender fallback: while the relayer's window is live the relayer
+    // sends; if it is not, the driver sends the same permissionless calls
+    // (openRound, closeAcks, finalize, settleAnchor) from a keeper's own EVM
+    // account, whose window allows the Astragal contracts. No new secret.
+    try {
+      const senders = ['k1', 'k2', 'k3', 'k4']
+        .map((n) => ({ name: n, wallet: keeperWallet(n, v.parsed[n]?.secp) }))
+        .filter((s) => s.wallet);
+      setFallbackSenders(senders);
+      // The keeper windows admit exactly these targets (the window keeper opens
+      // them with the same list), so the fallback is gated to them: raffle, dice,
+      // router and sponsor relays fail honestly while the relayer window is down.
+      const targets = [config.ASTRAGAL_LIVE, config.REGISTRY_LIVE].filter(Boolean);
+      setFallbackTargets(targets);
+      log('driver-fallback-ready', { senders: senders.map((s) => s.name), targets });
+    } catch (err) {
+      log('driver-fallback-failed', { msg: String(err?.message ?? err).slice(0, 160) });
+    }
     log('started', { keepers: 4, keeperTickMs: KEEPER_TICK_MS, anchor: 1, windowKeeper: process.env.WINDOW_KEEPER !== '0', mode: 'single process, keys in memory, round state in 0600 files on the instance disk (ephemeral)' });
   })();
   let busy = false;

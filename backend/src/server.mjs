@@ -285,7 +285,13 @@ const server = createServer(async (req, res) => {
       const b = parseBody(ackBody, body);
       needRelay();
       const c = contractOr503('live');
-      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'ack', args: [BigInt(b.round), b.seat, b.mask, BigInt(b.deadline), b.sig], gas: config.GAS_ACK });
+      // Relayer-only, never the keeper fallback: on chain `ack` skips the ML-DSA
+      // check when msg.sender is the seat's keeper (Astragal.sol), and the first
+      // fallback sender IS keeperOf(9, 1) — a keeper-sent ack would accept an
+      // unauthenticated POST /api/ack. While the relayer window is down this
+      // answers 503 RelayerWindowUnavailable, and the keeper's own loop sends its
+      // ack directly from its window (keeper/keeper.mjs), signed with its own key.
+      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: 'ack', args: [BigInt(b.round), b.seat, b.mask, BigInt(b.deadline), b.sig], gas: config.GAS_ACK, keeperFallback: false });
       return send(res, 200, { ok: true, ...r });
     }
     if (path === '/api/share') {

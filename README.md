@@ -181,6 +181,17 @@ Both items below are TEAM TEST: run by the team's own keys against the live test
 | Router request 3 fulfilled on LIVE: consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097` received the round-3 randomness, result `0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa` | 2026-11-29 22:42Z | [`0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21`](https://astragal-api.onrender.com/api/proof/tx/0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21) | 10,994,238 |
 | Raffle 2 on round 31, drawn and paid out (one entrant, keeper 1) | 2026-11-30 | create [`0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e`](https://astragal-api.onrender.com/api/proof/tx/0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e), enter [`0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f`](https://astragal-api.onrender.com/api/proof/tx/0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f), draw [`0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090`](https://astragal-api.onrender.com/api/proof/tx/0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090), withdraw [`0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494`](https://astragal-api.onrender.com/api/proof/tx/0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494) | 11,031,523 / 11,031,536 / 11,031,743 / 11,031,747 |
 
+### Guest commits and guest inclusion, round 34
+
+Round 34 shows the difference the contract makes between a guest committing and a guest counting, and it is worth stating plainly because the two numbers differ.
+
+| Guest | Commit | Reveal | Counted as |
+|---|---|---|---|
+| `0xF10Cc82ee6408b0431DF9EC2bb60F725f0c9726a` | [`0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c`](https://astragal-api.onrender.com/api/proof/tx/0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c) (block 11,032,462) | none | committed only |
+| `0x4E73ca098d2AF020b05C1f1bb48195B19602e0B3` | [`0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228`](https://astragal-api.onrender.com/api/proof/tx/0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228) (block 11,032,489) | [`0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929`](https://astragal-api.onrender.com/api/proof/tx/0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929) (block 11,032,575) | committed and included |
+
+`AstragalViews.round(34)` returns `guestCount` 2 and `guestsIncluded` 1. A commit is counted as soon as it lands; an inclusion needs the guest's reveal after the commit window closes and before the ack window ends (round 34: blocks 11,032,555 to 11,032,614); a commit with no reveal stays in `guestCount` and never enters `guestsIncluded`, which is exactly what the first row did.
+
 ### The fault and control pair (earlier deployment, core `0xd800512a7a9437d5645102310f84c5d6a4c09a74`)
 
 Two real rounds on the same chain, same anchor, one position apart. In the first the anchor commits, is acked, and then never reveals: keepers post shares and the contract reconstructs the secret. In the second it reveals normally. Both count one anchor and one guest, both end `Finalized`, and in both the recompute from public logs matches the chain value byte for byte. Every hash in the pair is in [`docs/PROOFS.md`](docs/PROOFS.md#the-fault-and-control-pair).

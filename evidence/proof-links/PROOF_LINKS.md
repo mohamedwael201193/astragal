@@ -115,7 +115,7 @@ Local backend (no env secrets; default testnet URLs), 2026-11-29:
 | `npx vitest run` (backend) | 35/35 pass (incl. 5 new proof tests, offline) |
 
 Deployed-backend verification — `https://astragal-api.onrender.com`
-(Render auto-deploy of push 221d146, live 2026-11-29 ~15:28 UTC):
+(Render auto-deploy of push 90c0666, live 2026-11-29 ~15:28 UTC):
 
 - `GET /api/proof/tx/0x22bceb…57c33` → **200** (404 on tries 1–2 while
   the old deploy still served; 200 from try 3), cosmos

@@ -105,7 +105,7 @@ export const recordedRounds: RecordedRounds = {
 export type RecordedSeats = typeof seatsJson;
 export const recordedSeatsData: RecordedSeats = seatsJson;
 
-/** LIVE / LAB contract addresses (Phase 6, source commit a505e33). */
+/** LIVE / LAB contract addresses (Phase 6, source commit 15f6327). */
 export const LIVE_CORE = deploymentsJson.contracts.astragal.address;
 export const LIVE_VIEWS = deploymentsJson.contracts.views.address;
 export const LIVE_REGISTRY = deploymentsJson.contracts.registry.address;

@@ -1,4 +1,4 @@
-// FROZEN ABIs (gate 2.G, commit a505e33, source cef4c4d, solc 0.8.28).
+// FROZEN ABIs (gate 2.G, commit 15f6327, source 6a35229, solc 0.8.28).
 // Same fail-fast loader as ./astragal.mjs: every ABI is verified against
 // FREEZE.json at import. The pre-freeze scaffold (transcribed from Spec
 // 3.5/3.7) is gone. Notable frozen deltas vs the scaffold, all verified

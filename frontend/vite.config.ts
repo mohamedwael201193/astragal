@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 
 /**
  * R4-2: the served /ops/reverify.mjs must never drift from
- * ops/reverify.mjs again. The public copy predated f7e404e, so the site
+ * ops/reverify.mjs again. The public copy predated 26a195d, so the site
  * advertised a stale verifier (14 passed / 7 skipped, R19 SKIP) while
  * the repo script passed 15 / 6 with R19 PASS — and round 3's "live md5
  * == repo file" closure quoted the stale copy's hash. This plugin copies

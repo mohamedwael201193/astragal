@@ -5,7 +5,7 @@
  *
  * Reads:
  *   ../contracts/deployments/diana.json  (authoritative deployment record,
- *     source commit a505e33, frozen ABI gate 2.G)
+ *     source commit 15f6327, frozen ABI gate 2.G)
  *   ../evidence/rounds/previous-deployment/1.json, ../evidence/rounds/previous-deployment/2.json
  *   ../ops/accounts.json  (own.json mirror)
  *   ../frontend/src/data/snapshot.json  (outside-contract counters, for compare.json)

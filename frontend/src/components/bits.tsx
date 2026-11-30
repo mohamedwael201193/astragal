@@ -18,7 +18,7 @@ export function Count({
 }
 
 /** Headline reveal — opacity-only word fade, NEVER a masked rise.
- *  Round-2 re-test (2026-11-29, live build b2dd35f): the old word-by-word
+ *  Round-2 re-test (2026-11-29, live build dbd1949): the old word-by-word
  *  masked rise clipped headings mid-glyph — the hero h1 "Roll the
  *  beacon." was masked at first paint (it resolves after ~1s, but first
  *  paint is the judgement), and every h2 clipped mid-letter while

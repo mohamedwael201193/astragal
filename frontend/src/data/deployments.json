@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-11-29T22:40:37.197Z",
   "source": "contracts/deployments/diana.json",
-  "sourceCommit": "1683d39cf328216aac319880b598fbb322a8acfa",
+  "sourceCommit": "15f650a38dc834719d2ea7b6258f4ab188f866ae",
   "chainId": 9800,
   "network": "diana-testnet",
   "rpc": "https://evm-testnet.qore.host",

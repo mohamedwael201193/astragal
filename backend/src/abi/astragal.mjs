@@ -1,4 +1,4 @@
-// FROZEN ABIs (gate 2.G, commit a505e33, source cef4c4d, solc 0.8.28).
+// FROZEN ABIs (gate 2.G, commit 15f6327, source 6a35229, solc 0.8.28).
 // Loads contracts/abi/*.json as synced by scripts/sync-abi.mjs and FAILS
 // FAST at import if any abiSha256 drifts from FREEZE.json — a stale or
 // hand-edited ABI must never silently relay against the wrong contract.

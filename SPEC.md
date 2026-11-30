@@ -98,7 +98,7 @@ copied verbatim except the changes listed in the changelog below.
   coinflip deployment address; the views deployment shifted that address by
   one nonce and exposed it.
 - **Gate 2.G ABI FREEZE 2026-11-29 (Builder 1):** the ABI is frozen at
-  source commit `cef4c4d` (solc 0.8.28, optimizer 200 runs, cancun).
+  source commit `6a35229` (solc 0.8.28, optimizer 200 runs, cancun).
   `contracts/abi/*.json` (12 contracts/libraries) + `contracts/abi/FREEZE.json`
   (sha256 per ABI, deployed-bytecode keccak, runtime sizes) are the canonical
   export; `contracts/script/export-abi.mjs --check` fails on drift and

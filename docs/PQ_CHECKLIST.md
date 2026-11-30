@@ -54,6 +54,5 @@ not run (coordinator decision, ~150 QOR).
   contracts; runbook `docs/QCAI_STAGE1_RUNBOOK.md`). The run itself is
   a parent-browser step at dashboard.qorechain.io/audit
   ("Ethereum (EVM/Solidity)" option; first audit each UTC day free,
-  testnet extras in test QOR). Funding authorized 2026-11-29 ~08:38 EET
-  (user: testnet QOR free to use) — no longer blocked on a spend
-  decision, only on the browser step (see P13).
+  testnet extras in test QOR). Testnet QOR is free to use, so the
+  step is blocked only on the browser (see P13).

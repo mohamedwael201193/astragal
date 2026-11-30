@@ -1,7 +1,7 @@
 {
   "gate": "2.G",
   "frozenAt": "2026-11-29T03:56:45.306Z",
-  "sourceCommit": "cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54",
+  "sourceCommit": "6a35229dee99d294beaa5dc12db6f6b05f5d6623",
   "solc": "0.8.28+commit.7893614a",
   "optimizer": {
     "enabled": true,

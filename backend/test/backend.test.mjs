@@ -91,7 +91,7 @@ describe('frozen abi (gate 2.G)', () => {
     const { ASTRAGAL_ABI, VIEWS_ABI, ABI_FREEZE } = await import('../src/abi/astragal.mjs');
     const { REGISTRY_ABI, RAFFLE_ABI, ROUTER_ABI, DICE_ABI, SPONSOR_ABI } = await import('../src/abi/others.mjs');
     expect(ABI_FREEZE.gate).toBe('2.G');
-    expect(ABI_FREEZE.sourceCommit).toBe('cef4c4d2bcfde71b9fde4815046dbaeb77c4ab54');
+    expect(ABI_FREEZE.sourceCommit).toBe('6a35229dee99d294beaa5dc12db6f6b05f5d6623');
     const fns = (abi) => new Set(abi.filter((e) => e.type === 'function').map((e) => e.name));
     // Writes the relayer uses are on the core, byte-identical to the scaffold.
     for (const fn of ['openRound', 'commitGuest', 'commitAnchor', 'revealGuest', 'revealAnchor', 'ack', 'postShare', 'reconstruct', 'closeAcks', 'finalize', 'settleAnchor']) {

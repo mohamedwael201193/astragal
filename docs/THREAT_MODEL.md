@@ -10,7 +10,7 @@ where one exists, the live proof (tx hash or measured value). A row with
 no live proof says so; it never invents one.
 
 Live contracts (deployments `contracts/deployments/diana.json`,
-source commit `a505e3308e27ac2edeabcefe288cff462c35f7b8`):
+source commit `15f6327be5a23399643ba64e7c25dc4d788b74de`):
 `Astragal 0x30bc333b19ad70d485ed7526443b0fb530980e37`,
 `KeeperRegistry 0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc`,
 `AstragalSettlement 0x6d0498ce2025391a8409bfe8b74a9566ca35ea90`,

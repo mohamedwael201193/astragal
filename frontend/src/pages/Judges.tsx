@@ -189,7 +189,7 @@ export default function Judges() {
             </div>
             {row.id === 4 && (
               <div style={{ marginTop: 16, minWidth: 0 }}>
-                {/* Restored (C-30): f03d30b deleted this paragraph as a
+                {/* Restored (C-30): 290488e deleted this paragraph as a
                     duplicate of the SeatTable empty state. Deleting honest
                     disclosure is never a fix — the launch status belongs on
                     this row even when the table below echoes it, because

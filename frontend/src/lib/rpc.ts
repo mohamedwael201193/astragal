@@ -91,7 +91,7 @@ export function countOpcodes(codeHex: string): OpcodeCounts {
  * The site reads its own deployments from the chain at runtime (J1-07:
  * the live site denied its own deployments because the snapshot was
  * hours stale). Selectors are computed with viem from the frozen ABI
- * (gate 2.G, commit a505e33) — verified by probe 2026-11-29 against the
+ * (gate 2.G, commit 15f6327) — verified by probe 2026-11-29 against the
  * LIVE views: lastRound()=2, status(2)=2 Finalized, status(1)=3 Failed,
  * randomness(2)=0xeacb…8985 ready=true, occupiedCount(0)=4, keeperOf
  * returns the four house keepers byte-identical to ops/seats-claimed.json.

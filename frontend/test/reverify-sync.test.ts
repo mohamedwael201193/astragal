@@ -8,7 +8,7 @@ const repoScript = resolve(here, '../../ops/reverify.mjs');
 const servedCopy = resolve(here, '../public/ops/reverify.mjs');
 
 // R4-2: the served copy of the verifier must be byte-identical to the repo
-// script. The public copy once predated f7e404e (R19 SKIP, 14 passed /
+// script. The public copy once predated 26a195d (R19 SKIP, 14 passed /
 // 7 skipped) while the repo script passed R19 (15 passed / 6 skipped) —
 // and the home receipt card quoted the stale output as "real output".
 // The vite build plugin (sync-reverify in vite.config.ts) re-copies on

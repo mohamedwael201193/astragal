@@ -1,39 +1,49 @@
-// Round worker: runs the four house keepers and the house anchor next to the API so a round
-// can open, commit, ack, reveal and finalize with nobody at a terminal. It supervises the
-// SAME keeper/keeper.mjs and keeper/anchor.mjs programs the team ran by hand (no second
-// implementation): each runs as a child process, restarted with a backoff when it exits.
+// Round worker: runs the four house keepers and the house anchor INSIDE the API process so a round
+// can open, commit, ack, reveal and finalize with nobody at a terminal. It reuses the SAME
+// keeper/keeper.mjs runLoop and keeper/anchor.mjs runAnchor the team ran by hand (no second
+// implementation). One process, one event loop, one set of loaded modules, no child processes and
+// no key files: the keys live only in process memory, loaded from one env var. Round state (keeper acks and posted shares, the anchor's per-round secret) is written to 0600 files before each submit and reloaded at start. (A first try with
+// five child processes reached about 430 MB of 512 MB on Render Starter and was rolled back.)
 // autodrive.mjs still opens rounds and closes acks / finalizes; this file adds the keepers.
 //
 // Safety:
-//  - Off unless KEEPER_WORKER=1 and DRIVE_PAUSED != 1 and KEEPER_SECRETS_JSON parses to the
-//    expected shape. Diana testnet only (CHAIN_ID 9800), checked here.
-//  - Keys come from ONE env var (KEEPER_SECRETS_JSON = {"k1":{secp,pqcSecret,kemSeed},...,"anchor":{...}}),
-//    are written to a 0700 temp dir with mode 0600 files and never logged. Child output is
-//    passed through a redactor that drops any line containing key material.
-//  - Stale-round guard (staleGuard): a round still Open well past reconEnd is closed as Failed
-//    through the permissionless finalize, and the closure is logged with its tx hash.
-//  - A child restart inside the same instance is safe: the anchor saves its (s, seed) state to
-//    a file and can still reveal. A redeploy or instance restart wipes /tmp, so do not
-//    redeploy mid-round: that round's anchor then forfeits.
-import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, chmodSync, existsSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+//  - Off unless KEEPER_WORKER=1 and DRIVE_PAUSED != 1 and KEEPER_SECRETS_JSON parses to the expected
+//    shape ({"k1".."k4","anchor"}, each {secp, pqcSecret, kemSeed}). Diana testnet only (CHAIN_ID 9800).
+//  - Keeper reads are shared (2.5 s cache) and tick every 6 s, seats staggered by 1.5 s.
+//  - Stale-round guard every 90 s over a 20-round window; only round() and timing() are read, and
+//    terminal rounds (not Open) are cached for good, so after the first pass only Open rounds are
+//    re-read. An Open round more than 20 blocks past reconEnd is closed as Failed via the
+//    permissionless finalize (up to 3 per tick), logged with its tx hash.
+//  - State lives in 0600 files on the instance disk (keeper-N-state.json, anchor-state.json, reloaded at
+//    start). Render's disk is ephemeral: a redeploy, an env change or an instance restart wipes it, so
+//    never redeploy or change env while a round is open (that round's anchor secret is then lost and
+//    the anchor forfeits its bond share for that round).
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { config } from './config.mjs';
-import { headBlock } from './chain.mjs';
+import { publicClient, headBlock } from './chain.mjs';
 import { relay } from './relayer.mjs';
-import { contractFor, viewsFor, latestRounds } from './round.mjs';
+import { contractFor, viewsFor } from './round.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const KEEPER_DIR = join(here, '..', '..', 'keeper');
-const SECRET_DIR = '/tmp/astragal-worker';
-export const KEY_RE = /^0x[0-9a-fA-F]{64}$/;
-export const HEX_RE = /^(0x)?[0-9a-fA-F]{64}$/;
-export const NAMES = ['k1', 'k2', 'k3', 'k4', 'anchor'];
+// Round state (acks, posted shares, the anchor's per-round secret) is written to 0600 files here BEFORE each
+// submit. Render's disk is ephemeral: a redeploy, env change or OOM restart wipes it, so never redeploy or
+// change env while a round is open. Keys themselves are never written; they live in memory only.
+const STATE_DIR = process.env.WORKER_STATE_DIR || join(tmpdir(), 'astragal-worker');
+const KEEPER_TICK_MS = 6000;
+const STAGGER_MS = 1500;
+const GUARD_EVERY_MS = 90_000;
+const WINDOW = 20;
+const MAX_STALE_PER_TICK = 3;
 
 function log(event, extra = {}) {
   console.log(JSON.stringify({ service: 'astragal-worker', event, ...extra }));
 }
+
+export const KEY_RE = /^0x[0-9a-fA-F]{64}$/;
+export const HEX_RE = /^(0x)?[0-9a-fA-F]{64}$/;
+export const NAMES = ['k1', 'k2', 'k3', 'k4', 'anchor'];
+
 
 /** Pure: validate the secrets JSON without echoing any of it. Returns { ok, reason }. */
 export function validateSecrets(raw) {
@@ -47,27 +57,6 @@ export function validateSecrets(raw) {
     }
   }
   return { ok: true, parsed: j };
-}
-
-/** Pure: every form a secret can show up in: raw, 0x-stripped, lowercase of each. */
-export function secretForms(values) {
-  const out = new Set();
-  for (const v of values) {
-    const raw = String(v ?? '');
-    if (raw.length < 8) continue;
-    const bare = raw.replace(/^0x/i, '');
-    for (const f of [raw, bare, raw.toLowerCase(), bare.toLowerCase()]) out.add(f);
-  }
-  return [...out];
-}
-
-/** Pure: drop any output line that contains key material in any form. */
-export function redact(line, secretValues) {
-  const lower = line.toLowerCase();
-  for (const v of secretForms(secretValues)) {
-    if (line.includes(v) || lower.includes(v.toLowerCase())) return '[line withheld: contained key material]';
-  }
-  return line;
 }
 
 /** Pure: restart delay, doubles from 5 s to a 60 s ceiling. */
@@ -85,82 +74,56 @@ export function staleRounds(rounds, head, grace = 20) {
   return rounds.filter((r) => isStale(r.status, head, r.reconEnd, grace)).map((r) => r.round).sort((a, b) => a - b);
 }
 
-const MAX_STALE_PER_TICK = 3;
-
-function supervise(name, args, env, secretValues, children) {
-  let failures = 0;
-  let stopped = false;
-  let timer = null;
-  const scheduleRestart = (wait) => {
-    if (stopped) return;
-    timer = setTimeout(start, wait);
-    timer.unref?.();
-  };
-  const start = () => {
-    if (stopped) return;
-    const t0 = Date.now();
-    let child;
-    try {
-      child = spawn(process.execPath, args, { cwd: join(SECRET_DIR, name), env, stdio: ['ignore', 'pipe', 'pipe'] });
-    } catch {
-      failures += 1;
-      log('child-spawn-failed', { name });
-      scheduleRestart(backoffMs(failures));
-      return;
-    }
-    children.add(child);
-    log('child-start', { name, pid: child.pid });
-    const pipe = (stream) => {
-      let buf = '';
-      stream.on('data', (d) => {
-        buf += d.toString();
-        let i;
-        while ((i = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, i); buf = buf.slice(i + 1);
-          if (line.trim()) console.log(JSON.stringify({ service: 'astragal-worker', child: name, line: redact(line, secretValues).slice(0, 300) }));
-        }
-      });
-    };
-    pipe(child.stdout); pipe(child.stderr);
-    let handled = false;
-    const after = (code, why) => {
-      if (handled) return;
-      handled = true;
-      children.delete(child);
-      failures = Date.now() - t0 > 120_000 ? 0 : failures + 1;
-      const wait = name === 'anchor' && code === 0 ? 20_000 : backoffMs(failures);
-      log(why, { name, code, restartInMs: wait });
-      scheduleRestart(wait);
-    };
-    child.on('error', () => after(null, 'child-error'));
-    child.on('exit', (code) => after(code, 'child-exit'));
-  };
-  start();
-  return () => { stopped = true; if (timer) clearTimeout(timer); };
-}
-
+const terminal = new Map(); // round -> true once its status is not Open (never re-read)
 const staleLogged = new Map(); // round -> last log ms (throttle)
 
 async function staleGuard() {
   const core = contractFor('live');
   const views = viewsFor('live');
   if (!core || !views) return;
-  // Cached snapshots (round.mjs); a stale cache entry at worst makes finalize answer 422, which is skipped.
-  const snaps = await latestRounds(20, 'live');
+  const last = Number(await publicClient.readContract({ ...views, functionName: 'lastRound' }));
+  if (last < 1) return;
   const head = await headBlock();
-  const rounds = snaps.map((x) => ({ round: x.round, status: x.status === 'Open' ? 1 : 0, reconEnd: x.reconEnd }));
+  const rounds = [];
+  for (let r = last; r >= Math.max(1, last - WINDOW + 1); r--) {
+    if (terminal.has(r)) continue;
+    try {
+      const [raw, timing] = await Promise.all([
+        publicClient.readContract({ ...views, functionName: 'round', args: [BigInt(r)] }),
+        publicClient.readContract({ ...views, functionName: 'timing', args: [BigInt(r)] }),
+      ]);
+      const status = Number(raw[2]);
+      if (status !== 1) { terminal.set(r, true); continue; }
+      rounds.push({ round: r, status, reconEnd: Number(timing[4]) });
+    } catch { /* unreadable round: skip it this tick */ }
+  }
   for (const r of staleRounds(rounds, head).slice(0, MAX_STALE_PER_TICK)) {
     try {
       const tx = await relay({ address: core.address, abi: core.abi, functionName: 'finalize', args: [BigInt(r)], gas: config.GAS_FINALIZE });
       log('stale-round-closed', { round: r, txHash: tx.txHash, block: tx.blockNumber });
     } catch (err) {
-      // 422 = contract says not yet / already done; 503 = relayer window not available. Both expected, log at most every 10 min per round.
+      // 422 = contract says not yet / already done; 503 = relayer window not available. Both expected.
       if (err?.status === 422 || err?.status === 503) continue;
       const now = Date.now();
       if (now - (staleLogged.get(r) ?? 0) < 600_000) continue;
       staleLogged.set(r, now);
       log('stale-close-error', { round: r, status: err?.status, msg: String(err?.message ?? err).slice(0, 160) });
     }
+  }
+}
+
+const sleep = (ms, signal) => new Promise((res) => { const t = setTimeout(res, ms); signal?.addEventListener('abort', () => { clearTimeout(t); res(); }, { once: true }); });
+
+/** Run fn forever with a backoff after each exit or throw, until aborted. Nothing thrown is echoed. */
+async function forever(name, fn, signal, afterCleanExitMs = 0) {
+  let failures = 0;
+  while (!signal.aborted) {
+    const t0 = Date.now();
+    let clean = false;
+    try { await fn(); clean = true; } catch { log('loop-error', { name }); }
+    if (signal.aborted) break;
+    failures = clean || Date.now() - t0 > 120_000 ? 0 : failures + 1;
+    await sleep(clean ? afterCleanExitMs : backoffMs(failures), signal);
   }
 }
 
@@ -171,45 +134,40 @@ export function startWorker() {
   if (String(config.CHAIN_ID) !== '9800') { log('refused', { reason: 'not Diana testnet' }); return noop; }
   const v = validateSecrets(process.env.KEEPER_SECRETS_JSON ?? '');
   if (!v.ok) { log('disabled', { reason: v.reason }); return noop; }
-  if (!existsSync(join(KEEPER_DIR, 'keeper.mjs'))) { log('disabled', { reason: 'keeper programs not found next to backend' }); return noop; }
-  mkdirSync(SECRET_DIR, { recursive: true, mode: 0o700 });
-  chmodSync(SECRET_DIR, 0o700);
-  const secretValues = [];
-  for (const n of NAMES) {
-    const dir = join(SECRET_DIR, n);
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    chmodSync(dir, 0o700);
-    const f = join(dir, 'secrets.json');
-    writeFileSync(f, JSON.stringify(v.parsed[n]), { mode: 0o600 });
-    chmodSync(f, 0o600);
-    secretValues.push(...Object.values(v.parsed[n]).map(String));
-  }
-  const port = process.env.PORT ?? '3000';
-  const env = {
-    PATH: process.env.PATH,
-    NODE_ENV: 'production',
-    API_URL: `http://127.0.0.1:${port}`,
-    ASTRAGAL_LIVE: process.env.ASTRAGAL_LIVE, REGISTRY_LIVE: process.env.REGISTRY_LIVE, VIEWS_LIVE: process.env.VIEWS_LIVE,
-  };
-  const children = new Set();
-  const stops = [];
-  ['k1', 'k2', 'k3', 'k4'].forEach((n, i) => {
-    stops.push(supervise(n, [join(KEEPER_DIR, 'keeper.mjs'), 'run', '--seat', String(i + 1), '--secrets', join(SECRET_DIR, n, 'secrets.json'), '--state', join(SECRET_DIR, n, 'state.json')], env, secretValues, children));
-  });
-  stops.push(supervise('anchor', [join(KEEPER_DIR, 'anchor.mjs'), 'run', '--secrets', join(SECRET_DIR, 'anchor', 'secrets.json'), '--bond-from', 'relayer', '--relay', env.API_URL, '--rounds', '1', '--state', join(SECRET_DIR, 'anchor', 'state.json')], env, secretValues, children));
-  log('started', { keepers: 4, anchor: 1 });
+  try { mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 }); } catch { log('state-dir-failed'); return noop; }
+  const abort = new AbortController();
+  process.env.API_URL = `http://127.0.0.1:${process.env.PORT ?? '3000'}`; // keeper programs read it at import time
+  void (async () => {
+    let keeper, anchor;
+    try {
+      keeper = await import('../../keeper/keeper.mjs');
+      anchor = await import('../../keeper/anchor.mjs');
+    } catch {
+      log('keeper-import-failed');
+      return;
+    }
+    ['k1', 'k2', 'k3', 'k4'].forEach((n, i) => {
+      const state = {};
+      const statePath = join(STATE_DIR, `keeper-${i + 1}-state.json`);
+      void (async () => {
+        await sleep(i * STAGGER_MS, abort.signal);
+        await forever(n, () => keeper.runLoop(v.parsed[n], i + 1, { state, statePath, tickMs: KEEPER_TICK_MS, signal: abort.signal }), abort.signal);
+      })();
+    });
+    const anchorState = { secrets: {} };
+    void forever('anchor', () => anchor.runAnchor({ secrets: v.parsed.anchor, state: anchorState, statePath: join(STATE_DIR, 'anchor-state.json'), rounds: 1, signal: abort.signal }), abort.signal, 20_000);
+    log('started', { keepers: 4, keeperTickMs: KEEPER_TICK_MS, anchor: 1, mode: 'single process, keys in memory, round state in 0600 files on the instance disk (ephemeral)' });
+  })();
   let busy = false;
   const guard = setInterval(async () => {
     if (busy || config.DRIVE_PAUSED === '1') return;
     busy = true;
     try { await staleGuard(); } catch (err) { log('guard-error', { msg: String(err?.message ?? err).slice(0, 160) }); } finally { busy = false; }
-  }, 30_000);
+  }, GUARD_EVERY_MS);
   guard.unref?.();
   return function stop() {
     clearInterval(guard);
-    for (const f of stops) f();
-    for (const c of children) { try { c.kill('SIGTERM'); } catch { /* already gone */ } }
-    try { rmSync(SECRET_DIR, { recursive: true, force: true }); } catch { /* best effort */ }
+    abort.abort();
     log('stopped');
   };
 }

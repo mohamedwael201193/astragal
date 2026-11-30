@@ -9,6 +9,7 @@
 // submit directly (own scoped window) or POST /api/ack.
 // After revealEnd: postShare for certified-unrevealed anchors I acked;
 // reconstruct when >= T shares are posted. Shares are erased after settle.
+import { isEntry } from './lib/ismain.mjs';
 import { encodeAbiParameters, keccak256, decodeEventLog } from 'viem';
 import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, restGet, kemKeyOf, toQor1, log, sleep, spaced, REST } from './lib/chain.mjs';
 import { loadState, saveState, eraseRoundSecrets } from './lib/state.mjs';
@@ -20,6 +21,19 @@ import { ackDigest, shareCommit, checkInterpolation, pqMessage } from '../backen
 const args = process.argv.slice(2);
 const cmd = args[0];
 const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+// Short-lived shared read cache: when several seats run in one process (backend worker) they share
+// head, lastRound, round/timing and log reads instead of each hitting the RPC.
+const _memo = new Map();
+async function memo(key, ttlMs, fn) {
+  const hit = _memo.get(key);
+  if (hit && Date.now() - hit.t < ttlMs) return hit.v;
+  const v = await fn();
+  _memo.set(key, { t: Date.now(), v });
+  if (_memo.size > 200) for (const k of _memo.keys()) { _memo.delete(k); if (_memo.size <= 100) break; }
+  return v;
+}
+const isMain = isEntry(import.meta.url);
+
 const secretsPath = flag('--secrets') ?? process.env.KEEPER_SECRETS ?? 'keeper-secrets.json';
 const apiUrl = (flag('--relay') ?? process.env.API_URL ?? '').replace(/\/$/, '');
 const astragalAddr = (flag('--astragal') ?? process.env.ASTRAGAL_LIVE ?? process.env.ASTRAGAL_LAB ?? '').toLowerCase();
@@ -98,10 +112,10 @@ async function readRound(r) {
   // scaffold tuple): openBlock, epoch, status, anchorCount, guestCount,
   // anchorsIncluded, guestsIncluded, unresolved, acksClosed, ackSeats,
   // certifiedMask, acc, value.
-  const [raw, timing] = await spaced(() => Promise.all([
+  const [raw, timing] = await memo(`round:${r}`, 2500, () => spaced(() => Promise.all([
     publicClient.readContract({ ...VIEWS, functionName: 'round', args: [BigInt(r)] }),
     publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(r)] }),
-  ]));
+  ])));
   const round = {
     openBlock: raw[0], epoch: raw[1], status: raw[2], anchorCount: raw[3],
     guestCount: raw[4], anchorsIncluded: raw[5], guestsIncluded: raw[6],
@@ -121,18 +135,24 @@ async function mySeat(seat) {
   return { keeper, kemKeyHash, refundTo, bond, activeFromEpoch, leaveEpoch, funder };
 }
 
-async function runLoop(secrets, seat) {
+export async function runLoop(secrets, seat, opts = {}) {
   needAddr();
   needViews();
   const account = accountFromSecrets(secrets);
   const wallet = walletFromSecrets(secrets);
-  const state = await loadState(statePath, { acked: {}, posted: {}, shares: {} });
+  // opts.state = in-memory state (backend worker: nothing is written to disk); otherwise a state file.
+  const stPath = opts.statePath ?? statePath;
+  const state = opts.state ?? await loadState(stPath, { acked: {}, posted: {}, shares: {} });
+  if (opts.state && opts.statePath) Object.assign(opts.state, await loadState(stPath, {}), {});
+  if (opts.state) { opts.state.acked ??= {}; opts.state.posted ??= {}; opts.state.shares ??= {}; }
+  // In-memory state is persisted only when opts.statePath is also given (0600 file, written before each submit).
+  const persist = opts.state && !opts.statePath ? async () => {} : () => saveState(stPath, state);
   log({ event: 'keeper-start', seat, keeper: account.address, api: apiUrl || 'direct-only' });
-  const tickMs = process.env.LAB ? 2000 : 3000;
-  for (;;) {
+  const tickMs = opts.tickMs ?? (process.env.LAB ? 2000 : 3000);
+  while (!opts.signal?.aborted) {
     try {
-      const head = await headBlock();
-      const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
+      const head = await memo('head', 2500, () => headBlock());
+      const last = Number(await memo('last', 2500, () => spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' }))));
       for (let r = Math.max(1, last - 2); r <= last; r++) {
         const { round, timing } = await readRound(r);
         const [, commitEnd, ackEnd, revealEnd, reconEnd] = timing;
@@ -140,17 +160,17 @@ async function runLoop(secrets, seat) {
         if (head >= commitEnd && head < ackEnd && !state.acked[r]) {
           const info = await mySeat(seat);
           if (info.keeper.toLowerCase() !== account.address.toLowerCase()) { log({ event: 'not-my-seat', round: r, seat }); continue; }
-          const logs = await spaced(() => publicClient.getLogs({
+          const logs = await memo(`anchorlogs:${timing[0]}:${head}`, 8000, () => spaced(() => publicClient.getLogs({
             address: astragalAddr, fromBlock: BigInt(timing[0]), toBlock: BigInt(head),
             events: [{ type: 'event', name: 'AnchorCommitted', inputs: ASTRAGAL_ABI.find((e) => e.name === 'AnchorCommitted').inputs }],
-          })).catch(() => []);
+          })).catch(() => []));
           let mask = 0;
           const anchors = [];
           for (const l of logs) {
             const anchor = l.args.anchor; const index = Number(l.args.index);
-            const envLogs = await spaced(() => publicClient.getLogs({
+            const envLogs = await memo(`alllogs:${timing[0]}:${head}`, 8000, () => spaced(() => publicClient.getLogs({
               address: astragalAddr, fromBlock: BigInt(timing[0]), toBlock: BigInt(head),
-            })).catch(() => []);
+            })).catch(() => []));
             const env = envLogs.map((x) => { try { return decodeEventLog({ abi: ASTRAGAL_ABI, data: x.data, topics: x.topics }); } catch { return null; } })
               .find((d) => d?.eventName === 'EnvelopeSealed' && Number(d.args.r) === r && d.args.anchor.toLowerCase() === anchor.toLowerCase() && Number(d.args.seat) === seat);
             if (!env) continue;
@@ -189,7 +209,7 @@ async function runLoop(secrets, seat) {
               log({ event: 'acked-direct', round: r, seat, mask, txHash: hash });
             }
             state.acked[r] = true;
-            await saveState(statePath, state);
+            await persist();
           }
         }
         // --- RECON phase ---
@@ -215,7 +235,7 @@ async function runLoop(secrets, seat) {
               log({ event: 'share-posted-direct', round: r, anchor, seat, txHash: hash });
             }
             state.posted[key] = true;
-            await saveState(statePath, state);
+            await persist();
           }
           // Reconstruct when >= T posted (try once per anchor).
           for (const key of Object.keys(state.posted)) {
@@ -240,7 +260,7 @@ async function runLoop(secrets, seat) {
                   log({ event: 'reconstructed', round: r, anchor, txHash: res.txHash });
                 } catch (e) { log({ event: 'reconstruct-failed', round: r, anchor, error: String(e?.message ?? e).slice(0, 120) }); }
                 state.reconstructed = { ...(state.reconstructed ?? {}), [key]: true };
-                await saveState(statePath, state);
+                await persist();
               }
             }
           }
@@ -248,7 +268,7 @@ async function runLoop(secrets, seat) {
         // Erase round secrets after settle/finalize.
         if (head >= reconEnd && state.secrets?.[r]) {
           eraseRoundSecrets(state, r);
-          await saveState(statePath, state);
+          await persist();
         }
       }
     } catch (err) {
@@ -275,6 +295,7 @@ function lagrangeAtZero(xs, ys) {
   return s;
 }
 
+if (isMain) {
 const [secrets, seat] = await (async () => {
   if (cmd === 'init') {
     const { randomBytes } = await import('node:crypto');
@@ -448,3 +469,4 @@ if (cmd === 'run') {
 }
 console.error('usage: keeper.mjs <init|register|check|claim-seat|run|leave> --secrets <file>');
 process.exit(2);
+}

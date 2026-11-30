@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateSecrets, redact, backoffMs, isStale, staleRounds, secretForms, NAMES } from '../src/worker.mjs';
+import { validateSecrets, backoffMs, isStale, staleRounds, NAMES } from '../src/worker.mjs';
 
 const good = () => {
   const o = {};
@@ -29,10 +29,6 @@ describe('worker secrets validation', () => {
 });
 
 describe('worker helpers', () => {
-  it('redacts any line containing key material', () => {
-    expect(redact('hello KEY1234567 world', ['KEY1234567'])).toContain('withheld');
-    expect(redact('hello world', ['KEY1234567'])).toBe('hello world');
-  });
   it('backs off from 5 s to a 60 s ceiling', () => {
     expect(backoffMs(1)).toBe(5000);
     expect(backoffMs(3)).toBe(20000);
@@ -56,21 +52,5 @@ describe('stale round window scan', () => {
   });
   it('skips Open rounds that are still inside the grace window', () => {
     expect(staleRounds([{ round: 9, status: 1, reconEnd: 1000 }], 1010)).toEqual([]);
-  });
-});
-
-describe('redaction covers every form of a secret', () => {
-  const raw = '0xAbCdEf0123456789AbCdEf0123456789AbCdEf0123456789AbCdEf0123456789';
-  it('produces raw, stripped and lowercase forms', () => {
-    const f = secretForms([raw]);
-    expect(f).toContain(raw);
-    expect(f).toContain(raw.slice(2));
-    expect(f).toContain(raw.toLowerCase());
-  });
-  it('withholds lines containing the stripped or lowercased secret', () => {
-    expect(redact('x ' + raw.slice(2) + ' y', [raw])).toContain('withheld');
-    expect(redact('x ' + raw.toLowerCase() + ' y', [raw])).toContain('withheld');
-    expect(redact('x ' + raw + ' y', [raw])).toContain('withheld');
-    expect(redact('nothing here', [raw])).toBe('nothing here');
   });
 });

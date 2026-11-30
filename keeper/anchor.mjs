@@ -6,10 +6,11 @@
 // occupied seat (purpose astragal-share-v1), sign anchorDigest, submit
 // (self: own scoped window + bond; relayer: POST /api/commit/anchor).
 // Stores (s, seed) in anchor-state.json (mode 600) until settle, then erases.
+import { isEntry } from './lib/ismain.mjs';
 import { randomBytes } from 'node:crypto';
 import { encodeAbiParameters } from 'viem';
 import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, kemKeyOf, toQor1, log, sleep, spaced } from './lib/chain.mjs';
-import { loadState, saveState, eraseRoundSecrets } from './lib/state.mjs';
+import { loadState, saveState, eraseRoundSecrets, sweepPlan } from './lib/state.mjs';
 import { sealShare, kemKeyHash } from './lib/seal.mjs';
 import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
 import { REGISTRY_ABI } from '../backend/src/abi/others.mjs';
@@ -19,7 +20,7 @@ const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const secretsPath = flag('--secrets') ?? 'anchor-secrets.json';
 const bondFrom = flag('--bond-from') ?? 'relayer';
-const roundsWanted = Number(flag('--rounds') ?? 1);
+const roundsWantedCli = Number(flag('--rounds') ?? 1);
 const apiUrl = (flag('--relay') ?? process.env.API_URL ?? '').replace(/\/$/, '');
 const astragalAddr = (flag('--astragal') ?? process.env.ASTRAGAL_LIVE ?? process.env.ASTRAGAL_LAB ?? '').toLowerCase();
 const registryAddr = (flag('--registry') ?? process.env.REGISTRY_LIVE ?? process.env.REGISTRY_LAB ?? '').toLowerCase();
@@ -66,22 +67,20 @@ function randomScalar() {
   }
 }
 
-async function main() {
+// opts.secrets / opts.state = in-memory secrets and state (backend worker: no files); opts.rounds, opts.signal.
+export async function runAnchor(opts = {}) {
   if (!astragalAddr || !registryAddr) throw new Error('set --astragal/--registry or env');
-  const secrets = await loadSecrets(secretsPath);
+  const secrets = opts.secrets ?? await loadSecrets(secretsPath);
+  const roundsWanted = opts.rounds ?? roundsWantedCli;
   const account = accountFromSecrets(secrets);
   const wallet = walletFromSecrets(secrets);
-  const state = await loadState(statePath, { secrets: {} });
-  let done = 0;
-  while (done < roundsWanted) {
-    const head = await headBlock();
-    const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
-    if (!last) { log({ event: 'no-round-open' }); await sleep(10000); continue; }
-    const timing = (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
-    const [openBlock, commitEnd, ackEnd, revealEnd] = timing;
-    if (state.secrets[last]) {
-      // Reveal phase: submit revealAnchor in [ackEnd, revealEnd).
-      if (head >= ackEnd && head < revealEnd) {
+  const stPath = opts.statePath ?? statePath;
+  const state = opts.state ?? await loadState(stPath, { secrets: {} });
+  if (opts.state && opts.statePath) Object.assign(opts.state, await loadState(stPath, {}));
+  state.secrets ??= {};
+  // In-memory state is persisted only when opts.statePath is also given (0600 file, written before each submit).
+  const persist = opts.state && !opts.statePath ? async () => {} : () => saveState(stPath, state);
+  async function revealRound(last) {
         const { s, seed, shareCommits } = state.secrets[last];
         // Erase the secrets ONLY after a successful receipt. Any failure (425 "window
         // not open yet" from the relayer, non-JSON/5xx, network drop, reverted tx)
@@ -107,13 +106,33 @@ async function main() {
             log({ event: confirmed ? 'anchor-revealed' : 'anchor-reveal-reverted', round: last, txHash: revealTx });
           } catch (e3) { log({ event: 'reveal-receipt-failed', round: last, error: String(e3?.message ?? e3).slice(0, 120) }); }
         }
+    return confirmed;
+  }
+  let done = 0;
+  while (done < roundsWanted && !opts.signal?.aborted) {
+    const head = await headBlock();
+    const last = Number(await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'lastRound' })));
+    if (!last) { log({ event: 'no-round-open' }); await sleep(10000); continue; }
+    const timing = (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(last)] }))).map(Number);
+    const [openBlock, commitEnd, ackEnd, revealEnd] = timing;
+    // Sweep every older round still held in state: reveal inside its window, erase once it is past revealEnd.
+    const held = Object.keys(state.secrets).filter((r) => Number(r) !== Number(last));
+    const timings = {};
+    for (const r of held) timings[r] = (await spaced(() => publicClient.readContract({ ...VIEWS, functionName: 'timing', args: [BigInt(r)] }))).map(Number);
+    const plan = sweepPlan(held, last, head, timings);
+    for (const r of plan.erase) { eraseRoundSecrets(state, r); await persist(); }
+    for (const r of plan.reveal) { if (await revealRound(Number(r))) { eraseRoundSecrets(state, r); await persist(); } }
+    if (state.secrets[last]) {
+      // Reveal phase: submit revealAnchor in [ackEnd, revealEnd).
+      if (head >= ackEnd && head < revealEnd) {
+        const confirmed = await revealRound(last);
         if (!confirmed) { await sleep(3000); continue; }
         eraseRoundSecrets(state, last);
-        await saveState(statePath, state);
+        await persist();
         done++;
       } else if (head >= revealEnd) {
         eraseRoundSecrets(state, last); // missed window: reconstruction covers it
-        await saveState(statePath, state);
+        await persist();
         done++;
       } else { await sleep(3000); continue; }
     } else if (head < openBlock + Math.floor((commitEnd - openBlock) / 3)) {
@@ -147,7 +166,7 @@ async function main() {
       if (digest.toLowerCase() !== onchain.toLowerCase()) { log({ event: 'anchor-digest-mismatch-refuse', round: last }); throw new Error('anchor digest mismatch'); }
       const sig = await signMldsa(secrets, digest);
       state.secrets[last] = { s: s.toString(), seed, shareCommits };
-      await saveState(statePath, state); // persist BEFORE submitting
+      await persist(); // persist BEFORE submitting
       if (bondFrom === 'self') {
         const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'commitAnchor', args: [BigInt(last), account.address, sc, shareCommits, envelopesRoot, account.address, BigInt(deadline), sig, envelopes], value: ANCHOR_BOND, gas: 682000n, gasPrice: await gasPrice13(), type: 'legacy' });
         log({ event: 'anchor-committed-direct', round: last, txHash: hash });
@@ -164,4 +183,6 @@ async function main() {
   }
   log({ event: 'anchor-done', rounds: done });
 }
-main().catch((e) => { log({ event: 'anchor-fatal', error: String(e?.message ?? e).slice(0, 300) }); process.exit(1); });
+if (isEntry(import.meta.url)) {
+  runAnchor().catch((e) => { log({ event: 'anchor-fatal', error: String(e?.message ?? e).slice(0, 300) }); process.exit(1); });
+}

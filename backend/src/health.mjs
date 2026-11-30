@@ -101,7 +101,7 @@ export async function health() {
     sponsor: config.SPONSOR_CONTRACT || null,
   };
   return {
-    network: 'diana-testnet', ok: warnings.length === 0, headBlock: head,
+    network: 'diana-testnet', ok: warnings.length === 0, commit: process.env.RENDER_GIT_COMMIT ?? null, headBlock: head,
     relayer: relayer ? { address: relayer, balanceQor: balance } : null,
     window, contracts, lastFinalizedRound: lastFinalized,
     relayMode: 'window', // hybrid lane NOT used (P3)

@@ -26,7 +26,7 @@ Astragal was built by Mo (DEVMO) with AI agents doing much of the drafting, test
 
 - Keepers acked with the unified key instead of the ML-DSA key they had registered on chain, and the chain answered `BadSignature`. The fix, and the round that proved it, are recorded in `docs/KNOWN_ISSUES.md`.
 - A round was described as relayed when two seats had gone through the relayer and two had sent directly during a relayer-window gap. The wording now says exactly that, seat by seat.
-- Round 21 failed on expired keeper windows while the keeper log showed only a JSON-RPC error code. The chain's own reason is now surfaced in the log, and the window keeper renews windows in place.
+- Round 21 failed on expired keeper windows while the keeper log showed only a JSON-RPC error code. The chain's own reason is now surfaced in the log, and a window keeper was added. On the hosted service its renewals currently fail with a PQC signature error, so the windows are renewed by hand with a script meanwhile (see `docs/KNOWN_ISSUES.md`).
 
 ## Limits of this account
 

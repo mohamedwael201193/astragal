@@ -64,17 +64,19 @@ describe('public open gate', () => {
 });
 
 describe('/api/open in-flight lock', () => {
-  it('server.mjs sets the flag before the gate reads and clears it in a finally', async () => {
+  it('concurrent acquire returns false; a rejected caller does not release', async () => {
+    const { acquireOpen, releaseOpen } = await import('../src/opengate.mjs');
+    expect(acquireOpen()).toBe(true);   // A owns it
+    expect(acquireOpen()).toBe(false);  // B rejected, owns nothing, must not release
+    expect(acquireOpen()).toBe(false);  // C still rejected while A holds it
+    releaseOpen();                      // A done
+    expect(acquireOpen()).toBe(true);
+    releaseOpen();
+  });
+  it('server only releases when it owns the lock', async () => {
     const { readFile } = await import('node:fs/promises');
     const src = await readFile(new URL('../src/server.mjs', import.meta.url), 'utf8');
-    const set = src.indexOf('openInFlight = true;');
-    const gate = src.indexOf('checkOpenAllowed({');
-    const relayAt = src.indexOf("        r = await relay({ address: c.address", set);
-    const fin = src.indexOf("finally { if (path === '/api/open') openInFlight = false; }");
-    expect(set).toBeGreaterThan(0);
-    expect(set).toBeLessThan(gate);
-    expect(gate).toBeLessThan(relayAt);
-    expect(relayAt).toBeLessThan(fin);
-    expect(src).toContain("throw httpError(409, 'OpenInFlight'");
+    expect(src).toContain('finally { if (openMine) releaseOpen(); }');
+    expect(src.indexOf('acquireOpen()')).toBeLessThan(src.indexOf('openMine = true;'));
   });
 });

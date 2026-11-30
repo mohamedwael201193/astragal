@@ -18,3 +18,9 @@ export function checkOpenAllowed({ workerUp: up, head, last, lastStatus, lastOpe
   }
   return { ok: true };
 }
+
+// One /api/open at a time. acquireOpen() returns true only to the caller that
+// now owns the lock; only that caller may call releaseOpen().
+let openLocked = false;
+export function acquireOpen() { if (openLocked) return false; openLocked = true; return true; }
+export function releaseOpen() { openLocked = false; }

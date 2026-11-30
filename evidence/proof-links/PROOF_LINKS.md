@@ -16,14 +16,28 @@ explorer's own shipped JavaScript, not guessed:
   for **mainnet** (`eth_chainId` → `0x2649` = 9801; `eth_blockNumber` →
   `0x443a22`) and returns `result: null` for our Diana hashes.
 - **(a) CONFIRMED — the link lands on Mainnet by default, and there is
-  no testnet URL form.** The network lives only in `localStorage` key
+  no testnet URL form.** Verified 30 Nov 2026 in a real browser on a
+  real Diana tx: the explorer's network choice is a **cookie**
   `qore-network`, default `"mainnet"` (chunk `1gwcc07-mdtin.js`:
-  `c="qore-network", d="mainnet"`; the setter is only
-  `localStorage.setItem(c, t)`). No `?network=` / path form exists in
-  any app chunk; `https://explore.qore.network/testnet/tx/<hash>` →
-  **404**. A fresh visitor (or a re-test) therefore looks every Diana
-  hash up on mainnet and gets the page's `Transaction not found: …`
-  banner.
+  `c="qore-network", d="mainnet"`). It is set by the explorer's own
+  Testnet button — absent before the click, present after, and the same
+  tx renders on a reload. (An earlier reading of that chunk took the
+  store for `localStorage`; it is the cookie: same name, same default,
+  same effect.) No `?network=` / `?net=` / `?chain=` parameter and no
+  path form changes the tab; `https://explore.qore.network/testnet/tx/<hash>`
+  → **404**. A fresh visitor therefore looks every Diana hash up on
+  mainnet and gets the page's `Transaction not found: …` banner.
+- **(b) CONFIRMED — this explorer renders Cosmos hashes only.** An EVM
+  `0x` hash cannot be opened there even with the testnet cookie: the
+  page answers `Transaction not found: encoding/hex: invalid byte:
+  U+0078 'x'`, because it hex-decodes the hash as a Cosmos tx hash.
+  Verified 30 Nov 2026 on three real Diana EVM txs (`0x0b14c4e9…`,
+  `0xf9c1aed8…`, and the round-36 open `0x339eeba2…`) with the cookie
+  present, and on the same hash without it. So any EVM-hash entry needs
+  another link: our own check/proof page that reads the chain RPC, or
+  the explorer's `/address/<0x…>` page, which does work on the selected
+  network. The Cosmos-form hash of the same tx (`cosmos-hashes.json`)
+  does render, which is what `explorerTxUrl` returns.
 - **(c) REJECTED — the testnet index is not stale or broken.** The
   Diana Cosmos REST answers correctly for every Cosmos hash we derived
   (code 0, right heights — see below).

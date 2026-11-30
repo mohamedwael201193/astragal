@@ -19,6 +19,7 @@ import { proxyRest, proxyRpc } from './proxy.mjs';
 import { archiveRound, readArchive } from './archive.mjs';
 import { proofTx, proofAddress } from './proof.mjs';
 import { health } from './health.mjs';
+import { checkOpenAllowed, isWorkerUp } from './opengate.mjs';
 import { startAutoDrive } from './autodrive.mjs';
 import { startWorker } from './worker.mjs';
 import { valueOf, xorTerms, termOf } from './proto.mjs';
@@ -75,6 +76,9 @@ function contractOr503(instance) {
   if (!c) throw httpError(503, 'ContractUnset', `Astragal contract not configured for ${instance}`);
   return c;
 }
+
+// One /api/open at a time: set before the gate reads, cleared in finally, so two concurrent calls cannot both pass the gate.
+let openInFlight = false;
 
 const server = createServer(async (req, res) => {
   // Server-Timing: in-app handler milliseconds, so the parent can separate
@@ -305,18 +309,35 @@ const server = createServer(async (req, res) => {
       if (!checkLimit(res, 'driver', ip)) return;
       needRelay();
       const c = contractOr503('live');
-      // Lazy per-path: the old object literal evaluated EVERY branch's
-      // parseBody eagerly, so /api/open {} 400'd on close-acks' missing
-      // `round` (found live 2026-11-29). Only the matched path parses.
-      let fn, args, gas;
-      if (path === '/api/open') { [fn, args, gas] = ['openRound', [], config.GAS_OPEN]; }
-      else if (path === '/api/close-acks') { [fn, args, gas] = ['closeAcks', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_CLOSE_ACKS]; }
-      else if (path === '/api/finalize') { [fn, args, gas] = ['finalize', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_FINALIZE]; }
-      else {
-        if (!/^0x[0-9a-fA-F]{40}$/.test(body.anchor ?? '')) throw httpError(400, 'BadRequest', 'settle needs round + anchor address');
-        [fn, args, gas] = ['settleAnchor', [BigInt(body.round), body.anchor], config.GAS_SETTLE];
-      }
-      const r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: fn, args, gas });
+      let r;
+      try {
+        // Lazy per-path: the old object literal evaluated EVERY branch's
+        // parseBody eagerly, so /api/open {} 400'd on close-acks' missing
+        // `round` (found live 2026-11-29). Only the matched path parses.
+        let fn, args, gas;
+        if (path === '/api/open') {
+          if (openInFlight) throw httpError(409, 'OpenInFlight', 'An open request is already being processed.');
+          openInFlight = true;
+          const views = viewsFor('live');
+          const [lastRaw, head] = await Promise.all([publicClient.readContract({ ...views, functionName: 'lastRound' }), headBlock()]);
+          const last = Number(lastRaw);
+          let lastStatus = null; let lastOpenBlock = 0;
+          if (last > 0) {
+            const raw = await publicClient.readContract({ ...views, functionName: 'round', args: [BigInt(last)] });
+            lastOpenBlock = Number(raw[0]); lastStatus = Number(raw[2]) === 1 ? 'Open' : 'Closed';
+          }
+          const gate = checkOpenAllowed({ workerUp: isWorkerUp(), head, last, lastStatus, lastOpenBlock, cooldownMin: config.OPEN_COOLDOWN_MIN });
+          if (!gate.ok) throw httpError(gate.status, gate.code, gate.message);
+          [fn, args, gas] = ['openRound', [], config.GAS_OPEN];
+        }
+        else if (path === '/api/close-acks') { [fn, args, gas] = ['closeAcks', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_CLOSE_ACKS]; }
+        else if (path === '/api/finalize') { [fn, args, gas] = ['finalize', [BigInt(parseBody(idBody('round'), body).round)], config.GAS_FINALIZE]; }
+        else {
+          if (!/^0x[0-9a-fA-F]{40}$/.test(body.anchor ?? '')) throw httpError(400, 'BadRequest', 'settle needs round + anchor address');
+          [fn, args, gas] = ['settleAnchor', [BigInt(body.round), body.anchor], config.GAS_SETTLE];
+        }
+        r = await relay({ address: c.address, abi: ASTRAGAL_ABI, functionName: fn, args, gas });
+      } finally { if (path === '/api/open') openInFlight = false; }
       if (path === '/api/finalize') {
         // Archive every finalized round (Spec 2.6).
         try {

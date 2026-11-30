@@ -22,6 +22,7 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { backingOff, isRateLimit, keeperStandDownMs, noteRateLimit, noteSuccess } from './backoff.mjs';
+import { setWorkerUp } from './opengate.mjs';
 import { config } from './config.mjs';
 import { publicClient, headBlock } from './chain.mjs';
 import { relay } from './relayer.mjs';
@@ -163,6 +164,7 @@ export function startWorker() {
     });
     const anchorState = { secrets: {} };
     void forever('anchor', () => anchor.runAnchor({ secrets: v.parsed.anchor, state: anchorState, statePath: join(STATE_DIR, 'anchor-state.json'), rl: RL, rounds: 1, signal: abort.signal }), abort.signal, 20_000);
+    setWorkerUp(true);
     log('started', { keepers: 4, keeperTickMs: KEEPER_TICK_MS, anchor: 1, mode: 'single process, keys in memory, round state in 0600 files on the instance disk (ephemeral)' });
   })();
   let busy = false;
@@ -177,6 +179,7 @@ export function startWorker() {
   guard.unref?.();
   return function stop() {
     clearInterval(guard);
+    setWorkerUp(false);
     abort.abort();
     log('stopped');
   };

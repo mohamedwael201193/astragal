@@ -50,3 +50,31 @@ describe('keeper stand-down', () => {
     resetBackoff();
   });
 });
+
+describe('public open gate', () => {
+  it('refuses while the worker is off, while a round is open, and inside the cooldown; allows otherwise', async () => {
+    const { checkOpenAllowed } = await import('../src/opengate.mjs');
+    const base = { workerUp: true, head: 1_000_000, last: 18, lastStatus: 'Closed', lastOpenBlock: 900_000, cooldownMin: 30 };
+    expect(checkOpenAllowed({ ...base, workerUp: false })).toMatchObject({ ok: false, code: 'WorkerOff', status: 503 });
+    expect(checkOpenAllowed({ ...base, lastStatus: 'Open' })).toMatchObject({ ok: false, code: 'RoundAlreadyOpen', status: 409 });
+    expect(checkOpenAllowed({ ...base, lastOpenBlock: 999_000 })).toMatchObject({ ok: false, code: 'OpenCooldown', status: 429 });
+    expect(checkOpenAllowed(base)).toEqual({ ok: true });
+    expect(checkOpenAllowed({ ...base, last: 0, lastStatus: null, lastOpenBlock: 0 })).toEqual({ ok: true });
+  });
+});
+
+describe('/api/open in-flight lock', () => {
+  it('server.mjs sets the flag before the gate reads and clears it in a finally', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const src = await readFile(new URL('../src/server.mjs', import.meta.url), 'utf8');
+    const set = src.indexOf('openInFlight = true;');
+    const gate = src.indexOf('checkOpenAllowed({');
+    const relayAt = src.indexOf("        r = await relay({ address: c.address", set);
+    const fin = src.indexOf("finally { if (path === '/api/open') openInFlight = false; }");
+    expect(set).toBeGreaterThan(0);
+    expect(set).toBeLessThan(gate);
+    expect(gate).toBeLessThan(relayAt);
+    expect(relayAt).toBeLessThan(fin);
+    expect(src).toContain("throw httpError(409, 'OpenInFlight'");
+  });
+});

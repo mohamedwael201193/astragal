@@ -65,6 +65,7 @@ const schema = z.object({
   AUTO_DRIVE: z.string().default('0'),
   DRIVE_PAUSED: z.string().default('0'),
   DRIVE_IDLE_MIN: z.coerce.number().default(60),
+  OPEN_COOLDOWN_MIN: z.coerce.number().default(30),
   DRIVE_MAX_PER_DAY: z.coerce.number().int().default(30),
   DRIVE_TICK_S: z.coerce.number().default(15),
   UPSTASH_REDIS_REST_URL: z.string().optional(),

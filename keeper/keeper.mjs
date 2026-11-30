@@ -14,6 +14,7 @@ import { encodeAbiParameters, keccak256, decodeEventLog } from 'viem';
 import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, restGet, kemKeyOf, toQor1, windowOf, log, sleep, spaced, REST } from './lib/chain.mjs';
 import { loadState, saveState, eraseRoundSecrets } from './lib/state.mjs';
 import { openShare, kemKeyHash } from './lib/seal.mjs';
+import { shouldRenew } from './window-keeper.mjs';
 import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
 import { REGISTRY_ABI } from '../backend/src/abi/others.mjs';
 import { ackDigest, shareCommit, checkInterpolation, pqMessage } from '../backend/src/proto.mjs';
@@ -159,10 +160,14 @@ export async function runLoop(secrets, seat, opts = {}) {
     try {
       const w = await memo(`win:${qor1Self}`, 30_000, () => windowOf(qor1Self));
       if (!w) return null;
-      const live = w.live === undefined ? true : Boolean(w.live);
-      const blocks = Number(w.remaining_blocks ?? w.remainingBlocks ?? 0);
-      if (live && blocks > 0) return null;
-      return `window not live (remaining_blocks ${blocks}, expiry ${w.expiry_height ?? '?'}) — run ops/renew-windows.mjs or the in-process window keeper`;
+      const status = {
+        live: w.live === undefined ? true : Boolean(w.live),
+        remainingBlocks: Number(w.remaining_blocks ?? w.remainingBlocks ?? 0),
+        remainingTxs: Number(w.remaining_txs ?? w.remainingTxs ?? 0),
+      };
+      // A window with blocks left but no transactions left cannot send either.
+      if (!shouldRenew(status, { belowBlocks: 1, belowTxs: 1 })) return null;
+      return `window cannot send (live ${status.live}, remaining_blocks ${status.remainingBlocks}, remaining_txs ${status.remainingTxs}, expiry ${w.expiry_height ?? '?'}) - run ops/renew-windows.mjs or the in-process window keeper`;
     } catch {
       return null;
     }

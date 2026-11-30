@@ -10,12 +10,14 @@ This file lists what Astragal does not do or has not shown yet. The `/judges` pa
 
 ## Round history
 
-- Finalized on the current stack: rounds 3 (guest-only), 13, 16, 18 and 20 (strong, team-only). The ledger on `/` and `evidence/rounds/` list each one.
-- Failed or abandoned (15 of 20 rounds): 1, 2, 4 to 12, 14, 15, 17 and 19. Stale ones were closed through the permissionless `/api/finalize` after their reconstruction window. They stay in the ledger, labelled `Failed`.
+- Finalized on the current stack: rounds 3 (guest-only), 13, 16, 18, 20 and 22 (strong, team-only). The ledger on `/` and `evidence/rounds/` list each one.
+- **Round 21 Failed on an expired keeper window.** The four keeper EVM authorisation windows expired at block ~11012490. A send from a dead window is refused by the chain with JSON-RPC `-32602` ("Missing or invalid parameters"), and the keeper's log line cut the message before the chain's own words, so the cause was invisible. Round 21 (opened at block 11013657) got no keeper acks, could not certify, and `finalize` marked it `Failed` with `anchorsIncluded = 0`. The fix is in the repo, not in the ledger: the windows are renewed in place by the in-process window keeper, and round 22 (opened at block 11015734) finalized with `ackSeats = 15`, `anchorsIncluded = 1`, `certifiedMask = 1`.
+- Failed or abandoned (16 of 22 rounds): 1, 2, 4 to 12, 14, 15, 17, 19 and 21. Stale ones were closed through the permissionless `/api/finalize` after their reconstruction window. They stay in the ledger, labelled `Failed`.
 
 ## Service
 
 - **Worker state is ephemeral.** The keeper worker and anchor run inside the API process on Render Starter. Their state lives in `0600` files under a temp directory, so a deploy or restart clears it. A round open at that moment may fail.
+- **The relayer's own window is renewed by hand.** The keepers' and the anchor's windows renew themselves in place (`keeper/window-keeper.mjs`, every 5 minutes, skipped while a round is open). The relayer's window cannot: the API holds the relayer's classical key only, and opening a window is a hybrid-signed cosmos transaction, so it needs the relayer's PQ secret, which the service does not have. The current relayer window expires at about block 11031400, about 13:45 UTC on 30 November 2026 (15:45 Cairo), and is renewed from outside the service. What this costs if it lapses: the driver's `openRound`, `closeAcks`, `finalize` and `settleAnchor` are permissionless and are then sent from a keeper's own EVM account instead (`pickDriverSender` in `backend/src/relayer.mjs`), so rounds keep running; the relayer's own submit path for guest/anchor payloads is unavailable until the window is renewed, and the keeper programs then send directly from their own windows.
 - **Public RPC limit.** The testnet EVM RPC rate limits per IP. The worker and `/api/health` back off on `429`, and `/api/health` serves a background snapshot and never waits on the chain. A long rate limit can still delay a round.
 - **Cold starts.** Render may need a moment to answer after idle time.
 

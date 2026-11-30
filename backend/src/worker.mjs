@@ -174,11 +174,22 @@ export function startWorker() {
       try {
         const wk = await import('../../keeper/window-keeper.mjs');
         const wlog = (o) => { const { service, event, ...rest } = o; log(event, rest); };
+        // Never renew while a round is Open: the keepers are mid-send, and a
+        // renewal spends that account's cosmos sequence and gas in the same window.
+        const roundIsOpen = async () => {
+          const views = viewsFor('live');
+          if (!views) return false;
+          const last = Number(await publicClient.readContract({ ...views, functionName: 'lastRound' }));
+          if (!last) return false;
+          const raw = await publicClient.readContract({ ...views, functionName: 'round', args: [BigInt(last)] });
+          return Number(raw[2]) === 1;
+        };
         wk.startWindowKeeper(v.parsed, {
           log: wlog,
           everyMs: Number(process.env.WINDOW_RENEW_EVERY_S ?? 300) * 1000,
           belowBlocks: Number(process.env.WINDOW_RENEW_BELOW_BLOCKS ?? 3000),
           allowedTargets: [config.ASTRAGAL_LIVE, config.REGISTRY_LIVE].filter(Boolean),
+          roundIsOpen,
         });
       } catch (err) {
         log('window-keeper-failed', { msg: String(err?.message ?? err).slice(0, 160) });

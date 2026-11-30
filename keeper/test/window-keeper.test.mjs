@@ -3,7 +3,7 @@
 // both registered-key shapes without touching the network.
 import { describe, expect, it } from 'vitest';
 import { generatePqcKeypair, unifiedAccountFromSeed } from '@qorechain/sdk';
-import { pickSigner, shouldRenew } from '../window-keeper.mjs';
+import { pickSigner, registeredPqcPublicKey, shouldRenew, startWindowKeeper } from '../window-keeper.mjs';
 
 const hex = (u) => `0x${Buffer.from(u).toString('hex')}`;
 const secret = {
@@ -55,5 +55,49 @@ describe('pickSigner', () => {
   it('refuses when the account has no registered PQ key', async () => {
     const fakeRest = async () => ({ ok: true, json: async () => ({ found: false, account: {} }) });
     await expect(pickSigner(secret, 'https://example.invalid', fakeRest)).rejects.toThrow(/no PQ key registered/);
+  });
+});
+
+describe('registeredPqcPublicKey', () => {
+  it('separates a failed lookup from an account that has no key', async () => {
+    const notFound = async () => ({ ok: true, json: async () => ({ found: false, account: {} }) });
+    expect(await registeredPqcPublicKey('qor1x', 'https://example.invalid', notFound)).toEqual({ ok: false, reason: 'not-found' });
+    const broken = async () => { throw new Error('socket hang up'); };
+    const r = await registeredPqcPublicKey('qor1x', 'https://example.invalid', broken);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe('fetch');
+    expect(r.detail).toMatch(/socket hang up/);
+  });
+});
+
+describe('startWindowKeeper', () => {
+  const secrets = { k1: { secp: '0x' + '11'.repeat(32), pqcSecret: '22'.repeat(32), kemSeed: '33'.repeat(32) } };
+
+  it('never renews while a round is open', async () => {
+    const calls = [];
+    const logs = [];
+    startWindowKeeper(secrets, {
+      log: (o) => logs.push(o),
+      roundIsOpen: async () => true,
+      renew: async () => { calls.push(1); return { renewed: true }; },
+      everyMs: 1e9,
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls.length).toBe(0);
+    expect(logs.some((l) => l.event === 'deferred')).toBe(true);
+  });
+
+  it('renews when no round is open', async () => {
+    const calls = [];
+    const logs = [];
+    startWindowKeeper(secrets, {
+      log: (o) => logs.push(o),
+      roundIsOpen: async () => false,
+      renew: async () => { calls.push(1); return { renewed: true, qor1: 'qor1x', txHash: '0xdead' }; },
+      everyMs: 1e9,
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls.length).toBe(1);
+    expect(logs.some((l) => l.event === 'renewed')).toBe(true);
   });
 });

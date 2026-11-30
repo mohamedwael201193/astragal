@@ -1,5 +1,10 @@
-// EVM window keeper (Spec 6.3). Keeps every house account's EVM authorisation
-// window alive so a round cannot fail because a sender's window expired.
+// EVM window keeper (Spec 6.3). Keeps the house keepers' and the anchor's EVM
+// authorisation windows alive so a round cannot fail because a sender's window
+// expired. Scope: k1, k2, k3, k4 and the anchor — the accounts whose keys are in
+// KEEPER_SECRETS_JSON. It does NOT cover the relayer: the API holds the
+// relayer's classical key only, and a window open is a hybrid-signed cosmos tx,
+// so that window is renewed from outside the service (see docs/KNOWN_ISSUES.md,
+// "The relayer's own window is renewed by hand").
 //
 // Measured 2026-11-30: all four keeper windows expired at block 11012490-11012494
 // (their last live block was ~06:22Z) and round 21 Failed because every ack was
@@ -62,14 +67,20 @@ function restBroadcaster(rest) {
   };
 }
 
-/** The PQ public key this account registered on chain (base64 → bytes), or null. */
+/**
+ * The PQ public key this account registered on chain. Distinguishes a failed
+ * lookup from an account that simply has none: reporting a network error as
+ * "no PQ key registered" would send the reader down the wrong path.
+ * Returns { ok: true, key } | { ok: false, reason: 'fetch' | 'not-found', detail? }.
+ */
 export async function registeredPqcPublicKey(qor1Addr, rest = REST, fetchImpl) {
   try {
     const j = await fetchJson(`${rest}/qorechain/pqc/v1/account/${encodeURIComponent(qor1Addr)}`, undefined, fetchImpl);
     const b64 = j?.account?.public_key ?? j?.public_key;
-    return b64 ? Uint8Array.from(Buffer.from(b64, 'base64')) : null;
-  } catch {
-    return null;
+    if (!b64) return { ok: false, reason: 'not-found' };
+    return { ok: true, key: Uint8Array.from(Buffer.from(b64, 'base64')) };
+  } catch (err) {
+    return { ok: false, reason: 'fetch', detail: String(err?.message ?? err).slice(0, 160) };
   }
 }
 
@@ -85,9 +96,13 @@ export async function pickSigner(secrets, rest = REST, fetchImpl) {
   const unified = unifiedAccountFromSeed(secp, { pqcSecret: pqcSeed });
   const qor1 = hexToBech32(unified.evm, 'qor');
   const onchain = await registeredPqcPublicKey(qor1, rest, fetchImpl);
-  if (!onchain) throw new Error(`${qor1} has no PQ key registered on chain; hybrid signing cannot pass the ante handler`);
+  if (!onchain.ok && onchain.reason === 'fetch') {
+    throw new Error(`PQ key lookup for ${qor1} failed (${onchain.detail ?? 'network error'}); not signing until the registered key is readable`);
+  }
+  if (!onchain.ok) throw new Error(`${qor1} has no PQ key registered on chain; hybrid signing cannot pass the ante handler`);
+  const registered = onchain.key;
   const keygen = generatePqcKeypair(pqcSeed);
-  const same = (a) => a && Buffer.from(a).equals(Buffer.from(onchain));
+  const same = (a) => a && Buffer.from(a).equals(Buffer.from(registered));
   if (same(keygen.publicKey)) {
     return { account: { ...unified, pqc: { secretKey: keygen.secretKey, publicKey: keygen.publicKey } }, matched: 'keygen', qor1 };
   }
@@ -172,7 +187,7 @@ export async function renewIfNeeded(name, secrets, opts = {}) {
  * logger. Each account is attempted independently: one failure never blocks the
  * others, and a failed attempt is retried on the next tick.
  */
-export function startWindowKeeper(secretsByName, { log, everyMs = 300_000, ...opts } = {}) {
+export function startWindowKeeper(secretsByName, { log, everyMs = 300_000, roundIsOpen, renew = renewIfNeeded, ...opts } = {}) {
   const names = Object.keys(secretsByName ?? {});
   const say = log ?? ((o) => console.log(JSON.stringify(o)));
   if (names.length === 0) { say({ service: 'astragal-window-keeper', event: 'disabled', reason: 'no secrets' }); return null; }
@@ -181,9 +196,15 @@ export function startWindowKeeper(secretsByName, { log, everyMs = 300_000, ...op
     if (busy) return;
     busy = true;
     try {
+      // Never renew while a round is Open: the keepers are mid-send, and a
+      // renewal consumes the account's cosmos sequence and gas in that window.
+      if (roundIsOpen && (await roundIsOpen().catch(() => false))) {
+        say({ service: 'astragal-window-keeper', event: 'deferred', reason: 'a round is open' });
+        return;
+      }
       for (const name of names) {
         try {
-          const r = await renewIfNeeded(name, secretsByName[name], opts);
+          const r = await renew(name, secretsByName[name], opts);
           say({ service: 'astragal-window-keeper', event: r.renewed ? 'renewed' : 'healthy', name, qor1: r.qor1, txHash: r.txHash, remainingBlocks: r.status?.remainingBlocks, remainingTxs: r.status?.remainingTxs, expiryHeight: r.status?.expiryHeight });
         } catch (err) {
           say({ service: 'astragal-window-keeper', event: 'renew-error', name, msg: String(err?.message ?? err).slice(0, 200) });

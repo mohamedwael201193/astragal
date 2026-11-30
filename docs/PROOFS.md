@@ -4,7 +4,9 @@ Every transaction hash in this file is status `0x1`. The two entries in the
 Value row are round values, not transactions. Each link opens the live proof
 endpoint for that transaction: the receipt, the block, and the Cosmos hash the
 Diana explorer needs. On the explorer, switch the header network to Testnet
-first.
+first. The EVM hash itself also renders on QoreChain's Dashboard explorer at
+`https://dashboard.qorechain.io/explorer/tx/<0x hash>` once its header is on
+Testnet; the standalone explore.qore.network cannot render a `0x` hash.
 
 ## Earlier deployment
 

@@ -97,7 +97,7 @@ Astragal is built on QoreChain primitives, not around them.
 
 **Addresses and proof links.**
 - QoreChain accounts are bech32 `qor1...`. The backend derives `qor1` addresses from `0x` addresses with the SDK-verified encoder and checks them against five oracle vectors.
-- The Diana explorer indexes Cosmos transaction hashes. The backend proof endpoint returns, for any EVM hash, the live receipt, the derived Cosmos hash and the explorer link: `/api/proof/tx/<evm-hash>` and `/api/proof/address/<0x-address>`. All 127 cited transactions in `evidence/proof-links/cosmos-hashes.json` were derived and matched.
+- The Diana explorer indexes Cosmos transaction hashes. The backend proof endpoint returns, for any EVM hash, the live receipt, the derived Cosmos hash and the explorer link: `/api/proof/tx/<evm-hash>` and `/api/proof/address/<0x-address>`. All 127 cited transactions in `evidence/proof-links/cosmos-hashes.json` were derived and matched. For the EVM hash itself, QoreChain's Dashboard explorer renders it at `https://dashboard.qorechain.io/explorer/tx/<evm-hash>` after one Testnet click in its header.
 
 **Contract size.** Diana enforces the 24,576-byte contract limit at execution. The core was split into core, settlement, views and two linked libraries. The live core is 22,045 bytes. The split is documented as a measured probe in `docs/PROBES.md` (P7).
 
@@ -158,7 +158,7 @@ Every account the project uses on Diana, in `0x` and `qor1` form (derived with t
 
 ## Proofs, each with a link
 
-Every hash below is an EVM transaction hash with status `0x1`. Each link opens the live proof endpoint for that transaction: the receipt, the block, and the Cosmos hash that the Diana explorer needs. On the explorer, switch the header network to Testnet first.
+Every hash below is an EVM transaction hash with status `0x1`. Each link opens the live proof endpoint for that transaction: the receipt, the block, and the Cosmos hash that the Diana explorer needs. On the explorer, switch the header network to Testnet first. An EVM hash also renders directly on QoreChain's Dashboard explorer at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is on Testnet (verified 30 Nov 2026 on the RandProbe deploy, block 10,943,816); the standalone explore.qore.network answers a `0x` hash with an encoding error.
 
 ### Finalized rounds on the current stack
 

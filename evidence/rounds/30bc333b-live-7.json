@@ -1,0 +1,13 @@
+{
+  "schema": "astragal-round-v1",
+  "network": "diana-testnet",
+  "instance": "live",
+  "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+  "round": 7,
+  "strong": false,
+  "note": "Abandoned: left Open past its reconstruction window (no keeper acks), then closed by a permissionless finalize call, which marked it Failed. No randomness value.",
+  "txs": {
+    "finalize": "0xfa69b6d92092f23c01eac17c5e7b183d57a84331694259d4a7bc502c25b8846b"
+  },
+  "value": null
+}

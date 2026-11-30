@@ -63,6 +63,8 @@ export const deployments: Deployments = deploymentsJson;
  *  and 11 carry their full step txs from frontend/src/data/lab.json.
  *  `status` is omitted where the entry predates the field (round 2). */
 export interface RecordedRound {
+  /** The core this round was recorded on. Live pages show only rounds of LIVE_CORE. */
+  core?: string;
   round: number;
   status?: number;
   statusName: string;
@@ -93,7 +95,13 @@ export interface RecordedRounds {
   source: string;
   rounds: RecordedRound[];
 }
-export const recordedRounds: RecordedRounds = roundsJson as unknown as RecordedRounds;
+const allRecordedRounds = roundsJson as unknown as RecordedRounds;
+/** Recorded rounds of the LIVE core only. Round numbers repeat across deployments, so every
+ *  recorded round carries its core and the previous deployment's rounds are filtered out here. */
+export const recordedRounds: RecordedRounds = {
+  ...allRecordedRounds,
+  rounds: allRecordedRounds.rounds.filter((r) => (r.core ?? '').toLowerCase() === (deploymentsJson.contracts.astragal.address as string).toLowerCase()),
+};
 export type RecordedSeats = typeof seatsJson;
 export const recordedSeatsData: RecordedSeats = seatsJson;
 

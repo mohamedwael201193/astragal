@@ -271,7 +271,7 @@ export default function Verify() {
           verdict: 'info',
           text:
             rec.guestsIncluded === 0 && rec.anchorsIncluded === 0
-              ? `Round ${n} failed with zero commits — no acks exist to count.`
+              ? `Round ${n} failed and never finalized — it has no ack set to count.`
               : `Round ${n} failed — no ack set is recorded for it, so there is nothing to count.`,
         };
       } else {

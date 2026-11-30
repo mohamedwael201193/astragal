@@ -95,6 +95,7 @@
   ],
   "rounds": [
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 2,
       "status": 2,
       "statusName": "Finalized",
@@ -102,6 +103,7 @@
       "valueOk": true
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 7,
       "status": 2,
       "statusName": "Finalized",
@@ -109,6 +111,7 @@
       "valueOk": true
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 8,
       "status": 2,
       "statusName": "Finalized",
@@ -116,6 +119,7 @@
       "valueOk": true
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 9,
       "status": 2,
       "statusName": "Finalized",
@@ -123,6 +127,7 @@
       "valueOk": true
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 11,
       "status": 2,
       "statusName": "Finalized",
@@ -130,6 +135,7 @@
       "valueOk": true
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 12,
       "status": 2,
       "statusName": "Finalized",
@@ -137,10 +143,35 @@
       "valueOk": true
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
       "round": 13,
       "status": 2,
       "statusName": "Finalized",
       "value": "0x56035400b94be4e6c3bd924945d0dac62d61920a21ceec72b8e754211ec5d3c7",
+      "valueOk": true
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 3,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x85feeb060c3b6f5a0869d476fac4989dc599a887aa6db7155a96acc01b57fbef",
+      "valueOk": true
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 13,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x11119369c889f93f70bf15c33b570dcb5e7acd0488bd3867cba9e0f60da036b7",
+      "valueOk": true
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 16,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x38f2539f1b3d7d11162cf8cc72e125c652ee48dd33a4d55f2898db4478243a71",
       "valueOk": true
     }
   ],

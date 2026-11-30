@@ -10,7 +10,7 @@ import { SeatTable } from '../components/SeatTable';
 import { ThrowLedger } from '../components/ThrowLedger';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
-import { PROOF_ADDR, PROOF_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
+import { LIVE_CORE, PROOF_ADDR, PROOF_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
 import { latestRecordedFinalizedId } from '../lib/featured';
 import { useLiveChain } from '../lib/live';
 import { hexToBytes, throwOf } from '../lib/throw';
@@ -89,14 +89,18 @@ export default function Roll() {
     strong: latestRec.isStrong,
   };
   const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
-  // History, labelled as history: the first finalized LIVE round (2) and
+  // History, labelled as history: the first finalized LIVE round and
   // the failed first round (1). Never presented as current.
-  const firstFinRec = recordedRounds.rounds.find((r) => r.round === 2)!;
+  const firstFinRec = recordedRounds.rounds.find((r) => r.statusName === 'Finalized')!;
   const firstRec = recordedRounds.rounds.find((r) => r.round === 1)!;
   // The A/B pair this round belongs to, if any (lab.json is the record —
   // never hard-coded: the pair changed from 9/11 to 12/13, J1-16).
-  const pairRole =
-    latest.id === labJson.faultRound ? 'fault' : latest.id === labJson.controlRound ? 'control' : null;
+  // Round numbers repeat across deployments: the pair counts only when lab.json was
+  // recorded on the LIVE core.
+  const labIsLive = String((labJson as { deployment?: string }).deployment ?? '').toLowerCase().includes(LIVE_CORE.toLowerCase());
+  const pairRole = !labIsLive
+    ? null
+    : latest.id === labJson.faultRound ? 'fault' : latest.id === labJson.controlRound ? 'control' : null;
   // The house guest + house anchor are the team-run actors (own.json =
   // ops/accounts.json verbatim); their addresses are stable across rounds.
   const houseGuest = ownJson.accounts.find((a) => a.role === 'house-guest')!.address;
@@ -187,11 +191,11 @@ export default function Roll() {
           </div>
         </div>
         <p className="ag-wrap" style={{ color: 'var(--ag-slate)', paddingBottom: 20, marginTop: 0 }}>
-          Counts are addresses and reads, not people. Astragal rounds: Round {latest.id} finalized 29 Nov 2026 — value{' '}
+          Counts are addresses and reads, not people. Astragal rounds: Round {latest.id} finalized — value{' '}
           <span className="ag-mono">{shortHash(latest.value)}</span>, {latest.guests} guest, {latest.anchors} anchor
           {latest.anchors === 1 ? '' : 's'}, {latest.strong ? 'a strong round' : 'guest-only, not a strong round'}.
           Round {firstFinRec.round} was the earliest finalized LIVE round (guest-only, {firstFinRec.guestsIncluded} guest,{' '}
-          {firstFinRec.anchorsIncluded} anchors); Round {firstRec.round} {firstRec.statusName.toLowerCase()} with zero commits.{' '}
+          {firstFinRec.anchorsIncluded} anchors); Round {firstRec.round} {firstRec.statusName.toLowerCase()} and never finalized.{' '}
           <Link className="ag-tap" to="/judges">See the judge checklist</Link>.
         </p>
       </section>
@@ -217,7 +221,7 @@ export default function Roll() {
         <p role="status" style={{ color: 'var(--ag-slate)', marginTop: 12 }}>
           {roundTab === 'live' ? (
             <>
-              LIVE instance · Round {latest.id} finalized 29 Nov 2026 — value{' '}
+              LIVE instance · Round {latest.id} finalized — value{' '}
               <span className="ag-mono">{shortHash(latest.value)}</span>{' '}
               <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot — live read pending'} />{' '}
               Finalize tx{' '}

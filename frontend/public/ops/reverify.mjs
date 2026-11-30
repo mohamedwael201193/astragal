@@ -8,7 +8,7 @@
 // independence status the chain does not show, or TEAM+TEAM-FUNDED LIVE
 // seats exceed 4. R20 never FAILs on a low count — only on a
 // classification inconsistency (an address both TEAM and OUTSIDE).
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 // ---------- inline keccak256 (no deps) ----------
@@ -177,7 +177,17 @@ async function main() {
   if (!seatsData?.seats) SKIP('R9', 'no seats.json yet');
   else {
     const bad = seatsData.seats.filter((s) => s.keeper && s.kemPinOk === false);
-    if (bad.length) FAIL('R9', `${bad.length} seat(s) with KEM pin mismatch: ${bad.map((s) => s.seat).join(',')}`);
+    // Recorded seats.json must equal the live /api/seats keepers (cutover guard).
+    let drift = null;
+    if (API) {
+      try {
+        const live = await (await spacedFetch(`${API}/api/seats`)).json();
+        const k = (d) => (d.seats ?? []).filter((x) => x.keeper).map((x) => x.keeper.toLowerCase()).sort().join(',');
+        if (k(live) !== k(seatsData)) drift = 'recorded seats.json keepers differ from live /api/seats';
+      } catch { /* unreachable: no claim made */ }
+    }
+    if (drift) FAIL('R9', drift);
+    else if (bad.length) FAIL('R9', `${bad.length} seat(s) with KEM pin mismatch: ${bad.map((s) => s.seat).join(',')}`);
     else PASS('R9', 'all occupied seats have matching KEM pins (per /api/seats)');
   }
 
@@ -220,14 +230,14 @@ async function main() {
     missing.length ? FAIL('R14', `${missing.length} accounts.json addresses missing from own.json`) : PASS('R14', 'own.json matches accounts.json labels');
   }
 
-  // R15: latest 3 LIVE rounds consistent.
+  // R15: every LIVE round (latest 50) is closed or still inside its window.
   if (!API) SKIP('R15', 'API_URL unset');
   else {
     try {
-      const res = await spacedFetch(`${API}/api/rounds?limit=3`);
+      const res = await spacedFetch(`${API}/api/rounds?limit=50`);
       const j = await res.json();
       const stuck = (j.rounds ?? []).filter((r) => r.status === 'Open' && r.asOfBlock > r.reconEnd);
-      stuck.length ? FAIL('R15', `${stuck.length} rounds stuck past reconEnd`) : PASS('R15', `${(j.rounds ?? []).length} latest rounds consistent`);
+      stuck.length ? FAIL('R15', `${stuck.length} rounds stuck past reconEnd`) : PASS('R15', `${(j.rounds ?? []).length} LIVE rounds, none stuck past reconEnd`);
     } catch { SKIP('R15', 'API unreachable'); }
   }
 
@@ -236,8 +246,22 @@ async function main() {
   else {
     const hashes = [...README.matchAll(/0x[0-9a-fA-F]{64}/g)].map((m) => m[0].toLowerCase());
     const known = new Set([...txs.map((t) => t.hash.toLowerCase())]);
-    const unknown = hashes.filter((h) => !known.has(h));
-    unknown.length ? FAIL('R16', `${unknown.length} README tx hashes not in results/lab.json`) : PASS('R16', `${hashes.length} README tx hashes all recorded`);
+    // Every EVM tx with a derived Cosmos hash (deploys, round txs of both deployments).
+    const proofMap = await readJson('evidence/proof-links/cosmos-hashes.json');
+    for (const e of proofMap?.entries ?? []) known.add(String(e.evm).toLowerCase());
+    // Round randomness values are 32-byte values, not txs: skip the ones we record.
+    const values = new Set([lab?.fault?.value, lab?.control?.value].filter(Boolean).map((v) => v.toLowerCase()));
+    const roundFiles = [];
+    for (const dir of ['evidence/rounds', 'evidence/rounds/previous-deployment']) {
+      for (const f of await readdir(dir).catch(() => [])) if (f.endsWith('.json')) roundFiles.push(`${dir}/${f}`);
+    }
+    for (const f of roundFiles) {
+      const d = await readJson(f);
+      if (d?.value) values.add(String(d.value).toLowerCase());
+      for (const v of Object.values(d?.txs ?? {})) known.add(String(v).toLowerCase());
+    }
+    const unknown = hashes.filter((h) => !known.has(h) && !values.has(h));
+    unknown.length ? FAIL('R16', `${unknown.length} README tx hashes not in results/lab.json, evidence/rounds or the cosmos-hash map`) : PASS('R16', `${hashes.length} README tx hashes all recorded`);
   }
 
   // R17 (J1-02): independence statements must equal the computed chain status.
@@ -263,7 +287,8 @@ async function main() {
   // pair.ok + valuesDiffer, both arms recompute==treatment != drop, and both
   // recorded values equal Views.randomness() read live via eth_call. The old
   // LAB-only faultRounds branch is kept as a fallback for a pre-pair repo.
-  const viewsAddr = deployments?.contracts?.views?.address;
+  // The fault/control pair was run on the first deployment: read it from that deployment's views contract.
+  const viewsAddr = lab?.pairViews ?? deployments?.contracts?.views?.address;
   async function randomnessOf(round) {
     // randomness(uint64) -> (bytes32 value, bool ready); selector from the
     // inline keccak above, no ABI dependency.
@@ -285,7 +310,7 @@ async function main() {
         if (rf.value.toLowerCase() !== f.value.toLowerCase()) FAIL('R19', `fault round ${lab.faultRound} chain value ${rf.value} != recorded ${f.value}`);
         else if (rc.value.toLowerCase() !== c.value.toLowerCase()) FAIL('R19', `control round ${lab.controlRound} chain value ${rc.value} != recorded ${c.value}`);
         else if (!rf.ready || !rc.ready) FAIL('R19', 'pair rounds not ready on chain');
-        else PASS('R19', `LIVE pair ${lab.faultRound}(reconstructed)+${lab.controlRound}(revealed): values match chain, both arms recompute==treatment!=drop, ${rows}/${(lab.rows ?? []).length} rows mined status 1`);
+        else PASS('R19', `recorded pair (first deployment) ${lab.faultRound}(reconstructed)+${lab.controlRound}(revealed): values match chain, both arms recompute==treatment!=drop, ${rows}/${(lab.rows ?? []).length} rows mined status 1`);
       } catch (e) { FAIL('R19', `chain read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
     }
   } else {

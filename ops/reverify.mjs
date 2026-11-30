@@ -177,7 +177,17 @@ async function main() {
   if (!seatsData?.seats) SKIP('R9', 'no seats.json yet');
   else {
     const bad = seatsData.seats.filter((s) => s.keeper && s.kemPinOk === false);
-    if (bad.length) FAIL('R9', `${bad.length} seat(s) with KEM pin mismatch: ${bad.map((s) => s.seat).join(',')}`);
+    // Recorded seats.json must equal the live /api/seats keepers (cutover guard).
+    let drift = null;
+    if (API) {
+      try {
+        const live = await (await spacedFetch(`${API}/api/seats`)).json();
+        const k = (d) => (d.seats ?? []).filter((x) => x.keeper).map((x) => x.keeper.toLowerCase()).sort().join(',');
+        if (k(live) !== k(seatsData)) drift = 'recorded seats.json keepers differ from live /api/seats';
+      } catch { /* unreachable: no claim made */ }
+    }
+    if (drift) FAIL('R9', drift);
+    else if (bad.length) FAIL('R9', `${bad.length} seat(s) with KEM pin mismatch: ${bad.map((s) => s.seat).join(',')}`);
     else PASS('R9', 'all occupied seats have matching KEM pins (per /api/seats)');
   }
 
@@ -220,14 +230,14 @@ async function main() {
     missing.length ? FAIL('R14', `${missing.length} accounts.json addresses missing from own.json`) : PASS('R14', 'own.json matches accounts.json labels');
   }
 
-  // R15: latest 3 LIVE rounds consistent.
+  // R15: every LIVE round (latest 50) is closed or still inside its window.
   if (!API) SKIP('R15', 'API_URL unset');
   else {
     try {
-      const res = await spacedFetch(`${API}/api/rounds?limit=3`);
+      const res = await spacedFetch(`${API}/api/rounds?limit=50`);
       const j = await res.json();
       const stuck = (j.rounds ?? []).filter((r) => r.status === 'Open' && r.asOfBlock > r.reconEnd);
-      stuck.length ? FAIL('R15', `${stuck.length} rounds stuck past reconEnd`) : PASS('R15', `${(j.rounds ?? []).length} latest rounds consistent`);
+      stuck.length ? FAIL('R15', `${stuck.length} rounds stuck past reconEnd`) : PASS('R15', `${(j.rounds ?? []).length} LIVE rounds, none stuck past reconEnd`);
     } catch { SKIP('R15', 'API unreachable'); }
   }
 
@@ -300,7 +310,7 @@ async function main() {
         if (rf.value.toLowerCase() !== f.value.toLowerCase()) FAIL('R19', `fault round ${lab.faultRound} chain value ${rf.value} != recorded ${f.value}`);
         else if (rc.value.toLowerCase() !== c.value.toLowerCase()) FAIL('R19', `control round ${lab.controlRound} chain value ${rc.value} != recorded ${c.value}`);
         else if (!rf.ready || !rc.ready) FAIL('R19', 'pair rounds not ready on chain');
-        else PASS('R19', `LIVE pair ${lab.faultRound}(reconstructed)+${lab.controlRound}(revealed): values match chain, both arms recompute==treatment!=drop, ${rows}/${(lab.rows ?? []).length} rows mined status 1`);
+        else PASS('R19', `recorded pair (first deployment) ${lab.faultRound}(reconstructed)+${lab.controlRound}(revealed): values match chain, both arms recompute==treatment!=drop, ${rows}/${(lab.rows ?? []).length} rows mined status 1`);
       } catch (e) { FAIL('R19', `chain read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
     }
   } else {

@@ -501,7 +501,7 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 .ag-hud--mast { left: auto; right: 14px; }
 @media (max-width: 860px) {
   .ag-hero--stage { flex-direction: column; align-items: stretch; justify-content: flex-start; padding-bottom: 72px; }
-  .ag-hero__bg { position: relative; width: 100%; inset: auto; order: 2; aspect-ratio: 16 / 10; margin-top: 14px; z-index: 0; }
+  .ag-hero__bg { position: relative; width: 100%; inset: auto; order: 2; aspect-ratio: 16 / 10; max-height: 160px; overflow: hidden; margin-top: 14px; z-index: 0; }
   .ag-hero__bg img { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%); mask-image: linear-gradient(to bottom, transparent 0, #000 12%); }
   .ag-hero--stage .ag-hero__content { text-align: center; }
   .ag-hero--stage .ag-hero__content > * { max-width: none; }

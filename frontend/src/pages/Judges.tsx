@@ -67,6 +67,11 @@ export default function Judges() {
   // first round. Never presented as current.
   const firstFinRec = recordedRounds.rounds.find((r) => r.statusName === 'Finalized')!;
   const firstRec = recordedRounds.rounds.find((r) => r.round === 1)!;
+  // Highest LIVE Open round from the chain read; else the latest recorded Open; else none.
+  const openRoundId =
+    (chain.data ? [...chain.data.rounds].reverse().find((r) => r.statusName === 'Open')?.id : undefined) ??
+    [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Open')?.round ??
+    null;
   const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
   const run = async (id: number) => {
     setResults((r) => ({ ...r, [id]: 'Running…' }));
@@ -93,13 +98,14 @@ export default function Judges() {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const r = live.rounds.find((x) => x.id === latestFinId);
         const rec = latestRec;
+        const evDir = (rec.core ?? '').toLowerCase() === LIVE_CORE.toLowerCase() ? `${LIVE_CORE.slice(2, 10)}-live-${latestFinId}.json` : `previous-deployment/${latestFinId}.json`;
         out = !r
           ? `FAIL — live read returned no round ${latestFinId}.`
           : r.value.toLowerCase() !== (rec.value ?? '').toLowerCase()
             ? `FAIL — live value ${r.value} != recorded ${rec.value}.`
             : rec.valueOk
-              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/previous-deployment/${latestFinId}.json; the local recompute from the secret was byte-identical (valueOk=true).`
-              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/previous-deployment/${latestFinId}.json; local recompute not recorded for this round.`;
+              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${evDir}; the local recompute from the secret was byte-identical (valueOk=true).`
+              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${evDir}; local recompute not recorded for this round.`;
       } else if (id === 4) {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const seats = recordedSeats();
@@ -150,15 +156,15 @@ export default function Judges() {
         {latestRec.valueOk
           ? 'verified byte-identical to the local recompute'
           : 'recorded value shown — local recompute not recorded for this round'}
-        ; Round {firstFinRec.round} was the first finalized LIVE round (rounds run in chain order — first ≠ latest); Round {firstRec.round} failed with
-        zero commits. 4 TEAM seats claimed, status TEAM-HEAVY; no outside seat exists, no attack has been mined, no
+        ; Round {firstFinRec.round} was the first finalized LIVE round (rounds run in chain order — first ≠ latest); Round {firstRec.round} failed
+        and never finalized. 4 TEAM seats claimed, status TEAM-HEAVY; no outside seat exists, no attack has been mined, no
         QCAI run has happened. Everything below reads live when it exists — and says NOT RUN until then. Nothing here
         is hard-coded to pass.
       </p>
       </RouteMast>
 
       <div style={{ marginTop: 24 }}>
-      <JudgeContribute openRound={recordedRounds.rounds.find((r) => r.statusName === 'Open')?.round ?? null} />
+      <JudgeContribute openRound={openRoundId} />
       </div>
 
       {/* C-36: at 390px this list rendered 824px wide — the grid track

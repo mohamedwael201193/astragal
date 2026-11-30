@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T05:25:55.681Z",
+  "generatedAt": "2026-11-30T10:05:00.000Z",
   "source": "LIVE core 0x30bc333b19ad70d485ed7526443b0fb530980e37: /api/rounds (instance live) at 2026-11-30T05:25:55.686Z + evidence/rounds/30bc333b-live-*.json. Rounds with core 0xd800512a7a9437d5645102310f84c5d6a4c09a74 are the previous deployment (evidence/rounds/previous-deployment), kept for the record and hidden from live pages.",
   "rounds": [
     {
@@ -630,7 +630,7 @@
       "anchorsIncluded": 0,
       "isStrong": false,
       "openBlock": 10994044,
-      "finalizeBlock": null,
+      "finalizeBlock": 10994236,
       "txs": {
         "open": "0xfd00aaefa4502752a323fef8b8b90f42501d06ad4565d069d395b718ade8bec7",
         "commitGuest": "0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
@@ -962,6 +962,126 @@
       },
       "cause": null,
       "note": "Strong round, team-only: 1 house anchor included, 4 team keeper acks (seats 1-4), 0 guests, 0 outside participants. Opened through the public /api/open (the caller is not identified; the keeper worker was up and served it). Run unattended by the in-process worker on Render; finalized through the relayer. Hashes read from the worker log and chain logs of the live core; value read from the views contract."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 21,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 11013657,
+      "finalizeBlock": 11014039,
+      "txs": {
+        "open": "0x7cfa8f8183e80bcb01e75a9ebe3e8c4b3405e399c2c81815ced9f1d9adb8b233",
+        "finalize": "0xbc3779689b011296f12f4f6a0c3ae9d7b9ec83c4a1f08e23a252a0f560ea8de3"
+      },
+      "cause": null,
+      "note": "Failed: the anchor committed but no ack certified it, so anchorsIncluded is 0 (the keeper windows had expired, see docs/KNOWN_ISSUES.md). Hashes read from the live core's RoundOpened and RoundFailed logs. Not a randomness value."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 22,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x9f7c13c699101af8f9008c2e71b1834ffe64ece721ced8e2365144312200f8fb",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11015734,
+      "finalizeBlock": 11015929,
+      "txs": {
+        "open": "0x534e2c4703d8a3065fa613d0939aa97f1dc6ece0f37bcb68e3706cdd637b707d",
+        "finalize": "0xe906dc69b1cdf177a2f41fe1d5e9fc52106034140e2ebb5e405b68d8135aaa86"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 23,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xa9eb7d4e5abdd952bc1bb1433d92b765494d2c7854a0fb45faae51629b7f6148",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11017014,
+      "finalizeBlock": 11017205,
+      "txs": {
+        "open": "0xcd56a2823797907a778e8dc7baf7ca927729be271cc68de40633e86ad04e6113",
+        "finalize": "0x79620b76654b8912b95164690374ffe23788e48db0cede21ac96c001759bc404"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 24,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x1b002360bb6b3186991d7f816d0fcaa8666f558abcab137d48e2c8c719483693",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11018221,
+      "finalizeBlock": 11018413,
+      "txs": {
+        "open": "0x3a5aa65f1c85b1de40f6bb4149bce3b3b4f20f0ea6e9c581d493a537be600f0d",
+        "finalize": "0x583321a17c6f445655b12dbef444651335778a972f8cd09b4264751772c2778a"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 25,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x4170d0bff79a3f203e3b0e46c9478d4fa3f24b003c1a0d777325c85fb806e27a",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11019510,
+      "finalizeBlock": 11019708,
+      "txs": {
+        "open": "0xb5e2d84e4801794a48f96d7a60b6f3e863e316ac7a7613309a37f44886a72e32",
+        "finalize": "0x86a6dfe0b4beead8279dc9f501b5565c05e1e8bd3aa14b4782cbc78ec4fa81e4"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 26,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x71618c745f76ec322af4e5a08fe8d54f7fe43a5e7c7fdb797bb405c78a9e1a7d",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11020713,
+      "finalizeBlock": 11020905,
+      "txs": {
+        "open": "0x258d320bcda227fe47cecffe1cdf0a3acadb80ecde8274a9bc4aa0d9ffeeb05f",
+        "finalize": "0x5cc83345c4600db354e36981330f46efbeed8a56d3d43ce7c515a142d4b10199"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
     }
   ]
 }

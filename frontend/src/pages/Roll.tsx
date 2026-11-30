@@ -10,7 +10,7 @@ import { SeatTable } from '../components/SeatTable';
 import { ThrowLedger } from '../components/ThrowLedger';
 import { Shatter } from '../components/Shatter';
 import { Story } from '../components/Story';
-import { LIVE_CORE, PROOF_ADDR, PROOF_TX, Tag, deployments, recordedRounds, recordedSeats, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
+import { LIVE_CORE, PROOF_ADDR, PROOF_TX, Tag, deployments, recordedRounds, recordedSeats, recordedSeatsData, shortHash, snapshot, useLiveWithSnapshot } from '../lib/labels';
 import { latestRecordedFinalizedId } from '../lib/featured';
 import { useLiveChain } from '../lib/live';
 import { hexToBytes, throwOf } from '../lib/throw';
@@ -30,11 +30,9 @@ function BlockRef({ block }: { block?: number | null }) {
   return block ? <>{' '}· block {block.toLocaleString()}</> : null;
 }
 
-// Rounds 24 to 26 come from the first live-suite attempt (callback gas too low);
-// the suite moved on to round 27. Source: evidence/live-suite/Q14_Q15.md.
-const SUPERSEDED_SUITE_ROUNDS = [24, 25, 26];
-
 export default function Roll() {
+  const seatsClaimed = recordedSeatsData.seats.filter((x) => x.keeper).length;
+  const seatsTeam = recordedSeatsData.seats.filter((x) => x.keeper && x.class === 'TEAM').length;
   const snap = snapshot;
   const beacon = useBeaconRound();
   const heroBytes = valueBytes(beacon.value);
@@ -230,9 +228,6 @@ export default function Roll() {
               {openRoundIds.length > 0
                 ? `${openRoundIds.length === 1 ? `Round ${openRoundIds[0]} is` : `Rounds ${openRoundIds.join(' and ')} are`} still Open (never finalized); latest finalized round is ${latestFinalized?.id ?? '—'}.`
                 : 'No round is open right now.'}
-              {openRoundIds.some((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)) && (
-                <>{' '}Round {openRoundIds.filter((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)).join(' and ')} come{openRoundIds.filter((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)).length === 1 ? 's' : ''} from the first live-suite attempt, which ran with too little callback gas; the suite moved on to round 27 and {openRoundIds.filter((id) => SUPERSEDED_SUITE_ROUNDS.includes(id)).length === 1 ? 'it was' : 'they were'} never closed.</>
-              )}
             </>
           ) : (
             <>
@@ -300,15 +295,18 @@ export default function Roll() {
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Who is in this round</h3>
             <p>
-              Guest: house guest{' '}
-              {/* Addresses from frontend/src/data/own.json (house-guest /
-                  house-anchor) — the TEAM house actors, stable across
-                  rounds; the round record (rounds.json) carries the
-                  counts, not the addresses. */}
-              <a className="ag-mono ag-addr" href={PROOF_ADDR(houseGuest)}>{shortHash(houseGuest)}</a>
-              {' '}· committed + revealed. Anchor: house anchor{' '}
+              {latest.guests > 0 ? (
+                <>
+                  Guest: house guest{' '}
+                  <a className="ag-mono ag-addr" href={PROOF_ADDR(houseGuest)}>{shortHash(houseGuest)}</a>
+                  {' '}· committed + revealed.{' '}
+                </>
+              ) : (
+                <>Guests: none in this round. </>
+              )}
+              Anchor: house anchor{' '}
               <a className="ag-mono ag-addr" href={PROOF_ADDR(houseAnchor)}>{shortHash(houseAnchor)}</a>
-              {' '}· committed + revealed. Keepers: 4 of 5 seats claimed, all TEAM (house keepers 1–4). Anchors: {latest.anchors}
+              {' '}· committed + revealed. Keepers: {seatsClaimed} of {recordedSeatsData.seats.length} seats claimed{seatsClaimed === seatsTeam ? ', all TEAM' : `, ${seatsTeam} TEAM`}. Anchors: {latest.anchors}
               {latest.strong
                 ? ' — this round is strong (isStrong=true: the anchor committed and revealed).'
                 : ' — no anchors participated; strong rounds need anchor commits.'}

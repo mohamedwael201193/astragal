@@ -7,8 +7,9 @@
 // What it does, per env (LAB first, then LIVE):
 //   SETUP (once): fresh throwaway runner + guest keys (already generated,
 //     mode-600, OUTSIDE the repo at ~/workspace/user/files/astragal-live-suite/);
-//     runner funded from the dashboard faucet (100 QOR — user-authorized,
-//     any amount, any time); runner PQC-registers + opens its EVM window;
+//     runner funded from the dashboard faucet with test QOR, which carries no
+//     value; the run is a testnet run, and the spend it records is gas only.
+//     runner PQC-registers + opens its EVM window;
 //     guest PQC-registers; LAB only: the four existing house keepers claim
 //     LAB seats 1-4 (bond paid by the runner, refundTo = runner, so the bond
 //     returns to the runner on leave/withdraw — the LAB bond is a lock, not

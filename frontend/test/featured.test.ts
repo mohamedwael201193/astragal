@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { latestRecordedFinalizedId } from '../src/lib/featured';
-import rounds from '../src/data/rounds.json';
+import { recordedRounds as rounds } from '../src/lib/labels';
 
 describe('featured round when rounds.json is older than the live chain', () => {
   const recorded = rounds.rounds;

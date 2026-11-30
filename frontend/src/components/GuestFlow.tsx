@@ -546,7 +546,7 @@ export function GuestFlow() {
           <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is open but its commit window has closed. This page picks up the next round automatically.</p>
         )}
         {round && round.status !== 'Open' && (
-          <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is {round.status}. The operator opens rounds from the CLI; the next one appears here within a few minutes.</p>
+          <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is {round.status}, so no round is open to join right now. Rounds are opened on demand (the open call is public), and the team can open one by hand at any time. A round stays joinable for about 2.5 minutes (the commit window) and a full round takes about 6 minutes. This page picks up the next round automatically.</p>
         )}
         {contribution && (
           <dl className="ag-mono" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', marginTop: 12 }}>

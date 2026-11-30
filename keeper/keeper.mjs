@@ -11,7 +11,7 @@
 // reconstruct when >= T shares are posted. Shares are erased after settle.
 import { isEntry } from './lib/ismain.mjs';
 import { encodeAbiParameters, keccak256, decodeEventLog } from 'viem';
-import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, restGet, kemKeyOf, toQor1, log, sleep, spaced, REST } from './lib/chain.mjs';
+import { loadSecrets, accountFromSecrets, walletFromSecrets, publicClient, headBlock, gasPrice13, restGet, kemKeyOf, toQor1, windowOf, log, sleep, spaced, REST } from './lib/chain.mjs';
 import { loadState, saveState, eraseRoundSecrets } from './lib/state.mjs';
 import { openShare, kemKeyHash } from './lib/seal.mjs';
 import { ASTRAGAL_ABI, VIEWS_ABI } from '../backend/src/abi/astragal.mjs';
@@ -148,6 +148,25 @@ export async function runLoop(secrets, seat, opts = {}) {
   // In-memory state is persisted only when opts.statePath is also given (0600 file, written before each submit).
   const persist = opts.state && !opts.statePath ? async () => {} : () => saveState(stPath, state);
   log({ event: 'keeper-start', seat, keeper: account.address, api: apiUrl || 'direct-only' });
+
+  // A keeper whose own EVM authorisation window has expired cannot send its tx
+  // directly: the chain answers JSON-RPC -32602 and viem shows only "Missing or
+  // invalid parameters". Check first so the log names the real reason and no
+  // attempt is spent on a send that cannot land. Measured 2026-11-30: all four
+  // keeper windows expired at block ~11012490 and round 21 Failed on it.
+  const qor1Self = toQor1(account.address);
+  async function evmWindowDead() {
+    try {
+      const w = await memo(`win:${qor1Self}`, 30_000, () => windowOf(qor1Self));
+      if (!w) return null;
+      const live = w.live === undefined ? true : Boolean(w.live);
+      const blocks = Number(w.remaining_blocks ?? w.remainingBlocks ?? 0);
+      if (live && blocks > 0) return null;
+      return `window not live (remaining_blocks ${blocks}, expiry ${w.expiry_height ?? '?'}) — run ops/renew-windows.mjs or the in-process window keeper`;
+    } catch {
+      return null;
+    }
+  }
   const tickMs = opts.tickMs ?? (process.env.LAB ? 2000 : 3000);
   // opts.rl = { standDownMs(), note(err), ok() }: the worker's shared 429 backoff (optional; the CLI has none).
   const rl = opts.rl ?? null;
@@ -208,7 +227,14 @@ export async function runLoop(secrets, seat, opts = {}) {
             try {
               const res = await postApi('/api/ack', body);
               log({ event: 'acked-via-relay', round: r, seat, mask, txHash: res.txHash });
-            } catch {
+            } catch (relayErr) {
+              // The relayer path is the primary one: say WHY it failed before
+              // falling back, otherwise the only trace is the direct send's error
+              // (measured 2026-11-30: round 21 lost its acks to a dead keeper
+              // window while the relay reason was swallowed here).
+              log({ event: 'ack-relay-failed', round: r, seat, err: String(relayErr?.message ?? relayErr).slice(0, 300) });
+              const why = await evmWindowDead();
+              if (why) { log({ event: 'ack-skipped-window-dead', round: r, seat, reason: why }); continue; }
               const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'ack', args: [BigInt(r), seat, mask, BigInt(deadline), sig], gas: 319000n, gasPrice: await gasPrice13(), type: 'legacy' });
               log({ event: 'acked-direct', round: r, seat, mask, txHash: hash });
             }
@@ -234,7 +260,10 @@ export async function runLoop(secrets, seat, opts = {}) {
             try {
               const res = await postApi('/api/share', { round: r, anchor, seat, y: `0x${BigInt(y).toString(16).padStart(64, '0')}`, shareCommits: shareCommits.args.shareCommits });
               log({ event: 'share-posted', round: r, anchor, seat, txHash: res.txHash });
-            } catch {
+            } catch (relayErr) {
+              log({ event: 'share-relay-failed', round: r, anchor, seat, err: String(relayErr?.message ?? relayErr).slice(0, 300) });
+              const why = await evmWindowDead();
+              if (why) { log({ event: 'share-skipped-window-dead', round: r, anchor, seat, reason: why }); continue; }
               const hash = await wallet.writeContract({ ...ASTRAGAL, functionName: 'postShare', args: [BigInt(r), anchor, seat, BigInt(y), shareCommits.args.shareCommits], gas: 82500n, gasPrice: await gasPrice13(), type: 'legacy' });
               log({ event: 'share-posted-direct', round: r, anchor, seat, txHash: hash });
             }
@@ -278,7 +307,10 @@ export async function runLoop(secrets, seat, opts = {}) {
       rl?.ok?.();
     } catch (err) {
       rl?.note?.(err);
-      log({ event: 'tick-error', error: String(err?.message ?? err).slice(0, 200) });
+      // err.details is where the chain's own words land (viem puts the node's
+      // message there); without it a -32602 read only "Missing or invalid
+      // parameters" and hid "the EVM authorisation window … exhausted".
+      log({ event: 'tick-error', error: String(err?.message ?? err).slice(0, 200), details: String(err?.details ?? '').slice(0, 300) });
     }
     await sleep(tickMs);
   }
@@ -325,7 +357,7 @@ if (cmd === 'check') {
   const bal = await publicClient.getBalance({ address: account.address });
   console.log(JSON.stringify({
     address: account.address, qor1,
-    pqRegistered: Boolean(ks?.key?.public_key ?? ks?.public_key),
+    pqRegistered: Boolean(ks?.account?.public_key ?? ks?.key?.public_key ?? ks?.public_key),
     kemOnChain: Boolean(kem),
     kemKeyHash: kem ? kemKeyHash(kem) : null,
     balanceQor: (Number(bal) / 1e18).toFixed(6),

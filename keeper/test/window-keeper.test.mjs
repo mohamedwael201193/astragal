@@ -1,0 +1,59 @@
+// Window keeper tests. The decision function is pure; pickSigner's PQ choice is
+// the one thing that silently breaks hybrid signing, so it is covered against
+// both registered-key shapes without touching the network.
+import { describe, expect, it } from 'vitest';
+import { generatePqcKeypair, unifiedAccountFromSeed } from '@qorechain/sdk';
+import { pickSigner, shouldRenew } from '../window-keeper.mjs';
+
+const hex = (u) => `0x${Buffer.from(u).toString('hex')}`;
+const secret = {
+  secp: '0x' + '11'.repeat(32),
+  pqcSecret: '22'.repeat(32),
+  kemSeed: '33'.repeat(32),
+};
+
+describe('shouldRenew', () => {
+  it('renews a dead or missing window', () => {
+    expect(shouldRenew({ live: false, remainingBlocks: 9000, remainingTxs: 200 })).toBe(true);
+    expect(shouldRenew({ live: true, remainingBlocks: 0, remainingTxs: 200 })).toBe(true);
+    expect(shouldRenew(null)).toBe(true);
+  });
+
+  it('renews when blocks or txs run low, and leaves a healthy window alone', () => {
+    expect(shouldRenew({ live: true, remainingBlocks: 2999, remainingTxs: 200 }, { belowBlocks: 3000 })).toBe(true);
+    expect(shouldRenew({ live: true, remainingBlocks: 9000, remainingTxs: 39 }, { belowTxs: 40 })).toBe(true);
+    expect(shouldRenew({ live: true, remainingBlocks: 17239, remainingTxs: 200 }, { belowBlocks: 3000, belowTxs: 40 })).toBe(false);
+  });
+});
+
+describe('pickSigner', () => {
+  const seed = Uint8Array.from(Buffer.from(secret.pqcSecret, 'hex'));
+  const secp = Uint8Array.from(Buffer.from(secret.secp.replace(/^0x/, ''), 'hex'));
+  const unified = unifiedAccountFromSeed(secp, { pqcSecret: seed });
+  const keygen = generatePqcKeypair(seed);
+
+  it('signs with mldsa87.keygen when that is the key registered on chain', async () => {
+    const fakeRest = async () => ({ ok: true, json: async () => ({ found: true, account: { public_key: Buffer.from(keygen.publicKey).toString('base64') } }) });
+    const { account, matched, qor1 } = await pickSigner(secret, 'https://example.invalid', fakeRest);
+    expect(matched).toBe('keygen');
+    expect(qor1).toBe(unified.cosmos);
+    expect(Buffer.from(account.pqc.publicKey).equals(Buffer.from(keygen.publicKey))).toBe(true);
+  });
+
+  it('signs with the unified key when that is the key registered on chain', async () => {
+    const fakeRest = async () => ({ ok: true, json: async () => ({ found: true, account: { public_key: Buffer.from(unified.pqc.publicKey).toString('base64') } }) });
+    const { matched } = await pickSigner(secret, 'https://example.invalid', fakeRest);
+    expect(matched).toBe('unified');
+  });
+
+  it('refuses to sign when neither candidate matches the registered key', async () => {
+    const other = generatePqcKeypair(Uint8Array.from(Buffer.from('44'.repeat(32), 'hex')));
+    const fakeRest = async () => ({ ok: true, json: async () => ({ found: true, account: { public_key: Buffer.from(other.publicKey).toString('base64') } }) });
+    await expect(pickSigner(secret, 'https://example.invalid', fakeRest)).rejects.toThrow(/registered a PQ key that neither candidate reproduces/);
+  });
+
+  it('refuses when the account has no registered PQ key', async () => {
+    const fakeRest = async () => ({ ok: true, json: async () => ({ found: false, account: {} }) });
+    await expect(pickSigner(secret, 'https://example.invalid', fakeRest)).rejects.toThrow(/no PQ key registered/);
+  });
+});

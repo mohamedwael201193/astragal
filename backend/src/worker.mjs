@@ -164,8 +164,28 @@ export function startWorker() {
     });
     const anchorState = { secrets: {} };
     void forever('anchor', () => anchor.runAnchor({ secrets: v.parsed.anchor, state: anchorState, statePath: join(STATE_DIR, 'anchor-state.json'), rl: RL, rounds: 1, signal: abort.signal }), abort.signal, 20_000);
+    // EVM window keeper (Spec 6.3). A keeper or anchor whose window expired
+    // cannot send at all: the chain answers JSON-RPC -32602 and the keeper's log
+    // line showed only "Missing or invalid parameters". Measured 2026-11-30: all
+    // four keeper windows expired at block ~11012490 and round 21 Failed on it.
+    // The window lasts ~17,280 blocks (~7 h), so it must be renewed in place.
+    // Off with WINDOW_KEEPER=0; same secrets, same process, no new secret.
+    if (process.env.WINDOW_KEEPER !== '0') {
+      try {
+        const wk = await import('../../keeper/window-keeper.mjs');
+        const wlog = (o) => { const { service, event, ...rest } = o; log(event, rest); };
+        wk.startWindowKeeper(v.parsed, {
+          log: wlog,
+          everyMs: Number(process.env.WINDOW_RENEW_EVERY_S ?? 300) * 1000,
+          belowBlocks: Number(process.env.WINDOW_RENEW_BELOW_BLOCKS ?? 3000),
+          allowedTargets: [config.ASTRAGAL_LIVE, config.REGISTRY_LIVE].filter(Boolean),
+        });
+      } catch (err) {
+        log('window-keeper-failed', { msg: String(err?.message ?? err).slice(0, 160) });
+      }
+    }
     setWorkerUp(true);
-    log('started', { keepers: 4, keeperTickMs: KEEPER_TICK_MS, anchor: 1, mode: 'single process, keys in memory, round state in 0600 files on the instance disk (ephemeral)' });
+    log('started', { keepers: 4, keeperTickMs: KEEPER_TICK_MS, anchor: 1, windowKeeper: process.env.WINDOW_KEEPER !== '0', mode: 'single process, keys in memory, round state in 0600 files on the instance disk (ephemeral)' });
   })();
   let busy = false;
   const guard = setInterval(async () => {

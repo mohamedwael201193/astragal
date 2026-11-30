@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-29T22:40:37.197Z",
-  "source": "ops/accounts.json verbatim (R14 compares the two)",
+  "source": "derived from ops/accounts.json (addresses, labels, roles; notes omitted)",
   "accounts": [
     {
       "address": "0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd",
@@ -50,7 +50,37 @@
     {
       "address": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
       "label": "TEAM",
+      "role": "house-anchor-previous"
+    },
+    {
+      "label": "TEAM",
+      "address": "0xE46331Eda764C98aad17165F8884Ced5D772E745",
+      "role": "house-keeper-1"
+    },
+    {
+      "label": "TEAM",
+      "address": "0x12cf591C3F84cE88B7b6E702fa2d89987EFa2117",
+      "role": "house-keeper-2"
+    },
+    {
+      "label": "TEAM",
+      "address": "0x78E45e416184F508D3923489d34196241D0E58d5",
+      "role": "house-keeper-3"
+    },
+    {
+      "label": "TEAM",
+      "address": "0xeEe926B436b5FcBb6BB399bF961dCb7506C0c41f",
+      "role": "house-keeper-4"
+    },
+    {
+      "label": "TEAM",
+      "address": "0x00631C02180B765846C1be71E1B58Bf5AC92688c",
       "role": "house-anchor"
+    },
+    {
+      "label": "TEAM",
+      "address": "0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE",
+      "role": "relayer"
     }
   ]
 }

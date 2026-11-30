@@ -49,8 +49,38 @@
     {
       "address": "0xE173cA067F5D13F8F07FB1c6C2fb7cD3b02f1c4d",
       "label": "TEAM",
-      "role": "house-anchor",
+      "role": "house-anchor-previous",
       "note": "House anchor 1, created 2026-11-29 for the A/B pair (Dock 1); PQC+PoP and ML-KEM-1024 registered, funded 1.5 QOR"
+    },
+    {
+      "label": "TEAM",
+      "address": "0xE46331Eda764C98aad17165F8884Ced5D772E745",
+      "role": "house-keeper-1"
+    },
+    {
+      "label": "TEAM",
+      "address": "0x12cf591C3F84cE88B7b6E702fa2d89987EFa2117",
+      "role": "house-keeper-2"
+    },
+    {
+      "label": "TEAM",
+      "address": "0x78E45e416184F508D3923489d34196241D0E58d5",
+      "role": "house-keeper-3"
+    },
+    {
+      "label": "TEAM",
+      "address": "0xeEe926B436b5FcBb6BB399bF961dCb7506C0c41f",
+      "role": "house-keeper-4"
+    },
+    {
+      "label": "TEAM",
+      "address": "0x00631C02180B765846C1be71E1B58Bf5AC92688c",
+      "role": "house-anchor"
+    },
+    {
+      "label": "TEAM",
+      "address": "0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE",
+      "role": "relayer"
     }
   ],
   "note": "Every address we control, with role and label TEAM. Append-only. This file is the source of the OUTSIDE definition: anything not in here is classified by funding trace (Spec 2.16). Probe accounts must be listed here so they never count as OUTSIDE. Populated 2026-11-29 (Phase 6): deployer (main test wallet), house-guest-1, house keepers 1-4 (LIVE seats, 1 QOR bond each), LIVE + LAB Sponsor contracts, house-anchor-1 (A/B pair). Relayer account is not listed yet \u2014 no relayer secrets file exists in this repo; add it when the relayer is claimed as a house account."

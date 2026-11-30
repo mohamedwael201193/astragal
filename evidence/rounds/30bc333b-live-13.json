@@ -1,0 +1,22 @@
+{
+  "schema": "astragal-round-v1",
+  "network": "diana-testnet",
+  "instance": "live",
+  "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+  "round": 13,
+  "strong": true,
+  "note": "Strong round: 1 anchor included, 4 keeper acks. Hashes taken from the keeper and anchor run logs; status and strength read from the views contract.",
+  "txs": {
+    "open": "0xb8fd152eb8205c98ae1aa1f27592db38f10e15c97388b52e80800014e553cdb5",
+    "ack-seat-1": "0x648f439c00b59c9a56505daf359205db0c49d6d1e9019e49cb90491089df3387",
+    "ack-seat-2": "0x3f1a6af1d7bfdf807e034b32bf05cca97617654cb8032b36ee4bb53886c62c9d",
+    "ack-seat-3": "0xc49a9f7c131de872160b06a271cd2ff42a743b3adffcef1d3c6fad34f382e0ff",
+    "ack-seat-4": "0xe8506962d25dbe3a1747bc46522e20886c4b61f30d29eabd00ddd5aa004a3401",
+    "anchor-commit": "0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2",
+    "anchor-reveal": "0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380",
+    "close-acks": "0x4c17e32cae63c6799dc84b860d83a7fc500273e30b0bff9765bc49810b7b382f",
+    "finalize": "0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef",
+    "settle-anchor": "0x9e32ce585356246b286e25a9540c1d1447592fe68636bc69d65e43fc68194db4"
+  },
+  "value": "0x11119369c889f93f70bf15c33b570dcb5e7acd0488bd3867cba9e0f60da036b7"
+}

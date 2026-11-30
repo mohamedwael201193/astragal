@@ -8,7 +8,7 @@
 // independence status the chain does not show, or TEAM+TEAM-FUNDED LIVE
 // seats exceed 4. R20 never FAILs on a low count — only on a
 // classification inconsistency (an address both TEAM and OUTSIDE).
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 // ---------- inline keccak256 (no deps) ----------
@@ -236,8 +236,22 @@ async function main() {
   else {
     const hashes = [...README.matchAll(/0x[0-9a-fA-F]{64}/g)].map((m) => m[0].toLowerCase());
     const known = new Set([...txs.map((t) => t.hash.toLowerCase())]);
-    const unknown = hashes.filter((h) => !known.has(h));
-    unknown.length ? FAIL('R16', `${unknown.length} README tx hashes not in results/lab.json`) : PASS('R16', `${hashes.length} README tx hashes all recorded`);
+    // Every EVM tx with a derived Cosmos hash (deploys, round txs of both deployments).
+    const proofMap = await readJson('evidence/proof-links/cosmos-hashes.json');
+    for (const e of proofMap?.entries ?? []) known.add(String(e.evm).toLowerCase());
+    // Round randomness values are 32-byte values, not txs: skip the ones we record.
+    const values = new Set([lab?.fault?.value, lab?.control?.value].filter(Boolean).map((v) => v.toLowerCase()));
+    const roundFiles = [];
+    for (const dir of ['evidence/rounds', 'evidence/rounds/previous-deployment']) {
+      for (const f of await readdir(dir).catch(() => [])) if (f.endsWith('.json')) roundFiles.push(`${dir}/${f}`);
+    }
+    for (const f of roundFiles) {
+      const d = await readJson(f);
+      if (d?.value) values.add(String(d.value).toLowerCase());
+      for (const v of Object.values(d?.txs ?? {})) known.add(String(v).toLowerCase());
+    }
+    const unknown = hashes.filter((h) => !known.has(h) && !values.has(h));
+    unknown.length ? FAIL('R16', `${unknown.length} README tx hashes not in results/lab.json, evidence/rounds or the cosmos-hash map`) : PASS('R16', `${hashes.length} README tx hashes all recorded`);
   }
 
   // R17 (J1-02): independence statements must equal the computed chain status.
@@ -263,7 +277,8 @@ async function main() {
   // pair.ok + valuesDiffer, both arms recompute==treatment != drop, and both
   // recorded values equal Views.randomness() read live via eth_call. The old
   // LAB-only faultRounds branch is kept as a fallback for a pre-pair repo.
-  const viewsAddr = deployments?.contracts?.views?.address;
+  // The fault/control pair was run on the first deployment: read it from that deployment's views contract.
+  const viewsAddr = lab?.pairViews ?? deployments?.contracts?.views?.address;
   async function randomnessOf(round) {
     // randomness(uint64) -> (bytes32 value, bool ready); selector from the
     // inline keccak above, no ABI dependency.

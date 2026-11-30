@@ -4,8 +4,8 @@
 //   node ops/recompute-round2.mjs [--round N]
 //
 // Default N = 2 (the J1-09 round). Builder 1 #6 generalized it to any
-// guest-only round: it reads evidence/rounds/N.json and writes
-// evidence/rounds/N-recompute.json. Rounds 7/8 (finalized late 2026-11-29
+// guest-only round: it reads evidence/rounds/previous-deployment/N.json and writes
+// evidence/rounds/previous-deployment/N-recompute.json. Rounds 7/8 (finalized late 2026-11-29
 // as guest-only rounds) were verified with --round 7 / --round 8.
 // Fault/control rounds (9/11) have TWO terms (guest + anchor) and are NOT
 // covered here — their recompute is the A/B arms in lab.json plus the reviewer's
@@ -32,14 +32,14 @@ const { createPublicClient, http, decodeFunctionData, parseAbi } = require('viem
 
 const RPC = 'https://evm-testnet.qore.host';
 const CHAIN_ID = 9800;
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
-const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
+const VIEWS = '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb';
 
 const argv = process.argv.slice(2);
 const roundFlag = argv.indexOf('--round');
 const ROUND = roundFlag >= 0 ? Number(argv[roundFlag + 1]) : 2;
 if (!Number.isInteger(ROUND) || ROUND < 1) { console.error('usage: node ops/recompute-round2.mjs [--round N]'); process.exit(1); }
-const rec = JSON.parse(await readFile(join(ROOT, 'evidence', 'rounds', `${ROUND}.json`), 'utf8'));
+const rec = JSON.parse(await readFile(join(ROOT, 'evidence', 'rounds', 'previous-deployment', `${ROUND}.json`), 'utf8'));
 const c = createPublicClient({ transport: http(RPC) });
 const artifact = JSON.parse(await readFile(join(ROOT, 'contracts', 'out', 'Astragal.sol', 'Astragal.json'), 'utf8'));
 
@@ -113,6 +113,6 @@ const out = {
 out.verdict = out.recompute.secretCommitMatch && out.recompute.recordedMatch && out.recompute.storedMatch
   ? `PASS — the round-${ROUND} value recomputes byte-identically from the public reveal + commit txs, and matches the value stored on chain`
   : 'FAIL — see the match flags above';
-await writeFile(join(ROOT, 'evidence', 'rounds', `${ROUND}-recompute.json`), `${JSON.stringify(out, null, 2)}\n`);
+await writeFile(join(ROOT, 'evidence', 'rounds', 'previous-deployment', `${ROUND}-recompute.json`), `${JSON.stringify(out, null, 2)}\n`);
 console.log(JSON.stringify({ event: 'recompute-round', round: ROUND, verdict: out.verdict, recomputedValue, storedValue, secretCommitMatch: out.recompute.secretCommitMatch, recordedMatch: out.recompute.recordedMatch, storedMatch: out.recompute.storedMatch }));
 if (out.verdict.startsWith('FAIL')) process.exit(1);

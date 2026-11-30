@@ -79,7 +79,9 @@ async function collect() {
   };
   walkDep(dep.contracts, 'deployments.json:contracts');
   walkDep(dep.lab?.contracts, 'deployments.json:lab.contracts');
-  for (const f of await new Promise((res, rej) => glob(path.join(ROOT, 'evidence/rounds/*.json'), (e, m) => (e ? rej(e) : res(m))))) {
+  const globAll = (pat) => new Promise((res, rej) => glob(path.join(ROOT, pat), (e, m) => (e ? rej(e) : res(m))));
+  const roundFiles = [...(await globAll('evidence/rounds/*.json')), ...(await globAll('evidence/rounds/previous-deployment/*.json'))];
+  for (const f of roundFiles) {
     const d = JSON.parse(await readFile(f, 'utf8'));
     for (const [k, v] of Object.entries(d.txs ?? {})) add(v, `${path.basename(f)}:txs.${k}`, d.blocks?.[k]);
   }

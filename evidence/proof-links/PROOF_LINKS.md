@@ -57,7 +57,7 @@ method: receipt → Cosmos block txs → `sha256(raw tx bytes)` →
 `cosmos/tx` → `ethereum_tx` event `ethereumTxHash` match; fail-closed,
 exits non-zero on any miss). Sources: `snapshot.json` (snap txs +
 deploy tx), `rounds.json`, `lab.json` (30 rows), `deployments.json`
-(deploy txs), `evidence/rounds/*.json`.
+(deploy txs), `evidence/rounds/**/*.json` (including `previous-deployment/`).
 
 ## Addresses
 

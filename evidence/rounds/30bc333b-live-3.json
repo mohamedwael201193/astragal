@@ -1,0 +1,17 @@
+{
+  "schema": "astragal-round-v1",
+  "network": "diana-testnet",
+  "instance": "live",
+  "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+  "round": 3,
+  "strong": false,
+  "note": "Guest-only round (no anchors). Finalized. Not strong.",
+  "txs": {
+    "open": "0xfd00aaefa4502752a323fef8b8b90f42501d06ad4565d069d395b718ade8bec7",
+    "guest-commit": "0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
+    "guest-reveal": "0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156",
+    "router-fulfil": "0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21",
+    "finalize": "0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c"
+  },
+  "value": "0x85feeb060c3b6f5a0869d476fac4989dc599a887aa6db7155a96acc01b57fbef"
+}

@@ -21,10 +21,10 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 
 const RPC = 'https://evm-testnet.qore.host';
-const LIVE_PQLIB = '0xa2bb1d908fcf7be9716c579355d8dee26b42128f';
+const LIVE_PQLIB = '0xe1814c1b0a289ed93fa8ab3d3d1ce3f3cb8a9346';
 const VERIFY_PC = '0x0000000000000000000000000000000000000a01';
 const KEYS_PC = '0x0000000000000000000000000000000000000a02';
-const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
+const VIEWS = '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb';
 const COMMIT_TX = '0x62c37658a39a46067c5071a6be7e2b185f61d1106e10493e34c8d809a815fd6d';
 const GUEST = '0x463D25991dc1c4191a5EC8e93C87516FB1367F16';
 

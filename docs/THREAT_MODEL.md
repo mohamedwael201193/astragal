@@ -11,13 +11,13 @@ no live proof says so; it never invents one.
 
 Live contracts (deployments `contracts/deployments/diana.json`,
 source commit `a505e3308e27ac2edeabcefe288cff462c35f7b8`):
-`Astragal 0xd800512a7a9437d5645102310f84c5d6a4c09a74`,
-`KeeperRegistry 0xf837f71c4b1af661ff4781cdf4331efe1200a9e3`,
-`AstragalSettlement 0x4206d3247bce0c80ef6b4a69493234b3606e4254`,
-`AstragalViews 0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d`,
-`AstragalRouter 0x48e0209f8a1a47788c0a789fb068d35c7773866e`,
-`AstragalRaffle 0x8f18559273e9810e0895a7756101773af373e4d7`,
-`AstragalSponsor 0xf4b2eced684e63b8653b80af4f8e6c57ff57b667`.
+`Astragal 0x30bc333b19ad70d485ed7526443b0fb530980e37`,
+`KeeperRegistry 0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc`,
+`AstragalSettlement 0x6d0498ce2025391a8409bfe8b74a9566ca35ea90`,
+`AstragalViews 0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb`,
+`AstragalRouter 0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d`,
+`AstragalRaffle 0x67e79f32f152fccd674ad7f9a99110019e3a47c8`,
+`AstragalSponsor 0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf`.
 
 Live state snapshot (read 2026-11-29 ~10:50 EET, head block 10960060):
 `lastRound` 14, round 14 status Failed (zero commits, openBlock 10958850);
@@ -156,7 +156,7 @@ path; the only privileged addresses are immutables with narrow powers
 | Gas-limit over-estimate (floor overcharge) | loose explicit limit | overpay: Diana floors `gasUsed` at 50% of the limit | measured and tightened where proven: the lab runner `reconstruct` limit was 500,000 and both live reconstructs were charged exactly the floor, 250,000 gas (0.0365625 QOR each — txs `0x41309afe…`, `0x7becfc4b…`). The true cost measured by historical estimation at the parent block of the round-12 reconstruct is 80,384 gas (`eth_estimateGas` at block 10958601, `eth_call` succeeds there). The runner limit is halved to 250,000 (floor charge 125,000, saving 0.01828125 QOR per reconstruct, 3.1× headroom over the measured cost) in `contracts/lab/attacks.mjs` | **live saving unproven:** no live reconstruct has run at the 250,000 limit yet — the next pair run must show a 125,000-gas receipt. The runner comment that claimed "unused gas is refunded" was wrong on Diana and is corrected with the limit change |
 | Driver opens rounds at the wrong time | stale local pause flag; cron jitter | empty or overlapping rounds | durable pause: a COMMITTED `ops/PAUSE` file gates the workflow (`drive.yml` skips the run) and the driver itself (startup check `keeper/driver.mjs:144`, in-loop check `:167`, exits 0 `driver-paused`). Proven by the reviewer dry-run in both arms. The old failure (round 10 opened mid-pair while the pause existed only on the builder's machine; zero commits; finalized Failed) is recorded in `rounds.json` round 10 with its cause | **residual — PAUSE semantics:** the flag does not finalize or settle rounds that are already open (rounds 7/8 sat Open past `reconEnd` while paused); it does not stop direct relayer calls (`POST /api/open`, `/api/finalize`); it does not cancel a run already executing (`ops/PAUSE.md`). A pause is a stop-the-driver control, not a stop-the-system control |
 | Driver or relayer runs dry | unfunded relayer / expired window | rounds stall; commits rejected "Missing or invalid parameters" | window renewal workflow (`renew-window.yml`, every 2 h, hybrid-signed `MsgOpenEVMWindow`); health endpoint with relayer balance and window warnings (`backend/src/health.mjs`); driver budget guard on opening only | an expired window is silent until a call fails; renewal depends on GitHub Actions cron (best-effort scheduling) |
-| Envelope mirror lies or goes stale | compromised backend | wrong data shown; chain unaffected | `/api/envelopes/:round/:dealer` is labelled `source: 'chain-logs-mirror'` (`backend/src/server.mjs:133-138`) — a mirror, never the source of truth; every finalized round is archived in `evidence/rounds/<n>.json`; `/verify` recomputes from logs | **retention:** `eth_getLogs` ranges are capped at 5,000 blocks and logs older than a retention horizon were pruned for another team (blocks before 8,790,799, plan pitfall 16). If the mirror and the archives both lag, old envelopes are recoverable only from the archives |
+| Envelope mirror lies or goes stale | compromised backend | wrong data shown; chain unaffected | `/api/envelopes/:round/:dealer` is labelled `source: 'chain-logs-mirror'` (`backend/src/server.mjs:133-138`) — a mirror, never the source of truth; every finalized round is archived in `evidence/rounds/<core8>-<instance>-<n>.json`; `/verify` recomputes from logs | **retention:** `eth_getLogs` ranges are capped at 5,000 blocks and logs older than a retention horizon were pruned for another team (blocks before 8,790,799, plan pitfall 16). If the mirror and the archives both lag, old envelopes are recoverable only from the archives |
 | Frontend shows stale or contradictory data | generated data not regenerated after a round | a juror cross-checks a timeline transaction against its heading and finds a mismatch | data files are generated from the archives (`frontend/src/data/rounds.json`, `lab.json`); reverify R19 checks the live pair against the chain | **open at writing:** the `/lab` page still carries hardcoded round 9/11 copy against `lab.json` 12/13 data (the reviewer finding J1-16, deploy-blocking, owned by Builder 3); `rounds.json` stops at 13 while round 14 already Failed on chain (J1-16b) |
 | RPC rate limit / endpoint outage | burst traffic | reads fail; UI degrades | 150 ms spacing + jitter retry (`keeper/lib/chain.mjs` `spaced`); server-cached `/api/round/:id` (30 s); never poll faster than 3 s (plan pitfall 15) | a Cloudflare 1015 burst block stalls the server for minutes; the chain itself is unaffected |
 

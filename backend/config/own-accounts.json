@@ -36,12 +36,12 @@
       "role": "sponsor-contract"
     },
     {
-      "address": "0x7b5a26e31bd86f2cbfe21e4ce5614a38dc1f9daa",
+      "address": "0x51879fccba1428a787bcbd0c24e272028dbb9b64",
       "label": "TEAM",
       "role": "sponsor-contract"
     },
     {
-      "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+      "address": "0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf",
       "label": "TEAM",
       "role": "sponsor-contract",
       "note": "LIVE sponsor since 2026-11-29 re-deploy, operator=relayer; supersedes 0xd572e10a (still holds its 1 QOR, drip-only)"

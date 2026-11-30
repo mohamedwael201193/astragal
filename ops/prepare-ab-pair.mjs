@@ -99,7 +99,7 @@ async function windowHealthy(qor1) {
 }
 
 const RPC = process.env.EVM_RPC_URL ?? 'https://evm-testnet.qore.host';
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
 const DEPLOYER_ENV = join(process.env.HOME ?? '', 'workspace', 'user', 'files', 'env-abd70884.txt');
 const SECRETS_DIR = '/tmp/a19-secrets';
 const KEEPER_TOPUP_TO = 500000000000000000n; // 0.5 QOR

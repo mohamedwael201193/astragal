@@ -67,8 +67,8 @@ const { secretCommit } = await import('../packages/proto/src/digests.mjs');
 
 const RPC = 'https://evm-testnet.qore.host';
 const API = (process.env.API_URL ?? 'https://astragal-api.onrender.com').replace(/\/$/, '');
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
-const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
+const VIEWS = '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb';
 const HARNESS = '0xd857910962c0731d7ca6f387f3165fb19d4534e3'; // PqLibHarness (P6)
 const VERIFY_PC = '0x0000000000000000000000000000000000000a01';
 const KEYS_PC = '0x0000000000000000000000000000000000000a02';

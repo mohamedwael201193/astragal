@@ -105,7 +105,7 @@ export async function lastFinalizedRound(instance = 'live') {
 
 // Decoded logs for a round (paged, <= 5,000-block ranges). Used by /verify,
 // /api/envelopes and the archiver. Logs older than the retention horizon may
-// be pruned — every finalized round is archived to evidence/rounds/<n>.json.
+// be pruned — every finalized round is archived to evidence/rounds/<core8>-<instance>-<n>.json (first deployment: evidence/rounds/previous-deployment/<n>.json).
 export async function roundLogs(id, instance = 'live') {
   const c = contractFor(instance);
   if (!c) throw Object.assign(new Error('contract not deployed for this instance'), { status: 503, code: 'ContractUnset' });

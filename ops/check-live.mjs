@@ -3,8 +3,8 @@
 import { createPublicClient, http } from 'viem';
 
 const RPC = 'https://evm-testnet.qore.host';
-const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
-const REG = '0xf837f71c4b1af661ff4781cdf4331efe1200a9e3';
+const VIEWS = '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb';
+const REG = '0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc';
 const DEPLOYER = '0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd';
 
 const viewsAbi = [

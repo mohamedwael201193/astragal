@@ -5,7 +5,7 @@
 // round numbers restart on each deployment).
 // On Render the disk is ephemeral: the archive is also served back through
 // /api/rounds/:id/archive and the driver re-archives from logs into the repo.
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,9 +26,17 @@ export async function archiveRound(roundId, instance, snapshot, logs, core) {
 }
 
 export async function readArchive(roundId, instance, core) {
+  const read = async (file) => {
+    try { return JSON.parse(await readFile(join(dir, file), 'utf8')); } catch { return null; }
+  };
+  const exact = await read(`${core8(core)}-${instance}-${roundId}.json`);
+  if (exact) return exact;
+  // Fallback: any archive for this instance + round (e.g. a previous deployment's
+  // file after a redeploy), so older archives keep serving. The core is inside the file.
   try {
-    return JSON.parse(await readFile(join(dir, `${core8(core)}-${instance}-${roundId}.json`), 'utf8'));
-  } catch {
-    return null;
-  }
+    const suffix = `-${instance}-${roundId}.json`;
+    const hit = (await readdir(dir)).find((f) => f.endsWith(suffix));
+    if (hit) return await read(hit);
+  } catch { /* no archive dir */ }
+  return null;
 }

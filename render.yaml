@@ -36,33 +36,33 @@ services:
       # Contract addresses: Phase 6 deploy on Diana (commit 72d76e0, frozen
       # ABI a505e33, contracts/deployments/diana.json). Empty = 503.
       - key: ASTRAGAL_LIVE
-        value: "0xd800512a7a9437d5645102310f84c5d6a4c09a74"
+        value: "0x30bc333b19ad70d485ed7526443b0fb530980e37"
       - key: REGISTRY_LIVE
-        value: "0xf837f71c4b1af661ff4781cdf4331efe1200a9e3"
+        value: "0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc"
       - key: VIEWS_LIVE
-        value: "0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d"
+        value: "0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb"
       - key: ASTRAGAL_LAB
-        value: "0xb248744b951409a1a0c5be4b5587b056a7765747"
+        value: "0xd15fad767517dfb40f5c248441a0d48080fe2756"
       - key: REGISTRY_LAB
-        value: "0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7"
+        value: "0xc0996bd04f65cf805079be19bc257637759d4d64"
       - key: VIEWS_LAB
-        value: "0x5af4eb84654db3051ad453b10b0aa941a4dc7049"
+        value: "0x32a2ee6b41574f0883db8302b5a5f34c9045ed82"
       - key: RAFFLE_LIVE
-        value: "0x8f18559273e9810e0895a7756101773af373e4d7"
+        value: "0x67e79f32f152fccd674ad7f9a99110019e3a47c8"
       - key: RAFFLE_LAB
-        value: "0xdb6c601603fae37e2403bc5ea489a68b4a5a23c2"
+        value: "0x0af67d2511c5588446708df10028207d8409140c"
       - key: DICE_LIVE
-        value: "0x8603be2412967e7247a52fe33756073555d8a1b0"
+        value: "0xedb5d6a33a643c5d510925e08706009381073595"
       - key: DICE_LAB
-        value: "0xb344c556f7f354450ed9b7a092dc76feadf7dad9"
+        value: "0xce543e1a60b0cdf0572fe40c3dc571cf82b85ec6"
       - key: ROUTER_LIVE
-        value: "0x48e0209f8a1a47788c0a789fb068d35c7773866e"
+        value: "0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d"
       - key: ROUTER_LAB
-        value: "0xb1b3d4a7d4b8d90696660640a355a11d747e3954"
+        value: "0xa1684430df7368addb29ada232fde1c030e08d81"
       # SPONSOR operator is the relayer since 2026-11-29 (re-deploy; the old
       # deployer-operated sponsor 0xd572e10a… still holds its 1 QOR).
       - key: SPONSOR_CONTRACT
-        value: "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667"
+        value: "0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf"
       # RELAYER_SECP_KEY: SECRET — set in the Render dashboard only.
       - key: ALLOWED_ORIGINS
-        value: "https://astragal-ten.vercel.app"
+        value: "https://astragal-ten.vercel.app,https://astragal-app.vercel.app"

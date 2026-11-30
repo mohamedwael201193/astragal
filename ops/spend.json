@@ -166,7 +166,7 @@
         "guestCosmosFeesApprox": "0.000000000"
       },
       "at": "2026-11-29T04:27:53.556Z",
-      "note": "Appended by ops/record-round2-spend.mjs (one-off recovery); the round-2 run wrote evidence/rounds/2.json but crashed on the array-spread bug before its spend entry."
+      "note": "Appended by ops/record-round2-spend.mjs (one-off recovery); the round-2 run wrote evidence/rounds/previous-deployment/2.json but crashed on the array-spread bug before its spend entry."
     },
     {
       "probe": "P2-window-limits",
@@ -193,7 +193,7 @@
       "probe": "sponsor-redeploy",
       "purpose": "re-deploy AstragalSponsor with operator=relayer (Phase 6 step 1)",
       "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
-      "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+      "address": "0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf",
       "oldAddress": "0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080",
       "fundTx": "0x8ce60a241fe230d00612f32156116dbf0a39f7758d251f09dd2d3c01050a632e",
       "costQor": 0.045815591,
@@ -314,8 +314,109 @@
         "cosmosFees": "0.000000000"
       },
       "at": "2026-11-29T18:09:24.369Z"
+    },
+    {
+      "probe": "P6-deploy-live",
+      "purpose": "phase6-deploy-live",
+      "txs": [
+        "0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4",
+        "0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c",
+        "0xb68e1773f705210ec051049613ee304c3d9803ce615027c25c05f9b800ce12c9",
+        "0xb375f98bc5a8e697abd5036318a60709f262347e2516a4d4e785ee75a6eca617",
+        "0xa9a25c52a062acd5f3628761f3e92f17363061d86c25b6b51e81faeaf599b55a",
+        "0x99ce390baa50d2aac1133437eae590df5fc3318b3b96ffc8d6c36ef7cc4c599e",
+        "0xba8687ebfc76daf077b686c01c29eca76eb21c247fc6ccca8f17410ea8819cdc",
+        "0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd",
+        "0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c",
+        "0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6",
+        "0xd73b380f6d449ec7268a45214a9616e83b2e79045de589ec91f760b4aac38ace"
+      ],
+      "sponsorFundTx": "0x4023f508bab31021ec15a3947cd0c8fc05c90cd806ac42cf761cfbce4cc215cd",
+      "costQor": 2.245896461,
+      "at": "2026-11-29T22:27:57.212Z"
+    },
+    {
+      "probe": "P6-deploy-lab",
+      "purpose": "phase6-deploy-lab",
+      "txs": [
+        "0x8df1b44f303b692ee4a62787e98174e4a23e2a9e4cb190fd717b21cbebcaf518",
+        "0x55fbdff7f9e41ff892f762d428b0de70613197d2b7af7920c14308f5b30917b8",
+        "0x684ec752d1d02dcd3bf24dc8c6f3dddade1da26758c34ab18534cdc99319a470",
+        "0xee243cf751ea824bcdad97e68b2444b4560f0af5925ad6d705d3d32a85467780",
+        "0xac9342981802f886dddfaecb8da15eb98942cdec1044ea8d852c92db6466d69d",
+        "0xc98fd3bb7d25425a3e6d6f20ba62cb4d2bc5c144c9e93bc17e2b660b5ec8d0bc",
+        "0x1298997f3537f5e22b1df7f566f4529b92074179b3c955084ee8a9ccf1fc275c",
+        "0x7c0278d49722637b5d480a7f6600b5e7e60ae1b89dbd58982686831621d7cd6e",
+        "0x2d4f10e9f41d85d0ca72377f2d6af98d39703299d483dde28e1fe4529dfca0b8",
+        "0x6ec2f393b89f1f0cdc058e644367cbe84eac5ab59b23dee08ad98aec9258cc93",
+        "0xd972330af004149aca2634c358a9ea4adb07a2559bf0696f7b9b8530a71d120a"
+      ],
+      "sponsorFundTx": "0xb444c9ec11ace780dfe0fbe3173cec1d60797794bdc6fc92e5e054461e2302c9",
+      "costQor": 2.245892951,
+      "at": "2026-11-29T22:28:39.311Z"
+    },
+    {
+      "probe": "P6-claim-seats",
+      "purpose": "house-keepers-1-4-claim-live-seats",
+      "seats": [
+        {
+          "seat": 1,
+          "keeper": "0xE46331Eda764C98aad17165F8884Ced5D772E745",
+          "claimTx": "0x819a0c01bc1033b4a08ffda560297df97bfa77d14aca04feb38201e53289d069",
+          "kemTx": "A0FD7E8B02794D59E0B262D26F113E9B370FADC0246EED1665EE38676E0AD789",
+          "registerTx": "3E2377E24405C5D87E8CFEA7E5245DB378AEBB2C9F6EA3B4F4817AB7945C9E61"
+        },
+        {
+          "seat": 2,
+          "keeper": "0x12cf591C3F84cE88B7b6E702fa2d89987EFa2117",
+          "claimTx": "0x0b49862011ff9f36af3bdb9142f9af932a99ae98b72fce96c8b91563f2bb0dac",
+          "kemTx": "B5575E4B4E7C3AF38EE1454A23BC5AB9AEED7FABBA78C6525A09ED0DA9336569",
+          "registerTx": "A9979CEE360F98293595AE7CABCC2912594FDFA7E773398B1C183351FB834FC4"
+        },
+        {
+          "seat": 3,
+          "keeper": "0x78E45e416184F508D3923489d34196241D0E58d5",
+          "claimTx": "0x38045e65db8036b845c685bebecca8efb133ec2cdfe26aebfed030bc6dddbfd7",
+          "kemTx": "5927D0858355BDFCD6FBE50CD7DC0061B56A4F1FAA13DF17782556A4DBA9588B",
+          "registerTx": "B74375353437C34A9069006CE56548E8B22EB9D75A6062AC07A6DF4EFD4E4D38"
+        },
+        {
+          "seat": 4,
+          "keeper": "0xeEe926B436b5FcBb6BB399bF961dCb7506C0c41f",
+          "claimTx": "0xdb51a9f3a2afe885269ce052fb1d05c3871585730b4bbb1d94853727d84dad08",
+          "kemTx": "AF7C9F81FF1C7F0456A2AA453EE0A48F502E1ED023B34666CBDDB671F02F7200",
+          "registerTx": "DD05A2AC8E28FF2DDFAF5C1F4CC8FB106EA24C9C6CC04252513F4A649B4254EB"
+        }
+      ],
+      "costQor": 0.597285,
+      "note": "Gas only. Bond principal 4x1 QOR is LOCKED in the registry (refundable on leave), not spent; keeper funding 0.5 QOR each is a transfer to TEAM accounts, not spend.",
+      "at": "2026-11-29T22:33:09.621Z"
+    },
+    {
+      "probe": "live-suite-q14-q15",
+      "purpose": "live-suite-live-q14",
+      "env": "LIVE",
+      "costQor": 0.22068774,
+      "breakdownQor": {
+        "evmGas": "0.220687740",
+        "cosmosFees": "0.000000000"
+      },
+      "at": "2026-11-29T22:42:58.268Z"
+    },
+    {
+      "probe": "A19-anchor",
+      "purpose": "house-anchor-1-create-register-kem",
+      "anchor": "0x00631C02180B765846C1be71E1B58Bf5AC92688c",
+      "txs": {
+        "fundTx": "0xf3253623c0e02907ec58827d066d6e63d632c15cd1a9876a1105fcd3c9befcb8",
+        "registerTx": "113807111D83F7059EF52BFC77860502F37E87C1053E9101AFEA83E7AD2B57FC",
+        "kemTx": "1C5EAF766ADBC2DFAEFE6D626F3431C7084B214184BBC4220C5E798401F57764"
+      },
+      "costQor": 0.00307125,
+      "note": "Gas only (deployer-paid fund tx). Funding 1.5 QOR is a transfer to a TEAM account, not spend; anchor bond 0.2 QOR/round is locked then refunded on settle (fault round pays 10% penalty).",
+      "at": "2026-11-29T22:48:22.856Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 10.570059345
+  "totalDrawnQor": 15.882892747
 }

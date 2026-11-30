@@ -98,8 +98,8 @@ export default function Judges() {
           : r.value.toLowerCase() !== (rec.value ?? '').toLowerCase()
             ? `FAIL — live value ${r.value} != recorded ${rec.value}.`
             : rec.valueOk
-              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${latestFinId}.json; the local recompute from the secret was byte-identical (valueOk=true).`
-              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${latestFinId}.json; local recompute not recorded for this round.`;
+              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/previous-deployment/${latestFinId}.json; the local recompute from the secret was byte-identical (valueOk=true).`
+              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/previous-deployment/${latestFinId}.json; local recompute not recorded for this round.`;
       } else if (id === 4) {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const seats = recordedSeats();

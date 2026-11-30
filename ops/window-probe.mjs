@@ -18,27 +18,27 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const SENDER = 'qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus';
 const LIVE = {
-  core: '0xd800512a7a9437d5645102310f84c5d6a4c09a74',
-  views: '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d',
-  registry: '0xf837f71c4b1af661ff4781cdf4331efe1200a9e3',
-  settlement: '0x4206d3247bce0c80ef6b4a69493234b3606e4254',
-  router: '0x48e0209f8a1a47788c0a789fb068d35c7773866e',
-  raffle: '0x8f18559273e9810e0895a7756101773af373e4d7',
-  dice: '0x8603be2412967e7247a52fe33756073555d8a1b0',
-  coinflip: '0xd3f1acd71811b73b73d7aac9ce2db31ac7991b2e',
+  core: '0x30bc333b19ad70d485ed7526443b0fb530980e37',
+  views: '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb',
+  registry: '0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc',
+  settlement: '0x6d0498ce2025391a8409bfe8b74a9566ca35ea90',
+  router: '0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d',
+  raffle: '0x67e79f32f152fccd674ad7f9a99110019e3a47c8',
+  dice: '0xedb5d6a33a643c5d510925e08706009381073595',
+  coinflip: '0x32ad4498b1510e9fa8e1519c9fde64f00f160a31',
   sponsor: '0xd572e10a5a19d5f3bc08bec7c9b1476583e5b080',
 };
 const LAB = {
-  core: '0xb248744b951409a1a0c5be4b5587b056a7765747',
-  views: '0x5af4eb84654db3051ad453b10b0aa941a4dc7049',
-  registry: '0xaff3bf117e7be1f68dcfcb447d4f8a55143c0ca7',
-  settlement: '0xc7beacba9c64e4b5891cbc654abbd169c9845b5d',
-  router: '0xb1b3d4a7d4b8d90696660640a355a11d747e3954',
-  raffle: '0xdb6c601603fae37e2403bc5ea489a68b4a5a23c2',
-  dice: '0xb344c556f7f354450ed9b7a092dc76feadf7dad9',
+  core: '0xd15fad767517dfb40f5c248441a0d48080fe2756',
+  views: '0x32a2ee6b41574f0883db8302b5a5f34c9045ed82',
+  registry: '0xc0996bd04f65cf805079be19bc257637759d4d64',
+  settlement: '0x11caf83605973ea4594c5b41b989ffd3054f9b59',
+  router: '0xa1684430df7368addb29ada232fde1c030e08d81',
+  raffle: '0x0af67d2511c5588446708df10028207d8409140c',
+  dice: '0xce543e1a60b0cdf0572fe40c3dc571cf82b85ec6',
 };
 const T16 = [...Object.values(LIVE), ...Object.values(LAB)].slice(0, 16);
-const T17 = [...T16, '0xaf44673a3b83ac021d3eade30d8038a60659eb9d']; // LAB coinflip
+const T17 = [...T16, '0x3d56189a56b5cd69a5d84661c5faab9938805c1e']; // LAB coinflip
 
 async function attempt(label, targets) {
   const args = ['ops/window.mjs', '--sender', SENDER, '--blocks', '17280', '--txs', '500', '--max-value-qor', '20', '--targets', targets.join(','), '--force'];

@@ -58,8 +58,8 @@ const { ml_dsa87 } = require('@noble/post-quantum/ml-dsa.js');
 const RPC = process.env.EVM_RPC_URL ?? 'https://evm-testnet.qore.host';
 const REST = process.env.REST_URL ?? 'https://api-testnet.qore.host';
 const CHAIN_ID = 9800;
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
-const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
+const VIEWS = '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb';
 const KEYS_PC = '0x0000000000000000000000000000000000000a02';
 const DEPLOYER_ENV = join(process.env.HOME ?? '', 'workspace', 'user', 'files', 'env-abd70884.txt');
 const GUEST_SECRETS = join(process.env.HOME ?? '', 'workspace', 'user', 'files', 'astragal-house-guest-1.json');
@@ -320,8 +320,8 @@ async function main() {
     note: 'GUEST-ONLY first round (no anchors): proves the LIVE deployment end to end. NOT a strong round (isStrong=false); strong rounds need the house committee. RESUMED run: round opened by a prior run; commitGuest first failed on insufficient guest funds (0.05 QOR vs ~0.22 QOR cost); guest topped up to 1.5 QOR and the round completed from the commit step.',
   };
   await mkdir(join(ROOT, 'evidence', 'rounds'), { recursive: true });
-  await writeFile(join(ROOT, 'evidence', 'rounds', `${Number(round)}.json`), `${JSON.stringify(evidence, null, 2)}\n`);
-  log({ event: 'first-round-evidence', file: `evidence/rounds/${Number(round)}.json` });
+  await writeFile(join(ROOT, 'evidence', 'rounds', `${CORE.slice(2, 10).toLowerCase()}-live-${Number(round)}.json`), `${JSON.stringify(evidence, null, 2)}\n`);
+  log({ event: 'first-round-evidence', file: `evidence/rounds/${CORE.slice(2, 10).toLowerCase()}-live-${Number(round)}.json` });
 
   const guestBalEnd = await publicClient.getBalance({ address: guest.address });
   const guestEvmGas = commitRc.gasUsed * commitRc.effectiveGasPrice + revealRc.gasUsed * revealRc.effectiveGasPrice;

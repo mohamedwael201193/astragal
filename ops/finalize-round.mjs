@@ -21,8 +21,8 @@ const { deriveEvmAccount } = require('@qorechain/sdk');
 
 const RPC = 'https://evm-testnet.qore.host';
 const CHAIN_ID = 9800;
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
-const VIEWS = '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d';
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
+const VIEWS = '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb';
 const DEPLOYER_ENV = '/home/hatch/workspace/user/files/env-abd70884.txt';
 
 const diana = defineChain({
@@ -87,8 +87,8 @@ async function main() {
     fix: 'first-round.mjs now funds the guest to 1.5 QOR (threshold 1.0 QOR) and reuses a live EVM window from ops/guest-window.json instead of re-opening it (~0.15 QOR per open). Round 2 runs the full flow on the same guest (balance 1.5 QOR, window live until ~10966151).',
   };
   await mkdir(join(ROOT, 'evidence', 'rounds'), { recursive: true });
-  await writeFile(join(ROOT, 'evidence', 'rounds', `${Number(round)}.json`), `${JSON.stringify(evidence, null, 2)}\n`);
-  log({ event: 'finalize-round-evidence', file: `evidence/rounds/${Number(round)}.json` });
+  await writeFile(join(ROOT, 'evidence', 'rounds', `${CORE.slice(2, 10).toLowerCase()}-live-${Number(round)}.json`), `${JSON.stringify(evidence, null, 2)}\n`);
+  log({ event: 'finalize-round-evidence', file: `evidence/rounds/${CORE.slice(2, 10).toLowerCase()}-live-${Number(round)}.json` });
 
   const gasCost = finRc.gasUsed * finRc.effectiveGasPrice;
   const spendPath = join(ROOT, 'ops', 'spend.json');

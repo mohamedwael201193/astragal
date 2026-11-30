@@ -5,7 +5,7 @@ import { createPublicClient, http } from 'viem';
 import { writeFile } from 'node:fs/promises';
 
 const RPC = 'https://evm-testnet.qore.host';
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
 const RAND_PROBE = '0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0';
 const c = createPublicClient({ transport: http(RPC) });
 const out = { ranAt: new Date().toISOString(), p5: {}, p8: {}, p25: {} };

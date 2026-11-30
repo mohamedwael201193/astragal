@@ -1,7 +1,9 @@
 // Relayer (Spec 6.1/6.3). Trust model, stated in README/THREAT_MODEL:
 // - Holds exactly one secret: RELAYER_SECP_KEY (classical). No ML-DSA key.
-// - Window scoped to Astragal contracts only; cannot forge (ML-DSA verified
-//   on chain), cannot learn unrevealed secrets, cannot move bonds.
+// - Its EVM window is capped (txs, max value, blocks) and the backend only
+//   relays calls to the Astragal contracts; the window itself has no target
+//   allow-list. It cannot forge (ML-DSA verified on chain), cannot learn
+//   unrevealed secrets, cannot move bonds.
 // - Can delay/drop/spam inside the window. Self-relay is the fallback.
 // Pipeline: simulate with eth_call first (422 on revert, nothing sent),
 // then send legacy tx with explicit tight gas limit + gasPrice = rpc*13/10,

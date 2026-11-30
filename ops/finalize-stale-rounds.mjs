@@ -20,8 +20,8 @@ const { loadSecrets, walletFromSecrets, publicClient, gasPrice13, log } =
   await import('../keeper/lib/chain.mjs');
 const { ASTRAGAL_ABI, VIEWS_ABI } = await import('../backend/src/abi/astragal.mjs');
 
-const CORE = '0xd800512a7a9437d5645102310f84c5d6a4c09a74';
-const VIEWS = { address: '0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d', abi: VIEWS_ABI };
+const CORE = '0x30bc333b19ad70d485ed7526443b0fb530980e37';
+const VIEWS = { address: '0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb', abi: VIEWS_ABI };
 const ASTRAGAL = { address: CORE, abi: ASTRAGAL_ABI };
 const GAS_FINALIZE = 120000n; // measured estimate 55,129 (2026-11-29); 2x headroom, floor charges 60,000
 

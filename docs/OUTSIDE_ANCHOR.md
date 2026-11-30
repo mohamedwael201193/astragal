@@ -53,7 +53,7 @@ abort — the penalty is the proof, and it is theirs to pay, ~0.02 QOR).
 They also pay their own gas (~0.4 QOR for the pair at current prices).
 Setup: generate keys, register + KEM (anchor CLI), fund 1.5 QOR float.
 Then the pair runs with THEIR anchor address in the seat and the
-evidence (lab.json, evidence/rounds/N.json) records it.
+evidence (lab.json, evidence/rounds/<core8>-live-N.json (first deployment: previous-deployment/N.json)) records it.
 
 ### Path B — outside KEEPER seat held through rounds (stronger, bigger ask)
 
@@ -105,7 +105,7 @@ it as the flip.
   funding trace (P19 method) BEFORE any round — if the trace shows team
   funding, stop.
 - 1 Dec: fresh A/B pair with the outside anchor (rounds 12/13 or later);
-  archive evidence/rounds/N.json; update seats.json (class OUTSIDE,
+  archive evidence/rounds/<core8>-live-N.json (first deployment: previous-deployment/N.json); update seats.json (class OUTSIDE,
   fundingGroup independent); reverify R19/R20 pass with the new pair.
 - 2 Dec: Independent re-review of the outside pair. Buffer: none — any slip
   kills the flip for this deadline.
@@ -135,7 +135,7 @@ it as the flip.
 - [ ] The volunteer's anchor address appears in `seats.json` as
       OUTSIDE with an independent fundingGroup; R20 passes.
 - [ ] A fresh pair ran with that anchor in the seat (fault via
-      reconstruct + control via reveal), archived in evidence/rounds/.
+      reconstruct + control via reveal), archived in evidence/rounds/ (keyed by core address).
 - [ ] R19 passes on the new pair; A reviewer independently recomputes it.
 - [ ] The volunteer's keys were never in team hands (no secrets dir,
       no seed in any chat, log, or file).

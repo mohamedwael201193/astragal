@@ -391,7 +391,7 @@ export async function recomputeRoundFromLogs(round: number): Promise<LogRecomput
         `${acked.length} Acked log${acked.length === 1 ? '' : 's'} in ${range} (seats ` +
         `${[...new Set(acked.map((a) => Number(a.args.seat)))].join(', ')}) — per anchor: ${detail.join(', ') || 'none'}. ` +
         (cert === null
-          ? 'No AcksClosed log, so there is no certified set to compare with yet.'
+          ? 'No AcksClosed log, so there is no certified set to compare with yet'
           : `By the A=${A} rule ${certifiedNow.size} anchor${certifiedNow.size === 1 ? ' is' : 's are'} certified; ` +
             `AcksClosed certifiedMask ${cert === 0 ? 'has no bit set' : `sets ${certifiedChain.size} anchor bit${certifiedChain.size === 1 ? '' : 's'}`}` +
             `${sameSet ? ' — equal' : ' — does NOT equal the recomputed set'}`) +

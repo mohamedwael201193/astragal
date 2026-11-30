@@ -25,7 +25,7 @@ This file lists what Astragal does not do or has not shown yet. The `/judges` pa
 ## Contracts
 
 - **Raffle:** deployed, not drawn.
-- **Audit:** no external audit has been completed.
+- **Audit:** no external audit has been completed and QCAI has not run. `docs/AUDIT.md` records that status, what has been checked instead, and what a run would be pasted from.
 - **PqLib** is the platform library, used as deployed and not redeployed by us.
 
 ## Not claimed

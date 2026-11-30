@@ -16,6 +16,10 @@ not fix it (verified 2026-11-29).
 
 ## Results (2026-11-29, 107 default tests + 4 realcrypto tests, all green)
 
+This section is the first coverage run, with 107 default tests. Later passes
+added tests (see the branch push section below), and the suite is now 219
+tests; the per-file table in this section is that earlier run's.
+
 Default suite (`FOUNDRY_PROFILE=coverage forge coverage --ir-minimum`):
 
 | File | % Lines | % Statements | % Branches | % Funcs |

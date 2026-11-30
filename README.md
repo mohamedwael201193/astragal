@@ -15,26 +15,6 @@ Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a kee
 
 ---
 
-## Contents
-
-1. [The problem](#the-problem)
-2. [The solution](#the-solution)
-3. [How a round works](#how-a-round-works)
-4. [Why an aborting anchor cannot withhold](#why-an-aborting-anchor-cannot-withhold)
-5. [Deep QoreChain integration](#deep-qorechain-integration)
-6. [Contracts and addresses](#contracts-and-addresses)
-7. [Testnet addresses](#testnet-addresses) and [proofs, each with a link](#proofs-each-with-a-link)
-8. [Verify it yourself](#verify-it-yourself)
-9. [Use the randomness in a contract](#use-the-randomness-in-a-contract)
-10. [The app](#the-app)
-11. [What we used](#what-we-used)
-12. [Run and test](#run-and-test)
-13. [Repository map](#repository-map)
-14. [Credits](#credits)
-15. [License](#license)
-
----
-
 ## The problem
 
 Onchain randomness has to survive three attacks at once.
@@ -117,7 +97,7 @@ Astragal is built on QoreChain primitives, not around them.
 
 **Addresses and proof links.**
 - QoreChain accounts are bech32 `qor1...`. The backend derives `qor1` addresses from `0x` addresses with the SDK-verified encoder and checks them against five oracle vectors.
-- The Diana explorer indexes Cosmos transaction hashes. The backend proof endpoint returns, for any EVM hash, the live receipt, the derived Cosmos hash and the explorer link: `/api/proof/tx/<evm-hash>` and `/api/proof/address/<0x-address>`. All 113 cited transactions in `evidence/proof-links/cosmos-hashes.json` were derived and matched.
+- The Diana explorer indexes Cosmos transaction hashes. The backend proof endpoint returns, for any EVM hash, the live receipt, the derived Cosmos hash and the explorer link: `/api/proof/tx/<evm-hash>` and `/api/proof/address/<0x-address>`. All 127 cited transactions in `evidence/proof-links/cosmos-hashes.json` were derived and matched.
 
 **Contract size.** Diana enforces the 24,576-byte contract limit at execution. The core was split into core, settlement, views and two linked libraries. The live core is 22,045 bytes. The split is documented as a measured probe in `docs/PROBES.md` (P7).
 
@@ -147,15 +127,7 @@ The core's LIVE parameters, read from the chain: N=5 seats, T=3 threshold, A=4 a
 
 ### Earlier deployment (still on chain, source of the fault-demo pair)
 
-The first deployment of the same contract set carries the paired fault and control rounds below. Its records live in `evidence/rounds/previous-deployment/`.
-
-| Contract | Address |
-|---|---|
-| Astragal (core) | `0xd800512a7a9437d5645102310f84c5d6a4c09a74` |
-| AstragalViews | `0x9e9ef0e039e1cd60ec15934ffc8bb7979e91430d` |
-| KeeperRegistry | `0xf837f71c4b1af661ff4781cdf4331efe1200a9e3` |
-| AstragalSettlement | `0x4206d3247bce0c80ef6b4a69493234b3606e4254` |
-| AstragalRouter | `0x48e0209f8a1a47788c0a789fb068d35c7773866e` |
+The first deployment of the same contract set carries the paired fault and control rounds. Its five contract addresses are in [`docs/PROOFS.md`](docs/PROOFS.md#earlier-deployment).
 
 ## Testnet addresses
 
@@ -202,33 +174,13 @@ The values are the ones `AstragalViews` returns from `randomness(round)`, also s
 
 ### The fault and control pair (earlier deployment, core `0xd800512a7a9437d5645102310f84c5d6a4c09a74`)
 
-| Step | Round 9, fault: anchor goes silent | Round 11, control: anchor reveals |
-|---|---|---|
-| Open | [`0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6`](https://astragal-api.onrender.com/api/proof/tx/0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6) | [`0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0`](https://astragal-api.onrender.com/api/proof/tx/0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0) |
-| Anchor commit | [`0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94`](https://astragal-api.onrender.com/api/proof/tx/0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94) | [`0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b`](https://astragal-api.onrender.com/api/proof/tx/0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b) |
-| Guest commit | [`0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5`](https://astragal-api.onrender.com/api/proof/tx/0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5) | [`0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658`](https://astragal-api.onrender.com/api/proof/tx/0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658) |
-| Guest reveal | [`0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4`](https://astragal-api.onrender.com/api/proof/tx/0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4) | [`0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547`](https://astragal-api.onrender.com/api/proof/tx/0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547) |
-| Close acks | [`0xb8f090eebf260d528253c9388a75974702f6742cf2531e5bb1b2adf22c1213da`](https://astragal-api.onrender.com/api/proof/tx/0xb8f090eebf260d528253c9388a75974702f6742cf2531e5bb1b2adf22c1213da) | [`0x05e6ebc66097513a841cd3633772092100c619c0baf4d353092859f510ff7498`](https://astragal-api.onrender.com/api/proof/tx/0x05e6ebc66097513a841cd3633772092100c619c0baf4d353092859f510ff7498) |
-| Keeper path | reconstruct [`0x41309afef56e29076aaf8bcedf2935300113a1523ea185e936f3f909cc70d5ab`](https://astragal-api.onrender.com/api/proof/tx/0x41309afef56e29076aaf8bcedf2935300113a1523ea185e936f3f909cc70d5ab) | anchor reveal [`0xc8974f28c3466dba63d4d38d13d710ab69625d3eaaa2a2815e038265bbf240e9`](https://astragal-api.onrender.com/api/proof/tx/0xc8974f28c3466dba63d4d38d13d710ab69625d3eaaa2a2815e038265bbf240e9) |
-| Finalize | [`0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1`](https://astragal-api.onrender.com/api/proof/tx/0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1) | [`0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331`](https://astragal-api.onrender.com/api/proof/tx/0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331) |
-| Settle anchor | [`0x510fcef078b5933a4aef512c6340676a1f686abfbc46b83000a66c50e6a37e5d`](https://astragal-api.onrender.com/api/proof/tx/0x510fcef078b5933a4aef512c6340676a1f686abfbc46b83000a66c50e6a37e5d) | [`0x51ff22a7efc25cc0579f20458cbdf288f247a91aad9b699ee578f2fc68101ab3`](https://astragal-api.onrender.com/api/proof/tx/0x51ff22a7efc25cc0579f20458cbdf288f247a91aad9b699ee578f2fc68101ab3) |
-| Value | `0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c` | `0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908` |
-
-In both rounds the recompute from public logs equals the chain value (`valueOk` is true in `evidence/rounds/previous-deployment/`), the same anchor is used in both, with its own secret per round (reconstructed in round 9, revealed in round 11), and both have one anchor and one guest included. Withdrawal of the settled refunds: [`0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e`](https://astragal-api.onrender.com/api/proof/tx/0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e).
+Two real rounds on the same chain, same anchor, one position apart. In the first the anchor commits, is acked, and then never reveals: keepers post shares and the contract reconstructs the secret. In the second it reveals normally. Both count one anchor and one guest, both end `Finalized`, and in both the recompute from public logs matches the chain value byte for byte. Every hash in the pair is in [`docs/PROOFS.md`](docs/PROOFS.md#the-fault-and-control-pair).
 
 ### Proof records in the repo
 
-| Evidence | File |
-|---|---|
-| Deployment records and constructor arguments | `contracts/deployments/diana.json` (first deployment); current stack in the tables above |
-| Every round's transactions, blocks and recompute | `evidence/rounds/` |
-| EVM hash to Cosmos hash map, 113 of 113 derived | `evidence/proof-links/cosmos-hashes.json` |
-| Live PQC precompile gas and conformance | `evidence/p6-verify-gas.json` |
-| Funding trace for every seat | `evidence/funding-trace.json` |
-| Probe results P1 to P25 | `docs/PROBES.md` |
-| Rule-by-rule post-quantum checklist | `docs/PQ_CHECKLIST.md` |
-| Coverage and mutation report | `docs/COVERAGE.md` |
-| Threat model | `docs/THREAT_MODEL.md` |
+Deployment records, every round's transactions and recompute, the EVM to Cosmos hash map (127 of 127 derived), the precompile gas measurement and the funding trace are listed in [`docs/PROOFS.md`](docs/PROOFS.md#proof-records-in-the-repo).
+
+No third-party audit has been performed and the QCAI contract auditor has not run on this project. [`docs/AUDIT.md`](docs/AUDIT.md) records that status, what stands in for an audit here, and how a finding would be treated.
 
 ## Verify it yourself
 
@@ -241,14 +193,7 @@ The seat table carries a computed independence label for every seat (TEAM, TEAM-
 
 ## Use the randomness in a contract
 
-One call on `AstragalViews` reads a round. A consumer that follows four rules cannot be steered by anyone who learns the output after entries closed:
-
-1. Pick a round that is `Open` and whose `commitEnd` is at least `MIN_LEAD` blocks away when your state becomes irreversible.
-2. Close every entry before `commitEnd`.
-3. Settle only when `randomness(round)` is ready. If you need the bias-resistance claim, also require `isStrong(round)`.
-4. If the round failed, refund.
-
-`contracts/src/consumers/AstragalConsumerBase.sol` implements these rules. Working examples on chain: the Raffle, the Dice game and `ExampleCoinFlip` in the table above. `AstragalRouter` offers a request and fulfil flow with a per-consumer derivation, `derive(round, consumer, salt)`, so two consumers of one round get separate values.
+One call on `AstragalViews` reads a round. A consumer that follows four rules cannot be steered by anyone who learns the output after entries closed, and `contracts/src/consumers/AstragalConsumerBase.sol` implements them. Working examples on chain: the Raffle, the Dice game and `ExampleCoinFlip` in the table above. [`docs/INTEGRATION.md`](docs/INTEGRATION.md) has the four rules and the Router's per-consumer derivation.
 
 ## The app
 

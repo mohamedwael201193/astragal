@@ -30,8 +30,11 @@ be prepared without the browser is DONE — see "Preconditions".
   keccak `0xc0a906b4…`; AstragalViews 8,885 B; KeeperRegistry 9,219 B;
   PqLib 2,545 B; Shamir 2,423 B; consumers all match).
 - `node contracts/script/flatten.mjs --on-chain` — **PASS**: the flat
-  build also equals the LIVE on-chain code for all 7 deployed contracts
-  (core, Views, Router, Raffle, Dice, CoinFlip, Sponsor).
+  build also equals the LIVE on-chain code for all 11 deployed contracts
+  (core, Views, Router, Raffle, Dice, CoinFlip, Sponsor, KeeperRegistry,
+  AstragalSettlement, PqLib, Shamir), 11 of 11 MATCH. An earlier version of
+  this line said 7 and left out the registry, settlement and the two
+  libraries; the script always checked them.
 - The flat files are the submission artifacts: `contracts/flat/*.flat.sol`.
 
 ## Browser steps (parent)

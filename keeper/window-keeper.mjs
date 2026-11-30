@@ -186,22 +186,42 @@ export async function renewIfNeeded(name, secrets, opts = {}) {
  * Periodic keeper. `secretsByName` is {k1..k4, anchor}; `log` is a JSON-line
  * logger. Each account is attempted independently: one failure never blocks the
  * others, and a failed attempt is retried on the next tick.
+ *
+ * The open-round guard is bounded on purpose. A renewal must not land in the
+ * middle of a round: it spends that account's cosmos sequence and gas while the
+ * keepers are sending. But a round can stay Open through reconEnd, and an
+ * unreadable round state must not starve the windows until every sender is dead.
+ * So a deferral lasts at most `deferCap` consecutive ticks (default 6, i.e. 30
+ * minutes at the 300 s cadence); after that the renewal goes ahead and logs
+ * `renewing-after-defer-cap`. An error from `roundIsOpen` is never read as "no
+ * round is open" — it counts as a deferral, and the message is logged.
  */
-export function startWindowKeeper(secretsByName, { log, everyMs = 300_000, roundIsOpen, renew = renewIfNeeded, ...opts } = {}) {
+export function startWindowKeeper(secretsByName, { log, everyMs = 300_000, roundIsOpen, renew = renewIfNeeded, deferCap = 6, ...opts } = {}) {
   const names = Object.keys(secretsByName ?? {});
   const say = log ?? ((o) => console.log(JSON.stringify(o)));
   if (names.length === 0) { say({ service: 'astragal-window-keeper', event: 'disabled', reason: 'no secrets' }); return null; }
   let busy = false;
+  let defers = 0; // consecutive ticks held back by an open (or unreadable) round
   const tick = async () => {
     if (busy) return;
     busy = true;
     try {
-      // Never renew while a round is Open: the keepers are mid-send, and a
-      // renewal consumes the account's cosmos sequence and gas in that window.
-      if (roundIsOpen && (await roundIsOpen().catch(() => false))) {
-        say({ service: 'astragal-window-keeper', event: 'deferred', reason: 'a round is open' });
-        return;
+      let state = 'closed';
+      let why = null;
+      if (roundIsOpen) {
+        try { state = (await roundIsOpen()) ? 'open' : 'closed'; }
+        catch (err) { state = 'unknown'; why = String(err?.message ?? err).slice(0, 120); }
       }
+      if (state !== 'closed') {
+        defers += 1;
+        const reason = state === 'open' ? 'a round is open' : 'round state unreadable';
+        if (defers <= deferCap) {
+          say({ service: 'astragal-window-keeper', event: state === 'open' ? 'deferred' : 'deferred-unreadable', reason, defers, deferCap, ...(why ? { msg: why } : {}) });
+          return;
+        }
+        say({ service: 'astragal-window-keeper', event: 'renewing-after-defer-cap', reason, defers, deferCap, ...(why ? { msg: why } : {}) });
+      }
+      defers = 0;
       for (const name of names) {
         try {
           const r = await renew(name, secretsByName[name], opts);
@@ -214,7 +234,7 @@ export function startWindowKeeper(secretsByName, { log, everyMs = 300_000, round
       busy = false;
     }
   };
-  say({ service: 'astragal-window-keeper', event: 'started', accounts: names, everyMs });
+  say({ service: 'astragal-window-keeper', event: 'started', accounts: names, everyMs, deferCap });
   tick();
   const timer = setInterval(tick, everyMs);
   timer.unref?.();

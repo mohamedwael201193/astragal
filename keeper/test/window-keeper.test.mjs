@@ -87,6 +87,39 @@ describe('startWindowKeeper', () => {
     expect(logs.some((l) => l.event === 'deferred')).toBe(true);
   });
 
+  it('bounds the open-round deferral so the windows cannot starve', async () => {
+    const calls = [];
+    const logs = [];
+    startWindowKeeper(secrets, {
+      log: (o) => logs.push(o),
+      roundIsOpen: async () => true,
+      renew: async () => { calls.push(1); return { renewed: true, qor1: 'qor1x', txHash: '0xdead' }; },
+      everyMs: 10,
+      deferCap: 2,
+    });
+    await new Promise((r) => setTimeout(r, 120));
+    expect(logs.filter((l) => l.event === 'deferred').length).toBeGreaterThanOrEqual(2);
+    expect(logs.some((l) => l.event === 'renewing-after-defer-cap')).toBe(true);
+    expect(calls.length).toBeGreaterThan(0);
+  });
+
+  it('treats an unreadable round state as a hold, not as "no round is open"', async () => {
+    const calls = [];
+    const logs = [];
+    startWindowKeeper(secrets, {
+      log: (o) => logs.push(o),
+      roundIsOpen: async () => { throw new Error('rpc 429'); },
+      renew: async () => { calls.push(1); return { renewed: true, qor1: 'qor1x', txHash: '0xdead' }; },
+      everyMs: 10,
+      deferCap: 2,
+    });
+    await new Promise((r) => setTimeout(r, 120));
+    const held = logs.filter((l) => l.event === 'deferred-unreadable');
+    expect(held.length).toBeGreaterThanOrEqual(2);
+    expect(held[0].msg).toMatch(/rpc 429/);
+    expect(calls.length).toBeGreaterThan(0);
+  });
+
   it('renews when no round is open', async () => {
     const calls = [];
     const logs = [];

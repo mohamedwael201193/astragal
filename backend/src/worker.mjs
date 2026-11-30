@@ -175,7 +175,10 @@ export function startWorker() {
         const wk = await import('../../keeper/window-keeper.mjs');
         const wlog = (o) => { const { service, event, ...rest } = o; log(event, rest); };
         // Never renew while a round is Open: the keepers are mid-send, and a
-        // renewal spends that account's cosmos sequence and gas in the same window.
+        // renewal spends that account's cosmos sequence and gas in the same
+        // window. Bounded: the keeper holds back at most WINDOW_RENEW_DEFER_CAP
+        // ticks (6 x 300 s), and an unreadable round state counts as a hold,
+        // never as "not open".
         const roundIsOpen = async () => {
           const views = viewsFor('live');
           if (!views) return false;
@@ -190,6 +193,7 @@ export function startWorker() {
           belowBlocks: Number(process.env.WINDOW_RENEW_BELOW_BLOCKS ?? 3000),
           allowedTargets: [config.ASTRAGAL_LIVE, config.REGISTRY_LIVE].filter(Boolean),
           roundIsOpen,
+          deferCap: Number(process.env.WINDOW_RENEW_DEFER_CAP ?? 6),
         });
       } catch (err) {
         log('window-keeper-failed', { msg: String(err?.message ?? err).slice(0, 160) });

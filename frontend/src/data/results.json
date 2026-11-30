@@ -173,6 +173,22 @@
       "statusName": "Finalized",
       "value": "0x38f2539f1b3d7d11162cf8cc72e125c652ee48dd33a4d55f2898db4478243a71",
       "valueOk": true
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 18,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d8e5",
+      "valueOk": true
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 20,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xb1ac30781971de202b0b721e107658863ccb3b7bb6a44e5e71c01463f734b21a",
+      "valueOk": true
     }
   ],
   "cosmosTxs": [

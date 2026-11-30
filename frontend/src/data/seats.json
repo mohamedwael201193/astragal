@@ -2,8 +2,8 @@
   "network": "diana-testnet",
   "ok": true,
   "instance": "live",
-  "asOfBlock": 11002239,
-  "epoch": 3,
+  "asOfBlock": 11010707,
+  "epoch": 7,
   "seats": [
     {
       "seat": 1,

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T01:58:29.398Z",
-  "source": "LIVE core 0x30bc333b19ad70d485ed7526443b0fb530980e37: /api/rounds (instance live) at 2026-11-30T01:58:29.398Z + evidence/rounds/30bc333b-live-*.json. Rounds with core 0xd800512a7a9437d5645102310f84c5d6a4c09a74 are the previous deployment (evidence/rounds/previous-deployment), kept for the record and hidden from live pages.",
+  "generatedAt": "2026-11-30T05:25:55.681Z",
+  "source": "LIVE core 0x30bc333b19ad70d485ed7526443b0fb530980e37: /api/rounds (instance live) at 2026-11-30T05:25:55.686Z + evidence/rounds/30bc333b-live-*.json. Rounds with core 0xd800512a7a9437d5645102310f84c5d6a4c09a74 are the previous deployment (evidence/rounds/previous-deployment), kept for the record and hidden from live pages.",
   "rounds": [
     {
       "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
@@ -881,6 +881,87 @@
       },
       "cause": null,
       "note": "Strong round: 1 anchor included, 4 keeper acks. Hashes read from chain logs of the live core (open, anchor commit, acks, close-acks, anchor reveal, finalize); value read from the views contract."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 17,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 11003279,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 18,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d8e5",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11005689,
+      "finalizeBlock": null,
+      "txs": {
+        "open": "0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72",
+        "commitAnchor": "0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547",
+        "revealAnchor": "0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f",
+        "finalize": "0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 4 team keeper acks (seats 1-4), 0 guests, 0 outside participants. Run unattended by the in-process worker on Render; the open was sent by the relayer (0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE). Hashes read from the worker log and chain logs of the live core; value read from the views contract."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 19,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 11008115,
+      "finalizeBlock": null,
+      "txs": {
+        "open": "0x5eeeadb4be6ccaef96348bdf03f47bf583d65aa927d7e1c698528e3d8d86a26d",
+        "finalize": "0x0f266bf1afd36be864619924c4f6732eefce1a7a670e916c8056ee179c501ad0"
+      },
+      "cause": null,
+      "note": "Failed. Opened through the public /api/open by an unidentified caller while the keeper worker was off, so no keeper or anchor took part: anchorsIncluded 0, guestsIncluded 0. Close-acks and finalize were sent by the relayer. Not a randomness value."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 20,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xb1ac30781971de202b0b721e107658863ccb3b7bb6a44e5e71c01463f734b21a",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11010523,
+      "finalizeBlock": null,
+      "txs": {
+        "open": "0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f",
+        "commitAnchor": "0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab",
+        "revealAnchor": "0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1",
+        "finalize": "0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a"
+      },
+      "cause": null,
+      "note": "Strong round, team-only: 1 house anchor included, 4 team keeper acks (seats 1-4), 0 guests, 0 outside participants. Opened through the public /api/open (the caller is not identified; the keeper worker was up and served it). Run unattended by the in-process worker on Render; finalized through the relayer. Hashes read from the worker log and chain logs of the live core; value read from the views contract."
     }
   ]
 }

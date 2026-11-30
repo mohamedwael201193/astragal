@@ -1,0 +1,15 @@
+{
+  "schema": "astragal-round-v1",
+  "network": "diana-testnet",
+  "instance": "live",
+  "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+  "round": 19,
+  "strong": false,
+  "note": "Failed. Opened through the public /api/open by an unidentified caller while the keeper worker was off, so no keeper or anchor took part: anchorsIncluded 0, guestsIncluded 0. Close-acks and finalize were sent by the relayer. Not a randomness value.",
+  "txs": {
+    "open": "0x5eeeadb4be6ccaef96348bdf03f47bf583d65aa927d7e1c698528e3d8d86a26d",
+    "close-acks": "0xf104a26a212e2a812a39c18bfd34abd1999c5457dd482ddc6b6f9c41a4d410dc",
+    "finalize": "0x0f266bf1afd36be864619924c4f6732eefce1a7a670e916c8056ee179c501ad0"
+  },
+  "value": null
+}

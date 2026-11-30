@@ -1,0 +1,21 @@
+{
+ "schema": "astragal-round-v1",
+ "network": "diana-testnet",
+ "instance": "live",
+ "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+ "round": 18,
+ "strong": true,
+ "note": "Strong round, team-only: 1 house anchor included, 4 team keeper acks (seats 1-4), 0 guests, 0 outside participants. Run unattended by the in-process worker on Render; the open was sent by the relayer (0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE). Hashes read from the worker log and chain logs of the live core; value read from the views contract.",
+ "txs": {
+  "open": "0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72",
+  "anchor-commit": "0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547",
+  "ack-seat-2": "0x5050390bd581d79719fd9b1a7ef034913f47930d88e7cc7304391ebe7377fe7c",
+  "ack-seat-1": "0x7c1487d04bfc1f247a271680ac3d3c0ed424c6c021a1e9b97e2813afc63dfb3d",
+  "ack-seat-4": "0xf0b966e31a73be2c635e5b77b7fb0189547cb0ef4a45509200934d3227086e7d",
+  "ack-seat-3": "0x5c5d04c4301b1adc608ee7965f21acfc4b6fa536b7b100e1219e7451e744f509",
+  "close-acks": "0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2",
+  "anchor-reveal": "0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f",
+  "finalize": "0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c"
+ },
+ "value": "0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d8e5"
+}

@@ -62,6 +62,8 @@ export default function Judges() {
     ? chain.data.rounds.map((r) => ({ id: r.id, statusName: r.statusName }))
     : recordedRounds.rounds.map((r) => ({ id: r.round, statusName: r.statusName }));
   const latestFinId = latestRecordedFinalizedId(allRounds, recordedRounds.rounds);
+  const finCount = recordedRounds.rounds.filter((r) => r.statusName === 'Finalized').length;
+  const failCount = recordedRounds.rounds.filter((r) => r.statusName !== 'Finalized').length;
   const latestRec = recordedRounds.rounds.find((r) => r.round === latestFinId)!;
   // Labelled history: the first finalized LIVE round, and the failed
   // first round. Never presented as current.
@@ -160,6 +162,13 @@ export default function Judges() {
         and never finalized. 4 TEAM seats claimed, status TEAM-HEAVY; no outside seat exists, no attack has been mined, no
         QCAI run has happened. Everything below reads live when it exists — and says NOT RUN until then. Nothing here
         is hard-coded to pass.
+      </p>
+      <p className="ag-lead" data-testid="judges-not-done" style={{ marginTop: 12 }}>
+        <strong>What is not done.</strong> {finCount} live rounds finalized and {failCount} failed or abandoned; every
+        finalized live round was served by team keepers (the seats are TEAM-FUNDED), so no round shows outside
+        participation yet. The round-open call is public: one outside call can open a round per 30 minutes while the
+        keepers are up, and that round still counts as team-run. A round opened while the keeper worker was off failed
+        with no keepers. The raffle is deployed and has not been drawn. See docs/KNOWN_ISSUES.md.
       </p>
       </RouteMast>
 

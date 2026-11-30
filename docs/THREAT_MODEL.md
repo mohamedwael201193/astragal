@@ -19,12 +19,11 @@ source commit `15f6327be5a23399643ba64e7c25dc4d788b74de`):
 `AstragalRaffle 0x67e79f32f152fccd674ad7f9a99110019e3a47c8`,
 `AstragalSponsor 0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` (the sponsor the API drips through; the Phase 6 deployment also deployed `0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf` at block 10,993,622, but its `OPERATOR()` is the deployer, so the relayer cannot drip it and it has never been used).
 
-Live state snapshot (read 2026-11-29 ~10:50 EET, head block 10960060):
-`lastRound` 14, round 14 status Failed (zero commits, openBlock 10958850);
-rounds 7, 8, 9, 11, 12, 13 Finalized; router `nextId()` 0 on LIVE and on
-LAB (no consumer request has ever been made); keeper seats 4 of 5 filled,
-all TEAM (see §2); spend drawn 10.111475797 QOR of a 350 QOR cap
-(`ops/spend.json`).
+Live state snapshot (read 2026-11-30 14:25Z, head block 11,032,953):
+`lastRound` 34, status Finalized (ackSeats 15, anchorsIncluded 1); rounds 27
+through 34 all Finalized on this stack; router `nextId()` 3 on LIVE, request 3
+fulfilled (see the open items); the sponsor the API drips through is
+`0xf4b2eced…` (above).
 
 Parameters (LIVE): `N = 5` keeper seats, threshold `T = 3`, acks needed
 `A = 4`, `ANCHOR_BOND = 0.2 QOR`, windows COMMIT 100 / ACK 60 / REVEAL 30 /

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Astragal architecture on QoreChain Diana">
+<title>Astragal architecture on QoreChain Diana</title>
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0f1a52"/></marker>
+<marker id="ac" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f44c4"/></marker></defs>
+<rect width="1200" height="640" rx="16" fill="#efe3cb"/>
+<text x="36" y="48" font-size="26" font-weight="700" fill="#0f1a52">Astragal on QoreChain Diana (EVM 9800)</text>
+<text x="36" y="74" font-size="14" fill="#4d5578">Every authenticated action is an ML-DSA-87 signature, verified on chain through the PQC precompile.</text>
+<!-- people -->
+<rect x="36" y="110" width="250" height="110" rx="12" fill="#f6edd9" stroke="#0f1a52" stroke-width="2"/>
+<text x="56" y="140" font-size="17" font-weight="700" fill="#0f1a52">Guest (phone)</text>
+<text x="56" y="164" font-size="13" fill="#4d5578">ML-DSA-87 key made in the browser</text>
+<text x="56" y="184" font-size="13" fill="#4d5578">commit hash, later reveal secret</text>
+<text x="56" y="204" font-size="13" fill="#4d5578">no QOR needed</text>
+<rect x="36" y="250" width="250" height="110" rx="12" fill="#f6edd9" stroke="#0f1a52" stroke-width="2"/>
+<text x="56" y="280" font-size="17" font-weight="700" fill="#0f1a52">Anchor (bonded dealer)</text>
+<text x="56" y="304" font-size="13" fill="#4d5578">Shamir 3-of-5 shares of its secret</text>
+<text x="56" y="324" font-size="13" fill="#4d5578">each sealed with ML-KEM-1024</text>
+<text x="56" y="344" font-size="13" fill="#4d5578">bond 0.2 QOR</text>
+<rect x="36" y="390" width="250" height="110" rx="12" fill="#f6edd9" stroke="#0f1a52" stroke-width="2"/>
+<text x="56" y="420" font-size="17" font-weight="700" fill="#0f1a52">Keeper committee (5 seats)</text>
+<text x="56" y="444" font-size="13" fill="#4d5578">open envelopes, ack matching shares</text>
+<text x="56" y="464" font-size="13" fill="#4d5578">post shares if an anchor aborts</text>
+<text x="56" y="484" font-size="13" fill="#4d5578">bond 1 QOR per seat</text>
+<!-- relayer -->
+<rect x="360" y="190" width="220" height="130" rx="12" fill="#e6d8bb" stroke="#0f1a52" stroke-width="2"/>
+<text x="380" y="220" font-size="17" font-weight="700" fill="#0f1a52">Relayer API</text>
+<text x="380" y="244" font-size="13" fill="#4d5578">pays gas inside an EVM</text>
+<text x="380" y="262" font-size="13" fill="#4d5578">window (PQC module)</text>
+<text x="380" y="284" font-size="13" fill="#4d5578">forwards signed payloads only,</text>
+<text x="380" y="302" font-size="13" fill="#4d5578">cannot forge</text>
+<!-- chain -->
+<rect x="650" y="110" width="514" height="390" rx="14" fill="#f6edd9" stroke="#1f44c4" stroke-width="3"/>
+<text x="672" y="142" font-size="18" font-weight="700" fill="#1f44c4">QoreChain Diana contracts</text>
+<rect x="672" y="160" width="230" height="64" rx="8" fill="#ffffff" stroke="#0f1a52"/>
+<text x="688" y="186" font-size="15" font-weight="700" fill="#0f1a52">Astragal (core)</text><text x="688" y="206" font-size="12" fill="#4d5578">rounds, bonds, claimables</text>
+<rect x="920" y="160" width="226" height="64" rx="8" fill="#ffffff" stroke="#0f1a52"/>
+<text x="936" y="186" font-size="15" font-weight="700" fill="#0f1a52">AstragalSettlement</text><text x="936" y="206" font-size="12" fill="#4d5578">bond settlement rules</text>
+<rect x="672" y="240" width="230" height="64" rx="8" fill="#ffffff" stroke="#0f1a52"/>
+<text x="688" y="266" font-size="15" font-weight="700" fill="#0f1a52">KeeperRegistry</text><text x="688" y="286" font-size="12" fill="#4d5578">seats, epochs, KEM key pins</text>
+<rect x="920" y="240" width="226" height="64" rx="8" fill="#ffffff" stroke="#0f1a52"/>
+<text x="936" y="266" font-size="15" font-weight="700" fill="#0f1a52">AstragalViews</text><text x="936" y="286" font-size="12" fill="#4d5578">all read-only views, digests</text>
+<rect x="672" y="320" width="474" height="64" rx="8" fill="#ffffff" stroke="#126350" stroke-width="2"/>
+<text x="688" y="346" font-size="15" font-weight="700" fill="#126350">Consumers: Router, Raffle, Dice, CoinFlip</text><text x="688" y="366" font-size="12" fill="#4d5578">read randomness(round) and isStrong(round) with one call</text>
+<rect x="672" y="400" width="230" height="80" rx="8" fill="#0f1a52"/>
+<text x="688" y="426" font-size="14" font-weight="700" fill="#efe3cb">Precompile 0x...0a01</text><text x="688" y="446" font-size="12" fill="#efe3cb">pqcVerify: ML-DSA-87, 4,627 B sig</text><text x="688" y="464" font-size="12" fill="#efe3cb">length gates run before the call</text>
+<rect x="920" y="400" width="226" height="80" rx="8" fill="#0f1a52"/>
+<text x="936" y="426" font-size="14" font-weight="700" fill="#efe3cb">Precompile 0x...0a02</text><text x="936" y="446" font-size="12" fill="#efe3cb">key status: registered, algo 1,</text><text x="936" y="464" font-size="12" fill="#efe3cb">2,592 B key, possession proven</text>
+<!-- arrows -->
+<path d="M286 165 L360 235" stroke="#0f1a52" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M286 305 L360 275" stroke="#0f1a52" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M286 445 L330 445 L330 300 L360 290" stroke="#0f1a52" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<path d="M580 255 L650 255" stroke="#1f44c4" stroke-width="3" fill="none" marker-end="url(#ac)"/>
+<text x="590" y="244" font-size="12" fill="#1f44c4">signed tx</text>
+<!-- verifier -->
+<rect x="360" y="400" width="220" height="100" rx="12" fill="#f6edd9" stroke="#0f1a52" stroke-width="2"/>
+<text x="380" y="430" font-size="17" font-weight="700" fill="#0f1a52">Anyone, any browser</text>
+<text x="380" y="452" font-size="13" fill="#4d5578">/verify reads chain logs and</text>
+<text x="380" y="470" font-size="13" fill="#4d5578">recomputes the 32-byte value</text>
+<path d="M650 450 L580 450" stroke="#126350" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+<text x="36" y="560" font-size="14" fill="#0f1a52" font-weight="700">Sealed shares: KEM-only envelopes of 1,848 bytes, bound on chain by envelopesRoot.</text>
+<text x="36" y="584" font-size="14" fill="#4d5578">Output = keccak256(DOM_OUT, chainid, core, round, XOR of terms, anchors included, guests included). No block field is read.</text>
+<text x="36" y="608" font-size="14" fill="#4d5578">Testnet only. Test QOR has no value.</text>
+</svg>

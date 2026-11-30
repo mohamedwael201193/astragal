@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Astragal round lifecycle in blocks">
+<title>Astragal round lifecycle in blocks (LIVE parameters)</title>
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0f1a52"/></marker></defs>
+<rect width="1200" height="520" rx="16" fill="#efe3cb"/>
+<text x="36" y="48" font-size="26" font-weight="700" fill="#0f1a52">One round, measured in blocks</text>
+<text x="36" y="74" font-size="14" fill="#4d5578">LIVE windows: commit 100, ack 60, reveal 30, reconstruct 40. Block time is about 1.4 s. No timestamps in logic.</text>
+<rect x="36" y="120" width="400" height="70" fill="#1f44c4"/><text x="236" y="150" font-size="18" font-weight="700" fill="#efe3cb" text-anchor="middle">COMMIT</text><text x="236" y="172" font-size="13" fill="#efe3cb" text-anchor="middle">100 blocks</text>
+<rect x="436" y="120" width="240" height="70" fill="#0f1a52"/><text x="556" y="150" font-size="18" font-weight="700" fill="#efe3cb" text-anchor="middle">ACK</text><text x="556" y="172" font-size="13" fill="#efe3cb" text-anchor="middle">60 blocks</text>
+<rect x="676" y="120" width="120" height="70" fill="#126350"/><text x="736" y="150" font-size="18" font-weight="700" fill="#efe3cb" text-anchor="middle">REVEAL</text><text x="736" y="172" font-size="13" fill="#efe3cb" text-anchor="middle">30</text>
+<rect x="796" y="120" width="160" height="70" fill="#9f2d19"/><text x="876" y="150" font-size="18" font-weight="700" fill="#efe3cb" text-anchor="middle">RECONSTRUCT</text><text x="876" y="172" font-size="13" fill="#efe3cb" text-anchor="middle">40 blocks</text>
+<rect x="956" y="120" width="208" height="70" fill="#f6edd9" stroke="#0f1a52" stroke-width="2"/><text x="1060" y="150" font-size="18" font-weight="700" fill="#0f1a52" text-anchor="middle">FINALIZE</text><text x="1060" y="172" font-size="13" fill="#4d5578" text-anchor="middle">value on chain</text>
+<g font-size="12" fill="#0f1a52" text-anchor="middle"><text x="40" y="214" text-anchor="start">openBlock</text><text x="436" y="214">commitEnd</text><text x="676" y="214">ackEnd</text><text x="796" y="214">revealEnd</text><text x="956" y="214">reconEnd</text></g>
+<g font-size="14" fill="#0f1a52">
+<rect x="36" y="250" width="352" height="200" rx="12" fill="#f6edd9" stroke="#1f44c4" stroke-width="2"/>
+<text x="54" y="278" font-weight="700" fill="#1f44c4">1. Commit</text>
+<text x="54" y="304" fill="#4d5578">Guests sign a commit hash.</text><text x="54" y="326" fill="#4d5578">Anchors post a bond, a commit and</text><text x="54" y="348" fill="#4d5578">five sealed share envelopes.</text><text x="54" y="370" fill="#4d5578">Digests bind chain, contract,</text><text x="54" y="392" fill="#4d5578">round and signer.</text>
+<rect x="424" y="250" width="352" height="200" rx="12" fill="#f6edd9" stroke="#0f1a52" stroke-width="2"/>
+<text x="442" y="278" font-weight="700">2. Ack and guest reveal</text>
+<text x="442" y="304" fill="#4d5578">Keepers open envelopes and ack only</text><text x="442" y="326" fill="#4d5578">shares that match the commitment.</text><text x="442" y="348" fill="#4d5578">4 acks certify an anchor.</text><text x="442" y="370" fill="#4d5578">Guests reveal their preimages.</text>
+<rect x="812" y="250" width="352" height="200" rx="12" fill="#f6edd9" stroke="#9f2d19" stroke-width="2"/>
+<text x="830" y="278" font-weight="700" fill="#9f2d19">3. Reveal, or reconstruct</text>
+<text x="830" y="304" fill="#4d5578">Anchor reveals its secret: done.</text><text x="830" y="326" fill="#4d5578">Anchor goes silent: 3 keepers post</text><text x="830" y="348" fill="#4d5578">shares, the contract interpolates the</text><text x="830" y="370" fill="#4d5578">secret. The output is unchanged and</text><text x="830" y="392" fill="#4d5578">the anchor loses 10% of its bond.</text>
+</g>
+<text x="36" y="490" font-size="14" fill="#4d5578">Measured on chain: round 13 opened at block 10996869, commitEnd 10996969, ackEnd 10997029, revealEnd 10997059, reconEnd 10997099.</text>
+</svg>

@@ -137,7 +137,7 @@ describe('bech32 qor1 (2026-11-29 fix)', () => {
   // old one: "invalid checksum (expected 6frcus got vvznpc)").
   const VECTORS = [
     ['0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd', 'qor1326uun7dghxxnlhrr6nwne3z9s0p3w7a6frcus'],
-    ['0xd800512a7a9437d5645102310f84c5d6a4c09a74', 'qor1mqq9z2n6jsma2ez3qgcslpx966jvpxn5mge90j'],
+    ['0x30bc333b19ad70d485ed7526443b0fb530980e37', 'qor1xz7rxwce44cdfp0dw5nygwc0k5cfsr3hz6nqlz'],
     ['0x0000000000000000000000000000000000000000', 'qor1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq8ghujl'],
     ['0xffffffffffffffffffffffffffffffffffffffff', 'qor1lllllllllllllllllllllllllllllllltekn44'],
     ['0x1111111111111111111111111111111111111111', 'qor1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg34kqp8d'],

@@ -6,7 +6,7 @@
  * Reads:
  *   ../contracts/deployments/diana.json  (authoritative deployment record,
  *     source commit a505e33, frozen ABI gate 2.G)
- *   ../evidence/rounds/1.json, ../evidence/rounds/2.json
+ *   ../evidence/rounds/previous-deployment/1.json, ../evidence/rounds/previous-deployment/2.json
  *   ../ops/accounts.json  (own.json mirror)
  *   ../frontend/src/data/snapshot.json  (outside-contract counters, for compare.json)
  * Writes (all committed — the site renders them on first paint and upgrades
@@ -54,7 +54,7 @@ const write = (p, obj) =>
 const diana = read('contracts/deployments/diana.json');
 const accounts = read('ops/accounts.json');
 const snapshot = read('frontend/src/data/snapshot.json');
-const rounds = [read('evidence/rounds/1.json'), read('evidence/rounds/2.json')];
+const rounds = [read('evidence/rounds/previous-deployment/1.json'), read('evidence/rounds/previous-deployment/2.json')];
 
 // diana.json names -> the lowercase short keys ops/reverify.mjs reads
 // (R2 needs contracts.astragal, R18 needs contracts.router/raffle).
@@ -108,7 +108,7 @@ write('deployments.json', {
 
 write('rounds.json', {
   generatedAt,
-  source: 'evidence/rounds/1.json + evidence/rounds/2.json',
+  source: 'evidence/rounds/previous-deployment/1.json + evidence/rounds/previous-deployment/2.json',
   rounds: rounds.map((r) => ({
     round: r.round,
     status: r.status,

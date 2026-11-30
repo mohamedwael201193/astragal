@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-29T18:44:51.842Z",
-  "source": "evidence/rounds/1.json + evidence/rounds/2.json + evidence/rounds/7.json + evidence/rounds/8.json + evidence/rounds/9.json + evidence/rounds/11.json + evidence/rounds/12.json + evidence/rounds/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29) + live /api/rounds snapshot for rounds 15–17 (2026-11-29) + live /api/rounds snapshot for round 18 (2026-11-29) + live /api/rounds snapshot for rounds 19, 20 (2026-11-29) + live /api/rounds snapshot for round 21 (2026-11-29) + live /api/rounds snapshot for rounds 22, 23, 25, 26, 27, 28, 29, 30, 31 (2026-11-29)",
+  "source": "evidence/rounds/previous-deployment/1.json + evidence/rounds/previous-deployment/2.json + evidence/rounds/previous-deployment/7.json + evidence/rounds/previous-deployment/8.json + evidence/rounds/previous-deployment/9.json + evidence/rounds/previous-deployment/11.json + evidence/rounds/previous-deployment/12.json + evidence/rounds/previous-deployment/13.json + RoundOpened/RoundFailed logs for rounds 3-6/10 (cast logs 10948874-10957900) + live /api/rounds snapshots + live /api/rounds snapshot for round 14 (2026-11-29) + live /api/rounds snapshot for rounds 15–17 (2026-11-29) + live /api/rounds snapshot for round 18 (2026-11-29) + live /api/rounds snapshot for rounds 19, 20 (2026-11-29) + live /api/rounds snapshot for round 21 (2026-11-29) + live /api/rounds snapshot for rounds 22, 23, 25, 26, 27, 28, 29, 30, 31 (2026-11-29)",
   "rounds": [
     {
       "round": 1,
@@ -138,7 +138,7 @@
         "finalize": "0x5e6b8ac0fe688a71b66b10f534b9c97f7ecf1c6d02d3c576085ce7a95e740ed9"
       },
       "cause": null,
-      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/7-recompute.json PASS). NOT a strong round."
+      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/previous-deployment/7-recompute.json PASS). NOT a strong round."
     },
     {
       "round": 8,
@@ -161,7 +161,7 @@
         "finalize": "0x71907a9ffa3723a453c7225c8004a915220e663871b8f7b91ca72258b35b64ad"
       },
       "cause": null,
-      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/8-recompute.json PASS). NOT a strong round."
+      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/previous-deployment/8-recompute.json PASS). NOT a strong round."
     },
     {
       "round": 9,
@@ -186,7 +186,7 @@
         "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
       },
       "cause": null,
-      "note": "A/B pair FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). Full tx set in evidence/rounds/9.json; independently recomputed by the reviewer (10/10 checks PASS)."
+      "note": "A/B pair FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). Full tx set in evidence/rounds/previous-deployment/9.json; independently recomputed by the reviewer (10/10 checks PASS)."
     },
     {
       "round": 10,
@@ -230,7 +230,7 @@
         "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
       },
       "cause": null,
-      "note": "A/B pair CONTROL arm: anchor reveals normally. Full tx set in evidence/rounds/11.json; independently recomputed by the reviewer (10/10 checks PASS)."
+      "note": "A/B pair CONTROL arm: anchor reveals normally. Full tx set in evidence/rounds/previous-deployment/11.json; independently recomputed by the reviewer (10/10 checks PASS)."
     },
     {
       "round": 12,
@@ -255,7 +255,7 @@
         "withdraw": "0xc4d006c3f1116629e513a48b305a8b6db0d5f33be9cc19e376dc799ccdfaa635"
       },
       "cause": null,
-      "note": "A/B pair 2 FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). First runner withdraw() end-to-end (tx 0xc4d006c3…, block 10958638). Full tx set in evidence/rounds/12.json."
+      "note": "A/B pair 2 FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). First runner withdraw() end-to-end (tx 0xc4d006c3…, block 10958638). Full tx set in evidence/rounds/previous-deployment/12.json."
     },
     {
       "round": 13,
@@ -280,7 +280,7 @@
         "withdraw": "0x6db57b7598ed6891b3e78ba6f7058531d405bd90ee7a0deb77fae69b7bcf78f1"
       },
       "cause": null,
-      "note": "A/B pair 2 CONTROL arm: anchor reveals normally. Runner withdraw() end-to-end (tx 0x6db57b75…, block 10958874). Full tx set in evidence/rounds/13.json."
+      "note": "A/B pair 2 CONTROL arm: anchor reveals normally. Runner withdraw() end-to-end (tx 0x6db57b75…, block 10958874). Full tx set in evidence/rounds/previous-deployment/13.json."
     },
     {
       "round": 14,

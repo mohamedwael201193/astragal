@@ -123,7 +123,7 @@ const server = createServer(async (req, res) => {
     const archiveMatch = path.match(/^\/api\/round\/(\d+)\/archive$/);
     if (req.method === 'GET' && archiveMatch) {
       const instance = url.searchParams.get('instance') ?? 'live';
-      const doc = await readArchive(Number(archiveMatch[1]), instance);
+      const doc = await readArchive(Number(archiveMatch[1]), instance, contractFor(instance)?.address);
       if (!doc) return send(res, 404, { ok: false, error: { code: 'NotArchived', message: 'round not archived yet' } });
       return send(res, 200, { ok: true, archive: doc }, CACHE_ARCHIVE);
     }
@@ -320,7 +320,7 @@ const server = createServer(async (req, res) => {
         // Archive every finalized round (Spec 2.6).
         try {
           const snap = await roundSnapshot(body.round, 'live');
-          if (snap.status === 'Finalized') await archiveRound(body.round, 'live', snap, await roundLogs(body.round, 'live'));
+          if (snap.status === 'Finalized') await archiveRound(body.round, 'live', snap, await roundLogs(body.round, 'live'), c.address);
         } catch { /* archiving must not fail the response */ }
       }
       return send(res, 200, { ok: true, ...r });

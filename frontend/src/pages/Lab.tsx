@@ -11,7 +11,7 @@ import { PROOF_TX, Tag, shortHash } from '../lib/labels';
  * generatedAt and the row count are read from the data, never hardcoded here,
  * so the copy cannot go stale again when the standing pair supersedes. The
  * FIRST pair (fault round 9 + control round 11) is archived in
- * evidence/rounds/9.json + 11.json; the standing pair superseded it. Every
+ * evidence/rounds/previous-deployment/9.json + 11.json; the standing pair superseded it. Every
  * receipt status 1, the reviewer recomputed all 10 checks PASS from chain
  * txs/logs. It is imported as data, not refetched as if it were live: the
  * page labels it RECORDED.
@@ -164,8 +164,8 @@ export default function Lab() {
         </p>
         <p>
           The first pair — fault round 9 + control round 11 — is archived in{' '}
-          <span className="ag-mono">evidence/rounds/9.json</span> and{' '}
-          <span className="ag-mono">evidence/rounds/11.json</span>; the standing pair above superseded it.
+          <span className="ag-mono">evidence/rounds/previous-deployment/9.json</span> and{' '}
+          <span className="ag-mono">evidence/rounds/previous-deployment/11.json</span>; the standing pair above superseded it.
         </p>
         <p>
           <strong>Team-run, disclosed:</strong> every actor in both rounds is team-run — house anchor{' '}

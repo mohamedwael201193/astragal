@@ -17,7 +17,7 @@ source commit `15f6327be5a23399643ba64e7c25dc4d788b74de`):
 `AstragalViews 0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb`,
 `AstragalRouter 0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d`,
 `AstragalRaffle 0x67e79f32f152fccd674ad7f9a99110019e3a47c8`,
-`AstragalSponsor 0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf`.
+`AstragalSponsor 0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` (the sponsor the API drips through; the Phase 6 deployment also deployed `0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf` at block 10,993,622, but its `OPERATOR()` is the deployer, so the relayer cannot drip it and it has never been used).
 
 Live state snapshot (read 2026-11-29 ~10:50 EET, head block 10960060):
 `lastRound` 14, round 14 status Failed (zero commits, openBlock 10958850);
@@ -218,8 +218,10 @@ owner or its blocker.
    keepers, TEAM driver. A hostile reviewer cannot distinguish a genuine
    abort from a staged one. Owner: the project owner must send the
    Path A ask (`docs/OUTSIDE_ANCHOR.md`); fallback is 30 Nov EOD.
-2. **Q14 — no router fulfil on LIVE.** Live router `nextId()` is 0
-   (read 2026-11-29 ~10:50 EET, head 10960060); LAB router is also 0.
+2. **Q14 — no router fulfil on LIVE.** This described the router as it
+   stood at head 10,960,060 (read 2026-11-29 ~10:50 EET), when LIVE
+   `nextId()` was 0; the LAB router was 0 too. The live-stack fulfil that
+   closed it is recorded below.
    Attempted 2026-11-29 by Builder 1 #7: no round is open
    (`openRoundFor(30) = 0`, `lastRound` 14 Failed) and no funded signing
    key is available to this session (the house secrets directory from
@@ -228,6 +230,12 @@ owner or its blocker.
    a fresh round itself, but the round would then need the full
    house-runner lifecycle to finalize, which needs those same keys.
    Blocker: funded sender + house runner keys.
+   RESOLVED 2026-11-29 (TEAM TEST): request 3 on the LIVE router was
+   fulfilled. Consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097`
+   received the round-3 randomness, result
+   `0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa`,
+   in tx `0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21`
+   at block 10,994,238 (requested at block 10,994,046).
 3. **Q15 — no expired-deadline transaction mined.** The ordering is
    confirmed in code (`Astragal.sol:273` `Expired` before `:277`
    `_requireSig`) but no such transaction exists. Attempted 2026-11-29:

@@ -83,7 +83,15 @@
       "deployTx": "0xd73b380f6d449ec7268a45214a9616e83b2e79045de589ec91f760b4aac38ace",
       "block": 10993622,
       "runtimeKeccak": "0x80a629fe2214f3a78baa915e13e492a7333255a7ce7d3cfb5920fb647780f828",
-      "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628"
+      "artifactDeployedKeccak": "0x2d3e743c120e33788376149df18a14676b6afcaefc803d544b7d7c591ecc4628",
+      "inUse": false,
+      "note": "Deployed in the Phase 6 set with OPERATOR() = deployer, so the relayer cannot drip it; never dripped, never used by the API."
+    },
+    "sponsorInUse": {
+      "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+      "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+      "block": 10952258,
+      "note": "Sponsor the API drips through. The API's SPONSOR_CONTRACT was switched to this address at 2026-11-30 14:00Z (the deploy that applied the env change). OPERATOR() = relayer 0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE."
     }
   },
   "lab": {

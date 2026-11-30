@@ -119,7 +119,7 @@ Chain: QoreChain Diana testnet, chain id 9800, RPC `https://evm-testnet.qore.hos
 | AstragalRaffle | `0x67e79f32f152fccd674ad7f9a99110019e3a47c8` | [`0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd`](https://astragal-api.onrender.com/api/proof/tx/0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd) | 10993616 |
 | AstragalDice | `0xedb5d6a33a643c5d510925e08706009381073595` | [`0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c`](https://astragal-api.onrender.com/api/proof/tx/0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c) | 10993618 |
 | ExampleCoinFlip | `0x32ad4498b1510e9fa8e1519c9fde64f00f160a31` | [`0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6`](https://astragal-api.onrender.com/api/proof/tx/0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6) | 10993620 |
-| AstragalSponsor | `0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf` | [`0xd73b380f6d449ec7268a45214a9616e83b2e79045de589ec91f760b4aac38ace`](https://astragal-api.onrender.com/api/proof/tx/0xd73b380f6d449ec7268a45214a9616e83b2e79045de589ec91f760b4aac38ace) | 10993622 |
+| AstragalSponsor (the one the API uses) | `0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` | [`0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b`](https://astragal-api.onrender.com/api/proof/tx/0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b) | 10952258 |
 | PqLib (linked library) | `0xe1814c1b0a289ed93fa8ab3d3d1ce3f3cb8a9346` | [`0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4`](https://astragal-api.onrender.com/api/proof/tx/0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4) | 10993600 |
 | Shamir (linked library) | `0x9a94a1700252f8a283091e682dc82c292c39be99` | [`0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c`](https://astragal-api.onrender.com/api/proof/tx/0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c) | 10993602 |
 
@@ -143,7 +143,7 @@ Every account the project uses on Diana, in `0x` and `qor1` form (derived with t
 | Keeper, seat 4 | `0xeEe926B436b5FcBb6BB399bF961dCb7506C0c41f` | `qor1am5jddpkkh7tk6annxlev8wtw5rvp3qlajr9nm` |
 | Anchor (rounds 7 to 13) | `0x00631C02180B765846C1be71E1B58Bf5AC92688c` | `qor1qp33cqscpdm9s3kphec7rdvt7kkfy6yvmy0pcc` |
 | Guest (round 3) | `0xeE8FB958e07102B6fC35A74a04F243B8438e2fEb` | `qor1a68mjk8qwyptdlp45a9qfujrhppcutlt870y4y` |
-| Sponsor contract | `0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf` | `qor1f79nv2lrcm83ex42ftnunxk4qf8dkm40hph5he` |
+| Sponsor contract (in use) | `0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` | `qor17jewemtgfe3msefmszh5lrnv2ll40dn8z2rl52` |
 
 **Earlier deployment (fault/control pair, core `0xd800512a7a9437d5645102310f84c5d6a4c09a74`)**
 
@@ -171,6 +171,15 @@ Every hash below is an EVM transaction hash with status `0x1`. Each link opens t
 | 20 | Strong round, team-only, opened through the public route and served by the unattended worker: one bonded anchor, four team keeper acks, revealed, finalized | `0xb1ac30781971de202b0b721e107658863ccb3b7bb6a44e5e71c01463f734b21a` | open [`0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f`](https://astragal-api.onrender.com/api/proof/tx/0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f), anchor commit [`0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab`](https://astragal-api.onrender.com/api/proof/tx/0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab), anchor reveal [`0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1`](https://astragal-api.onrender.com/api/proof/tx/0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1), finalize [`0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a`](https://astragal-api.onrender.com/api/proof/tx/0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a) |
 
 The values are the ones `AstragalViews` returns from `randomness(round)`, also served by [`/api/rounds`](https://astragal-api.onrender.com/api/rounds). Rounds 13, 16, 18, 20, 22, 23 and 24 have `anchorsIncluded = 1`, so `isStrong` is true for each. Rounds 18, 20, 22, 23 and 24 were run by the team keepers with zero outside guests; round 19 was opened while the worker was off and failed, and round 21 failed on expired keeper windows (both in `docs/KNOWN_ISSUES.md`). Round 24 is also the ack-relay evidence: after the keeper learned to sign with the registered keygen key, two seats acked through the relayer with real hashes and none hit `BadSignature`, while two fell back to a direct send during a relayer-window gap.
+
+### TEAM TEST evidence
+
+Both items below are TEAM TEST: run by the team's own keys against the live testnet stack, and never counted as an outside user.
+
+| What | When | Transaction | Block |
+|---|---|---|---|
+| Router request 3 fulfilled on LIVE: consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097` received the round-3 randomness, result `0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa` | 2026-11-29 22:42Z | [`0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21`](https://astragal-api.onrender.com/api/proof/tx/0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21) | 10,994,238 |
+| Raffle 2 on round 31, drawn and paid out (one entrant, keeper 1) | 2026-11-30 | create [`0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e`](https://astragal-api.onrender.com/api/proof/tx/0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e), enter [`0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f`](https://astragal-api.onrender.com/api/proof/tx/0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f), draw [`0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090`](https://astragal-api.onrender.com/api/proof/tx/0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090), withdraw [`0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494`](https://astragal-api.onrender.com/api/proof/tx/0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494) | 11,031,523 / 11,031,536 / 11,031,743 / 11,031,747 |
 
 ### The fault and control pair (earlier deployment, core `0xd800512a7a9437d5645102310f84c5d6a4c09a74`)
 

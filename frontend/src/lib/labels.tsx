@@ -109,7 +109,9 @@ export const recordedSeatsData: RecordedSeats = seatsJson;
 export const LIVE_CORE = deploymentsJson.contracts.astragal.address;
 export const LIVE_VIEWS = deploymentsJson.contracts.views.address;
 export const LIVE_REGISTRY = deploymentsJson.contracts.registry.address;
-export const LIVE_SPONSOR = deploymentsJson.contracts.sponsor.address;
+// The sponsor the API actually drips through: the Phase 6 sponsor has
+// OPERATOR() = deployer, so the relayer can never drip it.
+export const LIVE_SPONSOR = deploymentsJson.contracts.sponsorInUse.address;
 export const LAB_CORE = deploymentsJson.lab.contracts.astragal.address;
 export const LAB_VIEWS = deploymentsJson.lab.contracts.views.address;
 export const LAB_REGISTRY = deploymentsJson.lab.contracts.registry.address;

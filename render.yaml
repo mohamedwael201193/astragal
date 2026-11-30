@@ -59,10 +59,11 @@ services:
         value: "0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d"
       - key: ROUTER_LAB
         value: "0xa1684430df7368addb29ada232fde1c030e08d81"
-      # SPONSOR operator is the relayer since 2026-11-29 (re-deploy; the old
-      # deployer-operated sponsor 0xd572e10a… still holds its 1 QOR).
+      # The sponsor the API drips through: OPERATOR() = the relayer, deployed
+      # at block 10,952,258. The Phase 6 sponsor 0x4f8b362b… has OPERATOR() =
+      # the deployer, so the relayer can never drip it and it is not used here.
       - key: SPONSOR_CONTRACT
-        value: "0x4f8b362be3c6cf1c9aaa4ae7c99ad5024edb6eaf"
+        value: "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667"
       # RELAYER_SECP_KEY: SECRET — set in the Render dashboard only.
       - key: ALLOWED_ORIGINS
         value: "https://astragal-ten.vercel.app,https://astragal-app.vercel.app"

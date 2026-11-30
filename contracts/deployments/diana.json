@@ -370,7 +370,9 @@
           "operatorNote": "INTERIM deployer — re-deploy with operator=relayer once the relayer account exists (Phase 6 step 1)",
           "dripQor": "0.07",
           "maxPerAccountQor": "0.07"
-        }
+        },
+        "inUse": false,
+        "note": "Deployed in the Phase 6 set with OPERATOR() = deployer, so the relayer cannot drip it; never dripped, never used by the API. This file records the Phase 6 deployment set as deployed."
       }
     },
     "libraries": {
@@ -387,6 +389,14 @@
       "precompilesLowercase": true,
       "registryAstragalLink": true,
       "nta": true
+    },
+    "sponsorInUse": {
+      "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
+      "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+      "block": 10952258,
+      "runtimeBytes": 1194,
+      "runtimeKeccak": "0xe8e1199fe766a011070da7417245f5aa3b245cc983529e557df86729de17773d",
+      "note": "Sponsor the API drips through: OPERATOR() = relayer 0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE, deployed block 10,952,258. Same runtime length as the Phase 6 sponsor (1,194 bytes) but not the same bytecode: runtime keccak 0xe8e1199f… vs 0x80a629fe…, because the operator is part of the deployed code."
     }
   }
 }

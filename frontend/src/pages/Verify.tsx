@@ -6,6 +6,7 @@ import { SvgCheck } from '../components/bits';
 import { Tag, deployments, recordedRounds, snapshot, LIVE_VIEWS, shortHash } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
 import { readRoundRandomness, verifyDeployment } from '../lib/rpc';
+import { recomputeRoundFromLogs } from '../lib/roundLogs';
 import { hexToBytes, sha256Hex, throwOf } from '../lib/throw';
 
 /**
@@ -124,6 +125,9 @@ export default function Verify() {
     ? [...liveRounds].reverse().find((r) => r.statusName === 'Finalized')?.id ?? RECORDED_LATEST_FIN
     : RECORDED_LATEST_FIN;
   const [round, setRound] = useState(() => params.get('round') ?? (RECORDED_LATEST_FIN === null ? '' : String(RECORDED_LATEST_FIN)));
+  // The input follows the live latest finalized round until the visitor
+  // types their own number: rounds.json stops at 30, the chain does not.
+  const roundEdited = useRef(false);
   const [ran, setRan] = useState(false);
   const [statusText, setStatusText] = useState<string | null>(null);
   const [statusTag, setStatusTag] = useState<'LIVE' | 'RECORDED' | null>(null);
@@ -163,7 +167,8 @@ export default function Verify() {
       setStatusText(`Round ${n} — status ${rec.statusName}. Steps 1–6 check the recorded data; step 7 runs live below.`);
     } else if (live) {
       setStatusText(
-        `Round ${n} — status ${live.statusName} (live read). No recorded tx set yet — rounds.json ends at round ${MAX_RECORDED_ROUND}, so steps 2–6 have no recorded data to check.`,
+        `Round ${n} — status ${live.statusName} (live read). rounds.json ends at round ${MAX_RECORDED_ROUND}; ` +
+          `steps 2–6 are recomputed below from this round's own chain logs.`,
       );
     } else {
       setStatusText(
@@ -336,6 +341,46 @@ export default function Verify() {
     }
     setStepResults(steps);
 
+    // --- rounds the recorded snapshot does not cover: recompute steps 2–6
+    // from the round's OWN chain logs (eth_getLogs + the views round()
+    // tuple), in this browser. Real logs only — a step the logs cannot
+    // settle keeps its honest text, and a failed read says so. ---
+    if (!rec && live) {
+      try {
+        const logs = await recomputeRoundFromLogs(n);
+        setStepResults((prev) => {
+          if (!prev) return prev;
+          const next = [...prev];
+          for (let i = 1; i <= 5; i++) {
+            const s = logs.steps[i];
+            if (s) next[i] = s;
+          }
+          return next;
+        });
+        setStatusText(
+          `Round ${n} — status ${live.statusName} (live read). rounds.json ends at round ${MAX_RECORDED_ROUND}; ` +
+            `steps 2–6 were recomputed in this browser from round ${n}'s own logs (blocks ` +
+            `${logs.fromBlock.toLocaleString()}–${logs.toBlock.toLocaleString()}) and the views round() tuple: ` +
+            `${logs.counts.AnchorCommitted ?? 0} anchor commit(s), ${logs.counts.GuestCommitted ?? 0} guest commit(s), ` +
+            `${logs.counts.GuestRevealed ?? 0} guest reveal(s), ${logs.counts.Acked ?? 0} ack(s), ` +
+            `${logs.counts.EnvelopeSealed ?? 0} envelope(s) sealed.`,
+        );
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        setStepResults((prev) => {
+          if (!prev) return prev;
+          const next = [...prev];
+          for (let i = 1; i <= 5; i++) {
+            next[i] = {
+              verdict: 'error',
+              text: `Could not read round ${n}'s chain logs (${msg}) — no recorded data exists for this round either, so there is nothing to check on this visit.`,
+            };
+          }
+          return next;
+        });
+      }
+    }
+
     // --- live attempts: step 1 (code hash) + step 6 (value equality). ---
     // Each upgrades its recorded result when the read lands, or records
     // the honest failure with the recorded data kept alongside it.
@@ -484,6 +529,33 @@ export default function Verify() {
   /* Deep link: /verify?round=N fills the input and runs the recompute on
      mount (the first version ignored the query string entirely). Guarded
      against double-run; recompute is idempotent. */
+  /* The input defaults to the LATEST FINALIZED round on the chain once the
+     live read lands (rounds.json's last recorded round is only the
+     synchronous fallback). A number the visitor typed, or a deep link,
+     wins and is never overwritten. */
+  useEffect(() => {
+    if (roundEdited.current || params.get('round')) return;
+    if (latestFinId !== null && latestFinId !== RECORDED_LATEST_FIN) setRound(String(latestFinId));
+  }, [latestFinId, params]);
+
+  /* A deep link (or a fast Recompute) can run before the live chain read
+     lands, in which case a round past rounds.json has no live status yet
+     and the log recompute is skipped. Once the read lands, re-run it once
+     for that round so steps 2-6 always get the chain-log pass. */
+  const reRanFor = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!ran || !liveRounds) return;
+    const n = parseInt(round, 10);
+    if (Number.isNaN(n)) return;
+    if (recordedRounds.rounds.some((r) => r.round === n)) return;
+    if (!liveRounds.some((r) => r.id === n)) return;
+    const key = String(n);
+    if (reRanFor.current.has(key)) return;
+    reRanFor.current.add(key);
+    void recompute();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveRounds, ran, round]);
+
   const autoRan = useRef(false);
   useEffect(() => {
     if (!autoRan.current && params.get('round')) {
@@ -511,7 +583,10 @@ export default function Verify() {
           <input
             data-testid="verify-round-input"
             value={round}
-            onChange={(e) => setRound(e.target.value)}
+            onChange={(e) => {
+              roundEdited.current = true;
+              setRound(e.target.value);
+            }}
             placeholder="e.g. 13"
             inputMode="numeric"
             style={{ minHeight: 48, font: 'inherit', padding: '10px 14px', borderRadius: 12, border: '1px solid var(--ag-line)', background: 'var(--ag-card)', color: 'var(--ag-ink)' }}

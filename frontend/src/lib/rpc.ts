@@ -12,7 +12,7 @@ import { keccak256, toFunctionSelector } from 'viem';
  */
 export const RPC_URL = 'https://evm-testnet.qore.host';
 
-export async function rpcCall(method: string, params: unknown[]): Promise<string> {
+export async function rpcCallRaw<T = unknown>(method: string, params: unknown[]): Promise<T> {
   const res = await fetch(RPC_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -21,8 +21,14 @@ export async function rpcCall(method: string, params: unknown[]): Promise<string
   if (!res.ok) throw new Error(`RPC answered HTTP ${res.status}`);
   const data = (await res.json()) as { result?: unknown; error?: { message?: string } };
   if (data.error) throw new Error(`RPC error: ${data.error.message ?? 'unknown'}`);
-  if (typeof data.result !== 'string') throw new Error('RPC answered without a result');
-  return data.result;
+  if (data.result === undefined || data.result === null) throw new Error('RPC answered without a result');
+  return data.result as T;
+}
+
+export async function rpcCall(method: string, params: unknown[]): Promise<string> {
+  const result = await rpcCallRaw(method, params);
+  if (typeof result !== 'string') throw new Error('RPC answered without a result');
+  return result;
 }
 
 /** peek() selector, computed with viem: toFunctionSelector('peek()'). */

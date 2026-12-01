@@ -142,7 +142,7 @@ path; the only privileged addresses are immutables with narrow powers
 | Bad posted share | controls a keeper seat | wrong reconstructed secret | `reconstruct` verifies interpolation against the on-chain share commitments (`Shamir.checkInterpolation`); a bad share fails the check and the round does not finalize on a wrong value | none for correctness; liveness depends on `T` good shares existing |
 | Settlement theft / double withdraw | any caller | none | settlement is pull-based: `settleAnchor` credits `_claimable`, `withdraw()` pays the credited amount once; pair 12/13 executed end-to-end twice live (`withdraw 0xc4d006c3…` block 10958638, `0x6db57b75…` block 10958874) with the anchor balance reconciled exactly to the wei (1.27704323625 → 0.81984685 QOR, delta −0.45719638625 = gas 0.43719638625 + net bond 0.02; `ops/spend.json` entry `A19-pair-live-2`) | none |
 | Reentrancy through settlement or router callback | malicious consumer or reentrant call | none | `nonReentrant` locks on `AstragalRouter` and settlement paths; the router calls the consumer with a bounded gas limit and a reverting consumer only sets `callbackOk = false`, never blocks fulfilment (`AstragalRouter.sol` `fulfil`) | none |
-| Expired-deadline transaction mined as valid | stale signed payload submitted late | none | every signed entry point checks `cur > deadline → Expired()` BEFORE signature verification (`Astragal.sol:273` vs `:277` for `commitGuest`; same order in `ack` `:371` vs `:383`) — even a garbage signature reverts `Expired`, so a late payload can never be smuggled in on a valid signature | **UNVERIFIED live:** no expired-deadline transaction has been mined yet (Q15, see §7) |
+| Expired-deadline transaction mined as valid | stale signed payload submitted late | none | every signed entry point checks `cur > deadline → Expired()` BEFORE signature verification (`Astragal.sol:273` vs `:277` for `commitGuest`; same order in `ack` `:371` vs `:383`) — even a garbage signature reverts `Expired`, so a late payload can never be smuggled in on a valid signature | **PROVEN live** (Q15, 2026-11-29, round 28 on core `0xd800…9a74`): a validly signed and a garbage-signed commit sent after the deadline both reverted on chain, status 0 ([`0xbb04fda8…a1e7`](https://astragal-app.vercel.app/tx/0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7) block 10,982,811, [`0x986da68b…9a76`](https://astragal-app.vercel.app/tx/0x986da68bd0235e43cb1a9783edfc54fbcc0303346b5db5ad95148c57e7fc9a76) block 10,982,812); record `evidence/live-suite/Q14_Q15.json` |
 
 ### 4.3 Relayer, driver, frontend data
 
@@ -229,18 +229,31 @@ owner or its blocker.
    a fresh round itself, but the round would then need the full
    house-runner lifecycle to finalize, which needs those same keys.
    Blocker: funded sender + house runner keys.
-   RESOLVED 2026-11-29 (TEAM TEST): request 3 on the LIVE router was
+   RESOLVED 2026-11-29 (team run): request 3 on the LIVE router was
    fulfilled. Consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097`
    received the round-3 randomness, result
    `0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa`,
    in tx `0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21`
    at block 10,994,238 (requested at block 10,994,046).
+   Also proven by the live suite (Q14): request 4 bound to round 27,
+   round finalized with the recomputed value, router fulfil
+   [`0xedc11329…e7ff`](https://astragal-app.vercel.app/tx/0xedc11329a5e6b757910e642362e7871a897dd01822cae83f17d4a3166ba2e7ff)
+   (block 10,982,808): on-chain result equals the locally derived
+   `derive(value, consumer, salt)`, `callbackOk` true.
 3. **Q15 — no expired-deadline transaction mined.** The ordering is
    confirmed in code (`Astragal.sol:273` `Expired` before `:277`
    `_requireSig`) but no such transaction exists. Attempted 2026-11-29:
    no open round with a usable commit window exists (see item 2), and
    no funded sender is available to this session to submit the
    reverting call. Blocker: open round + funded sender.
+   RESOLVED 2026-11-29 (live suite, `contracts/live/run.mjs`): round 28
+   was opened, then a validly signed and a garbage-signed `commitGuest`
+   were sent after `commitEnd`. Both mined as reverts (status 0):
+   [`0xbb04fda8…a1e7`](https://astragal-app.vercel.app/tx/0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7)
+   (block 10,982,811) and
+   [`0x986da68b…9a76`](https://astragal-app.vercel.app/tx/0x986da68bd0235e43cb1a9783edfc54fbcc0303346b5db5ad95148c57e7fc9a76)
+   (block 10,982,812). An `eth_call` at the mined block also reverts
+   `Expired`. Record: `evidence/live-suite/Q14_Q15.json`.
 4. **Q3 A3 — no live refused legacy commit.** The only legacy account
    is the main test wallet (deployer `0x8ab5…`,
    `possessionProven=false`, P20 live read); attempting the refusal
@@ -287,5 +300,5 @@ owner or its blocker.
 - `forge coverage --ir-minimum` reproduces `docs/COVERAGE.md`;
   `FOUNDRY_PROFILE=coverage forge test --via-ir` is 219 passed.
 - Every transaction cited here is on Diana (chain id 9800) and
-  viewable at the proof endpoint `https://astragal-api.onrender.com/api/proof/tx/<evm-hash>`
+  viewable at the proof endpoint `https://astragal-app.vercel.app/tx/<evm-hash>`
   (live Diana receipt + the explorer's Cosmos hash — the explorer alone cannot resolve an EVM hash; see evidence/proof-links/PROOF_LINKS.md).

@@ -1,6 +1,6 @@
 # Astragal frontend prototype — `design/proto/`
 
-Live site: https://astragal-ten.vercel.app
+Live site: https://astragal-app.vercel.app
 
 Repo: https://github.com/mohamedwael201193/astragal
 

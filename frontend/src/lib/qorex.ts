@@ -21,6 +21,15 @@ export type QoreXNative = {
     memo?: string;
     gasLimit?: number;
   }) => Promise<QoreXResult>;
+  signArbitrary?: (chainId: string, signer: string, data: string) => Promise<QoreXArbitrarySig>;
+};
+
+/** QoreX's signArbitrary reply (QoreSign message-signing-v1): a classical
+ *  secp256k1 (ADR-36) layer and the ML-DSA-87 layer, both base64. */
+export type QoreXArbitrarySig = {
+  signatureType?: string;
+  pq?: { algorithmId?: number; signature?: string };
+  signature?: string;
 };
 
 export function qorexNative(): QoreXNative | undefined {
@@ -95,4 +104,108 @@ export async function qorexSignCheck(native: QoreXNative, from: string, memo: st
     memo,
     gasLimit: 300000,
   });
+}
+
+/** True when this QoreX build can sign a QoreSign message (ML-DSA-87 layer included). */
+export function qorexCanSignMessage(native: QoreXNative | undefined): boolean {
+  if (!native) return false;
+  if (Array.isArray(native.capabilities)) return native.capabilities.includes('signArbitrary');
+  return typeof native.signArbitrary === 'function';
+}
+
+function b64ToHex(b64: string): `0x${string}` {
+  const bin = atob(b64);
+  let out = '';
+  for (let i = 0; i < bin.length; i++) out += bin.charCodeAt(i).toString(16).padStart(2, '0');
+  return `0x${out}`;
+}
+
+/** ML-DSA-87 signature length (FIPS 204, level 5). */
+export const MLDSA87_SIG_BYTES = 4627;
+
+/**
+ * Ask QoreX to sign a contract digest with the wallet's own registered ML-DSA-87 key.
+ * QoreX signs "qorechain-msg-v1|qorechain-diana|" + data; with data = "0x" + 64 lowercase
+ * hex that is exactly the 99-byte message the Astragal core passes to pqcVerify (0x0A01),
+ * so the chain checks this signature against the key QoreX registered for the account.
+ */
+export async function qorexSignDigest(native: QoreXNative, signer: string, digest: `0x${string}`): Promise<`0x${string}`> {
+  if (!native.signArbitrary) throw new Error('This QoreX build cannot sign messages.');
+  const data = `0x${digest.slice(2).toLowerCase()}`;
+  const r = await native.signArbitrary(QOREX_CHAIN_ID, signer, data);
+  const pq = r?.pq?.signature;
+  if (!pq) throw new Error('QoreX returned no ML-DSA-87 signature layer.');
+  if (r.pq?.algorithmId !== undefined && r.pq.algorithmId !== 1) throw new Error(`QoreX signed with algorithm ${r.pq.algorithmId}, not ML-DSA-87.`);
+  const hex = b64ToHex(pq);
+  if ((hex.length - 2) / 2 !== MLDSA87_SIG_BYTES) throw new Error(`unexpected ML-DSA-87 signature length ${(hex.length - 2) / 2}`);
+  return hex;
+}
+
+const BECH32 = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+/** qor1… and 0x… are two encodings of the same 20 bytes on QoreChain. */
+export function qor1ToEvm(addr: string): `0x${string}` {
+  const lower = addr.toLowerCase();
+  if (!lower.startsWith('qor1')) throw new Error('not a qor1 address');
+  const data = lower.slice(4, -6);
+  let acc = 0;
+  let bits = 0;
+  const out: number[] = [];
+  for (const c of data) {
+    const v = BECH32.indexOf(c);
+    if (v < 0) throw new Error('bad bech32 character');
+    acc = ((acc << 5) | v) & 0xffff;
+    bits += 5;
+    while (bits >= 8) {
+      bits -= 8;
+      out.push((acc >> bits) & 0xff);
+    }
+  }
+  if (out.length !== 20) throw new Error('a qor1 account address has 20 bytes');
+  return `0x${out.map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+export type HybridReadBack = {
+  hash: string;
+  code: number;
+  height: number;
+  time: string;
+  /** `pqc_hybrid_verify.status` as the chain recorded it (e.g. "verified"). */
+  hybridStatus: string | null;
+  /** The algorithm the chain named in that event (dilithium5 = ML-DSA-87). */
+  algorithm: string | null;
+  /** True when the stored transaction carries the PQCHybridSignature extension. */
+  hasPqcExtension: boolean;
+  memo: string;
+};
+
+/** Read a native transaction back from the chain (REST) and report what the
+ *  validators recorded about its post-quantum signature. Retries while it indexes. */
+export async function readHybridTx(hash: string, rest = 'https://api-testnet.qore.host', tries = 15): Promise<HybridReadBack> {
+  const h = hash.replace(/^0x/, '').toUpperCase();
+  for (let i = 0; i < tries; i++) {
+    const res = await fetch(`${rest}/cosmos/tx/v1beta1/txs/${h}`);
+    if (res.ok) {
+      const j = (await res.json()) as {
+        tx?: { body?: { memo?: string; extension_options?: { '@type'?: string }[] } };
+        tx_response?: { code: number; height: string; timestamp: string; events?: { type: string; attributes: { key: string; value: string }[] }[] };
+      };
+      const r = j.tx_response;
+      if (r) {
+        const ev = (r.events ?? []).find((e) => e.type === 'pqc_hybrid_verify');
+        const attr = (k: string) => ev?.attributes.find((a) => a.key === k)?.value ?? null;
+        return {
+          hash: h,
+          code: r.code,
+          height: Number(r.height),
+          time: r.timestamp,
+          hybridStatus: attr('status'),
+          algorithm: attr('algorithm_id'),
+          hasPqcExtension: (j.tx?.body?.extension_options ?? []).some((o) => (o['@type'] ?? '').includes('PQCHybridSignature')),
+          memo: j.tx?.body?.memo ?? '',
+        };
+      }
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  throw new Error('the chain has not indexed this transaction yet; open it on the explorer in a moment');
 }

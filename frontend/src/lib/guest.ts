@@ -601,21 +601,35 @@ export interface CommitResult {
 /** Build, sign and send one guest commit. The secret is persisted before the
  *  POST leaves, so a closed tab cannot lose the preimage. */
 export async function commitGuest(identity: Identity, round: number): Promise<CommitResult> {
+  return commitGuestSigned(identity.evm, round, (digest) => signDigest(identity.pqcSecretKey, digest));
+}
+
+/** The commit flow with any ML-DSA-87 signer: the in-browser key, or the QoreX
+ *  wallet's own registered key (QoreSign signArbitrary over "0x" + digest, which
+ *  is byte-for-byte the 99-byte message the contract hands to pqcVerify). */
+export async function commitGuestSigned(
+  guest: `0x${string}`,
+  round: number,
+  sign: (digest: `0x${string}`) => Promise<`0x${string}`>,
+  onStep?: (step: 'digest' | 'sign' | 'relay') => void,
+): Promise<CommitResult> {
   const snap = await readRound(round);
   if (snap.status !== 'Open') throw new Error(`round ${round} is ${snap.status}, not Open`);
   if (snap.asOfBlock >= snap.commitEnd) throw new Error(`round ${round}'s commit window closed at block ${snap.commitEnd}`);
 
+  onStep?.('digest');
   const secret = randomScalar();
   const secretHex = `0x${secret.toString(16).padStart(64, '0')}` as `0x${string}`;
-  const secretCommit = secretCommitOf(round, identity.evm, secret);
+  const secretCommit = secretCommitOf(round, guest, secret);
   const deadline = BigInt(snap.commitEnd);
-  const digest = await digestGuest(round, identity.evm, secretCommit, deadline);
-  const signature = await signDigest(identity.pqcSecretKey, digest);
+  const digest = await digestGuest(round, guest, secretCommit, deadline);
+  onStep?.('sign');
+  const signature = await sign(digest);
 
   const contribution: Contribution = {
-    id: contributionId(round, identity.evm),
+    id: contributionId(round, guest),
     round,
-    guest: identity.evm,
+    guest,
     secret: secretHex,
     secretCommit,
     deadline: snap.commitEnd,
@@ -625,11 +639,12 @@ export async function commitGuest(identity: Identity, round: number): Promise<Co
   };
   await putContribution(contribution);
 
+  onStep?.('relay');
   const body = await apiJson('/api/commit/guest', {
     method: 'POST',
     body: JSON.stringify({
       round,
-      guest: identity.evm,
+      guest,
       secretCommit,
       deadline: snap.commitEnd,
       sig: signature,
@@ -640,13 +655,20 @@ export async function commitGuest(identity: Identity, round: number): Promise<Co
   return { contribution, txHash: contribution.commitTx ?? '', blockNumber: body.blockNumber as number | undefined };
 }
 
+/** Ask the backend to open the next LIVE round. Public route, gated server-side:
+ *  only while keepers run, never while a round is Open, one per cooldown. */
+export async function openNextRound(): Promise<{ txHash?: string }> {
+  const body = await apiJson('/api/open', { method: 'POST', body: '{}' });
+  return { txHash: body.txHash as string | undefined };
+}
+
 export interface RevealResult {
   txHash: string;
   blockNumber?: number;
 }
 
 /** POST the saved secret once the reveal window is open. */
-export async function revealGuest(identity: Identity, round: number): Promise<RevealResult> {
+export async function revealGuest(identity: Pick<Identity, 'evm'>, round: number): Promise<RevealResult> {
   const c = await loadContribution(round, identity.evm);
   if (!c) throw new Error(`no saved contribution for round ${round} on this device`);
   if (c.revealTx) return { txHash: c.revealTx };

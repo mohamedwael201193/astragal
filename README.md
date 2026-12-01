@@ -103,6 +103,17 @@ Astragal is built on QoreChain primitives, not around them.
 
 **Chain-first engineering.** Twenty-five probes (`docs/PROBES.md`) measured the real chain before any contract was written: window limits, gas for 4,627-byte signature checks, log retention, rate limits, contract-size behavior, and the real API names in the PQC and seal packages.
 
+## QoreX and the create-qorechain-dapp starter
+
+The Quantum Pass asks the app to connect QoreX itself. That connection lives in `apps/web`, which is the output of the official scaffolder, kept in its own folder with its structure intact:
+
+```bash
+npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet
+cd apps/web && npm ci && npm run dev
+```
+
+It lists QoreX first (through `@qorechain/qorex-rainbowkit`) and any other injected wallet second, defaults to QoreChain testnet (EVM 9800), reads the account's EVM authorisation window over the native-lane REST API and sends the transaction from that account, so the hybrid secp256k1 + ML-DSA-87 signature is the one that lands. The main Astragal app in `frontend/` is unchanged and stays the product; `apps/web` is the QoreX entry point the track requires.
+
 ## Contracts and addresses
 
 Chain: QoreChain Diana testnet, chain id 9800, RPC `https://evm-testnet.qore.host`. Deployer: `0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd`. Addresses below match the live `/api/health` response and the wiring read from the core (`SETTLEMENT()`, `REGISTRY()`, `VERIFY_PC()`, `KEYS_PC()`) and from the Router, Raffle, Dice and CoinFlip (`CORE()` or `VIEWS()`). Each deploy transaction has status `0x1` in the stated block. Click a transaction for its live receipt and explorer link.

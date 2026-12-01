@@ -9,9 +9,26 @@ Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a kee
 
 **Track: Quantum Pass** &nbsp;|&nbsp; QoreChain Diana testnet (EVM chain id 9800) &nbsp;|&nbsp; MIT License
 
-[Live app](https://astragal-ten.vercel.app) &nbsp;|&nbsp; [Alternate app URL](https://astragal-app.vercel.app) &nbsp;|&nbsp; [Live API health](https://astragal-api.onrender.com/api/health) &nbsp;|&nbsp; Demo video (3 min): <!-- VIDEO_URL_SLOT: paste the unlisted video link here -->
+[Live app](https://astragal-app.vercel.app) &nbsp;|&nbsp; [Join with QoreX](https://astragal-app.vercel.app/add) &nbsp;|&nbsp; [For judges](https://astragal-app.vercel.app/judges) &nbsp;|&nbsp; [Live API health](https://astragal-api.onrender.com/api/health) &nbsp;|&nbsp; Demo video (3 min): <!-- VIDEO_URL_SLOT: paste the unlisted video link here -->
 
 </div>
+
+---
+
+## Quantum Pass checklist
+
+Each line is a requirement from the Build Before Q-Day rules, prizes and FAQ, with the evidence that meets it. Every hash opens the in-app proof page, which reads the transaction live from Diana.
+
+| Requirement | Evidence |
+|---|---|
+| Use `create-qorechain-dapp` | `apps/web` is the scaffolder's output, structure kept: `npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet` ([section](#qorex-and-the-create-qorechain-dapp-starter)) |
+| Connect QoreX | [`/add`](https://astragal-app.vercel.app/add) opens on a QoreX path when the extension is present: connect, then sign. `apps/web` lists QoreX first through `@qorechain/qorex-rainbowkit` |
+| Deploy on testnet | 12 contracts on Diana (EVM chain id 9800), [table below](#contracts-and-addresses) |
+| One hybrid-signed transaction through QoreX | [`67E65E3F…01D7`](https://astragal-app.vercel.app/tx/67E65E3FB248F56CD6D072BB5B1E11D9B41B34CECAE567347B7F18D078FE01D7), block 11,109,965, sent from `/add` with QoreX 0.4.6, code 0, `pqc_hybrid_verify` = verified, algorithm dilithium5 (ML-DSA-87), `PQCHybridSignature` extension present |
+| "Sends a hybrid post-quantum transaction and reads it back from the chain" | After QoreX replies, `/add` fetches the same hash from Diana REST (`/cosmos/tx/v1beta1/txs/<hash>`) and shows the code, block, the `pqc_hybrid_verify` event and the extension. It does not trust the wallet's reply alone |
+| QoreX key used by the app itself | The same QoreX wallet joined live round 69: QoreX signed the round digest with ML-DSA-87 (`signArbitrary`, 4,627-byte signature), the core checked it on chain with the PQC precompile. Commit [`0xd83c67e4…91c1`](https://astragal-app.vercel.app/tx/0xd83c67e43553822e68aac62ee2b5a89c11f0466e3e03ae6f3b337c74098891c1), reveal [`0xaa270676…3319`](https://astragal-app.vercel.app/tx/0xaa270676aa7584b0e9e294119da855a73fdc95da3309890952e8263be0883319), round 69 finalized with `guestsIncluded` = 1 |
+| Testnet addresses | [Testnet addresses](#testnet-addresses), including both QoreX wallets |
+| Licence, kits credited | MIT ([`LICENSE`](LICENSE)); [Credits](#credits) |
 
 ---
 
@@ -112,7 +129,25 @@ npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet
 cd apps/web && npm ci && npm run dev
 ```
 
-It lists QoreX first (through `@qorechain/qorex-rainbowkit`) and any other injected wallet second, defaults to QoreChain testnet (EVM 9800) and reads the account's EVM authorisation window over the native-lane REST API. What it does today: connect QoreX, read the account's EVM window, and send one native-lane transaction through `window.qorex.native.signAndBroadcast` on `qorechain-diana`, a 1 uqor send to the wallet's own address, after checking the wallet's advertised capabilities. The wallet replies with a hash, a code and a shield field, and the page prints all three. Only shield = "shielded" means the hybrid secp256k1 + ML-DSA-87 signature was used; "downgraded" or "classical" does not, and this README calls it hybrid only once that shielded reply is observed in the real run. The native-lane transactions Astragal records are made by the deployer and relayer accounts listed under Testnet addresses; one example is the window renewal `C373B1AA17964B90192E5AACDFF1D8E056D55D7C3A568076DB9964BF925F1440` (MsgOpenEVMWindow, code 0, block 11092921). The Quantum Pass also asks for one hybrid-signed transaction through QoreX: that transaction and the wallet address that signs it are added here and to the address table as soon as the QoreX connect run is filmed, and not before.
+It lists QoreX first (through `@qorechain/qorex-rainbowkit`) and any other injected wallet second, defaults to QoreChain testnet (EVM 9800), reads the account's EVM authorisation window over the native-lane REST API, and sends one native-lane transaction through `window.qorex.native.signAndBroadcast` on `qorechain-diana`.
+
+The main app goes further. On [`/add`](https://astragal-app.vercel.app/add), QoreX is the default path when the extension is installed, and each step is a stepper that moves only on real chain data (waiting, signing, confirmed):
+
+1. **Connect.** `window.qorex.native.enable` and `getKey` return the `qor1` account. The app decodes it to its `0x` form and reads its PQC key status from the key-status precompile.
+2. **Hybrid transaction, read back.** A 1 uqor self-send with memo `astragal:qorex` goes through `signAndBroadcast`. The app prints the wallet's reply (hash, code, `shield`), then fetches the same hash from Diana REST and shows the `pqc_hybrid_verify` event (status, algorithm) and whether the `PQCHybridSignature` extension is in the body. Shield `shielded` is the only reply called hybrid.
+3. **Join the live round with the QoreX key.** QoreX `signArbitrary` signs `qorechain-msg-v1|qorechain-diana|0x<digest>`, the exact 99-byte message the core's `PqLib` passes to the PQC verify precompile. The 4,627-byte ML-DSA-87 signature goes into `commitGuest`, and the core checks it on chain against the wallet's registered key. No contract change and no browser-made key: the wallet's own post-quantum key enters the round.
+4. **Reveal.** The app reveals automatically when the commit window closes and shows the reveal hash.
+
+Recorded run, QoreX 0.4.6, wallet `qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6`:
+
+| Step | Transaction | Block | Result |
+|---|---|---|---|
+| Register the wallet's ML-DSA-87 key (QoreX) | [`AF471F8C…833E`](https://astragal-app.vercel.app/tx/AF471F8C563CD8B463EBA8AB19332F58D93049E2111FFE133F9F5C3B905C833E) | 11,109,708 | code 0 |
+| Hybrid transaction from `/add`, read back | [`67E65E3F…01D7`](https://astragal-app.vercel.app/tx/67E65E3FB248F56CD6D072BB5B1E11D9B41B34CECAE567347B7F18D078FE01D7) | 11,109,965 | code 0, `pqc_hybrid_verify` verified, dilithium5 |
+| Round 69 commit signed by QoreX | [`0xd83c67e4…91c1`](https://astragal-app.vercel.app/tx/0xd83c67e43553822e68aac62ee2b5a89c11f0466e3e03ae6f3b337c74098891c1) | 11,110,458 | status 1 |
+| Round 69 reveal | [`0xaa270676…3319`](https://astragal-app.vercel.app/tx/0xaa270676aa7584b0e9e294119da855a73fdc95da3309890952e8263be0883319) | 11,110,567 | status 1, round finalized with the guest included |
+
+An earlier QoreX wallet, `qor1ua6wuxnavvyhlmq0nq0sec0yj3d3m2rwthyyya`, sent hybrid transactions from the live `/add` with memo `astragal:qorex-check`, all code 0 and verified: [`2527500D…7557`](https://astragal-app.vercel.app/tx/2527500DA39A7E6C5A79C40EAABDDF9758624C2B6C29DA598477DCB9F9167557) (block 11,101,660), [`8D41C8C4…8ED5`](https://astragal-app.vercel.app/tx/8D41C8C404123CCA89760C2CCF7759CF4D42B5AB8FFE602DB2AC1F5CE5478ED5), [`AC7C4EE0…E558`](https://astragal-app.vercel.app/tx/AC7C4EE0238889D9D5BAA66FD606830F673F3D95C17387C6DA10BEC28967E558).
 
 ## Contracts and addresses
 
@@ -122,17 +157,17 @@ Chain: QoreChain Diana testnet, chain id 9800, RPC `https://evm-testnet.qore.hos
 
 | Contract | Address | Deploy transaction | Block |
 |---|---|---|---|
-| Astragal (core) | `0x30bc333b19ad70d485ed7526443b0fb530980e37` | [`0xa9a25c52a062acd5f3628761f3e92f17363061d86c25b6b51e81faeaf599b55a`](https://astragal-api.onrender.com/api/proof/tx/0xa9a25c52a062acd5f3628761f3e92f17363061d86c25b6b51e81faeaf599b55a) | 10993608 |
-| KeeperRegistry | `0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc` | [`0xb68e1773f705210ec051049613ee304c3d9803ce615027c25c05f9b800ce12c9`](https://astragal-api.onrender.com/api/proof/tx/0xb68e1773f705210ec051049613ee304c3d9803ce615027c25c05f9b800ce12c9) | 10993604 |
-| AstragalSettlement | `0x6d0498ce2025391a8409bfe8b74a9566ca35ea90` | [`0xb375f98bc5a8e697abd5036318a60709f262347e2516a4d4e785ee75a6eca617`](https://astragal-api.onrender.com/api/proof/tx/0xb375f98bc5a8e697abd5036318a60709f262347e2516a4d4e785ee75a6eca617) | 10993606 |
-| AstragalViews | `0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb` | [`0x99ce390baa50d2aac1133437eae590df5fc3318b3b96ffc8d6c36ef7cc4c599e`](https://astragal-api.onrender.com/api/proof/tx/0x99ce390baa50d2aac1133437eae590df5fc3318b3b96ffc8d6c36ef7cc4c599e) | 10993612 |
-| AstragalRouter | `0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d` | [`0xba8687ebfc76daf077b686c01c29eca76eb21c247fc6ccca8f17410ea8819cdc`](https://astragal-api.onrender.com/api/proof/tx/0xba8687ebfc76daf077b686c01c29eca76eb21c247fc6ccca8f17410ea8819cdc) | 10993614 |
-| AstragalRaffle | `0x67e79f32f152fccd674ad7f9a99110019e3a47c8` | [`0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd`](https://astragal-api.onrender.com/api/proof/tx/0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd) | 10993616 |
-| AstragalDice | `0xedb5d6a33a643c5d510925e08706009381073595` | [`0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c`](https://astragal-api.onrender.com/api/proof/tx/0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c) | 10993618 |
-| ExampleCoinFlip | `0x32ad4498b1510e9fa8e1519c9fde64f00f160a31` | [`0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6`](https://astragal-api.onrender.com/api/proof/tx/0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6) | 10993620 |
-| AstragalSponsor (the one the API uses) | `0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` | [`0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b`](https://astragal-api.onrender.com/api/proof/tx/0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b) | 10952258 |
-| PqLib (linked library) | `0xe1814c1b0a289ed93fa8ab3d3d1ce3f3cb8a9346` | [`0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4`](https://astragal-api.onrender.com/api/proof/tx/0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4) | 10993600 |
-| Shamir (linked library) | `0x9a94a1700252f8a283091e682dc82c292c39be99` | [`0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c`](https://astragal-api.onrender.com/api/proof/tx/0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c) | 10993602 |
+| Astragal (core) | `0x30bc333b19ad70d485ed7526443b0fb530980e37` | [`0xa9a25c52a062acd5f3628761f3e92f17363061d86c25b6b51e81faeaf599b55a`](https://astragal-app.vercel.app/tx/0xa9a25c52a062acd5f3628761f3e92f17363061d86c25b6b51e81faeaf599b55a) | 10993608 |
+| KeeperRegistry | `0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc` | [`0xb68e1773f705210ec051049613ee304c3d9803ce615027c25c05f9b800ce12c9`](https://astragal-app.vercel.app/tx/0xb68e1773f705210ec051049613ee304c3d9803ce615027c25c05f9b800ce12c9) | 10993604 |
+| AstragalSettlement | `0x6d0498ce2025391a8409bfe8b74a9566ca35ea90` | [`0xb375f98bc5a8e697abd5036318a60709f262347e2516a4d4e785ee75a6eca617`](https://astragal-app.vercel.app/tx/0xb375f98bc5a8e697abd5036318a60709f262347e2516a4d4e785ee75a6eca617) | 10993606 |
+| AstragalViews | `0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb` | [`0x99ce390baa50d2aac1133437eae590df5fc3318b3b96ffc8d6c36ef7cc4c599e`](https://astragal-app.vercel.app/tx/0x99ce390baa50d2aac1133437eae590df5fc3318b3b96ffc8d6c36ef7cc4c599e) | 10993612 |
+| AstragalRouter | `0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d` | [`0xba8687ebfc76daf077b686c01c29eca76eb21c247fc6ccca8f17410ea8819cdc`](https://astragal-app.vercel.app/tx/0xba8687ebfc76daf077b686c01c29eca76eb21c247fc6ccca8f17410ea8819cdc) | 10993614 |
+| AstragalRaffle | `0x67e79f32f152fccd674ad7f9a99110019e3a47c8` | [`0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd`](https://astragal-app.vercel.app/tx/0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd) | 10993616 |
+| AstragalDice | `0xedb5d6a33a643c5d510925e08706009381073595` | [`0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c`](https://astragal-app.vercel.app/tx/0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c) | 10993618 |
+| ExampleCoinFlip | `0x32ad4498b1510e9fa8e1519c9fde64f00f160a31` | [`0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6`](https://astragal-app.vercel.app/tx/0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6) | 10993620 |
+| AstragalSponsor (the one the API uses) | `0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` | [`0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b`](https://astragal-app.vercel.app/tx/0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b) | 10952258 |
+| PqLib (linked library) | `0xe1814c1b0a289ed93fa8ab3d3d1ce3f3cb8a9346` | [`0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4`](https://astragal-app.vercel.app/tx/0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4) | 10993600 |
+| Shamir (linked library) | `0x9a94a1700252f8a283091e682dc82c292c39be99` | [`0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c`](https://astragal-app.vercel.app/tx/0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c) | 10993602 |
 
 The core's LIVE parameters, read from the chain: N=5 seats, T=3 threshold, A=4 acks, anchor bond 0.2 QOR, keeper slash 0.5 QOR, 8 anchors and 64 guests per round, 4,096-byte envelope limit, 10% settler share, 10% reconstruction penalty.
 
@@ -154,9 +189,11 @@ Every account the project uses on Diana, in `0x` and `qor1` form (derived with t
 | Keeper, seat 4 | `0xeEe926B436b5FcBb6BB399bF961dCb7506C0c41f` | `qor1am5jddpkkh7tk6annxlev8wtw5rvp3qlajr9nm` |
 | Anchor (rounds 7 to 13) | `0x00631C02180B765846C1be71E1B58Bf5AC92688c` | `qor1qp33cqscpdm9s3kphec7rdvt7kkfy6yvmy0pcc` |
 | Guest (round 3) | `0xeE8FB958e07102B6fC35A74a04F243B8438e2fEb` | `qor1a68mjk8qwyptdlp45a9qfujrhppcutlt870y4y` |
+| QoreX wallet (recorded run above) | `0xd9463df789fdfdfb22ea4cc2188288443ccfd93a` | `qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6` |
+| QoreX wallet (earlier checks) | `0xe774ee1a7d63097fec0f981f0ce1e4945b1da86e` | `qor1ua6wuxnavvyhlmq0nq0sec0yj3d3m2rwthyyya` |
 | Sponsor contract (in use) | `0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` | `qor17jewemtgfe3msefmszh5lrnv2ll40dn8z2rl52` |
 
-The hybrid-signed transactions on the native lane are signed by the Deployer and Relayer accounts above. The QoreX wallet address joins this table as soon as the QoreX connect run is filmed.
+The two QoreX wallets sign the Quantum Pass hybrid transactions. Deployer and Relayer sign the stack's own native-lane transactions, such as EVM window renewals.
 
 **Earlier deployment (fault/control pair, core `0xd800512a7a9437d5645102310f84c5d6a4c09a74`)**
 
@@ -171,28 +208,28 @@ The hybrid-signed transactions on the native lane are signed by the Deployer and
 
 ## Proofs, each with a link
 
-Every hash below is an EVM transaction hash with status `0x1`. Each link opens the live proof endpoint for that transaction: the receipt, the block, and the Cosmos hash that the Diana explorer needs. On the explorer, switch the header network to Testnet first. An EVM hash also renders directly on QoreChain's Dashboard explorer at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is on Testnet (verified 30 Nov 2026 on the RandProbe deploy, block 10,943,816); the standalone explore.qore.network answers a `0x` hash with an encoding error.
+Every hash below is an EVM transaction hash with status `0x1`. Each link opens the app's proof page (`https://astragal-app.vercel.app/tx/<hash>`), which reads the receipt live, names the contract and the function called, and gives the Cosmos hash that the Diana explorer needs. The raw JSON is at `https://astragal-api.onrender.com/api/proof/tx/<hash>`. On the explorer, switch the header network to Testnet first. An EVM hash also renders directly on QoreChain's Dashboard explorer at https://dashboard.qorechain.io/explorer/tx/<0x hash> once its header is on Testnet (verified 30 Nov 2026 on the RandProbe deploy, block 10,943,816); the standalone explore.qore.network answers a `0x` hash with an encoding error.
 
 ### Finalized rounds on the current stack
 
 | Round | What it shows | Value | Transaction |
 |---|---|---|---|
-| 3 | Guest-only round: ML-DSA-87 commit and reveal, finalized | `0x85feeb060c3b6f5a0869d476fac4989dc599a887aa6db7155a96acc01b57fbef` | commit [`0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348`](https://astragal-api.onrender.com/api/proof/tx/0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348), reveal [`0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156`](https://astragal-api.onrender.com/api/proof/tx/0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156), finalize [`0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c`](https://astragal-api.onrender.com/api/proof/tx/0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c) |
-| 13 | Strong round: one bonded anchor, sealed shares, revealed, finalized | `0x11119369c889f93f70bf15c33b570dcb5e7acd0488bd3867cba9e0f60da036b7` | anchor commit [`0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2`](https://astragal-api.onrender.com/api/proof/tx/0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2), anchor reveal [`0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380`](https://astragal-api.onrender.com/api/proof/tx/0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380), finalize [`0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef`](https://astragal-api.onrender.com/api/proof/tx/0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef) |
-| 16 | Strong round: one bonded anchor, four keeper acks, revealed, finalized | `0x38f2539f1b3d7d11162cf8cc72e125c652ee48dd33a4d55f2898db4478243a71` | open [`0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5`](https://astragal-api.onrender.com/api/proof/tx/0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5), anchor commit [`0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45`](https://astragal-api.onrender.com/api/proof/tx/0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45), anchor reveal [`0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423`](https://astragal-api.onrender.com/api/proof/tx/0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423), finalize [`0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924`](https://astragal-api.onrender.com/api/proof/tx/0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924) |
-| 18 | Strong round, team-only: one bonded anchor, four team keeper acks, revealed, finalized | `0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d8e5` | open [`0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72`](https://astragal-api.onrender.com/api/proof/tx/0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72), anchor commit [`0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547`](https://astragal-api.onrender.com/api/proof/tx/0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547), close acks [`0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2`](https://astragal-api.onrender.com/api/proof/tx/0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2), anchor reveal [`0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f`](https://astragal-api.onrender.com/api/proof/tx/0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f), finalize [`0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c`](https://astragal-api.onrender.com/api/proof/tx/0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c) |
-| 20 | Strong round, team-only, opened through the public route and served by the unattended worker: one bonded anchor, four team keeper acks, revealed, finalized | `0xb1ac30781971de202b0b721e107658863ccb3b7bb6a44e5e71c01463f734b21a` | open [`0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f`](https://astragal-api.onrender.com/api/proof/tx/0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f), anchor commit [`0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab`](https://astragal-api.onrender.com/api/proof/tx/0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab), anchor reveal [`0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1`](https://astragal-api.onrender.com/api/proof/tx/0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1), finalize [`0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a`](https://astragal-api.onrender.com/api/proof/tx/0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a) |
+| 3 | Guest-only round: ML-DSA-87 commit and reveal, finalized | `0x85feeb060c3b6f5a0869d476fac4989dc599a887aa6db7155a96acc01b57fbef` | commit [`0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348`](https://astragal-app.vercel.app/tx/0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348), reveal [`0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156`](https://astragal-app.vercel.app/tx/0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156), finalize [`0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c`](https://astragal-app.vercel.app/tx/0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c) |
+| 13 | Strong round: one bonded anchor, sealed shares, revealed, finalized | `0x11119369c889f93f70bf15c33b570dcb5e7acd0488bd3867cba9e0f60da036b7` | anchor commit [`0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2`](https://astragal-app.vercel.app/tx/0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2), anchor reveal [`0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380`](https://astragal-app.vercel.app/tx/0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380), finalize [`0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef`](https://astragal-app.vercel.app/tx/0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef) |
+| 16 | Strong round: one bonded anchor, four keeper acks, revealed, finalized | `0x38f2539f1b3d7d11162cf8cc72e125c652ee48dd33a4d55f2898db4478243a71` | open [`0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5`](https://astragal-app.vercel.app/tx/0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5), anchor commit [`0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45`](https://astragal-app.vercel.app/tx/0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45), anchor reveal [`0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423`](https://astragal-app.vercel.app/tx/0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423), finalize [`0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924`](https://astragal-app.vercel.app/tx/0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924) |
+| 18 | Strong round, team-only: one bonded anchor, four team keeper acks, revealed, finalized | `0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d8e5` | open [`0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72`](https://astragal-app.vercel.app/tx/0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72), anchor commit [`0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547`](https://astragal-app.vercel.app/tx/0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547), close acks [`0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2`](https://astragal-app.vercel.app/tx/0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2), anchor reveal [`0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f`](https://astragal-app.vercel.app/tx/0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f), finalize [`0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c`](https://astragal-app.vercel.app/tx/0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c) |
+| 20 | Strong round, team-only, opened through the public route and served by the unattended worker: one bonded anchor, four team keeper acks, revealed, finalized | `0xb1ac30781971de202b0b721e107658863ccb3b7bb6a44e5e71c01463f734b21a` | open [`0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f`](https://astragal-app.vercel.app/tx/0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f), anchor commit [`0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab`](https://astragal-app.vercel.app/tx/0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab), anchor reveal [`0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1`](https://astragal-app.vercel.app/tx/0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1), finalize [`0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a`](https://astragal-app.vercel.app/tx/0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a) |
 
 The values are the ones `AstragalViews` returns from `randomness(round)`, also served by [`/api/rounds`](https://astragal-api.onrender.com/api/rounds). Rounds 13, 16, 18, 20, 22, 23 and 24 have `anchorsIncluded = 1`, so `isStrong` is true for each. Rounds 18, 20, 22, 23 and 24 were run by the team keepers with zero outside guests; round 19 was opened while the worker was off and failed, and round 21 failed on expired keeper windows (both in `docs/KNOWN_ISSUES.md`). Round 24 is also the ack-relay evidence: after the keeper learned to sign with the registered keygen key, two seats acked through the relayer with real hashes and none hit `BadSignature`, while two fell back to a direct send during a relayer-window gap.
 
-### TEAM TEST evidence
+### Consumer contracts in use
 
-Both items below are TEAM TEST: run by the team's own keys against the live testnet stack, and never counted as an outside user.
+Both items below were run by the team's own keys against the live testnet stack. They show the consumers working; they are not counted as outside users.
 
 | What | When | Transaction | Block |
 |---|---|---|---|
-| Router request 3 fulfilled on LIVE: consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097` received the round-3 randomness, result `0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa` | 2026-11-29 22:42Z | [`0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21`](https://astragal-api.onrender.com/api/proof/tx/0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21) | 10,994,238 |
-| Raffle 2 on round 31, drawn and paid out (one entrant, keeper 1) | 2026-11-30 | create [`0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e`](https://astragal-api.onrender.com/api/proof/tx/0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e), enter [`0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f`](https://astragal-api.onrender.com/api/proof/tx/0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f), draw [`0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090`](https://astragal-api.onrender.com/api/proof/tx/0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090), withdraw [`0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494`](https://astragal-api.onrender.com/api/proof/tx/0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494) | 11,031,523 / 11,031,536 / 11,031,743 / 11,031,747 |
+| Router request 3 fulfilled on LIVE: consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097` received the round-3 randomness, result `0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa` | 2026-11-29 22:42Z | [`0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21`](https://astragal-app.vercel.app/tx/0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21) | 10,994,238 |
+| Raffle 2 on round 31, drawn and paid out (one entrant, keeper 1) | 2026-11-30 | create [`0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e`](https://astragal-app.vercel.app/tx/0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e), enter [`0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f`](https://astragal-app.vercel.app/tx/0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f), draw [`0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090`](https://astragal-app.vercel.app/tx/0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090), withdraw [`0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494`](https://astragal-app.vercel.app/tx/0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494) | 11,031,523 / 11,031,536 / 11,031,743 / 11,031,747 |
 
 ### Guest commits and guest inclusion, round 34
 
@@ -200,8 +237,8 @@ Round 34 shows the difference the contract makes between a guest committing and 
 
 | Guest | Commit | Reveal | Counted as |
 |---|---|---|---|
-| `0xF10Cc82ee6408b0431DF9EC2bb60F725f0c9726a` | [`0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c`](https://astragal-api.onrender.com/api/proof/tx/0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c) (block 11,032,462) | none | committed only |
-| `0x4E73ca098d2AF020b05C1f1bb48195B19602e0B3` | [`0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228`](https://astragal-api.onrender.com/api/proof/tx/0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228) (block 11,032,489) | [`0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929`](https://astragal-api.onrender.com/api/proof/tx/0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929) (block 11,032,575) | committed and included |
+| `0xF10Cc82ee6408b0431DF9EC2bb60F725f0c9726a` | [`0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c`](https://astragal-app.vercel.app/tx/0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c) (block 11,032,462) | none | committed only |
+| `0x4E73ca098d2AF020b05C1f1bb48195B19602e0B3` | [`0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228`](https://astragal-app.vercel.app/tx/0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228) (block 11,032,489) | [`0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929`](https://astragal-app.vercel.app/tx/0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929) (block 11,032,575) | committed and included |
 
 `AstragalViews.round(34)` returns `guestCount` 2 and `guestsIncluded` 1. A commit is counted as soon as it lands; an inclusion needs the guest's reveal after the commit window closes and before the ack window ends (round 34: blocks 11,032,555 to 11,032,614); a commit with no reveal stays in `guestCount` and never enters `guestsIncluded`, which is exactly what the first row did.
 
@@ -230,17 +267,18 @@ One call on `AstragalViews` reads a round. A consumer that follows four rules ca
 
 ## The app
 
-Seven routes, mobile first, built for 390 px and 1440 px:
+Eight routes, mobile first, built for 390 px and 1440 px:
 
 | Route | Purpose |
 |---|---|
 | `/` Roll | The current round and its phases, the keeper seat table, and the ledger of finalized rounds with proof links |
-| `/add` | Add entropy: make an ML-DSA-87 key in the browser, sign, commit and reveal; with the keeper path alongside |
+| `/add` | Add entropy. With QoreX: connect, send the hybrid transaction and read it back, then join the live round with the wallet's own ML-DSA-87 key. Without it: make a key in the browser, sign, commit and reveal. The keeper path sits alongside |
 | `/verify` | Recompute any round in the browser |
 | `/broken` | The experiment behind the problem: a probe contract and a live in-browser opcode scan that show why block-field randomness fails |
 | `/judges` | The seat table, funding trace and computed independence status |
 | `/lab` | The fault and control pair, with recompute |
 | `/compare` | Side-by-side mechanics, every cell with a source |
+| `/tx/<hash>` | Proof page for any EVM or native hash: live receipt or REST record, decoded call, `pqc_hybrid_verify` for native transactions, explorer link |
 
 Every number on screen is tagged LIVE (read from the chain now), RECORDED (read earlier, with its source) or ILLUSTRATION (drawn, not measured).
 
@@ -314,7 +352,7 @@ SPEC.md      the frozen protocol specification (astragal-spec-1)
 
 ## Credits
 
-- **QoreChain** for the Diana testnet, the PQC and KEM modules, the verify and key-status precompiles, EVM windows, the explorer, the faucet, and the `@qorechain/pqc`, `@qorechain/qoreseal` and `@qorechain/sdk` packages.
+- **QoreChain** for the QoreX wallet, the `create-qorechain-dapp` scaffolder (in `apps/web`) and `@qorechain/qorex-rainbowkit`, the Diana testnet, the PQC and KEM modules, the verify and key-status precompiles, EVM windows, the explorer, the faucet, and the `@qorechain/pqc`, `@qorechain/qoreseal` and `@qorechain/sdk` packages.
 - **NIST** for FIPS 204 (ML-DSA) and FIPS 203 (ML-KEM).
 - **Paul Miller** for `@noble/post-quantum`, used for in-browser key generation and signing.
 - **Adi Shamir** for secret sharing.

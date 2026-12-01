@@ -114,7 +114,11 @@ function QoreXHybridSend() {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "failed">("idle");
   const [detail, setDetail] = useState<string>("");
   const native = qorexNative();
-  const canSign = Array.isArray(native?.capabilities) && native!.capabilities!.includes("signAndBroadcast");
+  // QoreX app 1.2.0 declares no capabilities array, so fall back to the method itself.
+  const canSign =
+    (Array.isArray(native?.capabilities) && native!.capabilities!.includes("signAndBroadcast")) ||
+    typeof native?.signAndBroadcast === "function" ||
+    typeof (native as unknown as { signArbitrary?: unknown })?.signArbitrary === "function";
 
   const send = async () => {
     if (!native) return;
@@ -150,7 +154,7 @@ function QoreXHybridSend() {
       <button type="button" disabled={state === "busy" || !canSign} onClick={send}>
         {state === "busy" ? "Signing in QoreX..." : "Sign a 1 uqor send with QoreX"}
       </button>
-      {!canSign && <p>This QoreX build does not advertise signAndBroadcast, so the button stays disabled.</p>}
+      {!canSign && <p>This QoreX build exposes neither signAndBroadcast nor signArbitrary, so the button stays disabled.</p>}
       {state === "sent" && <p>Wallet returned: {detail}</p>}
       {state === "failed" && <p>Not sent: {detail}</p>}
       <p style={{ fontSize: 13, color: "#555" }}>

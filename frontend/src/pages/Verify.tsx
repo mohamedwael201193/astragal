@@ -345,7 +345,10 @@ export default function Verify() {
     // from the round's OWN chain logs (eth_getLogs + the views round()
     // tuple), in this browser. Real logs only — a step the logs cannot
     // settle keeps its honest text, and a failed read says so. ---
-    if (!rec && live) {
+    // A round archived from the API carries no tx hashes (txs: {}), so its
+    // record cannot settle steps 2–6 either: read its own logs too.
+    const thinRecord = !!rec && Object.values(rec.txs ?? {}).every((v) => v == null || (Array.isArray(v) && v.length === 0));
+    if ((!rec && live) || thinRecord) {
       try {
         const logs = await recomputeRoundFromLogs(n);
         setStepResults((prev) => {
@@ -358,7 +361,8 @@ export default function Verify() {
           return next;
         });
         setStatusText(
-          `Round ${n} — status ${live.statusName} (live read). rounds.json ends at round ${MAX_RECORDED_ROUND}; ` +
+          `Round ${n} — status ${live?.statusName ?? rec?.statusName ?? 'unknown'}${live ? ' (live read)' : ''}. ` +
+            `${thinRecord ? 'The archive holds this round without its transactions, so ' : `rounds.json ends at round ${MAX_RECORDED_ROUND}; `}` +
             `steps 2–6 were recomputed in this browser from round ${n}'s own logs (blocks ` +
             `${logs.fromBlock.toLocaleString()}–${logs.toBlock.toLocaleString()}) and the views round() tuple: ` +
             `${logs.counts.AnchorCommitted ?? 0} anchor commit(s), ${logs.counts.GuestCommitted ?? 0} guest commit(s), ` +
@@ -404,7 +408,7 @@ export default function Verify() {
           next[0] = {
             verdict: 'pass',
             text:
-              `PASS — ${v.withCode}/${v.total} contracts have code on chain; runtime keccak matches the recorded ` +
+              `${v.withCode}/${v.total} contracts have code on chain; runtime keccak matches the recorded ` +
               `deploy-time keccak for ${v.compared}/${v.total} (diana.json deployedBytecodeKeccak). Same check as /judges row 1.`,
           };
         }

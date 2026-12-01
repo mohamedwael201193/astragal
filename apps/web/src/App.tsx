@@ -7,6 +7,7 @@ import {
   type EvmWindowRejection,
 } from "@qorechain/evm";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { formatEther } from "viem";
 import { useAccount, useBalance, useBlockNumber, useSendTransaction } from "wagmi";
 
@@ -52,6 +53,77 @@ function WindowStatus({ address, chainId }: { address: `0x${string}`; chainId: n
   );
 }
 
+
+/** QoreX's native lane: hybrid secp256k1 + ML-DSA-87 signing through the wallet. */
+type QoreXNative = {
+  capabilities?: () => Promise<string[]> | string[];
+  enable: (chainId: string) => Promise<unknown>;
+  getKey?: (chainId: string) => Promise<{ bech32Address?: string; address?: string }>;
+  signAndBroadcast: (chainId: string, msgs: unknown[], fee?: unknown) => Promise<unknown>;
+};
+
+function qorexNative(): QoreXNative | undefined {
+  return (window as unknown as { qorex?: { native?: QoreXNative } }).qorex?.native;
+}
+
+/**
+ * One real native-lane transaction signed by QoreX: a 1 uqor send to the
+ * wallet's own address. The hash is shown only after the wallet returns it,
+ * and the README cites it only after it is mined.
+ */
+function QoreXHybridSend({ address }: { address: `0x${string}` }) {
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "failed">("idle");
+  const [detail, setDetail] = useState<string>("");
+  const native = qorexNative();
+
+  const send = async () => {
+    if (!native) return;
+    setState("busy");
+    setDetail("");
+    try {
+      const caps = await native.capabilities?.();
+      const key = await native.getKey?.("qorechain-diana");
+      const from = key?.bech32Address ?? key?.address;
+      if (!from) throw new Error("QoreX returned no address for qorechain-diana.");
+      await native.enable("qorechain-diana");
+      const res = (await native.signAndBroadcast(
+        "qorechain-diana",
+        [
+          {
+            typeUrl: "/cosmos.bank.v1beta1.MsgSend",
+            value: { fromAddress: from, toAddress: from, amount: [{ denom: "uqor", amount: "1" }] },
+          },
+        ],
+        "auto",
+      )) as { transactionHash?: string; hash?: string; code?: number } | string;
+      const hash = typeof res === "string" ? res : res.transactionHash ?? res.hash ?? "";
+      setState("sent");
+      setDetail(`${hash}${caps ? ` (capabilities: ${caps.join(", ")})` : ""}`);
+    } catch (err) {
+      setState("failed");
+      setDetail(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  if (!native) {
+    return <p>QoreX is not in this browser, so the native-lane hybrid send is unavailable here.</p>;
+  }
+  return (
+    <div>
+      <button type="button" disabled={state === "busy"} onClick={send}>
+        {state === "busy" ? "Signing in QoreX..." : "Sign a 1 uqor send with QoreX (hybrid)"}
+      </button>
+      {state === "sent" && <p>Wallet returned: {detail}</p>}
+      {state === "failed" && <p>Not sent: {detail}</p>}
+      <p style={{ fontSize: 13, color: "#555" }}>
+        Uses window.qorex.native.signAndBroadcast on qorechain-diana: the wallet signs on the native lane with
+        secp256k1 and ML-DSA-87 together, so the transaction carries the hybrid signature the chain requires.
+        Address shown by the wallet: {address}.
+      </p>
+    </div>
+  );
+}
+
 export function App() {
   const { address, chainId, isConnected } = useAccount();
   const { data: balance } = useBalance({ address });
@@ -77,6 +149,7 @@ export function App() {
           </button>
           {send.data && <p>Sent: {send.data}</p>}
           {send.error && <p>Refused: {rejection ? REMEDY[rejection] : send.error.message}</p>}
+          <QoreXHybridSend address={address} />
         </section>
       ) : (
         <p>Connect a wallet to read your account.</p>

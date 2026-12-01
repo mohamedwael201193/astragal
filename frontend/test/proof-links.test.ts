@@ -10,9 +10,9 @@ const SNAP1_COSMOS = '9EC09492FD73F399347E33D531D3481CC0F785EC9C921F40EF0D235AD8
 const RANDPROBE = '0xa00d598526cacf9029d0d5e6fdab2c66f6fa5ca0';
 
 describe('proof links', () => {
-  it('PROOF_TX points at the backend proof endpoint with the bare lowercase hash', () => {
-    expect(PROOF_TX(SNAP1)).toBe(`${API_URL}/api/proof/tx/22bceb210479fa6e615294917d119f2b58af839175d5862a9889b9f26ba57c33`);
-    expect(PROOF_TX(SNAP1.slice(2).toUpperCase())).toBe(PROOF_TX(SNAP1));
+  it('PROOF_TX opens the in-app proof page, which reads the chain live', () => {
+    expect(PROOF_TX(SNAP1)).toBe('/tx/0x22bceb210479fa6e615294917d119f2b58af839175d5862a9889b9f26ba57c33');
+    expect(PROOF_TX(SNAP1.toUpperCase().replace('0X', '0x'))).toBe(PROOF_TX(SNAP1));
     expect(PROOF_TX(SNAP1)).not.toContain('explore.qore.network');
   });
   it('PROOF_ADDR points at the backend proof endpoint for the address', () => {

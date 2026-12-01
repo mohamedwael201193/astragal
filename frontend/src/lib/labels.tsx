@@ -165,7 +165,9 @@ export function recordedSeats(): Seat[] {
  *  EXPLORER_TX_COSMOS / EXPLORER_ADDR are the correct explorer forms
  *  (Cosmos hash, UPPERCASE — the explorer's own search normalizes to
  *  upper); they resolve only after switching the explorer to Testnet. */
-export const PROOF_TX = (hash: string) => `${API_URL}/api/proof/tx/${hash.replace(/^0x/, '').toLowerCase()}`;
+/** Every proof link opens /tx/:hash, which reads the chain live (EVM receipt via the
+ *  backend proof endpoint, native txs via Diana REST) and links the explorer. */
+export const PROOF_TX = (hash: string) => `/tx/${hash.startsWith('0x') ? hash.toLowerCase() : hash}`;
 export const PROOF_ADDR = (addr: string) => `${API_URL}/api/proof/address/${addr}`;
 export const EXPLORER_TX_COSMOS = (cosmosHash: string) => `https://explore.qore.network/tx/${cosmosHash.replace(/^0x/, '').toUpperCase()}`;
 export const EXPLORER_ADDR = (addr: string) => `https://explore.qore.network/address/${addr}`;

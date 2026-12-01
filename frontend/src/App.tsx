@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Nav } from './components/Nav';
 import { preloadRoute } from './lib/preload';
-import { recordedRounds } from './lib/labels';
 // R5-1: EVERY route loads eagerly. The landing route went eager for C-5
 // (CLS 0.3538 → 0.0001) but /judges and /compare stayed lazy — and the
 // same footer-jump mechanism measured 0.5637 (1280px) / 0.8957 (390px)
@@ -19,6 +18,7 @@ import Broken from './pages/Broken';
 import Judges from './pages/Judges';
 import Compare from './pages/Compare';
 import NotFound from './pages/NotFound';
+import Tx from './pages/Tx';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -31,7 +31,6 @@ function ScrollToTop() {
 export function Footer() {
   // J1-07: the finalized-round line is derived from rounds.json, never
   // hard-coded — it went stale at round 2 while round 13 finalized.
-  const latestFinalized = [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized');
   return (
     <footer style={{ borderTop: '1px solid var(--ag-line)' }}>
       {/* Real footer (parent harsh review #1): the first footer was a
@@ -51,7 +50,7 @@ export function Footer() {
             A post-quantum randomness beacon for QoreChain. Testnet. Diana 9800. No real value.
           </p>
           <p style={{ color: 'var(--ag-slate)', margin: '16px 0 0' }}>
-            © 2026 Astragal · Status: testnet — LIVE core deployed, Round {latestFinalized?.round ?? 11} finalized 29 Nov 2026.
+            © 2026 Astragal · Diana testnet. The newest round is read live on <Link to="/">Roll</Link>.
           </p>
         </div>
         <div>
@@ -86,7 +85,7 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <div className="ag-wrap" style={{ paddingBottom: 32, color: 'var(--ag-slate)', fontSize: 13 }}>
+      <div className="ag-wrap" style={{ paddingBottom: 32, color: 'var(--ag-slate)', fontSize: 14 }}>
         Bias is priced, not eliminated. Guests add entropy; one honest anchor is what matters. ML-KEM here is not a
         harvest-now defence. Code is unaudited testnet code.
       </div>
@@ -110,6 +109,7 @@ export default function App() {
         <Route path="/judges" element={<Judges />} />
         <Route path="/lab" element={<Lab />} />
         <Route path="/compare" element={<Compare />} />
+        <Route path="/tx/:hash" element={<Tx />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

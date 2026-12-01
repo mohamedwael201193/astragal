@@ -112,7 +112,7 @@ npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet
 cd apps/web && npm ci && npm run dev
 ```
 
-It lists QoreX first (through `@qorechain/qorex-rainbowkit`) and any other injected wallet second, defaults to QoreChain testnet (EVM 9800), reads the account's EVM authorisation window over the native-lane REST API and sends the transaction from that account, so the hybrid secp256k1 + ML-DSA-87 signature is the one that lands. The main Astragal app in `frontend/` is unchanged and stays the product; `apps/web` is the QoreX entry point the track requires.
+It lists QoreX first (through `@qorechain/qorex-rainbowkit`) and any other injected wallet second, defaults to QoreChain testnet (EVM 9800) and reads the account's EVM authorisation window over the native-lane REST API. What it does today is connect QoreX and read the window: QoreX exposes connect and chain methods, and its EVM signing methods are not available yet, so the page does not claim to sign through it. The native-lane transactions Astragal records are made by the deployer and relayer accounts listed under Testnet addresses; one example is the window renewal `C373B1AA17964B90192E5AACDFF1D8E056D55D7C3A568076DB9964BF925F1440` (MsgOpenEVMWindow, code 0, block 11092921). The Quantum Pass also asks for one hybrid-signed transaction through QoreX: that transaction and the wallet address that signs it are added here and to the address table as soon as the QoreX connect run is filmed, and not before.
 
 ## Contracts and addresses
 
@@ -155,6 +155,8 @@ Every account the project uses on Diana, in `0x` and `qor1` form (derived with t
 | Anchor (rounds 7 to 13) | `0x00631C02180B765846C1be71E1B58Bf5AC92688c` | `qor1qp33cqscpdm9s3kphec7rdvt7kkfy6yvmy0pcc` |
 | Guest (round 3) | `0xeE8FB958e07102B6fC35A74a04F243B8438e2fEb` | `qor1a68mjk8qwyptdlp45a9qfujrhppcutlt870y4y` |
 | Sponsor contract (in use) | `0xf4b2eced684e63b8653b80af4f8e6c57ff57b667` | `qor17jewemtgfe3msefmszh5lrnv2ll40dn8z2rl52` |
+
+The hybrid-signed transactions on the native lane are signed by the Deployer and Relayer accounts above. The QoreX wallet address joins this table as soon as the QoreX connect run is filmed.
 
 **Earlier deployment (fault/control pair, core `0xd800512a7a9437d5645102310f84c5d6a4c09a74`)**
 

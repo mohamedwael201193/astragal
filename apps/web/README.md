@@ -12,9 +12,9 @@ can see how the chain answers.
 ## Run
 
 ```sh
-pnpm install
-pnpm dev        # http://localhost:5173
-pnpm build      # type-check and build for production
+npm ci
+npm run dev        # http://localhost:5173
+npm run build      # type-check and build for production
 ```
 
 The EVM window panel reads the chain's REST API, which sends no CORS headers, so
@@ -61,5 +61,5 @@ send is refused, `classifyEvmWindowRejection(error)` tells you why:
 | `invalid` | the window parameters were refused |
 
 Open the window from a wallet or tool that holds the account's post-quantum
-key (for example the `pnpm window open` helper in the `foundry` and `hardhat`
+key (for example the the `window open` helper helper in the `foundry` and `hardhat`
 templates), then send. Opening a window advances the account's nonce.

@@ -12,6 +12,7 @@ import { readHybridTx } from '../lib/qorex';
 const HYBRID = '67E65E3FB248F56CD6D072BB5B1E11D9B41B34CECAE567347B7F18D078FE01D7';
 const COMMIT = '0xd83c67e43553822e68aac62ee2b5a89c11f0466e3e03ae6f3b337c74098891c1';
 const REVEAL = '0xaa270676aa7584b0e9e294119da855a73fdc95da3309890952e8263be0883319';
+const R71_COMMIT = '0xb9cd589df0d8955f589864b88a1ca0b13c64b05acb31e3750beb3f05a524f857';
 const WALLET = 'qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6';
 
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-4)}`;
@@ -50,7 +51,7 @@ export function QuantumPassCard() {
     ['Connect QoreX', <><Link className="ag-tap" to="/add">/add</Link> opens on the QoreX path when the extension is installed.</>],
     ['Deploy on testnet', <>12 contracts on Diana, EVM chain id 9800, listed in the README.</>],
     ['One hybrid-signed transaction through QoreX, read back from the chain', <>Wallet <span className="ag-mono">{short(WALLET)}</span>: <Link className="ag-tap ag-mono" to={PROOF_TX(HYBRID)}>{short(HYBRID)}</Link>.</>],
-    ['The QoreX key inside the app', <>QoreX signed the round-69 digest with ML-DSA-87 and the core checked it on chain: commit <Link className="ag-tap ag-mono" to={PROOF_TX(COMMIT)}>{short(COMMIT)}</Link>, reveal <Link className="ag-tap ag-mono" to={PROOF_TX(REVEAL)}>{short(REVEAL)}</Link>.</>],
+    ['The QoreX key inside the app', <>QoreX signed the round-69 digest with ML-DSA-87 and the core checked it on chain: commit <Link className="ag-tap ag-mono" to={PROOF_TX(COMMIT)}>{short(COMMIT)}</Link>, reveal <Link className="ag-tap ag-mono" to={PROOF_TX(REVEAL)}>{short(REVEAL)}</Link>. Again on camera for round 71: commit <Link className="ag-tap ag-mono" to={PROOF_TX(R71_COMMIT)}>{short(R71_COMMIT)}</Link>.</>],
   ];
   return (
     <section className="ag-card" data-testid="judges-qp" style={{ marginTop: 24 }}>

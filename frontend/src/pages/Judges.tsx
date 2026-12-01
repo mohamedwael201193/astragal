@@ -1,6 +1,7 @@
 import { RouteMast } from '../components/RouteMast';
 import { useState, type ReactNode } from 'react';
 import { JudgeContribute } from '../components/JudgeContribute';
+import { QuantumPassCard } from '../components/QuantumPassCard';
 import { SeatTable } from '../components/SeatTable';
 import { API_URL, LIVE_CORE, LIVE_REGISTRY, LIVE_VIEWS, Tag, deployments, recordedRounds, recordedSeats, shortHash } from '../lib/labels';
 import { latestRecordedFinalizedId } from '../lib/featured';
@@ -168,9 +169,11 @@ export default function Judges() {
         finalized live round was served by team keepers (the seats are TEAM-FUNDED), so no round shows outside
         participation yet. The round-open call is public: one outside call can open a round per 30 minutes while the
         keepers are up, and that round still counts as team-run. A round opened while the keeper worker was off failed
-        with no keepers. The raffle is deployed and has not been drawn. See docs/KNOWN_ISSUES.md.
+        with no keepers. The raffle has been drawn and paid out once, on a team-run round. See docs/KNOWN_ISSUES.md.
       </p>
       </RouteMast>
+
+      <QuantumPassCard />
 
       <div style={{ marginTop: 24 }}>
       <JudgeContribute openRound={openRoundId} />

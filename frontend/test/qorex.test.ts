@@ -30,3 +30,33 @@ describe('qorex helpers', () => {
     expect(qorexCanSign({ ...base } as never)).toBe(false);
   });
 });
+
+import { qor1ToEvm, qorexSignDigest, MLDSA87_SIG_BYTES } from '../src/lib/qorex';
+
+describe('QoreX joins a round with its own key', () => {
+  it('maps qor1 to the same 20 bytes as 0x (the QoreX test wallet, read on chain)', () => {
+    expect(qor1ToEvm('qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6')).toBe('0xd9463df789fdfdfb22ea4cc2188288443ccfd93a');
+    expect(() => qor1ToEvm('cosmos1abc')).toThrow();
+  });
+  it('asks QoreX to sign exactly 0x + the lowercase digest and returns the ML-DSA-87 layer', async () => {
+    let seen: unknown[] = [];
+    const sig = new Uint8Array(MLDSA87_SIG_BYTES).fill(7);
+    const native = {
+      enable: async () => undefined,
+      signAndBroadcast: async () => ({}),
+      signArbitrary: async (...a: unknown[]) => {
+        seen = a;
+        return { signatureType: 'ml-dsa-87-hybrid', pq: { algorithmId: 1, signature: btoa(String.fromCharCode(...sig)) } };
+      },
+    };
+    const digest = `0x${'AB'.repeat(32)}` as `0x${string}`;
+    const out = await qorexSignDigest(native, 'qor1x', digest);
+    expect(seen).toEqual(['qorechain-diana', 'qor1x', `0x${'ab'.repeat(32)}`]);
+    expect(('qorechain-msg-v1|qorechain-diana|' + (seen[2] as string)).length).toBe(99);
+    expect((out.length - 2) / 2).toBe(MLDSA87_SIG_BYTES);
+  });
+  it('refuses a reply without the post-quantum layer', async () => {
+    const native = { enable: async () => undefined, signAndBroadcast: async () => ({}), signArbitrary: async () => ({ signature: 'abc' }) };
+    await expect(qorexSignDigest(native, 'qor1x', `0x${'00'.repeat(32)}`)).rejects.toThrow(/ML-DSA-87/);
+  });
+});

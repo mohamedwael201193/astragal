@@ -23,6 +23,13 @@ Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a kee
 
 ---
 
+## Check it in three minutes
+
+1. **Watch** the [2:13 demo film](docs/media/astragal-demo.mp4): a real QoreX wallet, one hybrid transaction read back, a QoreX-signed commit to live round 71.
+2. **Open [`/judges`](https://astragal-app.vercel.app/judges)** and press **Check on chain** and **Re-read the receipts**: every Quantum Pass item and the live-suite results are re-read from Diana now, nothing is hard-coded to pass.
+3. **Open [`/add`](https://astragal-app.vercel.app/add) with QoreX** on Diana: connect, approve one 1 uqor self-send, and the page reads the same hash back from the chain with `pqc_hybrid_verify`.
+4. **Open [`/verify?round=69`](https://astragal-app.vercel.app/verify?round=69)**: the browser recomputes the finalized value of the QoreX round from public logs, step by step.
+
 ## Quantum Pass checklist
 
 Each line is a requirement from the Build Before Q-Day rules, prizes and FAQ, with the evidence that meets it. Every hash opens the in-app proof page, which reads the transaction live from Diana.

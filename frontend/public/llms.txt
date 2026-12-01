@@ -1,0 +1,35 @@
+# Astragal
+
+> A many-party, post-quantum randomness beacon for QoreChain (Diana testnet, EVM chain id 9800). Guests add entropy with an ML-DSA-87 signature; bonded anchors deal Shamir 3-of-5 shares sealed with ML-KEM-1024 to a keeper committee; each finalized round yields one 32-byte value that any contract reads with one call and any browser recomputes. Quantum Pass entry for Build Before Q-Day. Testnet only; test QOR has no value. MIT licence.
+
+## App
+- [Roll](https://astragal-app.vercel.app/): the current round, its phases, the keeper seats and the ledger of finalized rounds
+- [Add your randomness](https://astragal-app.vercel.app/add): with QoreX, connect, send one hybrid-signed transaction and read it back from the chain, then join the live round with the wallet's own ML-DSA-87 key; without a wallet, a key made in the browser
+- [Verify](https://astragal-app.vercel.app/verify): recompute any round in the browser from its chain logs
+- [Broken randomness](https://astragal-app.vercel.app/broken): why block fields fail as randomness on this chain
+- [For judges](https://astragal-app.vercel.app/judges): Quantum Pass requirements with evidence and live checks
+- [Lab](https://astragal-app.vercel.app/lab): the fault and control pair (an anchor that aborts is reconstructed by keepers)
+- [Compare](https://astragal-app.vercel.app/compare): mechanics side by side, every cell sourced
+- Proof page for any hash: https://astragal-app.vercel.app/tx/<hash>
+
+## Quantum Pass evidence
+- create-qorechain-dapp output: apps/web (`npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet`)
+- Hybrid-signed transaction through QoreX, read back from Diana REST: 67E65E3FB248F56CD6D072BB5B1E11D9B41B34CECAE567347B7F18D078FE01D7 (block 11,109,965, code 0, pqc_hybrid_verify verified, dilithium5)
+- QoreX key joined round 69: commit 0xd83c67e43553822e68aac62ee2b5a89c11f0466e3e03ae6f3b337c74098891c1, reveal 0xaa270676aa7584b0e9e294119da855a73fdc95da3309890952e8263be0883319
+- QoreX wallet: qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6 (0xd9463df789fdfdfb22ea4cc2188288443ccfd93a)
+
+## Contracts (Diana)
+- Astragal core: 0x30bc333b19ad70d485ed7526443b0fb530980e37
+- AstragalViews (read randomness(round), isStrong(round)): 0xf8ed91e26ab5e7c38860240517e55b90e21dd8bb
+- KeeperRegistry: 0x3eff1e73cd3982ec38fb7bf3de8b8e6346d206cc
+- AstragalRouter: 0x95cc698a05927ed1a6544b4dff7bb6b01388cc5d
+- PQC precompiles used: verify 0x0000000000000000000000000000000000000a01, key status 0x0000000000000000000000000000000000000a02
+
+## API
+- https://astragal-api.onrender.com/api/health
+- https://astragal-api.onrender.com/api/rounds
+- https://astragal-api.onrender.com/api/proof/tx/<0x hash>
+
+## Source
+- https://github.com/mohamedwael201193/astragal
+- Re-verify script: https://astragal-app.vercel.app/ops/reverify.mjs

@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SignReviewSheet } from './SignReviewHost';
-import {
-  qorexCanSign,
-  qorexConnect,
-  qorexNative,
-  qorexSignCheck,
-  readShield,
-  type QoreXResult,
-} from '../lib/qorex';
 import { LIVE_CORE, PROOF_TX, Tag, shortHash } from '../lib/labels';
 import {
   API_BASE,
@@ -19,6 +11,7 @@ import {
   identityOf,
   isValidMnemonic,
   loadContribution,
+  openNextRound,
   normaliseMnemonic,
   pqcKeyStatus,
   readLatestRound,
@@ -115,12 +108,8 @@ export function GuestFlow() {
   const [flowMsg, setFlowMsg] = useState<{ kind: 'ok' | 'err' | 'info'; text: string; tx?: string } | null>(null);
   const [review, setReview] = useState(false);
 
-  // QoreX: the wallet signs one transaction itself, so the page never holds that key.
-  const [qxAddr, setQxAddr] = useState<string | null>(null);
-  const [qxBusy, setQxBusy] = useState<'connect' | 'sign' | null>(null);
-  const [qxErr, setQxErr] = useState<string | null>(null);
-  const [qxResult, setQxResult] = useState<QoreXResult | null>(null);
-  const [qxReview, setQxReview] = useState(false);
+  const [openMsg, setOpenMsg] = useState<string | null>(null);
+  const [openBusy, setOpenBusy] = useState(false);
 
   const [lab, setLab] = useState<LocalLabRound | null>(null);
   const [labBusy, setLabBusy] = useState(false);
@@ -358,32 +347,17 @@ export function GuestFlow() {
     }
   }, [identity]);
 
-  const qxNative = qorexNative();
-  const qxMemo = `astragal:qorex-check`;
-  const connectQorex = async () => {
-    if (!qxNative) return;
-    setQxBusy('connect');
-    setQxErr(null);
+  const openRound = async () => {
+    setOpenBusy(true);
+    setOpenMsg(null);
     try {
-      setQxAddr(await qorexConnect(qxNative));
+      const r = await openNextRound();
+      setOpenMsg(`A new round was opened${r.txHash ? ` (tx ${shortHash(r.txHash)})` : ''}. It appears here within a few seconds.`);
+      setTimeout(() => readLatestRound().then(setRound).catch(() => undefined), 3000);
     } catch (e) {
-      setQxErr(msg(e));
+      setOpenMsg(msg(e).replace(/^[A-Za-z]+: /, ''));
     } finally {
-      setQxBusy(null);
-    }
-  };
-  const signSeatWithQorex = async () => {
-    if (!qxNative || !qxAddr) return;
-    setQxReview(false);
-    setQxBusy('sign');
-    setQxErr(null);
-    setQxResult(null);
-    try {
-      setQxResult(await qorexSignCheck(qxNative, qxAddr, qxMemo));
-    } catch (e) {
-      setQxErr(msg(e));
-    } finally {
-      setQxBusy(null);
+      setOpenBusy(false);
     }
   };
 
@@ -557,59 +531,6 @@ export function GuestFlow() {
           <p style={{ color: 'var(--ag-slate)' }}>Create or import a key first.</p>
         )}
 
-        <div data-testid="add-qorex" style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--ag-line)' }}>
-          <h3 style={{ margin: '0 0 6px' }}>Or sign with your QoreX wallet</h3>
-          <p style={{ margin: '0 0 12px' }}>
-            QoreX holds the ML-DSA-87 key itself, so this page never sees it. This sends one native-lane
-            transaction (1 uqor to your own address, memo <span className="ag-mono">{qxMemo}</span>) and shows the wallet&rsquo;s
-            reply, which proves the wallet is connected and says whether QoreX added the ML-DSA-87 signature. It does not join the
-            round: Step 3, the contribution, is still signed with the in-browser key above. QoreX has to be on the Diana
-            testnet, in Developer mode.</p>
-          {!qxNative ? (
-            <p data-testid="add-qorex-absent" style={{ color: 'var(--ag-slate)' }}>
-              QoreX is not in this browser, so this option is unavailable here. The in-browser key above works without it.
-            </p>
-          ) : !qorexCanSign(qxNative) ? (
-            <p style={{ color: 'var(--ag-slate)' }}>This QoreX build cannot sign and broadcast a transaction, so the option stays off.</p>
-          ) : (
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-              {!qxAddr ? (
-                <button type="button" className="ag-btn" data-testid="add-qorex-connect" disabled={qxBusy !== null} onClick={() => void connectQorex()}>
-                  <span>{qxBusy === 'connect' ? 'Connecting…' : 'Connect QoreX'}</span>
-                </button>
-              ) : (
-                <>
-                  <span className="ag-mono ag-addr" data-testid="add-qorex-addr" title={qxAddr}>{qxAddr}</span>
-                  <button type="button" className="ag-btn ag-btn--primary" data-testid="add-qorex-sign" disabled={qxBusy !== null} onClick={() => setQxReview(true)}>
-                    <span>{qxBusy === 'sign' ? 'Signing in QoreX…' : 'Sign a 1 uqor transaction with QoreX'}</span>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-          {qxErr && (
-            <p role="alert" data-testid="add-qorex-error" style={{ color: 'var(--ag-oxide)' }}>Not sent: {qxErr}</p>
-          )}
-          {qxResult && (
-            <dl className="ag-mono" data-testid="add-qorex-result" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', margin: '12px 0 0' }}>
-              <dt style={{ color: 'var(--ag-slate)' }}>Transaction</dt>
-              <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>
-                {qxResult.txHash ? (
-                  <a className="ag-addr" href={PROOF_TX(qxResult.txHash)} title={qxResult.txHash}>{qxResult.txHash}</a>
-                ) : 'the wallet returned no hash'}
-              </dd>
-              <dt style={{ color: 'var(--ag-slate)' }}>Result</dt>
-              <dd style={{ margin: 0 }}>code {qxResult.code ?? '?'}{qxResult.height ? ` · height ${qxResult.height}` : ''}</dd>
-              <dt style={{ color: 'var(--ag-slate)' }}>Signature</dt>
-              <dd
-                data-testid="add-qorex-shield"
-                style={{ margin: 0, color: readShield(qxResult.shield).kind === 'hybrid' ? 'var(--ag-verdigris-text)' : 'var(--ag-oxide)' }}
-              >
-                {readShield(qxResult.shield).text}
-              </dd>
-            </dl>
-          )}
-        </div>
       </section>
 
       {/* ---------------- Step 3 — contribute ---------------- */}
@@ -633,18 +554,24 @@ export function GuestFlow() {
           >
             <span>{busy === 'commit' ? 'Committing…' : contribution ? `Committed to round ${contribution.round}` : commitOpen ? `Contribute to round ${round?.round}` : 'Waiting for an open round'}</span>
           </button>
+          {round && !commitOpen && !contribution && (
+            <button type="button" className="ag-btn" data-testid="add-open-round" disabled={openBusy} onClick={() => void openRound()}>
+              <span>{openBusy ? 'Opening…' : 'Open the next round'}</span>
+            </button>
+          )}
           {contribution && !contribution.revealTx && (
             <button type="button" className="ag-btn" data-testid="add-reveal" disabled={!revealOpen || busy !== null} onClick={() => void doReveal()}>
               <span>{busy === 'reveal' ? 'Revealing…' : revealOpen ? 'Reveal my secret now' : 'Reveal opens when the commit window closes'}</span>
             </button>
           )}
         </div>
+        {openMsg && <p role="status" data-testid="add-open-msg">{openMsg}</p>}
         {!registered && identity && <p style={{ color: 'var(--ag-slate)' }}>Register your key first — a commit is only accepted from a registered key.</p>}
         {round && !commitOpen && round.status === 'Open' && (
           <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is open but its commit window has closed. This page picks up the next round automatically.</p>
         )}
         {round && round.status !== 'Open' && (
-          <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is {round.status}, so no round is open to join right now. Rounds are opened on demand (the open call is public), and the team can open one by hand at any time. A round stays joinable for about 2.5 minutes (the commit window) and a full round takes about 6 minutes. This page picks up the next round automatically.</p>
+          <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is {round.status}, so no round is open to join right now. Anyone can open the next one with the button above (one round per 30 minutes, only while the keepers run). A round stays joinable for about 2.5 minutes and a full round takes about 6 minutes. This page picks it up automatically.</p>
         )}
         {contribution && (
           <dl className="ag-mono" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', marginTop: 12 }}>
@@ -756,22 +683,6 @@ export function GuestFlow() {
           raw={`Views.digestGuest(${round.round}, ${identity.evm}, secretCommit, ${round.commitEnd})\nsecretCommit = keccak256(abi.encode(keccak256("ASTRAGAL_SECRET_V1"), 9800, ${LIVE_CORE}, ${round.round}, ${identity.evm}, secret))\nThe secret itself is never shown and never sent before the reveal.`}
           onConfirm={() => void doCommit()}
           onCancel={() => setReview(false)}
-        />
-      )}
-      {qxReview && qxAddr && (
-        <SignReviewSheet
-          title="Review your QoreX transaction"
-          rows={[
-            { key: 'Action', value: 'send 1 uqor with QoreX (does not join the round)', critical: true },
-            { key: 'Chain', value: 'qorechain-diana (testnet)', critical: true },
-            { key: 'Send', value: '1 uqor to your own address', critical: true },
-            { key: 'From', value: qxAddr },
-            { key: 'Memo', value: qxMemo },
-            { key: 'Lane', value: 'native lane, QoreX adds ML-DSA-87; you confirm again in the wallet' },
-          ]}
-          raw={`MsgSend{ from: ${qxAddr}, to: ${qxAddr}, amount: [1 uqor] }\nmemo: ${qxMemo}\nwindow.qorex.native.signAndBroadcast on ${'qorechain-diana'}`}
-          onConfirm={() => void signSeatWithQorex()}
-          onCancel={() => setQxReview(false)}
         />
       )}
     </div>

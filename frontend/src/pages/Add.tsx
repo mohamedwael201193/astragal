@@ -2,12 +2,15 @@ import { RouteMast } from '../components/RouteMast';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GuestFlow } from '../components/GuestFlow';
+import { QorexPath } from '../components/QorexPath';
+import { qorexNative } from '../lib/qorex';
 import { SeatTable } from '../components/SeatTable';
 import { LIVE_REGISTRY, Tag, recordedSeats } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
 import { readOccupiedCount } from '../lib/rpc';
 
 type Tab = 'guest' | 'anchor' | 'keeper';
+type GuestPath = 'qorex' | 'browser';
 
 /**
  * /add — Add your randomness. Three roles on one screen: Guest (the real
@@ -22,6 +25,7 @@ type Tab = 'guest' | 'anchor' | 'keeper';
  */
 export default function Add() {
   const [tab, setTab] = useState<Tab>('guest');
+  const [path, setPath] = useState<GuestPath>(() => (qorexNative() ? 'qorex' : 'browser'));
   const chain = useLiveChain();
   const [regStatus, setRegStatus] = useState<string | null>(null);
   const [regBusy, setRegBusy] = useState(false);
@@ -46,14 +50,9 @@ export default function Add() {
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
       <RouteMast art="add" scrollFill>
       <h1 className="ag-h1" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>Add your randomness</h1>
-      <p className="ag-lead">Your key is made on this device and never leaves it.</p>
+      <p className="ag-lead">Sign with your QoreX wallet, or with a key made on this device. Either way the chain checks an ML-DSA-87 signature.</p>
       </RouteMast>
 
-      <ol className="ag-flow" aria-label="The guest flow in three steps">
-        <li><span className="ag-flow__n">1</span> Make a key</li>
-        <li><span className="ag-flow__n">2</span> Register (free)</li>
-        <li><span className="ag-flow__n">3</span> Contribute</li>
-      </ol>
 
       <div role="tablist" aria-label="Contribution role" style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap' }}>
         {(['guest', 'anchor', 'keeper'] as Tab[]).map((t) => (
@@ -72,7 +71,21 @@ export default function Add() {
         ))}
       </div>
 
-      {tab === 'guest' && <GuestFlow />}
+      {tab === 'guest' && (
+        <>
+          <div className="ag-path" role="group" aria-label="How to sign">
+            <button type="button" className="ag-path__opt" aria-pressed={path === 'qorex'} data-testid="add-path-qorex" onClick={() => setPath('qorex')}>
+              <span className="ag-path__t">With QoreX</span>
+              <span className="ag-path__s">Your wallet&rsquo;s own post-quantum key signs. One hybrid transaction, read back from the chain, then your commit.</span>
+            </button>
+            <button type="button" className="ag-path__opt" aria-pressed={path === 'browser'} data-testid="add-path-browser" onClick={() => setPath('browser')}>
+              <span className="ag-path__t">No wallet</span>
+              <span className="ag-path__s">A 12-word key made in this browser. Registration and gas are sponsored.</span>
+            </button>
+          </div>
+          {path === 'qorex' ? <QorexPath /> : <GuestFlow />}
+        </>
+      )}
 
       {tab === 'anchor' && (
         <div className="ag-card" style={{ marginTop: 24 }}>

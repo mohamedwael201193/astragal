@@ -2,6 +2,7 @@ import { RouteMast } from '../components/RouteMast';
 import { useState, type ReactNode } from 'react';
 import { JudgeContribute } from '../components/JudgeContribute';
 import { QuantumPassCard } from '../components/QuantumPassCard';
+import { LiveSuiteCard } from '../components/LiveSuiteCard';
 import { SeatTable } from '../components/SeatTable';
 import { API_URL, LIVE_CORE, LIVE_REGISTRY, LIVE_VIEWS, Tag, deployments, recordedRounds, recordedSeats, shortHash } from '../lib/labels';
 import { latestRecordedFinalizedId } from '../lib/featured';
@@ -173,6 +174,7 @@ export default function Judges() {
       </RouteMast>
 
       <QuantumPassCard />
+      <LiveSuiteCard />
 
       <div style={{ marginTop: 24 }}>
       <JudgeContribute openRound={openRoundId} />

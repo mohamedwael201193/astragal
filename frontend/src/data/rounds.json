@@ -1,7 +1,27 @@
 {
-  "generatedAt": "2026-12-01T21:56:18.334Z",
-  "source": "LIVE core 0x30bc333b19ad70d485ed7526443b0fb530980e37: /api/rounds (instance live) at 2026-11-30T05:25:55.686Z + evidence/rounds/30bc333b-live-*.json. Rounds with core 0xd800512a7a9437d5645102310f84c5d6a4c09a74 are the previous deployment (evidence/rounds/previous-deployment), kept for the record and hidden from live pages. + live /api/rounds snapshot for rounds 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68 (2026-12-01)",
+  "generatedAt": "2026-12-01T22:09:11.356Z",
+  "source": "LIVE core 0x30bc333b19ad70d485ed7526443b0fb530980e37: /api/rounds (instance live) at 2026-11-30T05:25:55.686Z + evidence/rounds/30bc333b-live-*.json. Rounds with core 0xd800512a7a9437d5645102310f84c5d6a4c09a74 are the previous deployment (evidence/rounds/previous-deployment), kept for the record and hidden from live pages. + live /api/rounds snapshot for rounds 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69 (2026-12-01)",
   "rounds": [
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 1,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10948874,
+      "finalizeBlock": 10949096,
+      "txs": {
+        "open": "0xbf7dce80503ba3b2b82423b48aa31e0214ccddfaeec5b289501c080e07107524",
+        "finalize": "0x90c8cf37a4b54be0c53d217c3cfb2cd71f155b27662567eb4a3e79ee71f35f00"
+      },
+      "cause": "Zero commits: the house guest held 0.05 QOR at commit time (registration + three window opens had burned its 0.5 QOR float) while commitGuest costs ~0.22 QOR; the top-up to 1.5 QOR landed at block 10948979, 5 blocks after commitEnd 10948974. finalize() on a zero-participant round sets Failed — the contract behaved as specified.",
+      "note": null
+    },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 1,
@@ -20,6 +40,27 @@
       "note": "Failed on chain (read from /api/rounds). Not strong."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 2,
+      "statusName": "Finalized",
+      "value": "0xeacb08409baea3525430d1eb9bcfc7c870630fd7f91daea2b0bb14f75ec08985",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10949135,
+      "finalizeBlock": 10949332,
+      "txs": {
+        "open": "0x2820b8c312fda40416fd04ab0155c70e18cfdfe453957e80e665106d510f7565",
+        "commitGuest": "0x62c37658a39a46067c5071a6be7e2b185f61d1106e10493e34c8d809a815fd6d",
+        "revealGuest": "0xb270088f7b2e0ea95eeb6e93b33baa0f4c11987236b689b0e7c5e0c4e1645bf1",
+        "finalize": "0x97532ce65e7b98ae31fac0e4f9bbb47b2c6d942159d86277ce718c6dc6d57eb8"
+      },
+      "cause": null,
+      "note": "GUEST-ONLY round (no anchor commits): proves the LIVE deployment end to end. NOT a strong round (isStrong=false); the house committee holds 4/4 seats but no anchors participated — strong rounds need anchor commits (Phase 7/driver work)."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 2,
       "status": 3,
@@ -35,6 +76,26 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 3,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10950534,
+      "finalizeBlock": 10950884,
+      "txs": {
+        "open": "0x92babfb79be3edcfd30eeee77cc214beb3c2e2ccebc02956f2684ccfb3794fe9",
+        "finalize": "0xd5f453e737bab9e2734577bb7a6a7042332981407ece4ce007af1446e62ceb1e"
+      },
+      "cause": "Zero commits: opened by the driver, then the driver stalled for 55 minutes (round-3 root cause — drive.yml never passed --views, every tick threw; see keeper/driver.mjs header). Finalized by hand as Failed — the contract behaved as specified.",
+      "note": null
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -59,6 +120,26 @@
       "note": "Guest-only round (no anchors). Finalized. Not strong."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 4,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10951490,
+      "finalizeBlock": 10951944,
+      "txs": {
+        "open": "0x81a4f067d7643decbed829ea492ccda8ebbac9d6f07a05445e1fb6267dc860eb",
+        "finalize": "0x824a7b17e92979b9d3f610ff096253ab61223becf6911733bc5a3ff42763054e"
+      },
+      "cause": "Guest committed but its reveal reverted out of gas (backend GAS_REVEAL was 66,000; tx 0x550975df…, gasUsed == limit). No anchor committed. Finalize set Failed.",
+      "note": null
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 4,
       "status": 3,
@@ -74,6 +155,26 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 5,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10954116,
+      "finalizeBlock": 10954311,
+      "txs": {
+        "open": "0xe06ca89a680bdd46aa62f7fe061c4667c8d7c3141b9d3d727249fedf8904a116",
+        "finalize": "0xf1b5ab7c1d5a90de974864701011c157ca7f3af17eb4efbf681418af7d535929"
+      },
+      "cause": "Zero commits: empty round; finalize set Failed.",
+      "note": null
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -95,6 +196,26 @@
       "note": "Abandoned: left Open past its reconstruction window (no keeper acks), then closed by a permissionless finalize call, which marked it Failed. No randomness value."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 6,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10955244,
+      "finalizeBlock": 10955439,
+      "txs": {
+        "open": "0x72f0009425e5cdb2e194288aca9d96ad50588d8863698c86da1ec8fe85bbfc78",
+        "finalize": "0x7af918c997ff9b7cd11dd15029fbee7d473844c57e4ef26dd5755c2f757dbc6b"
+      },
+      "cause": "First A/B fault attempt: guest reveal reverted out of gas (66,000 limit, tx 0x9346d33a…, gasUsed == limit); the anchor was never certified (Uncertified) so its bond was refunded in full. Finalize set Failed.",
+      "note": null
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 6,
       "status": 3,
@@ -110,6 +231,30 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 7,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xaef6ea7e88a6ef1fe6fd533769013cf546aebeea6e37a982a3240f79f6ad20e2",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10955708,
+      "finalizeBlock": 10957992,
+      "txs": {
+        "open": "0xe68765005a5e05b413d26ad480cbd1e8642ccb4645e5e185f40ffdc33c860364",
+        "commitAnchor": "0x37fb88511c3a8798cfc9025ddcccbae618d77222bd62a976607a3e6130cd0d37",
+        "commitGuest": "0x070577f6eb5bfc507fb0a1edfddff42e2e2154e91778ad25f9d6e528d8faafe7",
+        "revealGuest": "0xdf822dd24d14a60ebb0179a11dbb51f570caeda9f0a3f81659184dc9830795d7",
+        "settleAnchor": "0xd71dbab72283792ed7c9166c0158f7feeba6fda1435bf859742e4892f6c13cdd",
+        "finalize": "0x5e6b8ac0fe688a71b66b10f534b9c97f7ecf1c6d02d3c576085ce7a95e740ed9"
+      },
+      "cause": null,
+      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/previous-deployment/7-recompute.json PASS). NOT a strong round."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -131,6 +276,30 @@
       "note": "Abandoned: left Open past its reconstruction window (no keeper acks), then closed by a permissionless finalize call, which marked it Failed. No randomness value."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 8,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x2fbec2740c7e1d8f1fa4d8d61b2c8b968eda8b042ffec8f098f3ad1948d65fc3",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10956037,
+      "finalizeBlock": 10957994,
+      "txs": {
+        "open": "0x51634499a2a59a68de99c132dd9f6820fc8bca3bb149efa81dea66790416c207",
+        "commitAnchor": "0x4d0fa775ea20217239dac9a0d249fb813d264c62c988789bca5f68f1a1070926",
+        "commitGuest": "0xfc08603f3c31c1cadb6fea51f269ba1882c4f45215c68b0803657a37a23a48f8",
+        "revealGuest": "0x0b5a583ec00537fd55fbac3e1e8519c1a27c367455b937c2ab318579834fca75",
+        "settleAnchor": "0x26d3ad06dcf17f85e67b109957bb79b044392ee9b216aa37b8df35b1fc30eafb",
+        "finalize": "0x71907a9ffa3723a453c7225c8004a915220e663871b8f7b91ca72258b35b64ad"
+      },
+      "cause": null,
+      "note": "GUEST-ONLY round: certified anchor never revealed/reconstructed (bond 0.2 QOR forfeited, BondSettled finalState 7); finalized late 2026-11-29 by Builder 1 #6 (ops/finalize-stale-rounds.mjs) after sitting Open past reconEnd. Value recomputes from the public guest reveal (evidence/rounds/previous-deployment/8-recompute.json PASS). NOT a strong round."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 8,
       "status": 3,
@@ -146,6 +315,32 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 9,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x0e6bc2dc7e6b0e25cab8731bc093b52d14a6a3cd3cff8948cc1a61cad4f6764c",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10956305,
+      "finalizeBlock": 10956505,
+      "txs": {
+        "open": "0xb01af5fe16bcd2cad281ef061d7f04e93c1e3fb64c27833baac06cf1c4f1eea6",
+        "commitAnchor": "0x1d00a8a54927158a91df1b8587d646deeed9fbd929f9c5b81e8a90f96864be94",
+        "commitGuest": "0x684c59e850494bb3894036fd4115cc8cdfe27d421fb2ee003a7991622dd2e3a5",
+        "revealGuest": "0xaf97ec175a5f256e395832eb1cc43f4980faf768f775b3ec4802e42b820d9cd4",
+        "reconstruct": "0x41309afef56e29076aaf8bcedf2935300113a1523ea185e936f3f909cc70d5ab",
+        "settleAnchor": "0x510fcef078b5933a4aef512c6340676a1f686abfbc46b83000a66c50e6a37e5d",
+        "finalize": "0xbf6ebcea62b331a4fc9a880d23aeb648ea2869ffa64638a52fbb863cf97a98f1",
+        "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
+      },
+      "cause": null,
+      "note": "A/B pair FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). Full tx set in evidence/rounds/previous-deployment/9.json; independently recomputed by the reviewer (10/10 checks PASS)."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -165,6 +360,26 @@
       "note": "Failed on chain (read from /api/rounds). Not strong."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 10,
+      "status": 3,
+      "statusName": "Failed",
+      "value": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10956349,
+      "finalizeBlock": 10956542,
+      "txs": {
+        "open": "0x06859170c4f2b88e998cd46ce33cbab304c223a401e162c8b7f8fb46d7b1ab3f",
+        "finalize": "0x44b932769c025de79fb09c955a2aaae13fb38e594e5d0e2c08faa6ae2165c7b5"
+      },
+      "cause": "Opened by the driver mid-pair, inside round 9's commit window, while ops/PAUSE existed only on the builder's machine — the Actions driver does a fresh checkout and read no committed pause flag (fixed 2026-11-29: committed ops/PAUSE mechanism + drive.yml guard + driver startup check). Zero commits; finalize set Failed.",
+      "note": null
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 10,
       "status": 3,
@@ -180,6 +395,32 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 11,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x9e3eda5316a9385857f713f460b5db869686ed796624540f428640fbaea18908",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10956539,
+      "finalizeBlock": 10956733,
+      "txs": {
+        "open": "0x95dfbcc42bcebde55c01e38c106671fb782b0597b6f4964dfc6b89d5552a81d0",
+        "commitAnchor": "0xd9495887fbd0c3eb401543b00d5d0214102ae328893b3737be01a754ecfa448b",
+        "commitGuest": "0xcc6d3f09a6c71e8c591f5cc24887c5d7df359494131eceda0d1cf5e6be9fc658",
+        "revealGuest": "0x7ed1e14f2dd3fe694f6ed3586bf125eb259c47729376473bffe03341d78d4547",
+        "revealAnchor": "0xc8974f28c3466dba63d4d38d13d710ab69625d3eaaa2a2815e038265bbf240e9",
+        "settleAnchor": "0x51ff22a7efc25cc0579f20458cbdf288f247a91aad9b699ee578f2fc68101ab3",
+        "finalize": "0xc7318bba9caad993b915414e42964ff66253f3309c20ca6a2d0e63f8e5e06331",
+        "withdraw": "0x1b7eb33b12114a3f4396e29e5f5747e069802e4c946a3a83854e7ff36f46940e"
+      },
+      "cause": null,
+      "note": "A/B pair CONTROL arm: anchor reveals normally. Full tx set in evidence/rounds/previous-deployment/11.json; independently recomputed by the reviewer (10/10 checks PASS)."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -201,6 +442,32 @@
       "note": "Abandoned: left Open past its reconstruction window (no keeper acks), then closed by a permissionless finalize call, which marked it Failed. No randomness value."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 12,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x67f28d66ed1fdbb8b131224aefa97827649e069f4905127edc4b65e138898fc2",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10958401,
+      "finalizeBlock": 10958604,
+      "txs": {
+        "open": "0xe2ff0b40d012cd0443a66741dd73aea965105c820fed40278c94740ce3f0be64",
+        "commitAnchor": "0x23ae3bd68280b0a09ecf0bdf1f40aeea0acb0391968e4c97f368d817af85ec66",
+        "commitGuest": "0x8b9ff12b5dabd751f25a26f1ac335abdfd8e8c6f40aac64924afc6609cf7fb3d",
+        "revealGuest": "0x20903e98bc874ce0fb435c6a4a7c3e89b79114ff69e6b0eb136a7609555ee08c",
+        "reconstruct": "0x7becfc4b287d65dc45f5bd0be9b2d2378bb73f284fbda742b991e4d8a6ac2660",
+        "settleAnchor": "0x19865fc19513ec7f95ee4a5c638986ff688940b38adef2d4ffa8eb4617dd547f",
+        "finalize": "0xdca04e6caeb5e8663983414c1394061cfa27257ef15eed807914ecc15d7fe63e",
+        "withdraw": "0xc4d006c3f1116629e513a48b305a8b6db0d5f33be9cc19e376dc799ccdfaa635"
+      },
+      "cause": null,
+      "note": "A/B pair 2 FAULT arm: anchor aborts, keepers reconstruct, 10% penalty (0.02 QOR). First runner withdraw() end-to-end (tx 0xc4d006c3…, block 10958638). Full tx set in evidence/rounds/previous-deployment/12.json."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 12,
       "status": 3,
@@ -216,6 +483,32 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 13,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x56035400b94be4e6c3bd924945d0dac62d61920a21ceec72b8e754211ec5d3c7",
+      "valueOk": true,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 10958639,
+      "finalizeBlock": 10958833,
+      "txs": {
+        "open": "0x9df19e9d47c1247b0b6df2f564447b2d7d43256df675027e26449c44511f2d30",
+        "commitAnchor": "0x5a1bd9843c829fbcb348fc9bab5349922706020e25b54e2ee2589dcf9dd52dbf",
+        "commitGuest": "0xc2e5b169cfc819721ebf5383bf27f1e8a3ff14387bc9cf4e4807f96942521d93",
+        "revealGuest": "0xe6cd56ec6342e5ae86af0798e736ce5b6ef0f3ec057d3543bf1c280855d937a7",
+        "revealAnchor": "0xbb571425ac2de8e9bea611d03b96ef45d2a52185e99d26b10701db321c530156",
+        "settleAnchor": "0xe3ef7a105ad45ab88c71d63de48476f474f62d9f60b7cf2f60ee4b64c0c8a6ee",
+        "finalize": "0x3332217b1ec1852ac4ef88062d2b78a3753fd14d244162e0aaebd206698fd9df",
+        "withdraw": "0x6db57b7598ed6891b3e78ba6f7058531d405bd90ee7a0deb77fae69b7bcf78f1"
+      },
+      "cause": null,
+      "note": "A/B pair 2 CONTROL arm: anchor reveals normally. Runner withdraw() end-to-end (tx 0x6db57b75…, block 10958874). Full tx set in evidence/rounds/previous-deployment/13.json."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -241,6 +534,23 @@
       "note": "Strong round: 1 anchor included, 4 keeper acks. Hashes taken from the keeper and anchor run logs; status and strength read from the views contract."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 14,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10958850,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10960081); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T08:49Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 14,
       "status": 3,
@@ -260,6 +570,23 @@
       "note": "Abandoned: left Open past its reconstruction window (no keeper acks), then closed by a permissionless finalize call, which marked it Failed. No randomness value."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 15,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10961195,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10968259); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T12:09Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 15,
       "status": 3,
@@ -277,6 +604,23 @@
       },
       "cause": null,
       "note": "Abandoned: left Open past its reconstruction window (no keeper acks), then closed by a permissionless finalize call, which marked it Failed. No randomness value."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 16,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10963599,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10968259); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T12:09Z. Open/finalize tx hashes not recorded — null, never guessed."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -301,6 +645,23 @@
       "note": "Strong round: 1 anchor included, 4 keeper acks. Hashes read from chain logs of the live core (open, anchor commit, acks, close-acks, anchor reveal, finalize); value read from the views contract."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 17,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10966030,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10968266); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T12:09Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 17,
       "status": 3,
@@ -316,6 +677,23 @@
       "txs": {},
       "cause": null,
       "note": "Failed on chain (read from /api/rounds). Not strong."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 18,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10968750,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10970642); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T13:06Z. Open/finalize tx hashes not recorded — null, never guessed."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -340,6 +718,23 @@
       "note": "Strong round, team-only: 1 house anchor included, 4 team keeper acks (seats 1-4), 0 guests, 0 outside participants. Run unattended by the in-process worker on Render; the open was sent by the relayer (0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE). Hashes read from the worker log and chain logs of the live core; value read from the views contract."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 19,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10970938,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10975809); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T15:13Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 19,
       "status": 3,
@@ -358,6 +753,23 @@
       },
       "cause": null,
       "note": "Failed. Opened through the public /api/open by an unidentified caller while the keeper worker was off, so no keeper or anchor took part: anchorsIncluded 0, guestsIncluded 0. Close-acks and finalize were sent by the relayer. Not a randomness value."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 20,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10973417,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10975827); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T15:13Z. Open/finalize tx hashes not recorded — null, never guessed."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -382,6 +794,23 @@
       "note": "Strong round, team-only: 1 house anchor included, 4 team keeper acks (seats 1-4), 0 guests, 0 outside participants. Opened through the public /api/open (the caller is not identified; the keeper worker was up and served it). Run unattended by the in-process worker on Render; finalized through the relayer. Hashes read from the worker log and chain logs of the live core; value read from the views contract."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 21,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10975835,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10976161); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T15:22Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 21,
       "status": 3,
@@ -402,6 +831,23 @@
       "note": "Failed: the anchor committed but no ack certified it, so anchorsIncluded is 0 (the keeper windows had expired, see docs/KNOWN_ISSUES.md). Hashes read from the live core's RoundOpened and RoundFailed logs. Not a randomness value."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 22,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10978378,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10984453); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 22,
       "status": 2,
@@ -420,6 +866,23 @@
       },
       "cause": null,
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 23,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10980706,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10984453); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -462,6 +925,23 @@
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 25,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10982092,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10984453); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 25,
       "status": 2,
@@ -480,6 +960,23 @@
       },
       "cause": null,
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 26,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x41f51cee66009c7b73ebeb304a97d41a0ea9f804288a92efaf5c50be8e0a8fc3",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10982162,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -502,6 +999,23 @@
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value read from the views contract. Other transactions of the round are not recorded here."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 27,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xe112f132a5da0b42706942e352e4a9aa1b250262f7983a9e3cef23cf7f2cf4a2",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10982616,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 27,
       "status": 2,
@@ -520,6 +1034,23 @@
       },
       "cause": null,
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value as served by /api/rounds (read from the views contract). Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 28,
+      "status": 3,
+      "statusName": "Failed",
+      "value": null,
+      "valueOk": null,
+      "ready": false,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10982810,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": "Zero commits: live /api/rounds reports anchorCount 0, guestCount 0, value null (asOfBlock 10984453); the round closed Failed — the same zero-participant shape as rounds 1 and 10.",
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -542,6 +1073,23 @@
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value as served by /api/rounds (read from the views contract). Other transactions of the round are not recorded here."
     },
     {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 29,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xcb11d0fa69caa7a13b4ab72b29ce474202621ee162d5c2e4aacab9801c62a653",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10983350,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 29,
       "status": 2,
@@ -560,6 +1108,23 @@
       },
       "cause": null,
       "note": "Strong round, team-only: 1 house anchor included, 0 guests, ackSeats 15. Open and finalize hashes and the finalize block read from the live core's RoundOpened and RoundFinalized logs; value as served by /api/rounds (read from the views contract). Other transactions of the round are not recorded here."
+    },
+    {
+      "core": "0xd800512a7a9437d5645102310f84c5d6a4c09a74",
+      "round": 30,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xdbb288cc85ba0bb757f06fc0924e3f036046f9a8936c09c0503b0a10ea9f0792",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 0,
+      "isStrong": false,
+      "openBlock": 10983938,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
       "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
@@ -599,6 +1164,330 @@
       "note": "Recorded from the live /api/rounds snapshot 2026-11-29T18:44Z. Open/finalize tx hashes not recorded — null, never guessed."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 31,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x6ec6e9e27639d8e142cd920c8e29ef5f0509aaade00af9b7d641779b329e9014",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11031520,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 32,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x79adae0234671d48adbbeb7532938df63adee3d06b8e6e4d9ab182621a4d695a",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11032118,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 33,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x8118102ba52c7b00174418c263f4c8527ae1aa8c8532e4cc415d2128a4fb3b59",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11032324,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 34,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x267b554c36d8eb9ae1689f34c1cb48a92165876a4711ef17e2e4cb0e2b5252e7",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11032455,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 35,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x5d0ca00e9a060d1133ea88df875071a316b7671e0fb26e1efb67e2e59e7a30ea",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11033661,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 36,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x4f7c0c97c653f07630d2d5948c98a944b1db80fc1237b093c71b4d7dd8203e12",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11034073,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 37,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x8dc5080d87c214ba2f0793cbe5babafeab71986187f7aa7c9e16bf1576fcf9a1",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11035280,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 38,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xc4d94ce4d6ef067285d2f8daa23cdb5c3134cb6c6503b8f57818b927f9fe53d8",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11037617,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 39,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x495b156164b708acf3cff3661a62456bc344bc0afcc3fbb5e2946334e177f227",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11039950,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 40,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x2d5748b42a746ba11dbca1ff7dee47b071e8b094539a3ca1a42dfd0529f1c247",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11042639,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 41,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xd9dc8e7b67b554f6e1664876f65fcff57bf34a523ff130aa8b3a4caf24a53d17",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11044855,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 42,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x5f16ab7a2ee46ceaa39c3e8546f594dc10da170b63876ce523beb0e6cd828d8b",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11047401,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 43,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x012c5ac8bed10267761eb7ddd2287aeb04d928b69bfb3278b48abed3a0dbf002",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11049818,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 44,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x357f2b270a160feb6e3e82b94ee1bd0c421921c140f2e240d58b870be86cf4ba",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11052385,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 45,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x92ee4b6484563dccc9f7406dbcd4e7d62939da3594f6f8e251d1d17de9c1627f",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11054744,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 46,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x1f41482eb13be5e0b826449470eba59ac5b5314656667a1e975e12d106aedffd",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11058710,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 47,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0xa350b3126de9a92abc24438ef89293468e238f15e276e05a39e5e59e03bce36e",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11060802,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 48,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x6130a90ccfb70261b909bb1f8cb649c05052f8897eb7c4439a546bdbb3d8b4bb",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11062859,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 49,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x926c711d26cd4eab9ceb2fc9d5f18c6b13c1fde2ddd74e0abd7de55454307190",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 0,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11065086,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 50,
       "status": 2,
       "statusName": "Finalized",
@@ -612,9 +1501,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 51,
       "status": 2,
       "statusName": "Finalized",
@@ -628,9 +1518,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 52,
       "status": 2,
       "statusName": "Finalized",
@@ -644,9 +1535,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 53,
       "status": 2,
       "statusName": "Finalized",
@@ -660,9 +1552,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 54,
       "status": 2,
       "statusName": "Finalized",
@@ -676,9 +1569,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 55,
       "status": 2,
       "statusName": "Finalized",
@@ -692,9 +1586,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 56,
       "status": 2,
       "statusName": "Finalized",
@@ -708,9 +1603,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 57,
       "status": 2,
       "statusName": "Finalized",
@@ -724,9 +1620,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 58,
       "status": 2,
       "statusName": "Finalized",
@@ -740,9 +1637,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 59,
       "status": 2,
       "statusName": "Finalized",
@@ -756,9 +1654,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 60,
       "status": 2,
       "statusName": "Finalized",
@@ -772,9 +1671,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 61,
       "status": 2,
       "statusName": "Finalized",
@@ -788,9 +1688,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 62,
       "status": 2,
       "statusName": "Finalized",
@@ -804,9 +1705,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 63,
       "status": 2,
       "statusName": "Finalized",
@@ -820,9 +1722,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 64,
       "status": 2,
       "statusName": "Finalized",
@@ -836,9 +1739,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 65,
       "status": 2,
       "statusName": "Finalized",
@@ -852,9 +1756,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 66,
       "status": 2,
       "statusName": "Finalized",
@@ -868,9 +1773,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 67,
       "status": 2,
       "statusName": "Finalized",
@@ -884,9 +1790,10 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     },
     {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
       "round": 68,
       "status": 2,
       "statusName": "Finalized",
@@ -900,7 +1807,24 @@
       "finalizeBlock": null,
       "txs": {},
       "cause": null,
-      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T21:56Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
+    },
+    {
+      "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "round": 69,
+      "status": 2,
+      "statusName": "Finalized",
+      "value": "0x712fad8e3331a564415d1e47e2fd9e177bd8485e8615fb463b4857b574049e09",
+      "valueOk": null,
+      "ready": true,
+      "guestsIncluded": 1,
+      "anchorsIncluded": 1,
+      "isStrong": true,
+      "openBlock": 11110447,
+      "finalizeBlock": null,
+      "txs": {},
+      "cause": null,
+      "note": "Recorded from the live /api/rounds snapshot 2026-12-01T22:09Z. Open/finalize tx hashes not recorded — null, never guessed. Value copied from the live API, not re-verified on chain (valueOk null)."
     }
   ]
 }

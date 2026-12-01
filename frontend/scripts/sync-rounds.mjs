@@ -59,6 +59,11 @@ const FAIL_BUILD = process.env.SYNC_ROUNDS_FAIL_BUILD === '1';
 const ZERO_HASH = `0x${'0'.repeat(64)}`;
 
 const STATUS_CODE = { Finalized: 2, Failed: 3 };
+// Round numbers repeat across deployments. Every record carries the core it
+// belongs to, and the app keeps only the live core's rounds (labels.tsx), so a
+// record written without a core is invisible to every page.
+const DEPLOYMENTS_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'deployments.json');
+const LIVE_CORE = JSON.parse(readFileSync(DEPLOYMENTS_PATH, 'utf8')).contracts.astragal.address.toLowerCase();
 
 function warn(msg) {
   console.warn(`[sync-rounds] WARN: ${msg}`);
@@ -114,12 +119,14 @@ async function main() {
     warn('committed rounds.json has no rounds array — leaving it untouched');
     return;
   }
-  const recorded = new Map(data.rounds.map((r) => [r.round, r]));
+  // Key by live-core round only: another core's round 31 is not the live round 31.
+  const recorded = new Map(data.rounds.filter((r) => (r.core ?? '').toLowerCase() === LIVE_CORE).map((r) => [r.round, r]));
+  const others = data.rounds.filter((r) => (r.core ?? '').toLowerCase() !== LIVE_CORE);
 
   let apiRounds;
   try {
     await wakeApi();
-    const body = await getJsonWithRetry('/api/rounds');
+    const body = await getJsonWithRetry('/api/rounds?limit=100');
     if (!body || !Array.isArray(body.rounds)) throw new Error('unexpected shape: no rounds array');
     apiRounds = body.rounds;
   } catch (err) {
@@ -142,6 +149,7 @@ async function main() {
   for (const api of apiRounds) {
     const n = api.round;
     if (typeof n !== 'number') continue;
+    if (api.instance && api.instance !== 'live') continue;
     const existing = recorded.get(n);
     if (existing) {
       if (existing.statusName && api.status && existing.statusName !== api.status) {
@@ -160,6 +168,7 @@ async function main() {
     const value = api.value === ZERO_HASH ? null : (api.value ?? null);
     const zeroCommitFailed = api.status === 'Failed' && anchors === 0 && guests === 0 && value === null;
     const record = {
+      core: LIVE_CORE,
       round: n,
       status: STATUS_CODE[api.status],
       statusName: api.status,
@@ -187,7 +196,7 @@ async function main() {
     return;
   }
   added.sort((a, b) => a - b);
-  data.rounds = [...recorded.values()].sort((a, b) => a.round - b.round);
+  data.rounds = [...others, ...recorded.values()].sort((a, b) => a.round - b.round || (a.core === LIVE_CORE ? 1 : -1));
   data.generatedAt = nowIso;
   const stamp = `live /api/rounds snapshot for round${added.length > 1 ? 's' : ''} ${added.join(', ')} (${nowIso.slice(0, 10)})`;
   if (!data.source.includes(stamp)) data.source = `${data.source} + ${stamp}`;

@@ -273,28 +273,28 @@ test('add: check the seat registry reads the live registry', async ({ page }) =>
 
 test('verify: recompute runs the live drand mix or an honest error', async ({ page }) => {
   await page.goto('/verify?nolenis', { waitUntil: 'networkidle' });
-  await page.getByTestId('verify-round-input').fill('12');
+  await page.getByTestId('verify-round-input').fill('69');
   await page.getByTestId('verify-recompute').click();
-  // R5-2: round 12 IS finalized — the page must say so and run steps 1–6
-  // against its recorded data (never "has not finalized" / "NOT RUN").
-  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 finalized');
-  await expect(page.getByTestId('verify-round-status')).toContainText('0x67f2…8fc2');
+  // Round 69 on the live core is finalized (1 anchor, 1 QoreX guest): the
+  // page must say so and run steps 1–6 against it, never "NOT RUN".
+  await expect(page.getByTestId('verify-round-status')).toContainText('Round 69', { timeout: 30000 });
+  await expect(page.getByTestId('verify-round-status')).toContainText('Finalized');
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
   await expect(page.getByTestId('verify-step-1')).toContainText(/Recorded deployment|contracts have code on chain|Could not read the chain/);
-  await expect(page.getByTestId('verify-step-2')).toContainText('PASS');
+  await expect(page.getByTestId('verify-step-2')).toContainText('PASS', { timeout: 30000 });
   await expect(page.getByTestId('verify-step-2')).toContainText('Guest commit');
   await expect(page.getByTestId('verify-step-3')).toContainText('PASS');
-  await expect(page.getByTestId('verify-step-3')).toContainText('recompute == treatment');
+  await expect(page.getByTestId('verify-step-3')).toContainText('sharesRoot');
   await expect(page.getByTestId('verify-step-5')).toContainText('PASS');
-  await expect(page.getByTestId('verify-step-5')).toContainText('4 ack txs recorded');
-  await expect(page.getByTestId('verify-step-6')).toContainText(/Recomputed in this browser|LIVE — round 12 value|Could not read the chain/);
+  await expect(page.getByTestId('verify-step-5')).toContainText('4 Acked logs');
+  await expect(page.getByTestId('verify-step-6')).toContainText(/round 69 value 0x712f…9e09|Could not read the chain/);
   await expect(page.getByText(/derives throw/)).toBeVisible();
 });
 
 test('verify: ?round=N deep link fills the input and runs the recompute', async ({ page }) => {
-  await page.goto('/verify?round=12&nolenis', { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('verify-round-input')).toHaveValue('12');
-  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 finalized');
+  await page.goto('/verify?round=69&nolenis', { waitUntil: 'networkidle' });
+  await expect(page.getByTestId('verify-round-input')).toHaveValue('69');
+  await expect(page.getByTestId('verify-round-status')).toContainText('Round 69', { timeout: 30000 });
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
 });
 

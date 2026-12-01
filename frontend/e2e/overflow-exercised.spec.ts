@@ -74,11 +74,11 @@ test('lab: overflowX 0 @390 AND @1440 AFTER clicking Recompute (L-2)', async ({ 
 
 test('verify: overflowX 0 with steps rendered + receipt checked (L-1)', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/verify?round=12&nolenis', { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 finalized', { timeout: 30000 });
+  await page.goto('/verify?round=69&nolenis', { waitUntil: 'networkidle' });
+  await expect(page.getByTestId('verify-round-status')).toContainText('Round 69', { timeout: 30000 });
   await expect(page.getByTestId('verify-step-1-result')).toBeVisible({ timeout: 30000 });
   expect(await overflowX(page)).toBe(0);
-  await page.getByTestId('verify-receipt-textarea').fill(JSON.stringify({ version: 'astragal-receipt-v1', round: 12, value: `0x${'ab'.repeat(32)}` }));
+  await page.getByTestId('verify-receipt-textarea').fill(JSON.stringify({ version: 'astragal-receipt-v1', round: 69, value: `0x${'ab'.repeat(32)}` }));
   await page.getByTestId('verify-receipt-check').click();
   await expect(page.getByTestId('verify-receipt-result')).toContainText('Valid JSON');
   await expect(page.getByTestId('verify-receipt-result')).toContainText('sha256(pasted text)');

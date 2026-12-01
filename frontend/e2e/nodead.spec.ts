@@ -32,6 +32,8 @@ test('every CTA on / resolves to a real route', async ({ page }) => {
   const files = new Set(['/ops/reverify.mjs']);
   for (const href of hrefs) {
     const base = (href ?? '').split('?')[0];
-    expect(known.has(base) || files.has(base), `unknown in-app href: ${href}`).toBe(true);
+    // /tx/<hash> is the in-app proof page (one route, any EVM or Cosmos hash).
+    const isTx = /^\/tx\/(0x[0-9a-fA-F]{64}|[0-9A-F]{64})$/.test(base);
+    expect(known.has(base) || files.has(base) || isTx, `unknown in-app href: ${href}`).toBe(true);
   }
 });

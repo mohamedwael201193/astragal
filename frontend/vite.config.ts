@@ -22,6 +22,12 @@ function syncReverifyPlugin() {
       const root = resolve(dirname(fileURLToPath(import.meta.url)));
       const src = resolve(root, '../ops/reverify.mjs');
       const dst = resolve(root, 'public/ops/reverify.mjs');
+      // Vercel builds frontend/ alone; there the committed public copy is
+      // already byte-identical (reverify-sync.test.ts enforces it in CI).
+      if (!existsSync(src)) {
+        console.log('[sync-reverify] ../ops not in this build context; serving the committed copy');
+        return;
+      }
       const srcBuf = readFileSync(src);
       const dstBuf = existsSync(dst) ? readFileSync(dst) : null;
       if (!dstBuf || !srcBuf.equals(dstBuf)) {

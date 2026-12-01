@@ -1,0 +1,123 @@
+1
+00:00:00,250 --> 00:00:03,762
+Randomness on a blockchain has to survive three attacks:
+
+2
+00:00:03,762 --> 00:00:07,714
+prediction, the last revealer, and the day classical keys fall.
+
+3
+00:00:08,683 --> 00:00:12,715
+Astragal is a post-quantum randomness beacon for QoreChain.
+
+4
+00:00:13,883 --> 00:00:20,390
+Every signature is ML-DSA-87, checked on chain by QoreChain's precompile.
+
+5
+00:00:20,390 --> 00:00:24,491
+Every keeper share is sealed with ML-KEM-1024.
+
+6
+00:00:25,483 --> 00:00:32,635
+If an anchor walks away, three of five keepers rebuild its secret, and walking away costs ten percent of its bond.
+
+7
+00:00:34,016 --> 00:00:37,261
+This is the live beacon on Diana testnet.
+
+8
+00:00:37,261 --> 00:00:39,556
+Each round runs four windows:
+
+9
+00:00:39,556 --> 00:00:42,800
+commit, acknowledge, reveal, reconstruct.
+
+10
+00:00:44,016 --> 00:00:47,741
+To add randomness, I use my QoreX wallet.
+
+11
+00:00:47,741 --> 00:00:50,738
+QoreX holds the post-quantum key.
+
+12
+00:00:50,738 --> 00:00:52,464
+The page only asks.
+
+13
+00:00:53,649 --> 00:00:57,318
+First, one hybrid-signed transaction:
+
+14
+00:00:57,318 --> 00:01:00,589
+secp256k1 and ML-DSA-87 together.
+
+15
+00:01:00,589 --> 00:01:04,257
+I check it, then approve it in QoreX.
+
+16
+00:01:05,449 --> 00:01:08,418
+The page reads it back from the chain.
+
+17
+00:01:08,418 --> 00:01:13,026
+Code zero, and the validators recorded p q c hybrid verify:
+
+18
+00:01:13,026 --> 00:01:13,729
+verified.
+
+19
+00:01:14,916 --> 00:01:18,434
+Now I join a live round with the same wallet key.
+
+20
+00:01:18,434 --> 00:01:22,884
+I open the next round, and ask QoreX to sign the round digest.
+
+21
+00:01:24,083 --> 00:01:26,142
+QoreX signs with ML-DSA-87.
+
+22
+00:01:26,142 --> 00:01:33,083
+The core checks that signature on chain, against the key the registry holds for my address.
+
+23
+00:01:34,283 --> 00:01:35,611
+Commit confirmed.
+
+24
+00:01:35,611 --> 00:01:41,003
+When the commit window closes, the page reveals my secret on its own.
+
+25
+00:01:42,216 --> 00:01:45,718
+Every hash opens a proof page, read live from the chain:
+
+26
+00:01:45,718 --> 00:01:49,344
+the call, the block, and the native hash for the explorer.
+
+27
+00:01:50,549 --> 00:01:56,866
+When the round finalizes, anyone can recompute it in the browser, from the round's own logs.
+
+28
+00:01:56,866 --> 00:01:58,925
+My QoreX address is the guest.
+
+29
+00:02:00,116 --> 00:02:04,820
+And the judges page re-checks the Quantum Pass evidence on chain, one click.
+
+30
+00:02:07,566 --> 00:02:08,681
+Astragal.
+
+31
+00:02:08,681 --> 00:02:11,406
+Nobody picks the face.

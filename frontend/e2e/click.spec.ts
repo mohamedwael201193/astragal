@@ -280,7 +280,7 @@ test('verify: recompute runs the live drand mix or an honest error', async ({ pa
   await expect(page.getByTestId('verify-round-status')).toContainText('Round 12 finalized');
   await expect(page.getByTestId('verify-round-status')).toContainText('0x67f2…8fc2');
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
-  await expect(page.getByTestId('verify-step-1')).toContainText(/Recorded deployment|PARTIAL|Could not read the chain/);
+  await expect(page.getByTestId('verify-step-1')).toContainText(/Recorded deployment|contracts have code on chain|Could not read the chain/);
   await expect(page.getByTestId('verify-step-2')).toContainText('PASS');
   await expect(page.getByTestId('verify-step-2')).toContainText('Guest commit');
   await expect(page.getByTestId('verify-step-3')).toContainText('PASS');

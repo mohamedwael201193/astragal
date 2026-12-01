@@ -95,7 +95,7 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
           <div key={arm.label} className="ag-card">
             <h3 style={{ marginTop: 0 }}>{arm.label}</h3>
             <p style={{ color: 'var(--ag-slate)' }}>{arm.includedTerms}</p>
-            <p className="ag-mono" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>
+            <p className="ag-mono" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
               {arm.value}
             </p>
             <p>{arm.note}</p>

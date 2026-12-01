@@ -631,7 +631,7 @@ export function GuestFlow() {
         {!identity && <p style={{ color: 'var(--ag-slate)' }}>Create a key first — the signature in the run is yours.</p>}
         {lab && (
           <div style={{ marginTop: 16 }}>
-            <table className="ag-mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <table className="ag-mono" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
                 <tr>
                   <th style={{ textAlign: 'left', color: 'var(--ag-slate)', padding: '4px 8px 4px 0' }}>Guest</th>

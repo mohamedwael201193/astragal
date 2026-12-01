@@ -244,7 +244,7 @@ export default function Roll() {
           {PHASES.map((p, i) => (
             <div key={p} className="ag-phasebar__item">
               <div className="ag-phase"><i style={{ width: latest.statusName === 'Finalized' ? '100%' : '0%' }} /></div>
-              <p style={{ fontSize: 13, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
+              <p style={{ fontSize: 15, color: 'var(--ag-slate)', margin: '6px 0 0' }}>{i + 1}. {p}</p>
             </div>
           ))}
         </div>

@@ -54,12 +54,51 @@ function WindowStatus({ address, chainId }: { address: `0x${string}`; chainId: n
 }
 
 
+
+/** Minimal protobuf for cosmos.bank.v1beta1.MsgSend: from(1) to(2) amount(3, repeated Coin). */
+function pbString(field: number, value: string): Uint8Array {
+  const body = new TextEncoder().encode(value);
+  return concat([new Uint8Array([(field << 3) | 2]), pbVarint(body.length), body]);
+}
+function pbVarint(n: number): Uint8Array {
+  const out: number[] = [];
+  let v = n;
+  while (v > 127) {
+    out.push((v & 0x7f) | 0x80);
+    v = Math.floor(v / 128);
+  }
+  out.push(v);
+  return new Uint8Array(out);
+}
+function concat(parts: Uint8Array[]): Uint8Array {
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+/** A Coin message: denom(1) amount(2), both length-delimited strings in cosmos JSON-to-proto form. */
+function encodeMsgSend(from: string, to: string, amount: string, denom: string): Uint8Array {
+  const coin = concat([pbString(1, denom), pbString(2, amount)]);
+  const coinField = concat([new Uint8Array([(3 << 3) | 2]), pbVarint(coin.length), coin]);
+  return concat([pbString(1, from), pbString(2, to), coinField]);
+}
+
 /** QoreX's native lane: hybrid secp256k1 + ML-DSA-87 signing through the wallet. */
+type QoreXResult = { txHash?: string; code?: number; height?: number; shield?: string };
 type QoreXNative = {
-  capabilities?: () => Promise<string[]> | string[];
+  capabilities?: string[];
   enable: (chainId: string) => Promise<unknown>;
   getKey?: (chainId: string) => Promise<{ bech32Address?: string; address?: string }>;
-  signAndBroadcast: (chainId: string, msgs: unknown[], fee?: unknown) => Promise<unknown>;
+  signAndBroadcast: (input: {
+    chainId: string;
+    messages: { typeUrl: string; value: Uint8Array }[];
+    memo?: string;
+    gasLimit?: number;
+  }) => Promise<QoreXResult>;
 };
 
 function qorexNative(): QoreXNative | undefined {
@@ -68,37 +107,35 @@ function qorexNative(): QoreXNative | undefined {
 
 /**
  * One real native-lane transaction signed by QoreX: a 1 uqor send to the
- * wallet's own address. The hash is shown only after the wallet returns it,
- * and the README cites it only after it is mined.
+ * wallet's own address. The result is shown exactly as the wallet reports it,
+ * including `shield`; only "shielded" means the hybrid signature was used.
  */
-function QoreXHybridSend({ address }: { address: `0x${string}` }) {
+function QoreXHybridSend() {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "failed">("idle");
   const [detail, setDetail] = useState<string>("");
   const native = qorexNative();
+  const canSign = Array.isArray(native?.capabilities) && native!.capabilities!.includes("signAndBroadcast");
 
   const send = async () => {
     if (!native) return;
     setState("busy");
     setDetail("");
     try {
-      const caps = await native.capabilities?.();
+      await native.enable("qorechain-diana");
       const key = await native.getKey?.("qorechain-diana");
       const from = key?.bech32Address ?? key?.address;
-      if (!from) throw new Error("QoreX returned no address for qorechain-diana.");
-      await native.enable("qorechain-diana");
-      const res = (await native.signAndBroadcast(
-        "qorechain-diana",
-        [
-          {
-            typeUrl: "/cosmos.bank.v1beta1.MsgSend",
-            value: { fromAddress: from, toAddress: from, amount: [{ denom: "uqor", amount: "1" }] },
-          },
-        ],
-        "auto",
-      )) as { transactionHash?: string; hash?: string; code?: number } | string;
-      const hash = typeof res === "string" ? res : res.transactionHash ?? res.hash ?? "";
+      if (!from) throw new Error("QoreX returned no qorechain-diana address.");
+      const bytes = encodeMsgSend(from, from, "1", "uqor");
+      const res = await native.signAndBroadcast({
+        chainId: "qorechain-diana",
+        messages: [{ typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: bytes }],
+        memo: "",
+        gasLimit: 300000,
+      });
       setState("sent");
-      setDetail(`${hash}${caps ? ` (capabilities: ${caps.join(", ")})` : ""}`);
+      setDetail(
+        `${res.txHash ?? "no hash returned"} · code ${res.code ?? "?"}${res.height ? ` · height ${res.height}` : ""} · shield ${res.shield ?? "not reported"}`,
+      );
     } catch (err) {
       setState("failed");
       setDetail(err instanceof Error ? err.message : String(err));
@@ -106,19 +143,21 @@ function QoreXHybridSend({ address }: { address: `0x${string}` }) {
   };
 
   if (!native) {
-    return <p>QoreX is not in this browser, so the native-lane hybrid send is unavailable here.</p>;
+    return <p>QoreX is not in this browser, so the native-lane send is unavailable here.</p>;
   }
   return (
     <div>
-      <button type="button" disabled={state === "busy"} onClick={send}>
-        {state === "busy" ? "Signing in QoreX..." : "Sign a 1 uqor send with QoreX (hybrid)"}
+      <button type="button" disabled={state === "busy" || !canSign} onClick={send}>
+        {state === "busy" ? "Signing in QoreX..." : "Sign a 1 uqor send with QoreX"}
       </button>
+      {!canSign && <p>This QoreX build does not advertise signAndBroadcast, so the button stays disabled.</p>}
       {state === "sent" && <p>Wallet returned: {detail}</p>}
       {state === "failed" && <p>Not sent: {detail}</p>}
       <p style={{ fontSize: 13, color: "#555" }}>
-        Uses window.qorex.native.signAndBroadcast on qorechain-diana: the wallet signs on the native lane with
-        secp256k1 and ML-DSA-87 together, so the transaction carries the hybrid signature the chain requires.
-        Address shown by the wallet: {address}.
+        Calls window.qorex.native.signAndBroadcast on qorechain-diana with one MsgSend of 1 uqor to the wallet&rsquo;s own
+        address. The wallet signs on the native lane with secp256k1 and ML-DSA-87 together; the reply&rsquo;s shield field says
+        whether that happened: only &ldquo;shielded&rdquo; is the hybrid signature, &ldquo;downgraded&rdquo; or &ldquo;classical&rdquo; is not.
+        QoreX has to be on the Diana testnet in Developer mode.
       </p>
     </div>
   );
@@ -149,7 +188,7 @@ export function App() {
           </button>
           {send.data && <p>Sent: {send.data}</p>}
           {send.error && <p>Refused: {rejection ? REMEDY[rejection] : send.error.message}</p>}
-          <QoreXHybridSend address={address} />
+          <QoreXHybridSend />
         </section>
       ) : (
         <p>Connect a wallet to read your account.</p>

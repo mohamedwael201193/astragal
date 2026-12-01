@@ -91,6 +91,7 @@
       "address": "0xf4b2eced684e63b8653b80af4f8e6c57ff57b667",
       "deployTx": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
       "block": 10952258,
+      "runtimeKeccak": "0xe8e1199fe766a011070da7417245f5aa3b245cc983529e557df86729de17773d",
       "note": "Sponsor the API drips through. The API's SPONSOR_CONTRACT was switched to this address at 2026-11-30 14:00Z (the deploy that applied the env change). OPERATOR() = relayer 0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE."
     }
   },

@@ -101,14 +101,13 @@ export default function Judges() {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const r = live.rounds.find((x) => x.id === latestFinId);
         const rec = latestRec;
-        const evDir = (rec.core ?? '').toLowerCase() === LIVE_CORE.toLowerCase() ? `${LIVE_CORE.slice(2, 10)}-live-${latestFinId}.json` : `previous-deployment/${latestFinId}.json`;
         out = !r
           ? `FAIL — live read returned no round ${latestFinId}.`
           : r.value.toLowerCase() !== (rec.value ?? '').toLowerCase()
             ? `FAIL — live value ${r.value} != recorded ${rec.value}.`
             : rec.valueOk
-              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${evDir}; the local recompute from the secret was byte-identical (valueOk=true).`
-              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), matches evidence/rounds/${evDir}; local recompute not recorded for this round.`;
+              ? `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), equals the archived record; the local recompute from the secret was byte-identical (valueOk=true).`
+              : `LIVE — round ${latestFinId} value ${shortHash(r.value)} (ready), equals the archived record. Recompute it from the logs on /verify (round ${latestFinId} is pre-filled).`;
       } else if (id === 4) {
         const live = await readLiveChain(LIVE_VIEWS, LIVE_REGISTRY);
         const seats = recordedSeats();

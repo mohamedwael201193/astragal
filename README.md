@@ -263,6 +263,19 @@ Round 34 shows the difference the contract makes between a guest committing and 
 
 Two real rounds on the same chain, same anchor, one position apart. In the first the anchor commits, is acked, and then never reveals: keepers post shares and the contract reconstructs the secret. In the second it reveals normally. Both count one anchor and one guest, both end `Finalized`, and in both the recompute from public logs matches the chain value byte for byte. Every hash in the pair is in [`docs/PROOFS.md`](docs/PROOFS.md#the-fault-and-control-pair).
 
+### Consumer callback and late-entry refusal (live suite)
+
+`contracts/live/run.mjs` drove both checks on Diana with two fresh accounts; the record is [`evidence/live-suite/Q14_Q15.json`](evidence/live-suite/Q14_Q15.json).
+
+| Check | Transaction | Block | Result |
+|---|---|---|---|
+| Consumer request through the router, round 27 | [`0xd71b33e0…fc2c`](https://astragal-app.vercel.app/tx/0xd71b33e03c40d0cd0b201bfde1b15147446bbab1db2af4ad929bbc504303fc2c) | 10,982,619 | status 1, request 4 bound to round 27 |
+| Router fulfils the consumer | [`0xedc11329…e7ff`](https://astragal-app.vercel.app/tx/0xedc11329a5e6b757910e642362e7871a897dd01822cae83f17d4a3166ba2e7ff) | 10,982,808 | status 1, result equals the locally derived value, callback ran |
+| Validly signed commit after the deadline, round 28 | [`0xbb04fda8…a1e7`](https://astragal-app.vercel.app/tx/0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7) | 10,982,811 | reverted (status 0), `Expired` |
+| Garbage-signed commit after the deadline, round 28 | [`0x986da68b…9a76`](https://astragal-app.vercel.app/tx/0x986da68bd0235e43cb1a9783edfc54fbcc0303346b5db5ad95148c57e7fc9a76) | 10,982,812 | reverted (status 0), `Expired` before any signature check |
+
+Rounds 24 to 26 stay on chain as dead rounds: the first attempt set `callbackGas` to 50,000, too low for the callback, and the suite raised it to 150,000. Details in [`evidence/live-suite/Q14_Q15.md`](evidence/live-suite/Q14_Q15.md).
+
 ### Proof records in the repo
 
 Deployment records, every round's transactions and recompute, the EVM to Cosmos hash map (127 of 127 derived), the precompile gas measurement and the funding trace are listed in [`docs/PROOFS.md`](docs/PROOFS.md#proof-records-in-the-repo).

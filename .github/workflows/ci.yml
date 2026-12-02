@@ -34,3 +34,25 @@ jobs:
       - run: node ops/seat-guard.mjs
         env:
           API_URL: ${{ vars.API_URL }}
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge test
+        working-directory: contracts
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: frontend
+      - run: npx tsc --noEmit -p .
+        working-directory: frontend
+      - run: npx vitest run
+        working-directory: frontend
+      - run: npx vite build
+        working-directory: frontend

@@ -63,7 +63,7 @@ Full threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 No keys, no funds. From a clone of this repo (Node 20+):
 
 ```bash
-node ops/reverify.mjs        # 12 contracts: runtime code vs recorded keccak; every README tx re-read with its recorded status; the fault and control values vs the chain
+node ops/reverify.mjs        # R6-R8 re-deal shares, re-hash envelope roots and recount acks from the core's logs; 12 contracts: runtime code vs recorded keccak; every README tx re-read with its recorded status; the fault and control values vs the chain
 curl -s https://astragal-api.onrender.com/api/health   # head block, relayer, the window's remaining blocks, transactions and value
 curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E195234BD04024FB3BB02311586C02843EAA7358CC3C80A5C7C8A1E37C799124 | grep -o '"pqc_hybrid_verify".\{0,300\}'   # the QoreX hybrid tx, as the validators recorded it
 ```

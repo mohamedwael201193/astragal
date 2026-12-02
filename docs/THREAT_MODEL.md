@@ -292,9 +292,10 @@ owner or its blocker.
 
 ## 8. How to check this document
 
-- `node ops/reverify.mjs` (17 passed / 0 failed / 4 skipped against the
-  live backend at the last the reviewer run) re-checks the pair, the
-  archives, and the seat counts from chain data.
+- `node ops/reverify.mjs` (21 passed / 0 failed / 0 skipped with `API_URL` set, 2 Dec 2026) re-checks the pair, the
+  archives, and the seat counts from chain data, and since R6 to R8 it
+  recomputes share commitments, envelope roots and ack counts for the newest
+  rounds from the core's own logs.
 - `bash scripts/claim-lint.sh` (normal + `--strict`) must pass on this
   file and the rest of the repo.
 - `forge coverage --ir-minimum` reproduces `docs/COVERAGE.md`;

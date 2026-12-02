@@ -544,15 +544,18 @@ PREVRANDAO    = 0xff..ff
             <p className="ag-mono" style={{ marginTop: 0, color: '#6b6352' }}>
               $ node{' '}
               <a className="ag-tap" href="/ops/reverify.mjs">ops/reverify.mjs</a>
-              {' '}— real output, 29 Nov 2026
+              {' '}— real output, 2 Dec 2026, with API_URL set
             </p>
             <pre className="ag-mono" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
-{`PASS R19 LIVE pair 12(reconstructed)+13(revealed): values match chain, both arms recompute==treatment!=drop, 30/30 rows mined status 1
+{`PASS R6 rounds 65-85: 21 anchors' sharesRoot = keccak256 of their 5 share commitments; 8 revealed dealings re-dealt (secret + seed, Shamir 3-of-5) with every share commitment matching
+PASS R7 rounds 65-85: 21 anchors' envelopesRoot recomputed from 84 EnvelopeSealed logs (an empty seat hashes the empty string)
+PASS R8 rounds 65-85: 21 rounds' AcksClosed (certifiedMask, unresolved) recomputed from the Acked logs, certified at 4 or more seat acks
+PASS R19 recorded pair (first deployment) 12(reconstructed)+13(revealed): values match chain, both arms recompute==treatment!=drop, 30/30 rows mined status 1
 PASS R20 OUTSIDE seats=0 funding groups=0 team=4
 PASS R21 3 compare rows dated
-15 passed, 0 failed, 6 skipped`}
+21 passed, 0 failed, 0 skipped`}
             </pre>
-            <p style={{ color: '#6b6352' }}>The real run: 15 checks pass — deployments, rounds, seats, scans and the receipt itself. The 6 skips are honest future work: the API backend (R12/R15) and the full log recompute (R2, R6–R8).</p>
+            <p style={{ color: '#6b6352' }}>The real run: all 21 checks pass — deployments, rounds, seats, scans and the receipt itself. R6 to R8 re-deal the shares, re-hash the envelope root and recount the acks from the live core's logs. Without API_URL, R12 and R15 skip (they read the API).</p>
           </div>
         </div>
       </section>

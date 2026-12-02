@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { SignReviewSheet } from './SignReviewHost';
 import { Stepper, type StepState, type StepView } from './Stepper';
 import {
@@ -376,7 +377,7 @@ export function QorexPath() {
               <dt>Reveal tx</dt>
               <dd><a className="ag-addr" href={PROOF_TX(contribution.revealTx)} title={contribution.revealTx}>{contribution.revealTx}</a></dd>
               <dt>Next</dt>
-              <dd>Your term is XORed into round {contribution.round}. Recompute it on Verify once it finalizes.</dd>
+              <dd>Your term is XORed into round {contribution.round}. Once it finalizes, <Link className="ag-tap" to={`/verify?round=${contribution.round}`}>recompute it on Verify</Link> or <Link className="ag-tap" data-testid="qx-account-link" to={`/account?a=${addr ?? ''}`}>see every round your key joined</Link>.</dd>
             </dl>
           )}
         </>

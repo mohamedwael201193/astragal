@@ -14,6 +14,7 @@ const LINKS: Array<[string, string]> = [
   ['Roll', '/'],
   ['Add', '/add'],
   ['Verify', '/verify'],
+  ['Account', '/account'],
   ['Broken', '/broken'],
 ];
 const PROOF_LINKS: Array<[string, string]> = [

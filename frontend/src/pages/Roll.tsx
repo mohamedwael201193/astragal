@@ -143,9 +143,9 @@ export default function Roll() {
             </Link>
           </div>
           <p className="ag-hero__who" data-testid="hero-who">
-            Every round, on chain: each commit is an ML-DSA-87 signature the core verifies, a late or forged one is refused, and the value
-            recomputes in your browser. The limit: today we run every actor, {seatsTeam} of 5 keeper seats, the anchor and the relayer, all funded from our deployer.
-            No outside party holds a seat yet. <span style={{ whiteSpace: 'nowrap' }}>ML-KEM</span> protects at round time only.{' '}
+            Every round, on chain: the core verifies each ML-DSA-87 commit, refuses late or forged ones, and the value recomputes in
+            your browser. The limit: we run every actor today ({seatsTeam} of 5 keeper seats, the anchor, the relayer);{' '}
+            <span style={{ whiteSpace: 'nowrap' }}>ML-KEM</span> protects at round time only.{' '}
             <Link className="ag-tap" to="/judges">Who runs what</Link>
           </p>
         </div>

@@ -618,7 +618,7 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 .ag-stepsum--fail .ag-meter__bar { background: var(--ag-oxide); }
 
 .ag-hero__who{position:relative;margin:18px 0 0;max-width:52ch;font-size:14px;line-height:1.5;color:var(--ag-ink,#1b2340);background:var(--ag-card);border:1px solid var(--ag-line);border-radius:10px;padding:8px 12px}
-@media (max-width:860px){.ag-hero__who{margin:16px auto 0;text-align:center}}
+@media (max-width:860px){.ag-hero__who{margin:10px auto 0;text-align:center;line-height:1.4;padding:6px 10px}}
 
 .ag-hud__now{margin:6px 0 0;font-size:14px;line-height:1.35;letter-spacing:.02em;color:var(--ag-ink)}
 .ag-why{margin:12px 0 0;padding:10px 14px;border:1px solid var(--ag-line);border-radius:12px;background:var(--ag-card)}

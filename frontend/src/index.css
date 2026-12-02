@@ -611,3 +611,8 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 .ag-meter__bar { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ag-ochre), var(--ag-verdigris)); transition: width 380ms var(--ag-ease); }
 .ag-acct-row { padding: 14px 16px; border: 1px solid var(--ag-line); border-radius: 12px; background: var(--ag-card); animation: ag-fade-up 420ms var(--ag-ease) both; }
 @media (prefers-reduced-motion: reduce) { .ag-meter__bar { transition: none; } .ag-acct-row { animation: none; } }
+
+/* Stepper summary: "Step x of n" with a meter that moves only when a step really completes. */
+.ag-stepsum { margin-top: 16px; display: grid; gap: 8px; }
+.ag-stepsum__t { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; color: var(--ag-ink); }
+.ag-stepsum--fail .ag-meter__bar { background: var(--ag-oxide); }

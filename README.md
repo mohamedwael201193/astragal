@@ -23,7 +23,49 @@ Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a kee
 
 ---
 
-## Check it in three minutes
+## At a glance
+
+- **Starter, checked by hand:** [`apps/web`](apps/web) is the output of `npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet`, structure kept. It lists QoreX first (`@qorechain/qorex-rainbowkit`) and sends the hybrid transaction through `window.qorex.native.signAndBroadcast`. Run it: `cd apps/web && npm ci && npm run dev`. The main app in [`frontend/`](frontend) does the same on [`/add`](https://astragal-app.vercel.app/add).
+- **Who runs every actor today: us.** All four occupied keeper seats (seat 5 is empty) are TEAM seats, each bonded with 1 QOR from the deployer `0x8ab5CE4fcd45cC69FEe31Ea6E9e6222C1e18bBDd` ([funding trace](evidence/funding-trace.json), [live seats](https://astragal-api.onrender.com/api/seats)). The one bonded anchor `0x00631C02180B765846C1be71E1B58Bf5AC92688c` and the relayer `0xafeA4993Ad72CE1b8f48C4a07842f25CaD7c75BE` are ours, and so are the named guests (the live-suite guest and both QoreX wallets). Three more guest keys committed in rounds 34, 36 and 65; they were made in a browser on `/add`, which asks nobody who they are, so we do not count them as outside participants. No outside anchor or keeper exists. The status the chain computes is TEAM-HEAVY, shown live on [`/judges`](https://astragal-app.vercel.app/judges). The threshold argument only holds once seats are held by independent parties; until then bias is priced, not removed.
+- **ML-KEM protects at round time only.** Keeper shares are sealed with ML-KEM-1024 so nobody can read them while the round is open. Every secret becomes public minutes later, when it is revealed or reconstructed. This is not a harvest-now-decrypt-later defence.
+
+**What each part binds**
+
+| Property | Bound by | Where |
+|---|---|---|
+| Content: which secret | the commit hash `keccak256(DOM_SECRET, chainid, core, round, account, s)`; the reveal must match it | `contracts/src/Astragal.sol`, `packages/proto/src/digests.mjs` |
+| Authorship: who committed | an ML-DSA-87 signature over a 99-byte digest message, verified on chain by `pqcVerify` (0x0A01) against the key `pqcKeyStatus` (0x0A02) returns; the core requires registered, ML-DSA-87, 2,592 bytes and possession proven | `contracts/src/PqBase.sol` `_requireSig` |
+| Ordering: when | block-number windows (commit, ack, reveal, reconstruct); a late call reverts `Expired` before any signature check. The core contracts read `block.number` and no other block field (the probe in `contracts/src/probe/` reads the others on purpose, for [`/broken`](https://astragal-app.vercel.app/broken)) | `Astragal.sol`, `KeeperRegistry.sol` |
+| Confidentiality of shares, during the round only | ML-KEM-1024 envelopes to each keeper's registered key | `keeper/lib/seal.mjs` |
+
+Sizes are paid in full: each signature is 4,627 bytes and each key 2,592 bytes; one on-chain verify measured a minimum of 315,130 gas ([`evidence/p6-verify-gas.json`](evidence/p6-verify-gas.json)).
+
+**The relayer's window is a budget.** The relayer sends only payloads that already carry an ML-DSA-87 signature or a hash preimage, inside a scoped EVM authorization window. Read at block 11,116,322 from [`/api/health`](https://astragal-api.onrender.com/api/health): 12,928 blocks left (expiry near block 11,129,250), 481 transactions left, about 2 QOR of value left. A scheduled job ([`renew-window.yml`](.github/workflows/renew-window.yml)) checks it every two hours. Expiry is a real failure mode here: when the keeper windows lapsed at block ~11,012,490, the chain refused their sends (`-32602`) and round 21 ended `Failed` ([known issues](docs/KNOWN_ISSUES.md)).
+
+**Failure cases**
+
+| Case | What happens | Shown by |
+|---|---|---|
+| An anchor goes silent after committing | Keepers post 3 of 5 shares, the contract reconstructs its secret, the value still finalizes | Live pair, [fault and control rounds](#the-fault-and-control-pair-earlier-deployment-core-0xd800512a7a9437d5645102310f84c5d6a4c09a74) |
+| A commit arrives after the deadline | Reverts `Expired` before the signature is read, even with a garbage signature | Live, round 28: [`0xbb04fda8…a1e7`](https://astragal-app.vercel.app/tx/0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7), [`0x986da68b…9a76`](https://astragal-app.vercel.app/tx/0x986da68bd0235e43cb1a9783edfc54fbcc0303346b5db5ad95148c57e7fc9a76) |
+| The relayer's secp256k1 key leaks | The thief can spend the window's budget on gas, censor or spam; it cannot forge a commit, ack or reveal, because each is checked against an ML-DSA-87 key or a preimage | Foundry attack lab A1 (forged commit reverts `BadSignature`); not run live |
+| A keeper window expires | The chain refuses the keeper's sends; the round cannot certify and ends `Failed` | Recorded, round 21 ([known issues](docs/KNOWN_ISSUES.md)) |
+| A keeper is offline | An anchor is certified only with 4 acks, so with four seats occupied one keeper missing in the ack window leaves it uncertified. After certification any 3 of 5 shares reconstruct a silent anchor, so two offline keepers would stop reconstruction | Recorded: round 21, no keeper could ack. Reconstruction: `Shamir.t.sol` (all 10 three-subsets) |
+| A consumer's callback fails | The router records the result anyway; the consumer's own gas cap bounds the call | Live, round 26 with too little callback gas ([live suite](evidence/live-suite/Q14_Q15.md)) |
+
+Full threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
+
+## Verify it in two minutes
+
+No keys, no funds. From a clone of this repo (Node 20+):
+
+```bash
+node ops/reverify.mjs        # 12 contracts: runtime code vs recorded keccak; every README tx re-read with its recorded status; the fault and control values vs the chain
+curl -s https://astragal-api.onrender.com/api/health   # head block, relayer, the window's remaining blocks, transactions and value
+curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E195234BD04024FB3BB02311586C02843EAA7358CC3C80A5C7C8A1E37C799124 | grep -o '"pqc_hybrid_verify".\{0,300\}'   # the QoreX hybrid tx, as the validators recorded it
+```
+
+Or in the browser:
 
 1. **Watch** the [2:13 demo film](docs/media/astragal-demo.mp4): a real QoreX wallet, one hybrid transaction read back, a QoreX-signed commit to live round 71.
 2. **Open [`/judges`](https://astragal-app.vercel.app/judges)** and press **Check on chain** and **Re-read the receipts**: every Quantum Pass item and the live-suite results are re-read from Diana now, nothing is hard-coded to pass.

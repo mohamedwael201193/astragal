@@ -646,3 +646,11 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 .ag-hero__ledger .ag-tag { background: #fffaf0; border-color: #b9a981; }
 .ag-hero__ledger .ag-tag--live { background: #e2f1e7; border-color: var(--ag-verdigris); }
 .ag-hero__ledger .ag-tag--illustration { background: #fffaf0; }
+
+/* Masthead HUD pills (Add, Verify, ...): solid fills, and a HUD wide enough that "Illustration"
+   is not clipped at 390. */
+.ag-hud--mast .ag-tag { background: #fffaf0; border-color: #b9a981; letter-spacing: 0.01em; max-width: 100%; }
+.ag-hud--mast .ag-tag--live { background: #e2f1e7; border-color: var(--ag-verdigris); }
+@media (max-width: 860px) {
+  .ag-hud--mast { width: 150px; }
+}

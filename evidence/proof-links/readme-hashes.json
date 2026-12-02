@@ -1,0 +1,332 @@
+{
+ "note": "Every 0x…64 hash in README.md, classified against Diana (chain id 9800). txs are re-read by ops/reverify.mjs (R3) on every run.",
+ "generatedAt": "2026-12-02T00:12:23.617Z",
+ "txs": [
+  {
+   "hash": "0xd83c67e43553822e68aac62ee2b5a89c11f0466e3e03ae6f3b337c74098891c1",
+   "status": 1,
+   "block": 11110458,
+   "readmeLine": 45
+  },
+  {
+   "hash": "0xaa270676aa7584b0e9e294119da855a73fdc95da3309890952e8263be0883319",
+   "status": 1,
+   "block": 11110567,
+   "readmeLine": 45
+  },
+  {
+   "hash": "0x92ccfc9c8d7f38cee9d23cff5a204f0b74c3b38878ca1a95165b8c1e8e40bbb2",
+   "status": 1,
+   "block": 11112929,
+   "readmeLine": 171
+  },
+  {
+   "hash": "0xb9cd589df0d8955f589864b88a1ca0b13c64b05acb31e3750beb3f05a524f857",
+   "status": 1,
+   "block": 11112946,
+   "readmeLine": 172
+  },
+  {
+   "hash": "0x1c17832ffe43c1f2cb4840fee86418a20b3fc0f0c832f3bfe527dc884d053d03",
+   "status": 1,
+   "block": 11113065,
+   "readmeLine": 173
+  },
+  {
+   "hash": "0x0ac9da4133ed71fcda2d1de30a31dc8299cc4ab89ee62397d7e72cd067755a73",
+   "status": 1,
+   "block": 11115431,
+   "readmeLine": 174
+  },
+  {
+   "hash": "0x96440340735b4da480040cc682bf1a56aa9e358b8d9136308e19b5a6ac17278f",
+   "status": 1,
+   "block": 11115527,
+   "readmeLine": 175
+  },
+  {
+   "hash": "0xa9a25c52a062acd5f3628761f3e92f17363061d86c25b6b51e81faeaf599b55a",
+   "status": 1,
+   "block": 10993608,
+   "readmeLine": 188
+  },
+  {
+   "hash": "0xb68e1773f705210ec051049613ee304c3d9803ce615027c25c05f9b800ce12c9",
+   "status": 1,
+   "block": 10993604,
+   "readmeLine": 189
+  },
+  {
+   "hash": "0xb375f98bc5a8e697abd5036318a60709f262347e2516a4d4e785ee75a6eca617",
+   "status": 1,
+   "block": 10993606,
+   "readmeLine": 190
+  },
+  {
+   "hash": "0x99ce390baa50d2aac1133437eae590df5fc3318b3b96ffc8d6c36ef7cc4c599e",
+   "status": 1,
+   "block": 10993612,
+   "readmeLine": 191
+  },
+  {
+   "hash": "0xba8687ebfc76daf077b686c01c29eca76eb21c247fc6ccca8f17410ea8819cdc",
+   "status": 1,
+   "block": 10993614,
+   "readmeLine": 192
+  },
+  {
+   "hash": "0x9d62309965cf3324867b675933202e52deac0f504c9433b3f16dc8a12eeff8dd",
+   "status": 1,
+   "block": 10993616,
+   "readmeLine": 193
+  },
+  {
+   "hash": "0xe78698375620b71ca0d3eb9fc7d48a85b36f1491b9eed926313b05210e3e7a2c",
+   "status": 1,
+   "block": 10993618,
+   "readmeLine": 194
+  },
+  {
+   "hash": "0x2880834ff254a39053f35ec66c343acf63c42ce7d7e79fecc6882bb17655a0f6",
+   "status": 1,
+   "block": 10993620,
+   "readmeLine": 195
+  },
+  {
+   "hash": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+   "status": 1,
+   "block": 10952258,
+   "readmeLine": 196
+  },
+  {
+   "hash": "0x6963e24f4b849a380143512d2253d0330df4f2236613a0e37212950df10592e4",
+   "status": 1,
+   "block": 10993600,
+   "readmeLine": 197
+  },
+  {
+   "hash": "0x09790623b7b56f1c828b070e1a727ac1e92cd18a6115900e901317f23f6f720c",
+   "status": 1,
+   "block": 10993602,
+   "readmeLine": 198
+  },
+  {
+   "hash": "0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
+   "status": 1,
+   "block": 10994048,
+   "readmeLine": 245
+  },
+  {
+   "hash": "0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156",
+   "status": 1,
+   "block": 10994146,
+   "readmeLine": 245
+  },
+  {
+   "hash": "0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c",
+   "status": 1,
+   "block": 10994236,
+   "readmeLine": 245
+  },
+  {
+   "hash": "0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2",
+   "status": 1,
+   "block": 10996874,
+   "readmeLine": 246
+  },
+  {
+   "hash": "0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380",
+   "status": 1,
+   "block": 10997047,
+   "readmeLine": 246
+  },
+  {
+   "hash": "0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef",
+   "status": 1,
+   "block": 10997065,
+   "readmeLine": 246
+  },
+  {
+   "hash": "0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5",
+   "status": 1,
+   "block": 11001975,
+   "readmeLine": 247
+  },
+  {
+   "hash": "0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45",
+   "status": 1,
+   "block": 11001981,
+   "readmeLine": 247
+  },
+  {
+   "hash": "0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423",
+   "status": 1,
+   "block": 11002156,
+   "readmeLine": 247
+  },
+  {
+   "hash": "0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924",
+   "status": 1,
+   "block": 11002169,
+   "readmeLine": 247
+  },
+  {
+   "hash": "0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72",
+   "status": 1,
+   "block": 11005689,
+   "readmeLine": 248
+  },
+  {
+   "hash": "0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547",
+   "status": 1,
+   "block": 11005693,
+   "readmeLine": 248
+  },
+  {
+   "hash": "0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2",
+   "status": 1,
+   "block": 11005856,
+   "readmeLine": 248
+  },
+  {
+   "hash": "0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f",
+   "status": 1,
+   "block": 11005866,
+   "readmeLine": 248
+  },
+  {
+   "hash": "0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c",
+   "status": 1,
+   "block": 11005888,
+   "readmeLine": 248
+  },
+  {
+   "hash": "0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f",
+   "status": 1,
+   "block": 11010523,
+   "readmeLine": 249
+  },
+  {
+   "hash": "0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab",
+   "status": 1,
+   "block": 11010527,
+   "readmeLine": 249
+  },
+  {
+   "hash": "0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1",
+   "status": 1,
+   "block": 11010685,
+   "readmeLine": 249
+  },
+  {
+   "hash": "0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a",
+   "status": 1,
+   "block": 11010719,
+   "readmeLine": 249
+  },
+  {
+   "hash": "0x79b08120cca275dcf092bf3b4acc8f9c43371721de8db3240407a854c8a49f21",
+   "status": 1,
+   "block": 10994238,
+   "readmeLine": 259
+  },
+  {
+   "hash": "0x80cac15b9c77321061a01c83e68ae01e499ab2ce0ea313a3ed19f47c2973ac1e",
+   "status": 1,
+   "block": 11031523,
+   "readmeLine": 260
+  },
+  {
+   "hash": "0x6fd2236f06b11544246e9eab15dd2299ba8273a285e0b4c7f6c786584d85f22f",
+   "status": 1,
+   "block": 11031536,
+   "readmeLine": 260
+  },
+  {
+   "hash": "0xc857631e9d4eedcace516bd7b573236dc03d964e1921e4a16d81561775495090",
+   "status": 1,
+   "block": 11031743,
+   "readmeLine": 260
+  },
+  {
+   "hash": "0x987bd963eecebb0ab1cf98ae61d5555e6e5872f7e80b09cfad42e26bd5db9494",
+   "status": 1,
+   "block": 11031747,
+   "readmeLine": 260
+  },
+  {
+   "hash": "0xbd0f435f7683f0273a41aafcd07fb1505772bcfac6da850aaf73fda3735a083c",
+   "status": 1,
+   "block": 11032462,
+   "readmeLine": 268
+  },
+  {
+   "hash": "0x87931dfa494c601991dfb7fa78fe09cc2cc639debc81dfd765d64d5c8d4fc228",
+   "status": 1,
+   "block": 11032489,
+   "readmeLine": 269
+  },
+  {
+   "hash": "0x5e29f101a140d031b7e9caff6f504a8fc0f5263cb9141583764a54d932726929",
+   "status": 1,
+   "block": 11032575,
+   "readmeLine": 269
+  },
+  {
+   "hash": "0xd71b33e03c40d0cd0b201bfde1b15147446bbab1db2af4ad929bbc504303fc2c",
+   "status": 1,
+   "block": 10982619,
+   "readmeLine": 283
+  },
+  {
+   "hash": "0xedc11329a5e6b757910e642362e7871a897dd01822cae83f17d4a3166ba2e7ff",
+   "status": 1,
+   "block": 10982808,
+   "readmeLine": 284
+  },
+  {
+   "hash": "0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7",
+   "status": 0,
+   "block": 10982811,
+   "readmeLine": 285
+  },
+  {
+   "hash": "0x986da68bd0235e43cb1a9783edfc54fbcc0303346b5db5ad95148c57e7fc9a76",
+   "status": 0,
+   "block": 10982812,
+   "readmeLine": 286
+  }
+ ],
+ "values": [
+  {
+   "hash": "0x85feeb060c3b6f5a0869d476fac4989dc599a887aa6db7155a96acc01b57fbef",
+   "readmeLine": 245,
+   "context": "| 3 | Guest-only round: ML-DSA-87 commit and reveal, finalized | `0x85feeb060c3b6f5a0869d476fac4989dc599a887aa6db7155a96acc01b57fbef` | commit [`0xbef16f1cae7f7"
+  },
+  {
+   "hash": "0x11119369c889f93f70bf15c33b570dcb5e7acd0488bd3867cba9e0f60da036b7",
+   "readmeLine": 246,
+   "context": "| 13 | Strong round: one bonded anchor, sealed shares, revealed, finalized | `0x11119369c889f93f70bf15c33b570dcb5e7acd0488bd3867cba9e0f60da036b7` | anchor commi"
+  },
+  {
+   "hash": "0x38f2539f1b3d7d11162cf8cc72e125c652ee48dd33a4d55f2898db4478243a71",
+   "readmeLine": 247,
+   "context": "| 16 | Strong round: one bonded anchor, four keeper acks, revealed, finalized | `0x38f2539f1b3d7d11162cf8cc72e125c652ee48dd33a4d55f2898db4478243a71` | open [`0x"
+  },
+  {
+   "hash": "0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d8e5",
+   "readmeLine": 248,
+   "context": "| 18 | Strong round, team-only: one bonded anchor, four team keeper acks, revealed, finalized | `0x60dd49a208c8ef982ad670a379c916849be4f81fc13c087bb17fd73d95b0d"
+  },
+  {
+   "hash": "0xb1ac30781971de202b0b721e107658863ccb3b7bb6a44e5e71c01463f734b21a",
+   "readmeLine": 249,
+   "context": "| 20 | Strong round, team-only, opened through the public route and served by the unattended worker: one bonded anchor, four team keeper acks, revealed, finaliz"
+  },
+  {
+   "hash": "0x3fa4d831e90ad0f92557eff56120fe948e0246ee3ea12699026c2f21162ff5fa",
+   "readmeLine": 259,
+   "context": "| Router request 3 fulfilled on LIVE: consumer `0x2a55363d8159a2fc8cc13a00ef4bdc8a88623097` received the round-3 randomness, result `0x3fa4d831e90ad0f92557eff56"
+  }
+ ]
+}

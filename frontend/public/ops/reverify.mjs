@@ -122,7 +122,14 @@ async function main() {
   else SKIP('R2', 'ABI-encoded precompile/constant checks land with the frozen ABI (gate 2.G)');
 
   // R3: recorded EVM tx hashes mined with recorded status.
-  const txs = [...(recorded?.txs ?? []), ...(lab?.rows ?? []).filter((r) => r.txHash).map((r) => ({ hash: r.txHash, status: r.status }))];
+  // README hashes classified against the chain by ops/record-readme-hashes.mjs:
+  // every tx there is re-read here with its recorded status.
+  const readmeHashes = await readJson('evidence/proof-links/readme-hashes.json');
+  const txs = [
+    ...(recorded?.txs ?? []),
+    ...(lab?.rows ?? []).filter((r) => r.txHash).map((r) => ({ hash: r.txHash, status: r.status })),
+    ...(readmeHashes?.txs ?? []).map((t) => ({ hash: t.hash, status: t.status })),
+  ];
   if (txs.length === 0) SKIP('R3', 'no recorded txs yet');
   else {
     let bad = 0;
@@ -249,8 +256,10 @@ async function main() {
     // Every EVM tx with a derived Cosmos hash (deploys, round txs of both deployments).
     const proofMap = await readJson('evidence/proof-links/cosmos-hashes.json');
     for (const e of proofMap?.entries ?? []) known.add(String(e.evm).toLowerCase());
+    for (const t of readmeHashes?.txs ?? []) known.add(String(t.hash).toLowerCase());
     // Round randomness values are 32-byte values, not txs: skip the ones we record.
     const values = new Set([lab?.fault?.value, lab?.control?.value].filter(Boolean).map((v) => v.toLowerCase()));
+    for (const v of readmeHashes?.values ?? []) values.add(String(v.hash).toLowerCase());
     const roundFiles = [];
     for (const dir of ['evidence/rounds', 'evidence/rounds/previous-deployment']) {
       for (const f of await readdir(dir).catch(() => [])) if (f.endsWith('.json')) roundFiles.push(`${dir}/${f}`);

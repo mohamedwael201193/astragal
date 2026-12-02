@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 // QoreX, the wallet's native lane, used from the join flow.
 //
 // QoreX signs a QoreChain transaction with secp256k1 and ML-DSA-87 together;
@@ -208,4 +209,66 @@ export async function readHybridTx(hash: string, rest = 'https://api-testnet.qor
     await new Promise((r) => setTimeout(r, 2000));
   }
   throw new Error('the chain has not indexed this transaction yet; open it on the explorer in a moment');
+}
+
+/**
+ * QoreX injects window.qorex after the page script may already have run, so a
+ * single read at first render can miss it (that sent a reload to the No-wallet
+ * path). This hook re-checks every 250 ms for up to 5 s and on focus.
+ */
+export function useQorexNative(): QoreXNative | undefined {
+  const [native, setNative] = useState<QoreXNative | undefined>(() => qorexNative());
+  useEffect(() => {
+    if (native) return;
+    let n = 0;
+    const check = () => {
+      const q = qorexNative();
+      if (q) setNative(() => q);
+      return !!q;
+    };
+    const id = setInterval(() => {
+      n += 1;
+      if (check() || n >= 20) clearInterval(id);
+    }, 250);
+    window.addEventListener('focus', check);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('focus', check);
+    };
+  }, [native]);
+  return native;
+}
+
+/** Remembered QoreX connection (public address only) and chosen path. */
+const QX_ADDR = 'astragal.qorex.addr';
+const PATH_KEY = 'astragal.add.path';
+export function rememberedQorexAddr(): string | null {
+  try {
+    return localStorage.getItem(QX_ADDR);
+  } catch {
+    return null;
+  }
+}
+export function rememberQorexAddr(addr: string | null) {
+  try {
+    if (addr) localStorage.setItem(QX_ADDR, addr);
+    else localStorage.removeItem(QX_ADDR);
+  } catch {
+    /* storage blocked */
+  }
+}
+export function rememberedPath(): 'qorex' | 'browser' | null {
+  try {
+    const v = localStorage.getItem(PATH_KEY);
+    return v === 'qorex' || v === 'browser' ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function rememberPath(p: 'qorex' | 'browser') {
+  try {
+    localStorage.setItem(PATH_KEY, p);
+  } catch {
+    /* storage blocked */
+  }
 }

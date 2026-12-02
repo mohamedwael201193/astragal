@@ -1,9 +1,9 @@
 import { RouteMast } from '../components/RouteMast';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GuestFlow } from '../components/GuestFlow';
 import { QorexPath } from '../components/QorexPath';
-import { qorexNative } from '../lib/qorex';
+import { qorexNative, rememberedPath, rememberedQorexAddr, rememberPath, useQorexNative } from '../lib/qorex';
 import { SeatTable } from '../components/SeatTable';
 import { LIVE_REGISTRY, Tag, recordedSeats } from '../lib/labels';
 import { useLiveChain } from '../lib/live';
@@ -25,7 +25,17 @@ type GuestPath = 'qorex' | 'browser';
  */
 export default function Add() {
   const [tab, setTab] = useState<Tab>('guest');
-  const [path, setPath] = useState<GuestPath>(() => (qorexNative() ? 'qorex' : 'browser'));
+  // The path survives a reload: an explicit choice is remembered, a QoreX
+  // connection is remembered, and a late-injected QoreX still selects it.
+  const native = useQorexNative();
+  const [path, setPathState] = useState<GuestPath>(() => rememberedPath() ?? (qorexNative() || rememberedQorexAddr() ? 'qorex' : 'browser'));
+  const setPath = (p: GuestPath) => {
+    rememberPath(p);
+    setPathState(p);
+  };
+  useEffect(() => {
+    if (native && rememberedPath() !== 'browser') setPathState('qorex');
+  }, [native]);
   const chain = useLiveChain();
   const [regStatus, setRegStatus] = useState<string | null>(null);
   const [regBusy, setRegBusy] = useState(false);
@@ -83,6 +93,19 @@ export default function Add() {
               <span className="ag-path__s">A 12-word key made in this browser. Registration and gas are sponsored.</span>
             </button>
           </div>
+          <details className="ag-why" data-testid="add-why-qorex">
+            <summary>Why QoreX, and not MetaMask?</summary>
+            <p>
+              Every write here is a commit signed with ML-DSA-87, which the core checks with pqcVerify against the key registered for your
+              address. MetaMask holds only a secp256k1 key, so it cannot sign a commit the core accepts. On QoreChain an EVM account also needs an
+              open EVM authorization window before it can send at all. So this site signs with QoreX, or with a key made in this browser.
+            </p>
+            <p>
+              Reading needs no wallet: <Link className="ag-tap" to="/verify">Verify</Link> and <Link className="ag-tap" to="/account">Account</Link> read
+              the chain directly. The create-qorechain-dapp starter in <span className="ag-mono">apps/web</span> also lists MetaMask through RainbowKit,
+              for reads and plain sends that need such a window.
+            </p>
+          </details>
           {path === 'qorex' ? <QorexPath /> : <GuestFlow />}
         </>
       )}

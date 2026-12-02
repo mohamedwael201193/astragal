@@ -7,6 +7,8 @@
 **A many-party, post-quantum randomness beacon for QoreChain.**
 Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a keeper committee. A sealed round yields one 32-byte value that no single party can predict, that an aborting anchor cannot withhold, that any contract reads with one call, and that a browser recomputes.
 
+Scaffolded with `npx create-qorechain-dapp apps/web --template viem-wagmi --network testnet` (folder [`apps/web`](apps/web)). Today every keeper seat, the anchor and the relayer are run by us ([who and how funded](#at-a-glance)). ML-KEM protects at round time only.
+
 **Track: Quantum Pass** &nbsp;|&nbsp; QoreChain Diana testnet (EVM chain id 9800) &nbsp;|&nbsp; MIT License
 
 [Live app](https://astragal-app.vercel.app) &nbsp;|&nbsp; [Join with QoreX](https://astragal-app.vercel.app/add) &nbsp;|&nbsp; [For judges](https://astragal-app.vercel.app/judges) &nbsp;|&nbsp; [Live API health](https://astragal-api.onrender.com/api/health) &nbsp;|&nbsp; [Demo film (2:13)](docs/media/astragal-demo.mp4)

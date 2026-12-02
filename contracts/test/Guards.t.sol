@@ -235,4 +235,25 @@ contract GuardsTest is AstragalTestBase {
             r, extra, d.secretCommit, shareCommitsArray(d), d.envelopesRoot, extra, deadline, mockSign(extra, digest), d.envelopes
         );
     }
+    /// QCAI audit 1, finding 4. `_closeAcks` loops over the round's anchors, and the anchor
+    /// count is capped at 8 (constructor and commitAnchor), so the loop cannot grow. With the
+    /// maximum of 8 certified anchors the close stays well under one block's gas.
+    function testQcaiCloseAcksIsBoundedAtEightAnchors() public {
+        claimSeats(4);
+        uint64 r = openRound();
+        for (uint256 i; i < 8; i++) {
+            commitAnchor(r, address(uint160(0x3000 + i)), 2000 + i, keccak256(abi.encode("guard-anchor", i)));
+        }
+        (, uint64 ce, uint64 ae,,) = timingOf(r);
+        rollTo(ce);
+        ackAll(r, 8);
+        rollTo(ae);
+        vm.expectEmit(true, false, false, true);
+        emit Astragal.AcksClosed(r, 0xFF, 8);
+        uint256 g0 = gasleft();
+        core.closeAcks(r);
+        uint256 used = g0 - gasleft();
+        emit log_named_uint("closeAcks gas with 8 certified anchors", used);
+        assertLt(used, 1_000_000);
+    }
 }

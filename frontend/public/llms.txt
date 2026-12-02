@@ -6,6 +6,7 @@
 - [Roll](https://astragal-app.vercel.app/): the current round, its phases, the keeper seats and the ledger of finalized rounds
 - [Add your randomness](https://astragal-app.vercel.app/add): with QoreX, connect, send one hybrid-signed transaction and read it back from the chain, then join the live round with the wallet's own ML-DSA-87 key; without a wallet, a key made in the browser
 - [Verify](https://astragal-app.vercel.app/verify): recompute any round in the browser from its chain logs
+- [Account](https://astragal-app.vercel.app/account): paste any 0x or qor1 account; its ML-DSA-87 key is checked with the core's own gate and every round it contributed to is listed with proofs (chain reads only, no wallet)
 - [Broken randomness](https://astragal-app.vercel.app/broken): why block fields fail as randomness on this chain
 - [For judges](https://astragal-app.vercel.app/judges): Quantum Pass requirements with evidence and live checks
 - [Lab](https://astragal-app.vercel.app/lab): the fault and control pair (an anchor that aborts is reconstructed by keepers)

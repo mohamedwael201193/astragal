@@ -28,7 +28,8 @@ Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a kee
 1. **Watch** the [2:13 demo film](docs/media/astragal-demo.mp4): a real QoreX wallet, one hybrid transaction read back, a QoreX-signed commit to live round 71.
 2. **Open [`/judges`](https://astragal-app.vercel.app/judges)** and press **Check on chain** and **Re-read the receipts**: every Quantum Pass item and the live-suite results are re-read from Diana now, nothing is hard-coded to pass.
 3. **Open [`/add`](https://astragal-app.vercel.app/add) with QoreX** on Diana: connect, approve one 1 uqor self-send, and the page reads the same hash back from the chain with `pqc_hybrid_verify`.
-4. **Open [`/verify?round=69`](https://astragal-app.vercel.app/verify?round=69)**: the browser recomputes the finalized value of the QoreX round from public logs, step by step.
+4. **Open [`/account`](https://astragal-app.vercel.app/account?a=qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6)** with any address: the page checks its key with the core's own gate and lists every round its entropy went into.
+5. **Open [`/verify?round=69`](https://astragal-app.vercel.app/verify?round=69)**: the browser recomputes the finalized value of the QoreX round from public logs, step by step.
 
 ## Quantum Pass checklist
 
@@ -170,6 +171,9 @@ Filmed run (the demo film), same wallet:
 | Round 71 opened from `/add` | [`0x92ccfc9c…bbb2`](https://astragal-app.vercel.app/tx/0x92ccfc9c8d7f38cee9d23cff5a204f0b74c3b38878ca1a95165b8c1e8e40bbb2) | 11,112,929 | status 1 |
 | Round 71 commit signed by QoreX | [`0xb9cd589d…f857`](https://astragal-app.vercel.app/tx/0xb9cd589df0d8955f589864b88a1ca0b13c64b05acb31e3750beb3f05a524f857) | 11,112,946 | status 1 |
 | Round 71 reveal | [`0x1c17832f…3d03`](https://astragal-app.vercel.app/tx/0x1c17832ffe43c1f2cb4840fee86418a20b3fc0f0c832f3bfe527dc884d053d03) | 11,113,065 | status 1, round finalized, value `0x346063bd…9060`, 1 guest + 1 anchor |
+| Round 73 commit signed by QoreX (live re-test, 2 Dec) | [`0x0ac9da41…5a73`](https://astragal-app.vercel.app/tx/0x0ac9da4133ed71fcda2d1de30a31dc8299cc4ab89ee62397d7e72cd067755a73) | 11,115,431 | status 1 |
+| Round 73 reveal | [`0x96440340…278f`](https://astragal-app.vercel.app/tx/0x96440340735b4da480040cc682bf1a56aa9e358b8d9136308e19b5a6ac17278f) | 11,115,527 | status 1, round finalized with the guest included; `/verify?round=73` PASS on steps 1–6 |
+| Hybrid transaction, live re-test | [`E195234B…9124`](https://astragal-app.vercel.app/tx/E195234BD04024FB3BB02311586C02843EAA7358CC3C80A5C7C8A1E37C799124) | 11,114,511 | code 0, `pqc_hybrid_verify` verified, dilithium5 |
 
 An earlier QoreX wallet, `qor1ua6wuxnavvyhlmq0nq0sec0yj3d3m2rwthyyya`, sent hybrid transactions from the live `/add` with memo `astragal:qorex-check`, all code 0 and verified: [`2527500D…7557`](https://astragal-app.vercel.app/tx/2527500DA39A7E6C5A79C40EAABDDF9758624C2B6C29DA598477DCB9F9167557) (block 11,101,660), [`8D41C8C4…8ED5`](https://astragal-app.vercel.app/tx/8D41C8C404123CCA89760C2CCF7759CF4D42B5AB8FFE602DB2AC1F5CE5478ED5), [`AC7C4EE0…E558`](https://astragal-app.vercel.app/tx/AC7C4EE0238889D9D5BAA66FD606830F673F3D95C17387C6DA10BEC28967E558).
 
@@ -304,13 +308,14 @@ One call on `AstragalViews` reads a round. A consumer that follows four rules ca
 
 ## The app
 
-Eight routes, mobile first, built for 390 px and 1440 px:
+Nine routes, mobile first, built for 390 px and 1440 px:
 
 | Route | Purpose |
 |---|---|
 | `/` Roll | The current round and its phases, the keeper seat table, and the ledger of finalized rounds with proof links |
 | `/add` | Add entropy. With QoreX: connect, send the hybrid transaction and read it back, then join the live round with the wallet's own ML-DSA-87 key. Without it: make a key in the browser, sign, commit and reveal. The keeper path sits alongside |
 | `/verify` | Recompute any round in the browser |
+| `/account` | Paste any 0x or qor1 account, no wallet: its ML-DSA-87 key checked with the core's own gate (same checks, order and error names as `PqBase._requireSig`), then a search of the core's whole life in 10,000-block ranges for its commits and reveals, and each round's status and value read from the views contract. A progress bar moves one step per range read |
 | `/broken` | The experiment behind the problem: a probe contract and a live in-browser opcode scan that show why block-field randomness fails |
 | `/judges` | The seat table, funding trace and computed independence status |
 | `/lab` | The fault and control pair, with recompute |

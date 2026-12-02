@@ -189,7 +189,7 @@ Digests bind domain, chain id, contract, round, signer and content. A signature 
 
 ![Abort resistance](docs/diagrams/astragal-abort-resistance.svg)
 
-The fault demo is a pair of real rounds on the same chain. In the first, a bonded anchor commits, is acked, and then never reveals. Keepers post shares and the contract reconstructs. In the second, the same anchor, in the same position, reveals its own secret normally. Both rounds count one anchor and one guest, both end `Finalized`, and in both the recompute from public logs matches the chain value byte for byte. See the [proof table](#proofs-each-with-a-link) for every transaction hash.
+The A/B fault pair is two real rounds on the same chain. In the first, a bonded anchor commits, is acked, and then never reveals. Keepers post shares and the contract reconstructs. In the second, the same anchor, in the same position, reveals its own secret normally. Both rounds count one anchor and one guest, both end `Finalized`, and in both the recompute from public logs matches the chain value byte for byte. See the [proof table](#proofs-each-with-a-link) for every transaction hash.
 
 Bias costs money. Each adversarial bit needs an anchor to forfeit its bond. In plain commit-reveal the same bit is free.
 
@@ -292,7 +292,7 @@ Chain: QoreChain Diana testnet, chain id 9800, RPC `https://evm-testnet.qore.hos
 
 The core's LIVE parameters, read from the chain: N=5 seats, T=3 threshold, A=4 acks, anchor bond 0.2 QOR, keeper slash 0.5 QOR, 8 anchors and 64 guests per round, 4,096-byte envelope limit, 10% settler share, 10% reconstruction penalty.
 
-### Earlier deployment (still on chain, source of the fault-demo pair)
+### Earlier deployment (still on chain, source of the fault/control pair)
 
 The first deployment of the same contract set carries the paired fault and control rounds. Its five contract addresses are in [`docs/PROOFS.md`](docs/PROOFS.md#earlier-deployment).
 

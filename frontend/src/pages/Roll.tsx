@@ -142,6 +142,11 @@ export default function Roll() {
               <span className="ag-btn__arrow" aria-hidden>→</span>
             </Link>
           </div>
+          <p className="ag-hero__who" data-testid="hero-who">
+            Today we run every actor: {seatsTeam} of 5 keeper seats, the anchor and the relayer, all funded from our deployer.
+            No outside party holds a seat yet. <span style={{ whiteSpace: 'nowrap' }}>ML-KEM</span> protects at round time only.{' '}
+            <Link className="ag-tap" to="/judges">Who runs what</Link>
+          </p>
         </div>
         <figure className="ag-hud" data-testid="hero-art">
           <div className="ag-hud__ring">

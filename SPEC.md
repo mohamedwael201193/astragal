@@ -685,7 +685,6 @@ not run.
 - `contracts/lab/attacks.mjs`: A19 runs the fault/control PAIR (fault round
   + control round), records both round ids and all tx hashes in `lab.json`
   (`faultRound`, `controlRound` fields).
-- `keeper/driver.mjs --lab --fault-demo`: runs the pair end to end.
 - `/lab` A/B panel (frontend): shows the PAIR, not a single round. Recompute
   button recomputes both rounds from logs.
 - `ops/reverify.mjs` R19: for every recorded LAB fault round the three-arm

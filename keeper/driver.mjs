@@ -2,7 +2,7 @@
 // Ticks every 3 s: (1) open a round on the cadence of ops/budget.json
 // (idle 60 min; burst 20 min for burstRounds rounds after any OUTSIDE commit
 // or router request) if none has >= 60 commit blocks left; raffle
-// create/draw; router fulfil; on LAB, fault-demo rounds (2.17);
+// create/draw; router fulfil; on LAB, fault/control rounds (2.17);
 // (2) house guest + 2 house anchors contribute in the first 20 blocks;
 // (3) house keepers ack/post as in keeper.mjs; (4) closeAcks, finalize,
 // settleAnchor, withdraw; (5) health line to driver-log.jsonl (no secrets);

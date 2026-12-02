@@ -159,7 +159,7 @@ contract AbPairTest is AstragalTestBase {
     /// @notice LAB-only secret-reuse byte check (Spec 2.17): the pair
     ///      deliberately reuses the SAME secret in both rounds, so the
     ///      reconstructed secret (F) must equal the revealed secret (C)
-    ///      byte for byte. Demo-only — never on LIVE.
+    ///      byte for byte. LAB-only — never on LIVE.
     function testAbPairLabSecretReuse() public {
         uint64 rF = openRound();
         Dealing memory dF = _commitBoth(rF, 2222, SEED_F);

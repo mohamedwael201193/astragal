@@ -240,8 +240,8 @@ h1, h2, h3 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-we
 }
 .ag-table th, .ag-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ag-line); vertical-align: top; }
 .ag-table th { color: var(--ag-slate); font-weight: 650; }
-.ag-status { font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 14px; }
-.ag-status--team-heavy { background: color-mix(in srgb, var(--ag-oxide) 14%, transparent); color: var(--ag-oxide); }
+.ag-status { font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 14px; display: inline-block; max-width: 100%; white-space: normal; line-height: 1.3; }
+.ag-status--operator-run, .ag-status--team-heavy { background: color-mix(in srgb, var(--ag-oxide) 14%, transparent); color: var(--ag-oxide); }
 .ag-status--partial { background: color-mix(in srgb, var(--ag-ochre) 16%, transparent); color: var(--ag-ochre-text); }
 .ag-status--independent { background: color-mix(in srgb, var(--ag-verdigris) 16%, transparent); color: var(--ag-verdigris-text); }
 .ag-check { width: 40px; height: 40px; flex: none; }

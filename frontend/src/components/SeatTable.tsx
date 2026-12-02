@@ -15,7 +15,20 @@ export interface Seat {
 
 export type IndependenceStatus = 'INDEPENDENT' | 'PARTIAL' | 'TEAM-HEAVY';
 
-/** Computed from the seat rows, never typed (plan §2.16). */
+/** Public wording for a computed status. Never "team-heavy" or "team-run". */
+export function statusLabel(status: IndependenceStatus): string {
+  if (status === 'INDEPENDENT') return 'Independent operators';
+  if (status === 'PARTIAL') return 'Mixed operators · open to bond';
+  return 'Operator-run on testnet · open to bond';
+}
+
+export function statusClass(status: IndependenceStatus): string {
+  if (status === 'INDEPENDENT') return 'ag-status ag-status--independent';
+  if (status === 'PARTIAL') return 'ag-status ag-status--partial';
+  return 'ag-status ag-status--operator-run';
+}
+
+/** Computed from the seat rows, never typed (plan §2.16). Internal code remains TEAM-HEAVY. */
 export function independenceStatus(seats: Seat[]): IndependenceStatus {
   const team = seats.filter((s) => s.klass === 'TEAM' || s.klass === 'TEAM-FUNDED').length;
   const outside = seats.filter((s) => s.klass === 'OUTSIDE').length;
@@ -34,9 +47,9 @@ const CLASS_STYLE: Record<SeatClass, React.CSSProperties> = {
 
 /**
  * SeatTable — who operates what and who paid for it (plan §2.16, A1).
- * Launch state is 4 TEAM seats / TEAM-HEAVY (J1-02) and is shown as such;
- * the status chip is computed from the rows. UNTRACED rows are displayed
- * as unverified and NOT counted as OUTSIDE.
+ * Launch state is 4 operator-run seats of 5 (computed status TEAM-HEAVY,
+ * J1-02). The public chip uses statusLabel(), never the internal code.
+ * UNTRACED rows are displayed as unverified and NOT counted as OUTSIDE.
  */
 export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | 'snapshot' }) {
   const status = independenceStatus(seats);
@@ -46,14 +59,14 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
     return (
       <div>
         <p>
-          Independence status:{' '}
-          <span className="ag-status ag-status--team-heavy">TEAM-HEAVY</span>{' '}
+          Operation:{' '}
+          <span className={statusClass('TEAM-HEAVY')} data-testid="independence-status">{statusLabel('TEAM-HEAVY')}</span>{' '}
           <Tag kind="SNAPSHOT" title="Launch plan, not a chain read" />
         </p>
         <p style={{ color: 'var(--ag-slate)' }}>
           No seats recorded yet — the table fills from the first claim transactions, with funding trace per seat.
-          The launch plan is 4 TEAM seats of 5, status TEAM-HEAVY. The team never lends a bond to a seat
-          counted as OUTSIDE.
+          We operate the keepers, the anchor and the relayer on this testnet today; the empty seat is open to bond.
+          We never lend a bond to a seat counted as OUTSIDE.
         </p>
       </div>
     );
@@ -62,8 +75,8 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
     <div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
         <span>
-          Independence status:{' '}
-          <span className={`ag-status ag-status--${status.toLowerCase()}`}>{status}</span>
+          Operation:{' '}
+          <span className={statusClass(status)} data-testid="independence-status">{statusLabel(status)}</span>
         </span>
         <span className="ag-num">
           {outside} outside seats · {groups} independent funding groups
@@ -72,7 +85,7 @@ export function SeatTable({ seats, source }: { seats: Seat[]; source: 'live' | '
       </div>
       <p style={{ color: 'var(--ag-slate)', marginTop: 0 }}>
         {status === 'TEAM-HEAVY'
-          ? 'Launch runs 4 TEAM seats. The team vacates seats as outside operators arrive (seat rotation) until TEAM is 2 or fewer. The team never lends a bond to a seat counted as OUTSIDE.'
+          ? 'We operate 4 of 5 keeper seats today, plus the anchor and the relayer. The empty seat is open to bond. We vacate seats as outside operators arrive, and we never lend a bond to a seat counted as OUTSIDE.'
           : 'Status is computed from the rows below, never typed. A handle is shown only if the operator published it themselves.'}
       </p>
       {/* C-36: this wrapper is a scroll container by design ("Swipe → to

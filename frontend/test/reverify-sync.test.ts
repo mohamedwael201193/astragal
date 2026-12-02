@@ -18,11 +18,13 @@ describe('reverify sync', () => {
     expect(readFileSync(servedCopy).equals(readFileSync(repoScript))).toBe(true);
   });
 
-  it('the home receipt card quotes the current script output (15/6, R19 PASS)', () => {
+  it('the home receipt card quotes the current script output (21/0/0, R6-R8 and R19 PASS)', () => {
     const roll = readFileSync(resolve(here, '../src/pages/Roll.tsx'), 'utf8');
-    expect(roll).toContain('15 passed, 0 failed, 6 skipped');
+    expect(roll).toContain('21 passed, 0 failed, 0 skipped');
+    for (const id of ['PASS R6', 'PASS R7', 'PASS R8']) expect(roll).toContain(id);
     expect(roll).toContain('PASS R19');
     expect(roll).not.toContain('SKIP R19 no LAB fault rounds recorded yet');
     expect(roll).not.toContain('14 passed, 0 failed, 7 skipped');
+    expect(roll).not.toContain('15 passed, 0 failed, 6 skipped');
   });
 });

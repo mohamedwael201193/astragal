@@ -24,8 +24,10 @@ This file lists what Astragal does not do or has not shown yet. The `/judges` pa
 
 ## Contracts
 
+- **The raffle refund loop grows with the number of funders (QCAI audit 2, finding 3).** `AstragalRaffle.refund` credits every funder in one call and `fund` accepts any amount from any address. Measured by `testQcaiRaffleRefundGasGrowsWithFunders`: 27,270 gas per funder, so about 18,300 funders on one raffle would fill Diana's 500M-gas block, and a Failed round's refund could then not be sent. The team's raffles have a handful of funders. A per-funder claim or a minimum fund amount would fix it and needs a new deployment, which has not been done. See `docs/AUDIT.md`.
+- **A very heavy router callback can be under-gassed by the fulfiller (QCAI audit 2, finding 4).** For a callback of about 540k gas, a `fulfil` with too little gas still succeeds, pays the fee and records `callbackOk = false`; for a 50k-gas callback it reverts instead. The value is always readable through `resultOf`, so a consumer should not rely on the callback alone (`testQcaiRouterHeavyCallbackCanBeUnderGassed`, `testQcaiRouterLightCallbackCannotBeUnderGassed`).
 - **Raffle:** deployed, not drawn.
-- **Audit:** no external audit has been completed and QCAI has not run. `docs/AUDIT.md` records that status, what has been checked instead, and what a run would be pasted from.
+- **Audit:** QCAI ran twice on 2 Dec 2026 (72/100 and 75/100, both MEDIUM); every finding has a verdict in `docs/AUDIT.md`. There is no human third-party audit.
 - **PqLib** is the platform library, used as deployed and not redeployed by us.
 
 ## Not claimed

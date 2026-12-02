@@ -261,10 +261,10 @@ owner or its blocker.
    owner's seed material and is not available to this session. No
    legacy-registration tooling (`MsgRotatePQCKey` / v1 registration)
    exists in the repo. Blocker: owner-held legacy key.
-5. **Browser-gated probes (not runnable by an agent):** QCAI Stage 1
-   dashboard run (prep done, `docs/QCAI_STAGE1_RUNBOOK.md`); QoreX
-   `signArbitrary` live probe (`docs/QOREX_PROBE.md`); P12–P14/P16.
-   Until QCAI runs, the contracts are unaudited testnet code — the
+5. **Browser-gated probes (not runnable by an agent):** QoreX
+   `signArbitrary` live probe (`docs/QOREX_PROBE.md`); P12–P14/P16. The
+   QCAI dashboard audits have since run (2 Dec 2026, `docs/AUDIT.md`);
+   there is no human audit, so the contracts are testnet code — the
    coverage gate is met in substance (219 tests, 93.57% lines /
    92.87% statements / 93.65% branches / 97.31% functions in
    `docs/COVERAGE.md`; 13 uncovered src branches, 9 attribution

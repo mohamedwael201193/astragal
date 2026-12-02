@@ -3,9 +3,8 @@
 One row per PQ rule in SPEC §2.4 / §2.11 and plan §3.3. Columns: `rule |
 where in code | test name | live proof`. A row with an empty live-proof
 cell is NOT proven live — the cell says what is still owed, never a
-placeholder. QCAI Stage 1 (`docs/AUDIT.md`) is a separate gate and has
-not run (coordinator decision, ~150 QOR); `docs/AUDIT.md` records that status
-and what stands in for it.
+placeholder. The QCAI audits (`docs/AUDIT.md`) are a separate gate: both ran on
+2 Dec 2026 (150 QOR each), and `docs/AUDIT.md` records every finding with our verdict.
 
 ## Rules
 
@@ -51,7 +50,7 @@ and what stands in for it.
   `evidence/live-suite/Q14_Q15.md`; the earlier blocked attempt (Builder 1 #7)
   is kept in the rows above.
 - **`docs/THREAT_MODEL.md` exists** (SPEC §2.13 cites it) and carries the stated limits with the residual risks named; the open ones are repeated in `docs/KNOWN_ISSUES.md`.
-- **QCAI Stage 1 has not run**, and `docs/AUDIT.md` records exactly that plus what stands in for it. Flatten prep
+- **QCAI ran on 2 Dec 2026** (two audits, 72/100 and 75/100); `docs/AUDIT.md` records each finding and verdict. Flatten prep
   is DONE (`contracts/script/flatten.mjs --check` PASS — flat build ==
   Foundry build; `--on-chain` PASS — flat == LIVE on-chain code, all 11
   contracts; runbook `docs/QCAI_STAGE1_RUNBOOK.md`). The run itself is

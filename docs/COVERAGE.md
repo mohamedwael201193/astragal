@@ -1,6 +1,6 @@
 # Astragal — coverage + mutation report (2026-11-29)
 
-> Suite count 222 on 2026-11-30; the table below is from the 2026-11-29 run.
+> Suite count 226 on 2026-12-02 (222 on 2026-11-30, plus four QCAI audit tests); the table below is from the 2026-11-29 run.
 
 ## How to run
 

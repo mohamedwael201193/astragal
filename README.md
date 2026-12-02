@@ -336,7 +336,7 @@ Rounds 24 to 26 stay on chain as dead rounds: the first attempt set `callbackGas
 
 Deployment records, every round's transactions and recompute, the EVM to Cosmos hash map (127 of 127 derived), the precompile gas measurement and the funding trace are listed in [`docs/PROOFS.md`](docs/PROOFS.md#proof-records-in-the-repo).
 
-No third-party audit has been performed and the QCAI contract auditor has not run on this project. [`docs/AUDIT.md`](docs/AUDIT.md) records that status, what stands in for an audit here, and how a finding would be treated.
+QCAI, QoreChain's AI contract auditor, ran twice on 2 Dec 2026 (150 testnet QOR each, 300 in all): [`Astragal.flat.sol` scored 72/100, MEDIUM](https://dashboard.qorechain.io/audits/QCAIA-1796178514400-7566592B) and [`AstragalConsumers.flat.sol` 75/100, MEDIUM](https://dashboard.qorechain.io/audits/QCAIA-1796178572204-D0AB9E87) ([PDF](docs/audit/QoreChain_Audit_AstragalConsumers_1796178585564.pdf)). We checked all 11 findings against the code and tests: 9 are false positives or not applicable, and 2 are real limits, both documented and covered by tests with no contract changed (a raffle refund whose gas grows with the number of funders, and a callback that a fulfiller can under-gas when it needs about 540k gas). There is no human third-party audit. [`docs/AUDIT.md`](docs/AUDIT.md) has every verdict and the test that backs it.
 
 ## Verify it yourself
 

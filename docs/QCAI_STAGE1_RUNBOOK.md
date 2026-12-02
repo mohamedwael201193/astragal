@@ -1,5 +1,7 @@
 # QCAI Stage 1 runbook (dashboard Contract Auditor)
 
+> Both runs were done on 2 Dec 2026; the reports and our verdicts are in `docs/AUDIT.md`. This file is the procedure that was followed.
+
 Stage 1 is a **browser** step: the dashboard Contract Auditor has no API
 or CLI path (docs: https://docs.qorechain.io/dashboard/contract-auditor/).
 It runs from the parent's signed-in browser session. Everything that can

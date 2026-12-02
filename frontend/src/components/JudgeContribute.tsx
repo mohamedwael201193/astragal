@@ -1,48 +1,40 @@
 /**
- * JudgeContribute (A5) — "Contribute as a judge": one tap runs the same
- * state machine as /add inside the page (create key → sponsored
- * registration intent=judge → commit → automatic reveal → receipt "Your
- * term is in the finalized value of round N: recompute it"). Works on a
- * phone.
- *
- * This button must be a REAL participant, not a sponsored sybil address:
- * the judge's term appears in the finalized value. Funding/signing is
- * coordinated with Builders 1/2 (sponsor reserve, intent=judge slots).
- *
- * No timer theater (C-9): the first version walked "Key registered and
- * possession proven" on setTimeouts with NO real calls — fake participation
- * is a hard fail. The state machine, the button, and the finalized link are
- * all deleted. This card shows only the honest state until the real calls
- * are wired on /add (GuestFlow) and in the judge view.
- * Until the backend + sponsor reserve exist, no round can be opened from
- * this page — so there is NO "Open a round" button here, only the plain
- * reason. A button that calls an empty handler is a dead control.
- *
- * J1-07: the no-round line is derived from rounds.json (latest finalized),
- * never hard-coded — it went stale twice in one day.
+ * "Contribute as a judge": reads the live round and the chain head, shows
+ * the same commit/reveal/next-round clock as /add, and sends the visitor to
+ * /add to join. It sends nothing itself, so there is no button here that
+ * could pretend to act. Guests are counted as addresses, not people.
  */
-import { recordedRounds } from '../lib/labels';
+import { headOf, useCadence, useHeadBlock, useLatestRound } from '../lib/head';
+import { RoundClock } from './RoundClock';
 
-export function JudgeContribute({ openRound }: { openRound: number | null }) {
-  const latestFin = [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Finalized')?.round ?? '—';
+export function JudgeContribute() {
+  const { round } = useLatestRound();
+  const head = headOf(round, useHeadBlock());
+  const cadence = useCadence();
+  const joinable = !!round && round.status === 'Open' && head != null && head < round.commitEnd;
   return (
     <div className="ag-card" style={{ borderColor: 'var(--ag-ochre)', borderWidth: 2 }}>
       <h2 style={{ marginTop: 0 }}>Contribute as a judge</h2>
-      {openRound === null ? (
-        <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
-          No round is open right now. Rounds open when the operator opens them from the CLI — the latest finalized
-          round is {latestFin}, and the next round opens the same way. Nothing to open from this page yet.
-        </p>
-      ) : (
-        <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
-          Round {openRound} is open. Contribute from the <a href="/add">Add page</a>: create or import a key,
-          register it, then commit and reveal. This card does not send anything itself.
-        </p>
-      )}
+      <p data-testid="judge-no-round" style={{ color: 'var(--ag-slate)' }}>
+        {!round
+          ? 'Reading the live round…'
+          : joinable
+            ? `Round ${round.round} is taking commits now. On the Add page: create a key in the browser (or use QoreX), register it for free, then commit; the reveal follows by itself.`
+            : `Round ${round.round} is ${round.status === 'Open' ? 'past its commit window' : round.status.toLowerCase()}. ${
+                cadence?.autoDrive
+                  ? `The next round opens by itself after about ${cadence.driveIdleMin} idle minutes, or anyone can open one from the Add page.`
+                  : 'Anyone can open the next round from the Add page.'
+              } Make and register your key there now, so you are ready when it opens.`}
+      </p>
+      <RoundClock round={round} head={head} />
+      <p>
+        <a className="ag-btn ag-btn--primary" href="/add" data-testid="judge-join">
+          <span>{joinable ? `Join round ${round!.round}` : 'Get ready on the Add page'}</span>
+        </a>
+      </p>
       <p style={{ color: 'var(--ag-slate)', fontSize: 14 }}>
-        Your contribution is a real one: your term is XORed into the round value. Guests are counted as addresses,
-        not people — a judge contribution is labelled by its funding (sponsored judge slot), not presented as an
-        independent user.
+        A contribution is real: your term is XORed into the round value, and /verify recomputes it. Guests are counted as
+        addresses, not people, and a sponsored registration is labelled as sponsored, not as an independent user.
       </p>
     </div>
   );

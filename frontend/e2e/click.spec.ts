@@ -326,7 +326,7 @@ test('broken: opcode scan runs live or an honest error per row', async ({ page }
   }
 });
 
-test('judges: Run buttons read live where possible; the rest report NOT RUN with a reason', async ({ page }) => {
+test('judges: every Run button reads live or recorded proof; only the QCAI row reports NOT RUN', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/judges?nolenis', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Open a round' })).toHaveCount(0);
@@ -373,11 +373,18 @@ test('judges: Run buttons read live where possible; the rest report NOT RUN with
     await expect(row).toContainText(/LIVE|PARTIAL|PASS|FAIL|Could not read/, { timeout: 60000 });
     await expect(row).not.toContainText('no LIVE deployment yet');
   }
-  // Rows with no live read yet report NOT RUN with the specific reason.
-  for (const id of [2, 5, 6, 7, 8, 11, 12]) {
+  // Rows read from chain logs and receipts (2: precompiles, 5: participants,
+  // 6: mined attack receipts, 11: fault/control pair, 12: EnvelopeSealed) and
+  // the recorded test counts (7) must never say NOT RUN: their proof exists.
+  for (const id of [2, 5, 6, 7, 11, 12]) {
     await clickRun(id);
-    await expect(page.getByTestId(`judges-run-${id}`).locator('xpath=ancestor::li[1]')).toContainText('NOT RUN');
+    const row = page.getByTestId(`judges-run-${id}`).locator('xpath=ancestor::li[1]');
+    await expect(row).toContainText(/LIVE|PASS|RECORDED|Could not read/, { timeout: 60000 });
+    await expect(row).not.toContainText('NOT RUN');
   }
+  // Only the QCAI audit is not run, with its reason.
+  await clickRun(8);
+  await expect(page.getByTestId('judges-run-8').locator('xpath=ancestor::li[1]')).toContainText('NOT RUN');
 });
 
 test('lab: A/B pair mined — pair copy matches lab.json, recompute works', async ({ page }) => {

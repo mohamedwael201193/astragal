@@ -51,11 +51,6 @@ export default function Judges() {
   const finCount = chain.data ? chain.data.rounds.filter((r) => r.statusName === 'Finalized').length : recordedRounds.rounds.filter((r) => r.statusName === 'Finalized').length;
   const failCount = chain.data ? chain.data.rounds.filter((r) => r.statusName === 'Failed').length : recordedRounds.rounds.filter((r) => r.statusName === 'Failed').length;
   const latestRec = recordedRounds.rounds.find((r) => r.round === latestFinId)!;
-  // Highest LIVE Open round from the chain read; else the latest recorded Open; else none.
-  const openRoundId =
-    (chain.data ? [...chain.data.rounds].reverse().find((r) => r.statusName === 'Open')?.id : undefined) ??
-    [...recordedRounds.rounds].reverse().find((r) => r.statusName === 'Open')?.round ??
-    null;
   const roundsTag = chain.data ? 'LIVE' as const : 'RECORDED' as const;
   const run = async (id: number) => {
     setResults((r) => ({ ...r, [id]: 'Running…' }));
@@ -167,7 +162,7 @@ export default function Judges() {
       <LiveSuiteCard />
 
       <div style={{ marginTop: 24 }}>
-      <JudgeContribute openRound={openRoundId} />
+      <JudgeContribute />
       </div>
 
       {/* C-36: at 390px this list rendered 824px wide — the grid track

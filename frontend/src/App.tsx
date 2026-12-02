@@ -19,6 +19,7 @@ import Judges from './pages/Judges';
 import Compare from './pages/Compare';
 import NotFound from './pages/NotFound';
 import Tx from './pages/Tx';
+import Account from './pages/Account';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -110,6 +111,7 @@ export default function App() {
         <Route path="/lab" element={<Lab />} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/tx/:hash" element={<Tx />} />
+        <Route path="/account" element={<Account />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

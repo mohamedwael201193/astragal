@@ -5,6 +5,7 @@ const ROUTES: Array<[string, string]> = [
   ['/', 'Roll the beacon'],
   ['/add', 'Add your randomness'],
   ['/verify', 'Verify a round'],
+  ['/account', 'Is my entropy in the beacon?'],
   ['/broken', 'Broken randomness'],
   ['/judges', 'For judges'],
   ['/lab', 'Lab'],

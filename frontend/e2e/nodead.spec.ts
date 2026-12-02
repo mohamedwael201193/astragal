@@ -24,7 +24,7 @@ test('every CTA on / resolves to a real route', async ({ page }) => {
   await page.goto('/?nolenis', { waitUntil: 'networkidle' });
   await expect(page.locator('h1')).toBeVisible();
   const hrefs = await page.locator('main a[href^="/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  const known = new Set(['/', '/add', '/verify', '/broken', '/judges', '/lab', '/compare']);
+  const known = new Set(['/', '/add', '/verify', '/account', '/broken', '/judges', '/lab', '/compare']);
   // /ops/reverify.mjs is a real FILE the site serves (frontend/public/ops,
   // kept byte-identical to ops/reverify.mjs by the vite build plugin and
   // asserted by frontend/test/reverify-sync.test.ts) — not a route, so it

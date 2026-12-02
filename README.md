@@ -20,7 +20,7 @@ Scaffolded with `npx create-qorechain-dapp apps/web --template viem-wagmi --netw
 
 **Track: Quantum Pass** &nbsp;|&nbsp; QoreChain Diana testnet (EVM chain id 9800) &nbsp;|&nbsp; MIT License
 
-[Live app](https://astragal-app.vercel.app) &nbsp;|&nbsp; [Join with QoreX](https://astragal-app.vercel.app/add) &nbsp;|&nbsp; [For judges](https://astragal-app.vercel.app/judges) &nbsp;|&nbsp; [Live API health](https://astragal-api.onrender.com/api/health) &nbsp;|&nbsp; [Demo film (2:58)](docs/media/astragal-demo.mp4)
+[Live app](https://astragal-app.vercel.app) &nbsp;|&nbsp; [Join with QoreX](https://astragal-app.vercel.app/add) &nbsp;|&nbsp; [For judges](https://astragal-app.vercel.app/judges) &nbsp;|&nbsp; [Live API health](https://astragal-api.onrender.com/api/health) &nbsp;|&nbsp; [Demo film (2:59)](docs/media/astragal-demo.mp4)
 
 </div>
 
@@ -63,9 +63,9 @@ Scaffolded with `npx create-qorechain-dapp apps/web --template viem-wagmi --netw
 
 <div align="center">
 
-[![Demo film: a real QoreX wallet adds randomness to a live Astragal round on Diana testnet (2:58, narrated)](docs/media/astragal-demo-thumb.jpg)](docs/media/astragal-demo.mp4)
+[![Demo film: a real QoreX wallet adds randomness to a live Astragal round on Diana testnet (2:59, narrated)](docs/media/astragal-demo-thumb.jpg)](docs/media/astragal-demo.mp4)
 
-**Demo film, 2:58, narrated, captions in [`astragal-demo.srt`](docs/media/astragal-demo.srt).** Recorded in Chromium on the live app, with the browser window on the left and an explanation panel on the right. First a scroll through the home page: the problem, the four windows, the signature check, the 32-byte value, abort resistance and the stated limit. Then the full flow with the real QoreX 0.4.6 extension on 2 Dec 2026: connect, hybrid tx [`B5ACB9AE…912ED3`](https://explore.qore.network/tx/B5ACB9AE3B9DE6538EC4BCB96AFB45E3F2EF85814D96BB89A4652025D7912ED3) (block 11,122,713, read back as verified, marked quantum-safe on the explorer), a QoreX-signed commit to live round 86 [`0x1a1f2026…6fb2b2`](https://astragal-app.vercel.app/tx/0x1a1f20261ce8dba673b81b50f14bb3687c2cbb77468e62b85b78f924276fb2b2) (block 11,122,845), the automatic reveal [`0x7b619bbd…070a9c`](https://astragal-app.vercel.app/tx/0x7b619bbdfa8d910276c29186e2ee1be997471e269289c492e0634ef7f3070a9c), the in-browser recompute of round 86 on /verify, and the live checks on /judges. Every hash on screen is real.
+**Demo film, 2:59, narrated, captions in [`astragal-demo.srt`](docs/media/astragal-demo.srt).** Recorded in Chromium on the live app, with the browser window on the left and an explanation panel on the right. First a scroll through the home page: the problem, the four windows, the signature check, the 32-byte value, abort resistance and the stated limit. Then the full flow with the real QoreX 0.4.6 extension on 2 Dec 2026: connect, hybrid tx [`B5ACB9AE…912ED3`](https://explore.qore.network/tx/B5ACB9AE3B9DE6538EC4BCB96AFB45E3F2EF85814D96BB89A4652025D7912ED3) (block 11,122,713, read back as verified, marked quantum-safe on the explorer), a QoreX-signed commit to live round 86 [`0x1a1f2026…6fb2b2`](https://astragal-app.vercel.app/tx/0x1a1f20261ce8dba673b81b50f14bb3687c2cbb77468e62b85b78f924276fb2b2) (block 11,122,845), the automatic reveal [`0x7b619bbd…070a9c`](https://astragal-app.vercel.app/tx/0x7b619bbdfa8d910276c29186e2ee1be997471e269289c492e0634ef7f3070a9c), the in-browser recompute of round 86 on /verify, and the live checks on /judges. Every hash on screen is real.
 
 </div>
 
@@ -116,7 +116,7 @@ curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E195234BD04024FB3BB0
 
 Or in the browser:
 
-1. **Watch** the [2:58 demo film](docs/media/astragal-demo.mp4): a real QoreX wallet, one hybrid transaction read back, a QoreX-signed commit to live round 86, its reveal and the browser recompute.
+1. **Watch** the [2:59 demo film](docs/media/astragal-demo.mp4): a real QoreX wallet, one hybrid transaction read back, a QoreX-signed commit to live round 86, its reveal and the browser recompute.
 2. **Open [`/judges`](https://astragal-app.vercel.app/judges)** and press **Check on chain** and **Re-read the receipts**: every Quantum Pass item and the live-suite results are re-read from Diana now, nothing is hard-coded to pass.
 3. **Open [`/add`](https://astragal-app.vercel.app/add) with QoreX** on Diana: connect, approve one 1 uqor self-send, and the page reads the same hash back from the chain with `pqc_hybrid_verify`.
 4. **Open [`/account`](https://astragal-app.vercel.app/account?a=qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6)** with any address: the page checks its key with the core's own gate and lists every round its entropy went into.

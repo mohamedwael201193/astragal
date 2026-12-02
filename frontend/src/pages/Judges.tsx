@@ -158,7 +158,7 @@ export default function Judges() {
       </p>
       <p className="ag-lead" data-testid="judges-not-done" style={{ marginTop: 12 }}>
         <strong>The honest limit.</strong> Every keeper seat (4 of 5 occupied), the one bonded anchor and the relayer are run by us and funded
-        from our deployer, so the status is TEAM-HEAVY and no round yet shows outside participation. {cadence?.autoDrive ? `A new round opens by itself after about ${cadence.driveIdleMin} idle minutes, anyone can open one (at most one per ${cadence.openCooldownMin} minutes)` : 'Anyone can open a round'}
+        from our deployer, so the status is TEAM-HEAVY and no round yet shows outside participation. {cadence?.autoDrive ? `A new round opens by itself after about ${cadence.driveIdleMin} idle minutes, anyone can open one (at most one per ${cadence.openCooldownMin} minutes)` : 'Anyone can open a round'}{' '}
         and join it as a guest; a round opened while the keeper worker was off failed with no keepers. See docs/KNOWN_ISSUES.md.
       </p>
       </RouteMast>

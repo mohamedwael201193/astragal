@@ -11,12 +11,12 @@ where BLOCKHASH returns zero, so a contract has no safe dice roll.
 Anyone can add entropy from a phone.
 
 4
-00:00:09,870 --> 00:00:13,557
-Each round runs four windows, counted in blocks: commit,
+00:00:09,870 --> 00:00:13,030
+Each round runs four windows, counted in blocks:
 
 5
-00:00:13,557 --> 00:00:15,992
-acknowledge, reveal, and reconstruct.
+00:00:13,030 --> 00:00:15,992
+commit, acknowledge, reveal, and reconstruct.
 
 6
 00:00:16,500 --> 00:00:19,222
@@ -115,114 +115,114 @@ QoreX shows a fee of 0.045 QOR,
 then signs with secp256k1 and ML-DSA-87 together.
 
 30
-00:01:29,333 --> 00:01:33,579
+00:01:29,333 --> 00:01:33,536
 The page reads it back from Diana: code zero,
 
 31
-00:01:33,579 --> 00:01:37,730
-block 11,122,713, hybrid signature verified.
+00:01:33,536 --> 00:01:37,645
+block 11,134,884, hybrid signature verified.
 
 32
-00:01:38,233 --> 00:01:39,089
+00:01:38,133 --> 00:01:38,982
 Step three.
 
 33
-00:01:39,089 --> 00:01:43,444
-Round 86 opens by itself, and the join button lights up.
+00:01:38,982 --> 00:01:43,459
+Round 126 is open, and its commit window is counting down.
 
 34
-00:01:43,933 --> 00:01:48,226
-QoreX signs the round's commit digest with ML-DSA-87.
+00:01:43,967 --> 00:01:46,393
+The page shows what QoreX will sign.
 
 35
-00:01:48,226 --> 00:01:50,089
-Signing moves no funds.
+00:01:46,393 --> 00:01:49,560
+It is a digest of my commitment, not my secret.
 
 36
-00:01:50,089 --> 00:01:53,815
-The relayer pays the gas, and cannot forge it.
+00:01:49,560 --> 00:01:52,863
+The secret stays on this device until the reveal.
 
 37
-00:01:54,300 --> 00:01:56,811
+00:01:53,367 --> 00:01:55,877
 The core checks the 4,627-byte
 
 38
-00:01:56,811 --> 00:01:59,656
+00:01:55,877 --> 00:01:58,723
 signature on chain with pqcVerify.
 
 39
-00:01:59,656 --> 00:02:01,079
+00:01:58,723 --> 00:02:00,146
 The commit is in.
 
 40
-00:02:01,567 --> 00:02:03,162
-When the commit window closes,
+00:02:00,633 --> 00:02:03,606
+The window closes, and the page sends the reveal.
 
 41
-00:02:03,162 --> 00:02:05,076
-the page sends the reveal by itself.
+00:02:03,606 --> 00:02:06,155
+Only now does the secret leave the device.
 
 42
-00:02:06,067 --> 00:02:10,299
+00:02:06,967 --> 00:02:11,090
 Each hash opens a proof page read from the chain:
 
 43
-00:02:10,299 --> 00:02:14,791
-the call is commitGuest, status 1, block 11,122,845.
+00:02:11,090 --> 00:02:15,466
+the call is commitGuest, status 1, block 11,134,908.
 
 44
-00:02:15,300 --> 00:02:18,327
+00:02:15,967 --> 00:02:18,993
 The hybrid transaction has its own proof page.
 
 45
-00:02:18,327 --> 00:02:19,906
+00:02:18,993 --> 00:02:20,572
 And the explorer agrees:
 
 46
-00:02:20,400 --> 00:02:26,610
+00:02:21,067 --> 00:02:27,277
 quantum-safe, ML-DSA-87, 4,627 bytes, verified on chain.
 
 47
-00:02:28,100 --> 00:02:29,406
-Round 86 is final.
+00:02:28,267 --> 00:02:29,698
+Round 126 is final.
 
 48
-00:02:29,406 --> 00:02:32,090
+00:02:29,698 --> 00:02:32,484
 Verify recomputes it in this browser,
 
 49
-00:02:32,090 --> 00:02:33,977
+00:02:32,484 --> 00:02:34,442
 from the chain's own logs.
 
 50
-00:02:34,467 --> 00:02:37,415
+00:02:34,933 --> 00:02:37,882
 My guest commit matches, the keepers' acks are counted,
 
 51
-00:02:37,415 --> 00:02:40,471
+00:02:37,882 --> 00:02:40,938
 and the XOR of both terms gives the exact value on chain.
 
 52
-00:02:41,767 --> 00:02:43,899
+00:02:41,833 --> 00:02:43,966
 The judges page states the limit up front,
 
 53
-00:02:43,899 --> 00:02:46,539
+00:02:43,966 --> 00:02:46,606
 and maps each Quantum Pass requirement to its proof.
 
 54
-00:02:47,033 --> 00:02:48,744
-Row one checks all twelve
+00:02:47,100 --> 00:02:49,749
+Row one checks all twelve contracts:
 
 55
-00:02:48,744 --> 00:02:51,071
-contracts: twelve of twelve match.
+00:02:49,749 --> 00:02:51,441
+twelve of twelve match.
 
 56
-00:02:51,071 --> 00:02:52,645
+00:02:51,441 --> 00:02:53,134
 The precompiles answer,
 
 57
-00:02:52,645 --> 00:02:55,314
-and round 86 is the latest final round.
+00:02:53,134 --> 00:02:56,077
+and round 126 is the latest final round.
 

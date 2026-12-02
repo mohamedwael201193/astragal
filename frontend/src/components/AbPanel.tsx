@@ -165,7 +165,7 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
       <p style={{ color: 'var(--ag-slate)' }}>
         {demo.labFaultRound === null
           ? 'No LAB fault round has been run yet.'
-          : `LAB fault round #${demo.labFaultRound}. Shown for fast demos and the attack lab only — never counted as LIVE evidence.`}
+          : `LAB fault round #${demo.labFaultRound}. Shown for the attack lab only — never counted as LIVE evidence.`}
       </p>
     </div>
   );

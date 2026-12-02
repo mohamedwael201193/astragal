@@ -51,17 +51,17 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
   if (demo.faultRound === null) {
     return (
       <div className="ag-card">
-        <h3 style={{ marginTop: 0 }}>A/B fault demo — no LIVE fault round yet</h3>
+        <h3 style={{ marginTop: 0 }}>A/B fault pair — no LIVE fault round yet</h3>
         <p>
           No LIVE round with an aborting anchor has happened yet. The next LIVE round in which an anchor aborts will
           appear here, with its three arms recomputed in your browser and a separate LIVE control round beside it.
         </p>
         <p style={{ color: 'var(--ag-slate)' }}>
-          The LAB fault demo below is team-run with shortened windows. It is a fast demo, not the evidence.
+          The LAB fault run below is operator-run with shortened windows. It is a short-window lab run, not the live evidence.
         </p>
         {demo.labFaultRound !== null && (
           <p>
-            <Tag kind="RECORDED" title="Team-run LAB fault round" /> LAB fault round #{demo.labFaultRound} — see the
+            <Tag kind="RECORDED" title="Operator-run LAB fault round" /> LAB fault round #{demo.labFaultRound} — see the
             LAB section below.
           </p>
         )}
@@ -161,7 +161,7 @@ export function AbPanel({ demo, source }: { demo: AbDemo; source?: 'live' | 'rec
         </p>
       )}
 
-      <h3 style={{ marginTop: 32 }}>LAB fault demo (team-run, shortened windows)</h3>
+      <h3 style={{ marginTop: 32 }}>LAB fault run (operator-run, shortened windows)</h3>
       <p style={{ color: 'var(--ag-slate)' }}>
         {demo.labFaultRound === null
           ? 'No LAB fault round has been run yet.'

@@ -17,7 +17,7 @@ import { PROOF_TX, Tag, shortHash } from '../lib/labels';
  * page labels it RECORDED.
  *
  * Honest labelling, on every line that describes the pair: EVERY actor in
- * both rounds is team-run — house anchor, house guest, TEAM keepers, TEAM
+ * both rounds is operator-run — house anchor, house guest, TEAM keepers, TEAM
  * driver. The control anchor is the TEAM house anchor; NO outside anchor
  * exists yet. The fault/control mechanism itself is genuinely independent
  * (fresh secrets per round, values differ, fault via reconstruction /
@@ -155,7 +155,7 @@ export default function Lab() {
       </RouteMast>
 
       <section style={{ marginTop: 32 }} data-testid="lab-pair">
-        <h2 className="ag-h2">A/B fault demo — the pair, mined</h2>
+        <h2 className="ag-h2">A/B fault pair — mined on the live core</h2>
         <p>
           <Tag kind="RECORDED" title={`Static record of finalized LIVE-instance rounds ${FAULT_ROUND} + ${CONTROL_ROUND}`} /> Fault round {FAULT_ROUND} +
           control round {CONTROL_ROUND}, from <span className="ag-mono">frontend/src/data/lab.json</span> (generated{' '}
@@ -168,7 +168,7 @@ export default function Lab() {
           <span className="ag-mono">evidence/rounds/previous-deployment/11.json</span>; the standing pair above superseded it.
         </p>
         <p>
-          <strong>Team-run, disclosed:</strong> every actor in both rounds is team-run — house anchor{' '}
+          <strong>Operator-run on testnet, disclosed:</strong> we run every actor in both rounds — house anchor{' '}
           <span className="ag-mono">{shortHash(HOUSE_ANCHOR)}</span>, house guest{' '}
           <span className="ag-mono">{shortHash(HOUSE_GUEST)}</span>, TEAM keepers (seats 1–4), TEAM driver. The
           control anchor is the TEAM house anchor. No OUTSIDE anchor exists yet — the pair proves the fault/control
@@ -192,7 +192,7 @@ export default function Lab() {
           <Timeline
             title={`Round ${CONTROL_ROUND} timeline — anchor cooperated and revealed`}
             rows={controlRows}
-            note="A separate LIVE-instance round with fresh secrets. The anchor revealed itself, so no reconstruction was needed — and no post-share step exists. Same guest, same keepers, same driver: team-run, as disclosed above."
+            note="A separate LIVE-instance round with fresh secrets. The anchor revealed itself, so no reconstruction was needed — and no post-share step exists. Same guest, same keepers, same driver: operator-run, as disclosed above."
           />
         </div>
 
@@ -243,7 +243,7 @@ export default function Lab() {
             <li>The same secret x is included in both rounds’ values.</li>
             <li>Recompute equals treatment in both rounds; dropping the anchor’s term changes the value in both rounds.</li>
             <li>All 10 checks were recomputed again from the chain&rsquo;s transactions and logs, separately from the run that produced them: 10 of 10 pass.</li>
-            <li>Team-run, disclosed: house anchor, house guest, TEAM keepers, TEAM driver — no OUTSIDE anchor yet.</li>
+            <li>Operator-run, disclosed: we run the house anchor, house guest, keepers and driver — no OUTSIDE anchor yet.</li>
           </ul>
         </div>
       </section>

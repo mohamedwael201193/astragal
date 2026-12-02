@@ -99,7 +99,7 @@ export default function Roll() {
   const pairRole = !labIsLive
     ? null
     : latest.id === labJson.faultRound ? 'fault' : latest.id === labJson.controlRound ? 'control' : null;
-  // The house guest + house anchor are the team-run actors (own.json =
+  // The house guest + house anchor are the operator-run actors (own.json =
   // ops/accounts.json verbatim); their addresses are stable across rounds.
   const houseGuest = ownJson.accounts.find((a) => a.role === 'house-guest')!.address;
   const houseAnchor = ownJson.accounts.find((a) => a.role === 'house-anchor')!.address;
@@ -243,7 +243,7 @@ export default function Roll() {
         </p>
         {roundTab === 'lab' && (
           <p role="status" style={{ background: 'var(--ag-card)', border: '1px solid var(--ag-line)', borderRadius: 12, padding: 12 }}>
-            LAB: shortened windows, team-run keepers, used for the attack lab and fast demos.
+            LAB: shortened windows, operator-run keepers, used for the attack lab and short-window tests.
           </p>
         )}
         <div className="ag-phasebar" style={{ marginTop: 24 }} aria-label="Round phases">
@@ -531,7 +531,7 @@ PREVRANDAO    = 0xff..ff
                 ['Open /judges', 'Twelve live reads. No hard-coded PASS.'],
                 ['Recompute a round', '/verify runs the same code as ops/reverify.mjs, in your browser.'],
                 ['Read the seat table', 'Who operates what, who paid for it, funding trace per seat.'],
-                ['Run the A/B demo', '/lab shows the abort, the reconstruction, and the separate LIVE control round.'],
+                ['Run the A/B pair', '/lab shows the abort, the reconstruction, and the separate LIVE control round.'],
               ].map(([h, p]) => (
                 <li key={h} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <SvgCheck on />
@@ -560,7 +560,7 @@ PASS R21 3 compare rows dated
         </div>
       </section>
 
-      {/* Seat table preview (launch = TEAM-HEAVY, J1-02 — now a chain fact:
+      {/* Seat table preview (launch is operator-run on testnet, open to bond, J1-02 — now a chain fact:
           4 TEAM seats claimed, occupiedCount(0)==4, keepers match seats.json) */}
       <section className="ag-wrap" style={{ paddingBlock: 24 }}>
         <h2 className="ag-h2">Who operates what</h2>

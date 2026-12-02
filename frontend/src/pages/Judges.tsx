@@ -93,7 +93,7 @@ export default function Judges() {
           live.keepers.every((k, i) => k.toLowerCase() === seats[i].keeper.toLowerCase());
         out =
           live.occupied === seats.length && keepersMatch
-            ? `LIVE · ${live.occupied} of 5 seats occupied, the keepers on chain match the recorded seat list; all TEAM, status TEAM-HEAVY.`
+            ? `LIVE · ${live.occupied} of 5 seats occupied, the keepers on chain match the recorded seat list; all operator-run, open to bond.`
             : `FAIL — live occupied=${live.occupied}, keepers match=${keepersMatch}; seats.json has ${seats.length} seats.`;
       } else if (id === 9) {
         // C-23: the paid Render backend is live — read its health for real.
@@ -156,7 +156,7 @@ export default function Judges() {
       </p>
       <p className="ag-lead" data-testid="judges-not-done" style={{ marginTop: 12 }}>
         <strong>The honest limit.</strong> Every keeper seat (4 of 5 occupied), the one bonded anchor and the relayer are run by us and funded
-        from our deployer, so the status is TEAM-HEAVY and no round yet shows outside participation. {cadence?.autoDrive ? `A new round opens by itself after about ${cadence.driveIdleMin} idle minutes, anyone can open one (at most one per ${cadence.openCooldownMin} minutes)` : cadence ? 'Anyone can open a round' : 'A new round opens by itself after a few idle minutes, anyone can open one (at most one every few minutes)'}{' '}
+        from our deployer. This testnet is operator-run and open to bond; no round yet shows outside participation. {cadence?.autoDrive ? `Each round opens by itself after about ${cadence.driveIdleMin} idle minutes, anyone can open one (at most one per ${cadence.openCooldownMin} minutes)` : cadence ? 'Anyone can open a round' : 'Each round opens by itself after a few idle minutes, anyone can open one (at most one every few minutes)'}{' '}
         and join it as a guest; a round opened while the keeper worker was off failed with no keepers. See docs/KNOWN_ISSUES.md.
       </p>
       </RouteMast>
@@ -196,8 +196,8 @@ export default function Judges() {
                     this row even when the table below echoes it, because
                     the table's empty state disappears once seats exist. */}
                 <p style={{ margin: '0 0 16px' }}>
-                  <strong>Launch: 4 TEAM seats, status TEAM-HEAVY.</strong> All four launch seats are
-                  team-operated; no OUTSIDE seat exists yet. Verified live: occupiedCount(0)==4, keepers match
+                  <strong>Launch: 4 of 5 keeper seats are operator-run, open to bond.</strong> All four launch seats are
+                  run by us; no OUTSIDE seat exists yet. Verified live: occupiedCount(0)==4, keepers match
                   seats.json — this is a chain fact now, not a plan.
                 </p>
                 <SeatTable seats={recordedSeats()} source={chain.isLive ? 'live' : 'snapshot'} />

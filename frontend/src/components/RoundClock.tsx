@@ -50,7 +50,7 @@ export function RoundClock({ round, head }: { round: RoundSnapshot | null; head:
     const cool = Math.round(((cadence?.openCooldownMin ?? 30) * 60) / BLOCK_S);
     const next = Math.max(round.openBlock + (idle ?? cool), round.status === 'Open' ? round.reconEnd || round.revealEnd : 0);
     label = idle != null
-      ? `Round ${round.round} is ${round.status === 'Open' ? 'closing' : round.status.toLowerCase()}. The next round opens by itself at about block ${next.toLocaleString()}`
+      ? `Round ${round.round} is ${round.status === 'Open' ? 'closing' : round.status.toLowerCase()}. Each round opens by itself at about block ${next.toLocaleString()}`
       : `Round ${round.round} is ${round.status.toLowerCase()}. Anyone can open the next round from block ${next.toLocaleString()}`;
     left = Math.max(0, next - h);
     span = Math.max(1, next - round.openBlock);
@@ -73,7 +73,7 @@ export function RoundClock({ round, head }: { round: RoundSnapshot | null; head:
   const advice =
     kind === 'commit'
       ? tier === 'last'
-        ? `Almost closed. If you miss it, ${cool != null ? `the next round opens by itself in about ${cool} minutes` : 'anyone can open the next round'}; this page will light the button again.`
+        ? `Almost closed. If you miss it, ${cool != null ? `each following round opens by itself in about ${cool} minutes` : 'anyone can open the next round'}; this page will light the button again.`
         : tier === 'late'
           ? 'Sign now: a commit takes about ten seconds from tap to chain.'
           : 'Contribute now: sign one commit and this round carries your term.'

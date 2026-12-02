@@ -22,7 +22,7 @@ export function JudgeContribute() {
             ? `Round ${round.round} is taking commits now. On the Add page: create a key in the browser (or use QoreX), register it for free, then commit; the reveal follows by itself.`
             : `Round ${round.round} is ${round.status === 'Open' ? 'past its commit window' : round.status.toLowerCase()}. ${
                 cadence?.autoDrive
-                  ? `The next round opens by itself after about ${cadence.driveIdleMin} idle minutes, or anyone can open one from the Add page.`
+                  ? `Each round opens by itself after about ${cadence.driveIdleMin} idle minutes, or anyone can open one from the Add page.`
                   : 'Anyone can open the next round from the Add page.'
               } Make and register your key there now, so you are ready when it opens.`}
       </p>

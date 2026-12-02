@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { gotoReady } from './helpers';
 
 // Exercised-state overflow (L-1/L-2): the empty state can be clean while the
 // state AFTER a click overflows. L-1 was missed exactly that way — /verify
@@ -64,7 +65,7 @@ async function readCls(page) {
 
 test('lab: overflowX 0 @390 AND @1440 AFTER clicking Recompute (L-2)', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/lab?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/lab?nolenis');
   expect(await overflowX(page)).toBe(0);
   await page.getByTestId('ab-recompute').click();
   await expect(page.getByTestId('ab-recomputed')).toContainText('Treatment equals the control recompute');
@@ -74,7 +75,7 @@ test('lab: overflowX 0 @390 AND @1440 AFTER clicking Recompute (L-2)', async ({ 
 
 test('verify: overflowX 0 with steps rendered + receipt checked (L-1)', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/verify?round=69&nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/verify?round=69&nolenis');
   await expect(page.getByTestId('verify-round-status')).toContainText('Round 69', { timeout: 30000 });
   await expect(page.getByTestId('verify-step-1-result')).toBeVisible({ timeout: 30000 });
   expect(await overflowX(page)).toBe(0);
@@ -88,7 +89,7 @@ test('verify: overflowX 0 with steps rendered + receipt checked (L-1)', async ({
 
 test('add: overflowX 0 after keygen (long address lines)', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-create-key').click();
   await expect(page.getByTestId('add-evm-address')).toBeVisible({ timeout: 15000 });
   expect(await overflowX(page)).toBe(0);
@@ -97,7 +98,7 @@ test('add: overflowX 0 after keygen (long address lines)', async ({ page }) => {
 
 test('broken: overflowX 0 after peek + scan', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/broken?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/broken?nolenis');
   await page.getByTestId('broken-peek-run').click();
   await expect(page.getByTestId('broken-peek-result')).not.toBeEmpty({ timeout: 60000 });
   expect(await overflowX(page)).toBe(0);
@@ -109,7 +110,7 @@ test('broken: overflowX 0 after peek + scan', async ({ page }) => {
 
 test('judges: overflowX 0 after Run', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/judges?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/judges?nolenis');
   await page.getByTestId('judges-run-1').click();
   await expect(page.getByTestId('judges-run-1').locator('xpath=ancestor::li[1]')).toContainText(/LIVE|PARTIAL|PASS|FAIL|NOT RUN|Could not read/, { timeout: 60000 });
   expect(await overflowX(page)).toBe(0);
@@ -119,7 +120,7 @@ test('judges: overflowX 0 after Run', async ({ page }) => {
 test('roll + compare: overflowX 0 on plain load', async ({ page }) => {
   const errors = collectErrors(page);
   for (const path of ['/', '/compare']) {
-    await page.goto(`${path}?nolenis`, { waitUntil: 'networkidle' });
+    await gotoReady(page, `${path}?nolenis`);
     expect(await overflowX(page), `overflow on ${path}`).toBe(0);
   }
   assertOnlyTunnelErrors(errors, '/ + /compare');
@@ -128,7 +129,7 @@ test('roll + compare: overflowX 0 on plain load', async ({ page }) => {
 for (const path of ['/', '/lab', '/verify', '/broken', '/judges', '/compare', '/add']) {
   test(`CLS < 0.1 on ${path} (post-settle)`, async ({ page }) => {
     await clsAfterSettle(page);
-    await page.goto(`${path}?nolenis`, { waitUntil: 'networkidle' });
+    await gotoReady(page, `${path}?nolenis`);
     const cls = await readCls(page);
     expect(cls, `CLS on ${path} is ${cls}`).toBeLessThan(0.1);
   });

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { gotoReady } from './helpers';
 
 // lab.json via fs, not a JSON import: Playwright's ESM loader rejects
 // bare JSON imports ("needs an import attribute of type: json").
@@ -19,7 +20,7 @@ const isMobileProject = (name: string) => name.endsWith('-390');
 
 test('nav desktop: Proof submenu opens and navigates', async ({ page }) => {
   test.skip(isMobileProject(test.info().project.name), 'desktop only');
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('nav-proof').click();
   await expect(page.getByTestId('nav-proof-lab')).toBeVisible();
   await page.getByTestId('nav-proof-lab').click();
@@ -29,7 +30,7 @@ test('nav desktop: Proof submenu opens and navigates', async ({ page }) => {
 
 test('nav mobile: menu sheet opens, navigates, closes; tab bar works', async ({ page }) => {
   test.skip(!isMobileProject(test.info().project.name), 'mobile only');
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('nav-menu').click();
   await expect(page.getByTestId('nav-sheet-close')).toBeVisible();
   await page.getByTestId('nav-sheet-compare').click();
@@ -41,7 +42,7 @@ test('nav mobile: menu sheet opens, navigates, closes; tab bar works', async ({ 
 });
 
 test('nav: brand and CTA navigate home / to /add', async ({ page }) => {
-  await page.goto('/verify?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/verify?nolenis');
   await page.getByTestId('nav-brand').click();
   await expect(page).toHaveURL(/\/$/);
   if (!isMobileProject(test.info().project.name)) {
@@ -51,23 +52,23 @@ test('nav: brand and CTA navigate home / to /add', async ({ page }) => {
 });
 
 test('roll: LIVE/LAB tabs switch and hero CTAs navigate', async ({ page }) => {
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('roll-tab-lab').click();
   await expect(page.getByText('LAB: shortened windows')).toBeVisible();
   await page.getByTestId('roll-tab-live').click();
   await expect(page.getByText('LAB: shortened windows')).toHaveCount(0);
   await page.getByTestId('roll-hero-verify').click();
   await expect(page).toHaveURL(/\/verify$/);
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('roll-hero-add').click();
   await expect(page).toHaveURL(/\/add$/);
 });
 
 test('roll: round card CTAs navigate', async ({ page }) => {
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('roll-round-add').click();
   await expect(page).toHaveURL(/\/add$/);
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('roll-round-verify').click();
   await expect(page).toHaveURL(/\/verify$/);
 });
@@ -82,7 +83,7 @@ test('roll: hero fits one screen — CTAs + mosaic above the fold (H-2)', async 
   // CTAs must also clear the tab bar's top edge, not just the viewport.
   for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(vp);
-    await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+    await gotoReady(page, '/?nolenis');
     await page.waitForSelector('h1', { timeout: 15000 });
     await page.waitForTimeout(400);
     const boxes = await page.evaluate(() => {
@@ -111,7 +112,7 @@ test('nav: route switches never show a loading state (instant navigation)', asyn
   // lazy chunk is preloaded at idle + on hover/focus intent, and the
   // Suspense fallback is null — so switching routes must render the target
   // page immediately with no "Loading…" text at any sampled moment.
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.waitForSelector('h1', { timeout: 15000 });
   await page.waitForTimeout(3000); // let the idle preload finish
   const noLoading = async () => {
@@ -171,11 +172,11 @@ test('nav: route switches never show a loading state (instant navigation)', asyn
     }
   }
   // LIVE/LAB toggle + /add tabs switch instantly (state, no navigation).
-  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/?nolenis');
   await page.getByTestId('roll-tab-lab').click();
   await expect(page.getByTestId('roll-tab-lab')).toHaveAttribute('aria-selected', 'true');
   await noLoading();
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-tab-anchor').click();
   await page.getByTestId('add-tab-keeper').click();
   await noLoading();
@@ -193,7 +194,7 @@ test('nav: cold deep link to /judges shows no loading state', async ({ page }) =
   await expect(page.locator('h1', { hasText: 'For judges — 60 seconds' })).toBeVisible();
 });
 
-test('roll: ticker pause stops the marquees so the links can be tapped (C-34)', async ({ page }) => {  await page.goto('/?nolenis', { waitUntil: 'networkidle' });
+test('roll: ticker pause stops the marquees so the links can be tapped (C-34)', async ({ page }) => {  await gotoReady(page, '/?nolenis');
   await page.waitForSelector('h1', { timeout: 15000 });
   const btn = page.getByTestId('roll-marquee-pause');
   await expect(btn).toHaveText('Pause the tickers');
@@ -209,7 +210,7 @@ test('roll: ticker pause stops the marquees so the links can be tapped (C-34)', 
 });
 
 test('add: tabs switch guest / anchor / keeper', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-tab-anchor').click();
   await expect(page.getByText('node keeper/anchor.mjs claim --bond 1')).toBeVisible();
   await page.getByTestId('add-tab-keeper').click();
@@ -219,7 +220,7 @@ test('add: tabs switch guest / anchor / keeper', async ({ page }) => {
 });
 
 test('add: disabled buttons look disabled and the key is a real derived account', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   const create = await page.getByTestId('add-create-key').evaluate((el) => getComputedStyle(el).cursor);
   expect(create).toBe('pointer');
   await expect(page.getByTestId('add-run-lab')).toBeDisabled();
@@ -234,7 +235,7 @@ test('add: disabled buttons look disabled and the key is a real derived account'
 });
 
 test('add: forget deletes the key from this browser (C-31)', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-create-key').click();
   await expect(page.getByText(/Stored in cleartext/)).toBeVisible();
   await page.getByTestId('add-forget-key').click();
@@ -244,7 +245,7 @@ test('add: forget deletes the key from this browser (C-31)', async ({ page }) =>
 });
 
 test('add: import rejects a bad phrase and accepts a valid one', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-import-toggle').click();
   await page.getByTestId('add-import-text').fill('not a real phrase');
   await page.getByTestId('add-import-submit').click();
@@ -255,7 +256,7 @@ test('add: import rejects a bad phrase and accepts a valid one', async ({ page }
 });
 
 test('add: LAB runs real local crypto and the value matches its recomputation', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-create-key').click();
   await expect(page.getByTestId('add-evm-address')).toBeVisible({ timeout: 30000 });
   await page.getByTestId('add-run-lab').click();
@@ -265,14 +266,14 @@ test('add: LAB runs real local crypto and the value matches its recomputation', 
 });
 
 test('add: check the seat registry reads the live registry', async ({ page }) => {
-  await page.goto('/add?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/add?nolenis');
   await page.getByTestId('add-tab-keeper').click();
   await page.getByTestId('add-check-registration').click();
   await expect(page.getByRole('status')).toContainText(/Registry live — \d of 5 seats occupied|Could not read the registry/, { timeout: 30000 });
 });
 
 test('verify: recompute runs the live drand mix or an honest error', async ({ page }) => {
-  await page.goto('/verify?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/verify?nolenis');
   await page.getByTestId('verify-round-input').fill('69');
   await page.getByTestId('verify-recompute').click();
   // Round 69 on the live core is finalized (1 anchor, 1 QoreX guest): the
@@ -292,14 +293,14 @@ test('verify: recompute runs the live drand mix or an honest error', async ({ pa
 });
 
 test('verify: ?round=N deep link fills the input and runs the recompute', async ({ page }) => {
-  await page.goto('/verify?round=69&nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/verify?round=69&nolenis');
   await expect(page.getByTestId('verify-round-input')).toHaveValue('69');
   await expect(page.getByTestId('verify-round-status')).toContainText('Round 69', { timeout: 30000 });
   await expect(page.getByTestId('verify-drand-status')).toContainText(/Latest evmnet round|Could not fetch/, { timeout: 30000 });
 });
 
 test('verify: receipt check rejects bad JSON and reports good JSON', async ({ page }) => {
-  await page.goto('/verify?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/verify?nolenis');
   await page.getByTestId('verify-receipt-textarea').fill('{nope');
   await page.getByTestId('verify-receipt-check').click();
   await expect(page.getByTestId('verify-receipt-result')).toContainText('Not valid JSON');
@@ -311,14 +312,14 @@ test('verify: receipt check rejects bad JSON and reports good JSON', async ({ pa
 });
 
 test('broken: peek eth_call runs live or an honest error', async ({ page }) => {
-  await page.goto('/broken?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/broken?nolenis');
   await page.getByTestId('broken-peek-run').click();
   await expect(page.getByTestId('broken-peek-result')).toContainText(/peek\(\) just now|eth_call failed/, { timeout: 30000 });
 });
 
 test('broken: opcode scan runs live or an honest error per row', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto('/broken?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/broken?nolenis');
   await page.getByTestId('broken-scan-run').click();
   await expect(page.getByTestId('broken-scan-run')).toContainText('Re-run the scan', { timeout: 60000 });
   for (const row of ['public-raffle-contract', 'public-coin-flip-contract', 'public-anchor-registry-contract', 'public-sealed-auction-contract', 'public-escrow-style-contract']) {
@@ -328,7 +329,7 @@ test('broken: opcode scan runs live or an honest error per row', async ({ page }
 
 test('judges: every Run button reads live or recorded proof; no row reports NOT RUN', async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('/judges?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/judges?nolenis');
   await expect(page.getByRole('button', { name: 'Open a round' })).toHaveCount(0);
   await expect(page.getByTestId('judge-no-round')).toBeVisible();
   // Let the mount-time live-chain query settle before clicking: it changes
@@ -392,7 +393,7 @@ test('judges: every Run button reads live or recorded proof; no row reports NOT 
 });
 
 test('lab: A/B pair mined — pair copy matches lab.json, recompute works', async ({ page }) => {
-  await page.goto('/lab?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/lab?nolenis');
   // J1-16 regression guard: the pair copy must match lab.json, so the next
   // pair swap is caught by the test instead of a judge re-read. The first
   // pair (9/11) survives only as the archived-pair note.
@@ -408,20 +409,21 @@ test('lab: A/B pair mined — pair copy matches lab.json, recompute works', asyn
 });
 
 test('compare: counters render, no buttons on the page', async ({ page }) => {
-  await page.goto('/compare?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/compare?nolenis');
   await expect(page.getByText('Commit-reveal house contract: requestCount()')).toBeVisible();
   await expect(page.locator('main button')).toHaveCount(0);
 });
 
 test('no page has an Open-a-round button', async ({ page }) => {
+  // These routes keep a live poll, so this test must not wait on networkidle.
   for (const route of ['/', '/add', '/verify', '/broken', '/judges', '/lab', '/compare']) {
-    await page.goto(`${route}?nolenis`, { waitUntil: 'networkidle' });
+    await gotoReady(page, `${route}?nolenis`);
     await expect(page.getByRole('button', { name: /open a round/i })).toHaveCount(0);
   }
 });
 
 test('unknown route renders the 404 page with a working home link', async ({ page }) => {
-  await page.goto('/nope?nolenis', { waitUntil: 'networkidle' });
+  await gotoReady(page, '/nope?nolenis');
   await expect(page.locator('h1')).toContainText('No bone here.');
   await page.getByRole('link', { name: 'Roll the beacon' }).click();
   await expect(page).toHaveURL(/\/$/);

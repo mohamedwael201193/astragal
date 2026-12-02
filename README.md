@@ -1,13 +1,15 @@
 <div align="center">
 
-<img src="frontend/public/art/hero.webp" alt="Astragal: a many-party post-quantum randomness beacon for QoreChain" width="900">
+<img src="docs/media/cover.png" alt="Astragal: a post-quantum randomness beacon for QoreChain. Round 69: the QoreX wallet's ML-DSA-87 signature, checked on chain by pqcVerify" width="900">
 
 # Astragal
 
+[![Live demo](https://img.shields.io/badge/live%20demo-astragal--app.vercel.app-1f44c4)](https://astragal-app.vercel.app)
 [![CI](https://github.com/mohamedwael201193/astragal/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamedwael201193/astragal/actions/workflows/ci.yml)
 [![reverify](https://github.com/mohamedwael201193/astragal/actions/workflows/reverify.yml/badge.svg)](https://github.com/mohamedwael201193/astragal/actions/workflows/reverify.yml)
 ![Track: Quantum Pass](https://img.shields.io/badge/track-Quantum%20Pass-1f3a8a)
 ![Chain: QoreChain Diana testnet 9800](https://img.shields.io/badge/chain-Diana%20testnet%209800-0b7a5a)
+[![QCAI: 72 and 75](https://img.shields.io/badge/QCAI-72%20%2F%2075%20MEDIUM-a16207)](docs/AUDIT.md)
 ![Foundry: 226 tests](https://img.shields.io/badge/foundry-226%20tests%20pass-4b5563)
 ![Signatures: ML-DSA-87](https://img.shields.io/badge/signatures-ML--DSA--87-6d28d9)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
@@ -485,7 +487,7 @@ SPEC.md      the frozen protocol specification (astragal-spec-1)
 
 ## Credits
 
-- **QoreChain** for the QoreX wallet, the `create-qorechain-dapp` scaffolder (in `apps/web`) and `@qorechain/qorex-rainbowkit`, the Diana testnet, the PQC and KEM modules, the verify and key-status precompiles, EVM windows, the explorer, the faucet, and the `@qorechain/pqc`, `@qorechain/qoreseal` and `@qorechain/sdk` packages.
+- **QoreChain** for the QoreX wallet, the `create-qorechain-dapp` scaffolder (in `apps/web`) and `@qorechain/qorex-rainbowkit`, the Diana testnet, the PQC and KEM modules, the verify and key-status precompiles, EVM windows, the explorer, the faucet, and the `@qorechain/pqc`, `@qorechain/qoreseal`, `@qorechain/sdk` and `@qorechain/evm` packages.
 - **NIST** for FIPS 204 (ML-DSA) and FIPS 203 (ML-KEM).
 - **Paul Miller** for `@noble/post-quantum`, used for in-browser key generation and signing.
 - **Adi Shamir** for secret sharing.

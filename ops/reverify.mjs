@@ -83,6 +83,135 @@ const PASS = (id, d) => check(id, 'PASS', d);
 const FAIL = (id, d) => check(id, 'FAIL', d);
 const SKIP = (id, d) => check(id, 'SKIP', d);
 
+// ---------- R6-R8: recompute commitments from the core's own logs ----------
+// R6 share commitments, R7 envelope root, R8 ack counts. Nothing here trusts
+// the repo's recorded data: it reads the live core's events (and, for R6, the
+// revealAnchor calldata) over the last REVERIFY_LOG_BLOCKS blocks and redoes
+// the contract's own arithmetic.
+const P_FIELD = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF43n;
+const word = (n) => BigInt(n).toString(16).padStart(64, '0');
+const abiAddr = (a) => a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+const k256 = (hexNo0x) => keccak256Hex(`0x${hexNo0x}`).slice(2);
+const domain = (name) => keccak256Hex(Buffer.from(name)).slice(2);
+const topicOf = (sig) => keccak256Hex(Buffer.from(sig));
+const popcount = (n) => { let c = 0; while (n) { c += n & 1; n >>= 1; } return c; };
+const wordsOf = (data) => { const h = data.slice(2); const out = []; for (let i = 0; i < h.length; i += 64) out.push(h.slice(i, i + 64)); return out; };
+const shareCommit = (chainId, core, r, anchor, seat, y) =>
+  k256(domain('ASTRAGAL_SHARE_V1') + word(chainId) + abiAddr(core) + word(r) + abiAddr(anchor) + word(seat) + word(y));
+function evalAt(secret, seedHex, t, x) {
+  let y = 0n;
+  for (let i = t - 1; i >= 1; i--) {
+    const a = BigInt(`0x${k256(domain('ASTRAGAL_COEF_V1') + seedHex + word(i))}`) % P_FIELD;
+    y = (y * BigInt(x) + a) % P_FIELD;
+  }
+  return (y * BigInt(x) + secret) % P_FIELD;
+}
+async function logChecks(core) {
+  const sel = (sig) => keccak256Hex(Buffer.from(sig)).slice(0, 10);
+  const num = async (sig) => Number(BigInt(await rpc('eth_call', [{ to: core, data: sel(sig) }, 'latest'])));
+  const [N, T, A] = [await num('N()'), await num('T()'), await num('A()')];
+  const chainId = Number(BigInt(await rpc('eth_chainId')));
+  const head = Number(BigInt(await rpc('eth_blockNumber')));
+  const span = Number(process.env.REVERIFY_LOG_BLOCKS ?? 20000);
+  const from = head - span;
+  const T_COMMIT = topicOf('AnchorCommitted(uint64,address,uint8,bytes32,bytes32,bytes32,address,bytes32[])');
+  const T_ENV = topicOf('EnvelopeSealed(uint64,address,uint8,bytes)');
+  const T_ACK = topicOf('Acked(uint64,uint8,address,uint8)');
+  const T_CLOSED = topicOf('AcksClosed(uint64,uint8,uint8)');
+  const T_POSTED = topicOf('SharePosted(uint64,address,uint8,uint256)');
+  const T_REVEALED = topicOf('AnchorRevealed(uint64,address,uint256)');
+  const logs = [];
+  for (let a = from; a <= head; a += 5000) {
+    const b = Math.min(a + 4999, head);
+    const part = await rpc('eth_getLogs', [{ address: core, fromBlock: `0x${a.toString(16)}`, toBlock: `0x${b.toString(16)}`, topics: [[T_COMMIT, T_ENV, T_ACK, T_CLOSED, T_POSTED, T_REVEALED]] }]);
+    logs.push(...part);
+  }
+  const topicAddr = (t) => `0x${t.slice(26)}`;
+  const rOf = (l) => Number(BigInt(l.topics[1]));
+  const commits = logs.filter((l) => l.topics[0] === T_COMMIT).map((l) => {
+    const w = wordsOf(l.data);
+    const off = Number(BigInt(`0x${w[5]}`)) / 32;
+    const len = Number(BigInt(`0x${w[off]}`));
+    return { r: rOf(l), anchor: topicAddr(l.topics[2]), index: Number(BigInt(`0x${w[0]}`)), sharesRoot: w[2], envelopesRoot: w[3], shareCommits: w.slice(off + 1, off + 1 + len), block: Number(BigInt(l.blockNumber)) };
+  });
+  if (commits.length === 0) {
+    for (const id of ['R6', 'R7', 'R8']) SKIP(id, `no anchor commit in the last ${span} blocks to recompute`);
+    return;
+  }
+  const rounds = [...new Set(commits.map((c) => c.r))];
+  const span_ = `rounds ${Math.min(...rounds)}-${Math.max(...rounds)}`;
+
+  // R6
+  try {
+    const posted = logs.filter((l) => l.topics[0] === T_POSTED).map((l) => ({ r: rOf(l), anchor: topicAddr(l.topics[2]), seat: Number(BigInt(l.topics[3])), y: BigInt(l.data) }));
+    const revealed = logs.filter((l) => l.topics[0] === T_REVEALED).map((l) => ({ r: rOf(l), anchor: topicAddr(l.topics[2]), secret: BigInt(l.data), tx: l.transactionHash }));
+    let bad = 0, rootsOk = 0, dealt = 0, postedOk = 0;
+    for (const c of commits) {
+      if (c.shareCommits.length !== N || k256(c.shareCommits.join('')) !== c.sharesRoot.toLowerCase()) { FAIL('R6', `round ${c.r} anchor ${c.anchor}: sharesRoot is not keccak256 of its ${N} share commitments`); bad++; continue; }
+      rootsOk++;
+      for (const p of posted.filter((x) => x.r === c.r && x.anchor === c.anchor)) {
+        if (shareCommit(chainId, core, p.r, p.anchor, p.seat, p.y) !== c.shareCommits[p.seat - 1]) { FAIL('R6', `round ${c.r}: posted share of seat ${p.seat} does not match its commitment`); bad++; } else postedOk++;
+      }
+    }
+    for (const rv of revealed.slice(-8)) {
+      const c = commits.find((x) => x.r === rv.r && x.anchor === rv.anchor);
+      if (!c) continue;
+      const tx = await rpc('eth_getTransactionByHash', [rv.tx]);
+      const input = tx?.input ?? '';
+      if (!input.startsWith(sel('revealAnchor(uint64,address,uint256,bytes32,bytes32[])'))) continue;
+      const w = wordsOf(`0x${input.slice(10)}`);
+      const seed = w[3];
+      if (BigInt(`0x${w[2]}`) !== rv.secret) continue;
+      let ok = true;
+      for (let j = 1; j <= N; j++) if (shareCommit(chainId, core, rv.r, rv.anchor, j, evalAt(rv.secret, seed, T, j)) !== c.shareCommits[j - 1]) ok = false;
+      if (ok) dealt++; else { FAIL('R6', `round ${rv.r}: shares dealt from the revealed secret and seed do not match the committed share commitments`); bad++; }
+    }
+    if (bad === 0 && (dealt > 0 || postedOk > 0)) PASS('R6', `${span_}: ${rootsOk} anchors' sharesRoot = keccak256 of their ${N} share commitments; ${dealt} revealed dealings re-dealt (secret + seed, Shamir ${T}-of-${N}) with every share commitment matching${postedOk ? `; ${postedOk} posted shares matched` : ''}`);
+    else if (bad === 0 && rootsOk > 0) PASS('R6', `${span_}: ${rootsOk} anchors' sharesRoot = keccak256 of their ${N} share commitments (no revealed dealing in the window to re-deal)`);
+  } catch (e) { FAIL('R6', `read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
+
+  // R7
+  try {
+    const empty = k256('');
+    let bad = 0, ok = 0, envs = 0;
+    for (const c of commits) {
+      const sealed = logs.filter((l) => l.topics[0] === T_ENV && rOf(l) === c.r && topicAddr(l.topics[2]) === c.anchor);
+      const hashes = Array(N).fill(empty);
+      for (const l of sealed) {
+        const w = wordsOf(l.data);
+        const len = Number(BigInt(`0x${w[1]}`));
+        const bytes = l.data.slice(2 + 128, 2 + 128 + len * 2);
+        hashes[Number(BigInt(l.topics[3])) - 1] = k256(bytes);
+        envs++;
+      }
+      if (k256(hashes.join('')) === c.envelopesRoot.toLowerCase()) ok++;
+      else { FAIL('R7', `round ${c.r} anchor ${c.anchor}: envelopesRoot does not equal keccak256 of the ${N} envelope hashes in the EnvelopeSealed logs`); bad++; }
+    }
+    if (bad === 0) PASS('R7', `${span_}: ${ok} anchors' envelopesRoot recomputed from ${envs} EnvelopeSealed logs (an empty seat hashes the empty string)`);
+  } catch (e) { FAIL('R7', `read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
+
+  // R8
+  try {
+    const closed = logs.filter((l) => l.topics[0] === T_CLOSED).map((l) => ({ r: rOf(l), mask: Number(BigInt(wordsOf(l.data)[0] ? `0x${wordsOf(l.data)[0]}` : 0)), unresolved: Number(BigInt(`0x${wordsOf(l.data)[1]}`)), block: Number(BigInt(l.blockNumber)) }));
+    const acks = logs.filter((l) => l.topics[0] === T_ACK);
+    let bad = 0, ok = 0;
+    for (const cl of closed) {
+      if (cl.block < from + 600) continue; // its acks may start before the window
+      const cs = commits.filter((c) => c.r === cl.r);
+      const seatsAcked = acks.filter((l) => rOf(l) === cl.r).map((l) => ({ seat: Number(BigInt(l.topics[2])), mask: Number(BigInt(`0x${wordsOf(l.data)[1]}`)) }));
+      let mask = 0;
+      for (const c of cs) {
+        const seats = new Set(seatsAcked.filter((a) => (a.mask >> c.index) & 1).map((a) => a.seat));
+        if (seats.size >= A) mask |= 1 << c.index;
+      }
+      if (mask === cl.mask && popcount(mask) === cl.unresolved) ok++;
+      else { FAIL('R8', `round ${cl.r}: acks recount gives certifiedMask ${mask} but AcksClosed says ${cl.mask}`); bad++; }
+    }
+    if (bad === 0 && ok > 0) PASS('R8', `${span_}: ${ok} rounds' AcksClosed (certifiedMask, unresolved) recomputed from the Acked logs, certified at ${A} or more seat acks`);
+    else if (bad === 0) SKIP('R8', 'no closed round fully inside the log window');
+  } catch (e) { FAIL('R8', `read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
+}
+
 async function main() {
   const deployments = await readJson('frontend/src/data/deployments.json');
   const recorded = await readJson('frontend/src/data/results.json');
@@ -187,9 +316,12 @@ async function main() {
     if (bad === 0) PASS('R5', `${rounds.length} finalized rounds have recorded values (recompute any of them from the logs on /verify)`);
     else FAIL('R5', `${bad} rounds failed value checks`);
   }
-  SKIP('R6', 'share-commit recompute is not in this script (the round value itself is recomputed from logs on /verify)');
-  SKIP('R7', 'envelope-root recompute is not in this script (every EnvelopeSealed log is listed on /judges row 12)');
-  SKIP('R8', 'ack-count recompute is not in this script');
+  // R6-R8 recompute commitments from the live core's own logs.
+  if (!deployments?.contracts?.astragal) { for (const id of ['R6', 'R7', 'R8']) SKIP(id, 'no astragal deployment recorded'); }
+  else {
+    const addrOf = deployments.contracts.astragal.address ?? deployments.contracts.astragal;
+    try { await logChecks(addrOf); } catch (e) { for (const id of ['R6', 'R7', 'R8']) FAIL(id, `log read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
+  }
 
   // R9: seat KEM pins.
   if (!seatsData?.seats) SKIP('R9', 'no seats.json yet');

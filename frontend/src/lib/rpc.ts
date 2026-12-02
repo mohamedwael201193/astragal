@@ -185,12 +185,41 @@ export const ROUND_STATUS_NAME: Record<number, string> = { 0: 'None', 1: 'Open',
  * On the VM's slow WebKit path (~1 s per call) this cuts the read from
  * ~55 s sequential to ~10 s; on a normal network it lands in ~1 s.
  */
+/** Finalized (2) and Failed (3) rounds never change again, so after the
+ *  first read they are served from memory: a refresh reads lastRound, the
+ *  rounds still open, any new round, and the seats. */
+const doneRounds = new Map<string, LiveRound>();
+const DONE_KEY = 'astragal.doneRounds.v1';
+try {
+  const saved = JSON.parse(globalThis.localStorage?.getItem(DONE_KEY) ?? '[]') as [string, LiveRound][];
+  for (const [k, v] of saved) if (v && (v.status === 2 || v.status === 3)) doneRounds.set(k, v);
+} catch {
+  /* no storage: read from the chain */
+}
+/** Tests only: forget the finished-round cache. */
+export function resetLiveChainCache() {
+  doneRounds.clear();
+}
+function saveDone() {
+  try {
+    globalThis.localStorage?.setItem(DONE_KEY, JSON.stringify([...doneRounds]));
+  } catch {
+    /* storage full or blocked: memory cache still works */
+  }
+}
+
 export async function readLiveChain(views: string, registry: string): Promise<LiveChainState> {
   const lastRound = await readLastRound(views);
   const rounds: LiveRound[] = [];
+  const todo: number[] = [];
+  for (let id = 1; id <= lastRound; id++) {
+    const hit = doneRounds.get(`${views}:${id}`);
+    if (hit) rounds.push(hit);
+    else todo.push(id);
+  }
   // Two rounds per group: 2 x 3 independent calls = 6 in flight max.
-  for (let start = 1; start <= lastRound; start += 2) {
-    const ids = [start, start + 1].filter((id) => id <= lastRound);
+  for (let i = 0; i < todo.length; i += 2) {
+    const ids = todo.slice(i, i + 2);
     const group = await Promise.all(
       ids.map(async (id) => {
         const [status, { value, ready }, { strong, guests }] = await Promise.all([
@@ -209,8 +238,11 @@ export async function readLiveChain(views: string, registry: string): Promise<Li
         };
       }),
     );
+    for (const r of group) if (r.status === 2 || r.status === 3) doneRounds.set(`${views}:${r.id}`, r);
     rounds.push(...group);
   }
+  rounds.sort((a, b) => a.id - b.id);
+  if (todo.length) saveDone();
   const occupied = await readOccupiedCount(registry, 0);
   const keepers = await Promise.all(
     Array.from({ length: occupied }, (_, i) => readKeeperOf(registry, 0, i + 1)),

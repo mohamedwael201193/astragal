@@ -1,6 +1,6 @@
 import { toFunctionSelector } from 'viem';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readLiveChain } from '../src/lib/rpc';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readLiveChain, resetLiveChainCache } from '../src/lib/rpc';
 
 /**
  * R6-1: readLiveChain must issue its independent per-round calls with
@@ -76,6 +76,8 @@ afterEach(() => {
 });
 
 describe('readLiveChain (R6-1 bounded parallelism)', () => {
+  beforeEach(() => resetLiveChainCache());
+
   it('reads 3 rounds + 2 keepers in order, with bounded parallelism', async () => {
     const { stats } = installStub(null);
     const state = await readLiveChain('0xViews', '0xRegistry');
@@ -99,5 +101,16 @@ describe('readLiveChain (R6-1 bounded parallelism)', () => {
   it('rejects the whole read when one call fails (RECORDED fallback)', async () => {
     installStub(2);
     await expect(readLiveChain('0xViews', '0xRegistry')).rejects.toThrow('boom');
+  });
+
+  it('does not re-read finished rounds on a refresh', async () => {
+    const first = installStub(null);
+    const a = await readLiveChain('0xViews', '0xRegistry');
+    const done = a.rounds.filter((r) => r.status === 2 || r.status === 3).length;
+    expect(first.stats().calls).toBe(13);
+    const second = installStub(null);
+    const b = await readLiveChain('0xViews', '0xRegistry');
+    expect(b.rounds).toEqual(a.rounds);
+    expect(second.stats().calls).toBe(13 - done * 3);
   });
 });

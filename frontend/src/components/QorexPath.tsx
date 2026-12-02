@@ -243,7 +243,7 @@ export function QorexPath() {
           <dd>{evm}</dd>
           <dt>ML-DSA-87 key</dt>
           <dd className={registered ? 'ag-ok' : undefined}>
-            {keyStatus === null ? 'reading the registry…' : registered ? `registered on chain · ${keyStatus.pkLen.toLocaleString()} bytes · possession proven` : 'not registered yet: QoreX registers it with your first send (step 2)'}
+            {keyStatus === null ? 'reading the registry…' : registered ? `registered on chain · public key ${keyStatus.pkLen.toLocaleString('en-US')} bytes (an ML-DSA-87 public key is 2,592; a signature is 4,627) · possession proven` : 'not registered yet: QoreX registers it with your first send (step 2)'}
           </dd>
         </dl>
       ) : (
@@ -415,9 +415,10 @@ export function QorexPath() {
             { key: 'Deadline block', value: `${round.commitEnd.toLocaleString()} · ${Math.max(0, round.commitEnd - now).toLocaleString()} blocks (about ${Math.max(0, Math.round((round.commitEnd - now) * 1.5))} s) left`, critical: true },
             { key: 'Guest', value: `${addr} (${evm})` },
             { key: 'Fee', value: 'Sponsored: 0 QOR from you' },
-            { key: 'Secret', value: 'made and stored on this device; revealed after the commit window' },
+            { key: 'Signed message', value: 'qorechain-msg-v1|qorechain-diana|0x<digest> (99 bytes). The digest is of the commitment hash, not the secret.', critical: true },
+            { key: 'Secret', value: 'stays on this device; not in the signed message; not sent to the relayer or the chain until reveal' },
           ]}
-          raw={`digest = Views.digestGuest(${round.round}, ${evm}, secretCommit, ${round.commitEnd})\nQoreX signs "qorechain-msg-v1|qorechain-diana|0x<digest>" (99 bytes)\ncore ${LIVE_CORE}: pqcKeyStatus(${evm}) then pqcVerify(pubkey, sig, message)`}
+          raw={`QoreX signArbitrary data = "0x" + digest (32 bytes).\nThe 99-byte message the core verifies is "qorechain-msg-v1|qorechain-diana|" + that data.\ndigest = Views.digestGuest(${round.round}, ${evm}, secretCommit, ${round.commitEnd})\nsecretCommit = keccak(DOM_SECRET, chainid, core, round, guest, secret). The secret is not in this message, not in this sheet, and not in the /api/commit/guest body.\ncore ${LIVE_CORE}: pqcKeyStatus(${evm}) then pqcVerify(pubkey, sig, message)`}
           onConfirm={() => void join()}
           onCancel={() => setJoinReview(false)}
           blocked={commitOpen ? undefined : `Round ${round.round}'s commit window closed at block ${round.commitEnd.toLocaleString()}. Nothing was signed; join the next round.`}

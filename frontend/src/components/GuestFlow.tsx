@@ -474,7 +474,7 @@ export function GuestFlow() {
                 ? `Could not read the key registry: ${keyErr}`
                 : keyStatus
                   ? keyStatus.registered && keyStatus.possessionProven
-                    ? `Registered · algo ${keyStatus.algoId} · public key ${keyStatus.pkLen} bytes · possession proven`
+                    ? `Registered · algo ${keyStatus.algoId} · public key ${keyStatus.pkLen.toLocaleString('en-US')} bytes (ML-DSA-87 public key is 2,592; a signature is 4,627) · possession proven`
                     : `Not registered yet (registry: ${keyStatus.registered ? 'key present, possession not proven' : 'no key'})`
                   : 'Reading the key registry…'}
             </p>

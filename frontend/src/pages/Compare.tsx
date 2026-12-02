@@ -50,7 +50,7 @@ export default function Compare() {
   // wallets in 13 minutes); totalMinted is still 35 live, so it stands.
   const ROWS: Array<[string, string, string, string]> = [
     ...BASE_ROWS,
-    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.outside.providerRequestCount} requests from ${snap.outside.providerRequesters} addresses`, 'none yet: every actor is ours (TEAM-HEAVY); reported with real numbers'],
+    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.outside.providerRequestCount} requests from ${snap.outside.providerRequesters} addresses`, 'none yet: we operate every actor on testnet today (open to bond); reported with real numbers'],
   ];
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>

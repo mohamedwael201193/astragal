@@ -1,6 +1,6 @@
 {
  "note": "Every 0x…64 hash in README.md, classified against Diana (chain id 9800). txs are re-read by ops/reverify.mjs (R3) on every run.",
- "generatedAt": "2026-12-02T00:17:23.150Z",
+ "generatedAt": "2026-12-02T00:19:25.579Z",
  "txs": [
   {
    "hash": "0xbb04fda89eb78a87ac662de00fb59b524b949aade3f502083e31fd226752a1e7",

@@ -40,7 +40,7 @@ Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a kee
 
 Sizes are paid in full: each signature is 4,627 bytes and each key 2,592 bytes; one on-chain verify measured a minimum of 315,130 gas ([`evidence/p6-verify-gas.json`](evidence/p6-verify-gas.json)).
 
-**The relayer's window is a budget.** The relayer sends only payloads that already carry an ML-DSA-87 signature or a hash preimage, inside a scoped EVM authorization window. Read at block 11,116,322 from [`/api/health`](https://astragal-api.onrender.com/api/health): 12,928 blocks left (expiry near block 11,129,250), 481 transactions left, about 2 QOR of value left. A scheduled job ([`renew-window.yml`](.github/workflows/renew-window.yml)) checks it every two hours. Expiry is a real failure mode here: when the keeper windows lapsed at block ~11,012,490, the chain refused their sends (`-32602`) and round 21 ended `Failed` ([known issues](docs/KNOWN_ISSUES.md)).
+**The relayer's window is a budget.** The relayer sends only payloads that already carry an ML-DSA-87 signature or a hash preimage, inside a scoped EVM authorization window. Read at block 11,116,322 from [`/api/health`](https://astragal-api.onrender.com/api/health): 12,928 blocks left (expiry near block 11,129,250), 481 transactions left, about 2 QOR of value left. A scheduled job ([`renew-window.yml`](.github/workflows/renew-window.yml)) checks it every two hours and opens a new 17,280-block, 500-transaction window when fewer than 8,000 blocks are left. Expiry is a real failure mode here: when the keeper windows lapsed at block ~11,012,490, the chain refused their sends (`-32602`) and round 21 ended `Failed` ([known issues](docs/KNOWN_ISSUES.md)).
 
 **Failure cases**
 

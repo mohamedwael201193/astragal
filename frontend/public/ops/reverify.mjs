@@ -184,7 +184,7 @@ async function main() {
         if (!r.value) { FAIL('R5', `round ${r.round} has no recorded value`); bad++; }
       } catch { bad++; }
     }
-    if (bad === 0) PASS('R5', `${rounds.length} finalized rounds have recorded values (full log recompute runs in reverify-full after ABI freeze)`);
+    if (bad === 0) PASS('R5', `${rounds.length} finalized rounds have recorded values (recompute any of them from the logs on /verify)`);
     else FAIL('R5', `${bad} rounds failed value checks`);
   }
   SKIP('R6', 'share-commit recompute is not in this script (the round value itself is recomputed from logs on /verify)');

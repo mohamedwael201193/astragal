@@ -15,7 +15,7 @@ describe('seat prose matches seats.json', () => {
   });
   it('Judges.tsx names the same number of TEAM seats', () => {
     const words = ['zero', 'one', 'two', 'three', 'four', 'five'];
-    expect(judges).toContain(`${team} TEAM seats claimed`);
+    expect(judges).toContain(`Every keeper seat (${occupied} of 5 occupied)`);
     expect(judges).toContain(`Launch: ${team} TEAM seats`);
     expect(judges).toContain(`All ${words[team]} launch seats`);
   });

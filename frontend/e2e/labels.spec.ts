@@ -25,3 +25,14 @@ test('no banned hype words or invented hex on /', async ({ page }) => {
   expect(text).not.toContain('first randomness');
   expect(text).not.toContain('unbiasable');
 });
+
+test('the seat status chip is operator-run, never TEAM-HEAVY', async ({ page }) => {
+  for (const path of ['/?nolenis', '/judges?nolenis']) {
+    await gotoReady(page, path);
+    const chip = page.getByTestId('independence-status').first();
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText('Operator-run on testnet · open to bond');
+    await expect(page.locator('body')).not.toContainText('TEAM-HEAVY');
+    await expect(page.locator('body')).not.toContainText(/team-run/i);
+  }
+});

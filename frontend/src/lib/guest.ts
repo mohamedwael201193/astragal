@@ -257,6 +257,8 @@ async function apiJson(path: string, init?: RequestInit): Promise<Record<string,
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
     const err = body.error as { code?: string; message?: string } | undefined;
+    // A 429 carries a full sentence (the limit and when it resets): show it as is.
+    if (res.status === 429 && err?.message) throw new Error(err.message);
     throw new Error(`${err?.code ?? `HTTP ${res.status}`}: ${err?.message ?? 'request failed'}`);
   }
   return body;

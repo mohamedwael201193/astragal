@@ -415,8 +415,31 @@
       "costQor": 0.00307125,
       "note": "Gas only (deployer-paid fund tx). Funding 1.5 QOR is a transfer to a TEAM account, not spend; anchor bond 0.2 QOR/round is locked then refunded on settle (fault round pays 10% penalty).",
       "at": "2026-11-29T22:48:22.856Z"
+    },
+    {
+      "probe": "QCAI-1",
+      "kind": "qcai-audit",
+      "purpose": "QCAI contract audit, Ethereum/Solidity setting, paid from the dashboard Audit Wallet qor1qt6cdcqhxl66dxnaee22nnjm0evl7dx0che0g5 (topped up with 250 QOR from a team wallet, tx 42BCE5470012F5388A0D58E41BE77A721276700908860262447E597161529D77)",
+      "costQor": 150,
+      "file": "contracts/flat/Astragal.flat.sol",
+      "reportId": "QCAIA-1796178514400-7566592B",
+      "url": "https://dashboard.qorechain.io/audits/QCAIA-1796178514400-7566592B",
+      "score": "72/100 MEDIUM",
+      "at": "2026-12-02T02:28:34.400Z"
+    },
+    {
+      "probe": "QCAI-2",
+      "kind": "qcai-audit",
+      "purpose": "QCAI contract audit, Ethereum/Solidity setting, paid from the dashboard Audit Wallet qor1qt6cdcqhxl66dxnaee22nnjm0evl7dx0che0g5 (topped up with 250 QOR from a team wallet, tx 42BCE5470012F5388A0D58E41BE77A721276700908860262447E597161529D77)",
+      "costQor": 150,
+      "file": "contracts/flat/AstragalConsumers.flat.sol",
+      "reportId": "QCAIA-1796178572204-D0AB9E87",
+      "url": "https://dashboard.qorechain.io/audits/QCAIA-1796178572204-D0AB9E87",
+      "score": "75/100 MEDIUM",
+      "pdf": "docs/audit/QoreChain_Audit_AstragalConsumers_1796178585564.pdf",
+      "at": "2026-12-02T02:29:32.204Z"
     }
   ],
   "spendCapQor": 350,
-  "totalDrawnQor": 15.882892747
+  "totalDrawnQor": 315.882892747
 }

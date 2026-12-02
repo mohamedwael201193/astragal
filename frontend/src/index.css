@@ -636,3 +636,13 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 .ag-clock .ag-meter{margin-top:8px}
 .ag-clock__hint{margin:6px 0 0;font-size:14px;color:var(--ag-slate)}
 .ag-hero__who a{color:var(--ag-ink);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+
+/* Hero note: the "Who runs what" link is part of the sentence, so it must not add its own
+   padding to the last line (that left a visible gap above it at 390). The tap area is grown with
+   an absolutely positioned ::after instead, which does not change the layout. */
+.ag-hero__who .ag-tap { display: inline; padding: 0; position: relative; }
+.ag-hero__who .ag-tap::after { content: ''; position: absolute; inset: -14px -8px; }
+/* Hero pills: solid fills so the backdrop never shows through them. */
+.ag-hero__ledger .ag-tag { background: #fffaf0; border-color: #b9a981; }
+.ag-hero__ledger .ag-tag--live { background: #e2f1e7; border-color: var(--ag-verdigris); }
+.ag-hero__ledger .ag-tag--illustration { background: #fffaf0; }

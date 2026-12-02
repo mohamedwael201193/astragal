@@ -626,6 +626,11 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 .ag-why p{margin:8px 0 0;color:var(--ag-slate)}
 .ag-clock{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ag-line);border-radius:12px;background:var(--ag-card)}
 .ag-clock--commit{border-color:var(--ag-verdigris)}
+.ag-clock__big{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:700;color:var(--ag-ink)}
+.ag-clock--late{border-color:var(--ag-ochre,#b8860b);border-width:2px}
+.ag-clock--late .ag-clock__big{color:#7a4f00}
+.ag-clock--last{border-color:var(--ag-oxide,#a33);border-width:2px}
+.ag-clock--last .ag-clock__big{color:#8a1f1f}
 .ag-clock__row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px}
 .ag-clock__row strong{font-size:16px}
 .ag-clock .ag-meter{margin-top:8px}

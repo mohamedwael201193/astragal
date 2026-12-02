@@ -55,10 +55,32 @@ export function RoundClock({ round, head }: { round: RoundSnapshot | null; head:
     left = Math.max(0, next - h);
     span = Math.max(1, next - round.openBlock);
   }
-  const sec = Math.max(0, kind === 'wait' ? secs(h + left) : secs(h + left));
+  const sec = Math.max(0, Math.ceil(secs(h + left)));
   const pct = Math.max(0, Math.min(100, 100 - (left / span) * 100));
+  const plural = (n: number) => `${n} second${n === 1 ? '' : 's'}`;
+  const cool = cadence?.autoDrive ? cadence.driveIdleMin : null;
+  const big =
+    kind === 'commit'
+      ? left > 0
+        ? `${plural(sec)} left to commit`
+        : 'The commit window is closing'
+      : kind === 'reveal'
+        ? `Commit window closed. Reveal window: ${plural(sec)} left`
+        : left > 0
+          ? `Next round in about ${mmss(sec)}`
+          : 'The next round opens any moment now';
+  const tier = kind === 'commit' ? (sec <= 10 ? 'last' : sec <= 30 ? 'late' : 'ok') : 'ok';
+  const advice =
+    kind === 'commit'
+      ? tier === 'last'
+        ? `Almost closed. If you miss it, ${cool != null ? `the next round opens by itself in about ${cool} minutes` : 'anyone can open the next round'}; this page will light the button again.`
+        : tier === 'late'
+          ? 'Sign now: a commit takes about ten seconds from tap to chain.'
+          : 'Contribute now: sign one commit and this round carries your term.'
+      : null;
   return (
-    <div className={`ag-clock ag-clock--${kind}`} data-testid="round-clock" role="timer" aria-live="off">
+    <div className={`ag-clock ag-clock--${kind} ag-clock--${tier}`} data-testid="round-clock" role="timer" aria-live="off">
+      <p className="ag-clock__big" data-testid="round-clock-big">{big}</p>
       <div className="ag-clock__row">
         <span>{label}</span>
         <strong className="ag-mono" data-testid="round-clock-left">
@@ -68,6 +90,7 @@ export function RoundClock({ round, head }: { round: RoundSnapshot | null; head:
       <div className="ag-meter" aria-hidden>
         <div className="ag-meter__bar" style={{ width: `${pct}%` }} />
       </div>
+      {advice && <p className="ag-clock__hint" data-testid="round-clock-advice">{advice}</p>}
       {kind === 'wait' && <p className="ag-clock__hint">Keep this page open: it picks up the new round and lights the join button when the commit window opens.</p>}
     </div>
   );

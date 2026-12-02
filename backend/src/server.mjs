@@ -5,7 +5,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { config, relayEnabled, sponsorEnabled, allowedOrigins, hasRelayerKey } from './config.mjs';
-import { rateLimit, clientIp } from './ratelimit.mjs';
+import { rateLimit, clientIp, limitMessage } from './ratelimit.mjs';
 import { parseBody, commitGuestBody, commitAnchorBody, revealGuestBody, revealAnchorBody, ackBody, shareBody, reconstructBody, sponsorBody, raffleEnterBody, dicePlayBody, fulfilBody, idBody } from './validate.mjs';
 import { errorBody, httpError } from './errors.mjs';
 import { relay, anchorBondWei, registerDefaultAbis } from './relayer.mjs';
@@ -68,7 +68,12 @@ function needRelay() {
 }
 function checkLimit(res, kind, ip) {
   const r = rateLimit(kind, ip);
-  if (!r.allowed) { send(res, 429, { ok: false, error: { code: 'RateLimited', message: `rate limited (${kind}); retry later` } }); return false; }
+  if (!r.allowed) {
+    const retryAfterSec = Math.max(1, Math.ceil((r.resetAt - Date.now()) / 1000));
+    res.setHeader('retry-after', String(retryAfterSec));
+    send(res, 429, { ok: false, error: { code: 'RateLimited', message: limitMessage(kind, r), retryAfterSec, limit: r.limit, resetAt: new Date(r.resetAt).toISOString() } });
+    return false;
+  }
   return true;
 }
 function contractOr503(instance) {

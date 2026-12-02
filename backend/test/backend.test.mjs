@@ -2,7 +2,7 @@
 // proto digests/Shamir vectors, error mapping, reveal-425 rule inputs.
 import { describe, it, expect } from 'vitest';
 import { parseBody, commitGuestBody, commitAnchorBody, revealGuestBody, ackBody } from '../src/validate.mjs';
-import { rateLimit } from '../src/ratelimit.mjs';
+import { rateLimit, limitMessage } from '../src/ratelimit.mjs';
 import { guestDigest, anchorDigest, ackDigest, pqMessage, evalAt, dealShares, checkInterpolation, xorTerms, valueOf, P } from '../src/proto.mjs';
 
 const ADDR = '0x1111111111111111111111111111111111111111';
@@ -43,6 +43,16 @@ describe('rate limit', () => {
     const ip = '10.0.0.1-test';
     for (let i = 0; i < 6; i++) expect(rateLimit('commit', ip).allowed).toBe(true);
     expect(rateLimit('commit', ip).allowed).toBe(false);
+  });
+  it('sponsor: 3 per IP per day, and the 429 text says the limit and when it resets', () => {
+    const ip = '10.0.0.2-test';
+    for (let i = 0; i < 3; i++) expect(rateLimit('sponsor', ip).allowed).toBe(true);
+    const r = rateLimit('sponsor', ip);
+    expect(r.allowed).toBe(false);
+    const msg = limitMessage('sponsor', r, r.resetAt - 5 * 3_600_000);
+    expect(msg).toContain('3 registrations per IP address per day');
+    expect(msg).toMatch(/resets at \d\d:\d\d UTC \(in about 5 h 0 min\)/);
+    expect(limitMessage('commit', { limit: 6, windowMs: 60_000, resetAt: 1_000 + 30_000 }, 1_000)).toContain('Try again in 30 s');
   });
 });
 

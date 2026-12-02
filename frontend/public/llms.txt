@@ -19,6 +19,9 @@
 - QoreX key joined round 69: commit 0xd83c67e43553822e68aac62ee2b5a89c11f0466e3e03ae6f3b337c74098891c1, reveal 0xaa270676aa7584b0e9e294119da855a73fdc95da3309890952e8263be0883319
 - QoreX wallet: qor1m9rrmauflh7lkgh2fnpp3q5ggs7vlkf6xz76j6 (0xd9463df789fdfdfb22ea4cc2188288443ccfd93a)
 
+## Who operates what
+- Today we operate 4 of 5 keeper seats, the anchor and the relayer on Diana testnet; the empty seat is open to bond. No outside operator has joined yet. The beacon is not independent of us.
+
 ## Audit
 - QCAI (QoreChain's AI contract auditor) ran twice on 2 Dec 2026, 150 testnet QOR each: Astragal.flat.sol 72/100 MEDIUM (https://dashboard.qorechain.io/audits/QCAIA-1796178514400-7566592B) and AstragalConsumers.flat.sol 75/100 MEDIUM (https://dashboard.qorechain.io/audits/QCAIA-1796178572204-D0AB9E87)
 - All 11 findings checked against the code and tests: 9 false positives or not applicable, 2 real limits (raffle refund gas grows with funders; a very heavy router callback can be under-gassed), documented and tested, no contract changed. No human third-party audit.

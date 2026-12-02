@@ -18,7 +18,7 @@ One nav only: Roll, Add, Verify, Broken, Proof (submenu: /judges, /lab, /compare
 - `src/components/` — `bits` (Tag/Count/Rise/Magnetic/Cursor/SvgCheck), `Bone` +
   `BoneTray` (faces 1/3/4/6, Venus), `ByteField` (real RandProbe tx bytes),
   `Lattice`, `Nav` (single chrome per breakpoint), `Story`, `Shatter`,
-  `ExpandingCta`, `SeatTable` (TEAM-HEAVY launch, computed status),
+  `ExpandingCta`, `SeatTable` (operator-run on testnet, computed status),
   `AbPanel` (Dock 1 flip condition), `JudgeContribute` (A5), `SignReviewHost`.
 - `src/lib/` — `labels` (Tag + snapshot fallback), `throw` (throwOf mirror).
 - `src/data/snapshot.json` — RECORDED snapshot (plan §1.2/§0.4 reads, 28 Nov
@@ -55,7 +55,7 @@ J1-19) because every fix was a one-round hand catch-up. The process now:
 
 - J1-01: evmnet ONLY, everywhere (drand panel, CSP, copy). The literal string
   for the other beacon appears nowhere in this prototype.
-- J1-02: launch is 4 TEAM seats, TEAM-HEAVY, labelled as such on `/` and
+- J1-02: launch is 4 operator-run seats of 5, labelled “Operator-run on testnet · open to bond” on `/` and
   `/judges`; status is computed from seat rows, never typed.
 - J1-04: raffle strip discloses “TEAM entrants only so far” until an OUTSIDE
   winner exists.

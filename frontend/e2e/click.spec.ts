@@ -326,7 +326,7 @@ test('broken: opcode scan runs live or an honest error per row', async ({ page }
   }
 });
 
-test('judges: every Run button reads live or recorded proof; only the QCAI row reports NOT RUN', async ({ page }) => {
+test('judges: every Run button reads live or recorded proof; no row reports NOT RUN', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/judges?nolenis', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Open a round' })).toHaveCount(0);
@@ -382,9 +382,13 @@ test('judges: every Run button reads live or recorded proof; only the QCAI row r
     await expect(row).toContainText(/LIVE|PASS|RECORDED|Could not read/, { timeout: 60000 });
     await expect(row).not.toContainText('NOT RUN');
   }
-  // Only the QCAI audit is not run, with its reason.
+  // The QCAI row shows the two recorded audit runs with their report ids: it never says NOT RUN.
   await clickRun(8);
-  await expect(page.getByTestId('judges-run-8').locator('xpath=ancestor::li[1]')).toContainText('NOT RUN');
+  const qcai = page.getByTestId('judges-run-8').locator('xpath=ancestor::li[1]');
+  await expect(qcai).toContainText('RECORDED');
+  await expect(qcai).toContainText('QCAIA-1796178514400-7566592B');
+  await expect(qcai).toContainText('QCAIA-1796178572204-D0AB9E87');
+  await expect(qcai).not.toContainText('NOT RUN');
 });
 
 test('lab: A/B pair mined — pair copy matches lab.json, recompute works', async ({ page }) => {

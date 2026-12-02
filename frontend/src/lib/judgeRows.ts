@@ -79,7 +79,7 @@ export async function rowAttacks(): Promise<string> {
 
 /** Row 7: recorded counts with their source; CI re-runs them on every push. */
 export function rowTests(): string {
-  return 'RECORDED · 222 Foundry tests passed, 0 failed (forge test, 2 Dec 2026), 32 frontend unit tests, 126 browser tests (63 routes and flows at 390 and 1440 px, 124 pass, 2 skipped). CI runs forge test, the unit tests and the build on every push. The per-file coverage table in docs/COVERAGE.md is from the 29 Nov run.';
+  return 'RECORDED · 226 Foundry tests passed, 0 failed (forge test, 2 Dec 2026), 32 frontend unit tests, 126 browser tests (63 routes and flows at 390 and 1440 px, 124 pass, 2 skipped). CI runs forge test, the unit tests and the build on every push. The per-file coverage table in docs/COVERAGE.md is from the 29 Nov run.';
 }
 
 /** Row 11: the fault and control pair, both values re-read from the chain now. */

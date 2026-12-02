@@ -11,11 +11,15 @@ import { useCadence } from '../lib/head';
 import { readLiveChain, readOccupiedCount, verifyDeployment } from '../lib/rpc';
 import { rowAttacks, rowEnvelopes, rowFaultPair, rowParticipants, rowPrecompiles, rowTests } from '../lib/judgeRows';
 
+const REPO = 'https://github.com/mohamedwael201193/astragal';
+const QCAI_1 = 'https://dashboard.qorechain.io/audits/QCAIA-1796178514400-7566592B';
+const QCAI_2 = 'https://dashboard.qorechain.io/audits/QCAIA-1796178572204-D0AB9E87';
+
 /**
  * /judges: the 60-second checklist. An honest status paragraph, the
  * contribute button, then 12 rows. Each Run button does a live read (or, for
- * the test counts, shows the recorded run and where CI re-runs it). Only the
- * QCAI row is NOT RUN, because that audit has not been run.
+ * the test counts, shows the recorded run and where CI re-runs it). The QCAI
+ * row shows the two recorded dashboard audits; a page cannot re-run them.
  */
 const ROWS: Array<{ id: number; title: string; detail: ReactNode }> = [
   { id: 1, title: 'Contracts have code; on-chain runtime keccak256 equals the recorded deploy-time keccak', detail: 'Reads code at each deployment address and compares its keccak with the keccak recorded at deploy time (diana.json deployedBytecodeKeccak).' },
@@ -25,16 +29,15 @@ const ROWS: Array<{ id: number; title: string; detail: ReactNode }> = [
   { id: 5, title: 'Outside counts: keepers, anchors, guests, SPONSORED guests, raffle winners', detail: 'Each stated as “addresses, not people”, with tx links.' },
   { id: 6, title: 'Attacks: every mined attack receipt re-read', detail: 'Mined attack receipts re-read now; the rest are named with where they run.' },
   { id: 7, title: 'Tests: counts and coverage table', detail: 'Recorded counts with their date and source; CI re-runs them on every push.' },
-  { id: 8, title: 'QCAI Stage 1/2: ids, scores, triage link', detail: 'Scores are the auditor’s, never ours. QCAI is not fed into judging.' },
+  { id: 8, title: 'QCAI audits: report ids, scores, our verdict on every finding', detail: <>Scores are the auditor’s, never ours. Reports: <a className="ag-tap" href={QCAI_1}>Astragal.flat.sol</a> and <a className="ag-tap" href={QCAI_2}>AstragalConsumers.flat.sol</a>. Verdicts and test names: <a className="ag-tap" href={`${REPO}/blob/main/docs/AUDIT.md`}>docs/AUDIT.md</a>.</> },
   { id: 9, title: 'Relayer health from /api/health', detail: 'Balance, window live, remaining blocks.' },
   { id: 10, title: 'Run it yourself: node ops/reverify.mjs', detail: <>Read or download the real file: <a className="ag-tap" href="/ops/reverify.mjs">ops/reverify.mjs</a>. Expected last line shown; the receipt is reproducible.</> },
   { id: 11, title: 'Fault and control pair: an anchor goes silent, the keepers rebuild its secret', detail: 'Both round values re-read from the chain and compared with the record. Shown in full on /broken.' },
   { id: 12, title: 'Envelope availability: every EnvelopeSealed log, and the oldest still served', detail: 'States the shipped availability mode honestly (chain logs, or chain calldata + mirror).' },
 ];
 
-const NOT_RUN_REASON: Record<number, string> = {
-  8: 'NOT RUN · the QCAI dashboard audit has not been run; it needs a signed-in dashboard session. docs/QCAI_STAGE1_RUNBOOK.md has the steps.',
-};
+const RECORDED_AUDIT =
+  'RECORDED · QCAI ran twice on 2 Dec 2026, 150 testnet QOR each. Astragal.flat.sol: 72/100, MEDIUM (report QCAIA-1796178514400-7566592B). AstragalConsumers.flat.sol: 75/100, MEDIUM (report QCAIA-1796178572204-D0AB9E87). Of 11 findings, 9 are false positives or not applicable and 2 are real limits (a raffle refund loop that grows with funders, and a callback that a fulfiller can under-gas when it needs about 540k gas); both are documented and covered by tests, and no contract was changed. Each verdict and its test names are in docs/AUDIT.md.';
 
 export default function Judges() {
   const [results, setResults] = useState<Record<number, string>>({});
@@ -122,7 +125,7 @@ export default function Judges() {
       } else if (id === 12) {
         out = await rowEnvelopes((d, t) => setResults((r) => ({ ...r, [12]: `Reading the core's logs… ${d} of ${t} block ranges` })));
       } else {
-        out = NOT_RUN_REASON[id] ?? 'NOT RUN — no live read exists for this row yet.';
+        out = id === 8 ? RECORDED_AUDIT : 'NOT RUN — no live read exists for this row yet.';
       }
       setResults((r) => ({ ...r, [id]: out }));
     } catch (e) {
@@ -148,8 +151,8 @@ export default function Judges() {
           </>
         )}{' '}
         <Tag kind={roundsTag} title={chain.data ? 'Read from the chain on this visit' : 'Recorded snapshot, live read pending'} />. {finCount} rounds
-        finalized and {failCount} failed so far. Every row below has a Run button that reads the chain now; only the QCAI row is not run,
-        because that audit has not been run.
+        finalized and {failCount} failed so far. Every row below has a Run button that reads the chain now; the QCAI row shows the two
+        audit runs recorded on 2 Dec 2026, which a page cannot re-run.
       </p>
       <p className="ag-lead" data-testid="judges-not-done" style={{ marginTop: 12 }}>
         <strong>The honest limit.</strong> Every keeper seat (4 of 5 occupied), the one bonded anchor and the relayer are run by us and funded

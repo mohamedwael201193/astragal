@@ -204,7 +204,7 @@ export function QorexPath() {
     setOpenMsg(null);
     try {
       const r = await openNextRound();
-      setOpenMsg(`A new round was opened${r.txHash ? ` (tx ${shortHash(r.txHash)})` : ''}. It appears here within a few seconds.`);
+      setOpenMsg(`Round opened${r.txHash ? ` (tx ${shortHash(r.txHash)})` : ''}. It appears here within a few seconds.`);
       setTimeout(refreshRound, 3000);
     } catch (e) {
       setOpenMsg(msg(e).replace(/^[A-Za-z]+: /, ''));

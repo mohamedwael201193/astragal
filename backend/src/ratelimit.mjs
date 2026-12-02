@@ -36,7 +36,8 @@ export function clientIp(req) {
 /** A short, plain sentence for a 429: what the limit is and when it resets. */
 export function limitMessage(kind, r, now = Date.now()) {
   const secs = Math.max(1, Math.ceil((r.resetAt - now) / 1000));
-  const wait = secs >= 3600 ? `${Math.floor(secs / 3600)} h ${Math.round((secs % 3600) / 60)} min` : secs >= 120 ? `${Math.round(secs / 60)} min` : `${secs} s`;
+  const totalMin = Math.round(secs / 60);
+  const wait = secs >= 3600 ? `${Math.floor(totalMin / 60)} h${totalMin % 60 ? ` ${totalMin % 60} min` : ''}` : secs >= 120 ? `${Math.round(secs / 60)} min` : `${secs} s`;
   if (kind === 'sponsor') {
     const at = new Date(r.resetAt).toISOString().slice(11, 16);
     return `Sponsored funding is limited to ${r.limit} registrations per IP address per day, and this address has used them. The count resets at ${at} UTC (in about ${wait}). You can wait, register from another network, or send a little QOR to your own key and register without the sponsor.`;

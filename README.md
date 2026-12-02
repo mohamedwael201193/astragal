@@ -15,6 +15,19 @@ Scaffolded with `npx create-qorechain-dapp apps/web --template viem-wagmi --netw
 
 </div>
 
+## Astragal in 60 seconds
+
+| Question | Short answer | Check it |
+|---|---|---|
+| What is it? | A post-quantum randomness beacon for QoreChain, where `BLOCKHASH` is 0. Anyone adds entropy from a phone; any contract reads the 32-byte value. | [Live app](https://astragal-app.vercel.app) |
+| What does a round prove on chain? | Every commit carries an ML-DSA-87 signature that the core verifies with `pqcVerify`; a late or forged commit reverts; the value recomputes in your browser. | [/verify](https://astragal-app.vercel.app/verify), [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) |
+| Who runs what today? | We do. 4 of 5 keeper seats, the anchor and the relayer are ours; no outside party has joined yet. The beacon is not yet independent of us. | [/judges](https://astragal-app.vercel.app/judges), [`evidence/funding-trace.json`](evidence/funding-trace.json) |
+| What does ML-KEM protect? | Keeper shares while a round is open. Secrets become public minutes later, so this is not a harvest-now-decrypt-later defence. | [Known issues](docs/KNOWN_ISSUES.md) |
+| How do I re-check it myself? | `node ops/reverify.mjs` (Node 20, no install, read-only): code hashes, recorded txs, and R6 to R8 re-deal shares, re-hash envelope roots and recount acks from the core's logs. | [`ops/reverify.mjs`](ops/reverify.mjs) |
+| Tests? | 226 Foundry tests pass, including attack-lab cases. | [`docs/COVERAGE.md`](docs/COVERAGE.md) |
+| Audit status? | No human audit. QCAI ran twice on 2 Dec 2026: 72/100 and 75/100 with 11 findings; we checked each against the code: 9 false positives or not applicable, 2 real limits, documented with tests and not fixed in the deployed contracts. | [`docs/AUDIT.md`](docs/AUDIT.md) |
+| Where is it live? | Diana testnet, EVM chain 9800, core `0x30bc333b19ad70d485ed7526443b0fb530980e37`. Testnet only. | [Live API health](https://astragal-api.onrender.com/api/health) |
+
 <div align="center">
 
 [![Demo film: a real QoreX wallet adds randomness to a live Astragal round on Diana testnet (2:13, narrated)](docs/media/astragal-demo-thumb.jpg)](docs/media/astragal-demo.mp4)

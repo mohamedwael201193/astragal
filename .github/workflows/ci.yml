@@ -56,3 +56,14 @@ jobs:
         working-directory: frontend
       - run: npx vite build
         working-directory: frontend
+  starter:
+    # apps/web is the create-qorechain-dapp output (viem-wagmi, testnet); prove it installs and builds from its lockfile.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web

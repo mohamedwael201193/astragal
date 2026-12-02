@@ -14,7 +14,7 @@ export function checkOpenAllowed({ workerUp: up, head, last, lastStatus, lastOpe
   const cooldownBlocks = Math.round((cooldownMin * 60) / BLOCK_S);
   if (last > 0 && head - lastOpenBlock < cooldownBlocks) {
     const waitMin = Math.ceil(((cooldownBlocks - (head - lastOpenBlock)) * BLOCK_S) / 60);
-    return { ok: false, status: 429, code: 'OpenCooldown', message: `A round was opened recently. The next one can be opened in about ${waitMin} min.` };
+    return { ok: false, status: 429, code: 'OpenCooldown', message: `A round was opened recently. The next one can be opened at block ${(lastOpenBlock + cooldownBlocks).toLocaleString('en-US')}, in about ${waitMin} min.` };
   }
   return { ok: true };
 }

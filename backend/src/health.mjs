@@ -105,6 +105,13 @@ async function computeHealth() {
     relayer: relayer ? { address: relayer, balanceQor: balance } : null,
     window, contracts, lastFinalizedRound: lastFinalized,
     relayMode: 'window', // hybrid lane NOT used (P3)
+    // Round cadence, public so the page can count down to the next round with real numbers.
+    cadence: {
+      autoDrive: config.AUTO_DRIVE === '1' && config.DRIVE_PAUSED !== '1',
+      driveIdleMin: Number(config.DRIVE_IDLE_MIN),
+      openCooldownMin: Number(config.OPEN_COOLDOWN_MIN),
+      blockSeconds: 1.5,
+    },
     warnings,
   };
 }

@@ -14,7 +14,6 @@ import {
   openNextRound,
   normaliseMnemonic,
   pqcKeyStatus,
-  readLatestRound,
   registerIdentity,
   revealGuest,
   runLocalLabRound,
@@ -25,8 +24,8 @@ import {
   type KeyStatus,
   type LocalLabRound,
   type RegisterProgress,
-  type RoundSnapshot,
 } from '../lib/guest';
+import { headOf, useHeadBlock, useLatestRound } from '../lib/head';
 
 /**
  * GuestFlow — the real visitor flow on /add: key → register → contribute.
@@ -42,7 +41,6 @@ import {
  * before the commit request leaves.
  */
 
-const POLL_MS = 10_000;
 const BLOCK_SECONDS = 1.46; // measured on Diana: 100 blocks in 146 s (2026-11-29)
 
 function msg(e: unknown): string {
@@ -101,8 +99,8 @@ export function GuestFlow() {
   const [regSteps, setRegSteps] = useState<RegisterProgress[]>([]);
   const [registering, setRegistering] = useState(false);
 
-  const [round, setRound] = useState<RoundSnapshot | null>(null);
-  const [roundErr, setRoundErr] = useState<string | null>(null);
+  const { round, error: roundErr, refresh: refreshRound } = useLatestRound();
+  const head = headOf(round, useHeadBlock());
   const [contribution, setContribution] = useState<Contribution | null>(null);
   const [busy, setBusy] = useState<'commit' | 'reveal' | null>(null);
   const [flowMsg, setFlowMsg] = useState<{ kind: 'ok' | 'err' | 'info'; text: string; tx?: string } | null>(null);
@@ -160,28 +158,6 @@ export function GuestFlow() {
     };
   }, [identity]);
 
-  /* ---- round polling (backend chain snapshots, 30 s server cache) ---- */
-  useEffect(() => {
-    let alive = true;
-    const tick = async () => {
-      try {
-        const r = await readLatestRound();
-        if (alive) {
-          setRound(r);
-          setRoundErr(null);
-        }
-      } catch (e) {
-        if (alive) setRoundErr(msg(e));
-      }
-    };
-    void tick();
-    const id = setInterval(() => void tick(), POLL_MS);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
-
   /* ---- the saved contribution for the round on screen ---- */
   useEffect(() => {
     if (!identity || !round) {
@@ -207,15 +183,16 @@ export function GuestFlow() {
     let n = 0;
     const id = setInterval(() => {
       n += 1;
-      readLatestRound().then(setRound).catch(() => undefined);
+      refreshRound();
       if (n >= 10) clearInterval(id);
     }, 4000);
-  }, []);
+  }, [refreshRound]);
 
   useEffect(() => {
     if (!identity || !round || !contribution || contribution.revealTx || busy) return;
     if (round.round !== contribution.round) return;
-    if (round.asOfBlock < round.commitEnd || round.asOfBlock >= round.ackEnd) return;
+    const hb = head ?? round.asOfBlock;
+    if (hb < round.commitEnd || hb >= round.ackEnd) return;
     if (revealGuard.current === contribution.round) return;
     revealGuard.current = contribution.round;
     setBusy('reveal');
@@ -230,7 +207,7 @@ export function GuestFlow() {
         setFlowMsg({ kind: 'err', text: `The automatic reveal failed (${msg(e)}). The button below retries.` });
       })
       .finally(() => setBusy(null));
-  }, [identity, round, contribution, busy, catchUpRound]);
+  }, [identity, round, head, contribution, busy, catchUpRound]);
 
   const createKey = useCallback(async () => {
     const phrase = await createMnemonic();
@@ -353,7 +330,7 @@ export function GuestFlow() {
     try {
       const r = await openNextRound();
       setOpenMsg(`A new round was opened${r.txHash ? ` (tx ${shortHash(r.txHash)})` : ''}. It appears here within a few seconds.`);
-      setTimeout(() => readLatestRound().then(setRound).catch(() => undefined), 3000);
+      setTimeout(refreshRound, 3000);
     } catch (e) {
       setOpenMsg(msg(e).replace(/^[A-Za-z]+: /, ''));
     } finally {
@@ -361,20 +338,21 @@ export function GuestFlow() {
     }
   };
 
-  const commitOpen = !!round && round.status === 'Open' && round.asOfBlock < round.commitEnd;
-  const revealOpen = !!round && round.asOfBlock >= round.commitEnd && round.asOfBlock < round.ackEnd;
+  const now = head ?? 0;
+  const commitOpen = !!round && round.status === 'Open' && now < round.commitEnd;
+  const revealOpen = !!round && now >= round.commitEnd && now < round.ackEnd;
   const registered = !!keyStatus?.registered && !!keyStatus?.possessionProven;
 
   const roundLine = useMemo(() => {
     if (!round) return null;
-    const left = round.commitEnd - round.asOfBlock;
+    const left = round.commitEnd - now;
     return (
       <dl className="ag-mono" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', margin: '12px 0 0' }}>
         <dt style={{ color: 'var(--ag-slate)' }}>Round</dt>
         <dd style={{ margin: 0 }}>{round.round} · {round.status}</dd>
         <dt style={{ color: 'var(--ag-slate)' }}>Now / commit closes</dt>
         <dd style={{ margin: 0 }}>
-          block {round.asOfBlock.toLocaleString()} / {round.commitEnd.toLocaleString()}
+          block {now.toLocaleString()} / {round.commitEnd.toLocaleString()}
           {round.status === 'Open' && left > 0 ? ` · ${left.toLocaleString()} blocks left (${blocksToTime(left)})` : ''}
         </dd>
         <dt style={{ color: 'var(--ag-slate)' }}>Guests committed / revealed</dt>
@@ -387,7 +365,7 @@ export function GuestFlow() {
         )}
       </dl>
     );
-  }, [round]);
+  }, [round, now]);
 
   return (
     <div style={{ marginTop: 24, display: 'grid', gap: 16 }}>
@@ -555,7 +533,7 @@ export function GuestFlow() {
             <span>{busy === 'commit' ? 'Committing…' : contribution ? `Committed to round ${contribution.round}` : commitOpen ? `Contribute to round ${round?.round}` : 'Waiting for an open round'}</span>
           </button>
           {round && !commitOpen && !contribution && (
-            <button type="button" className="ag-btn" data-testid="add-open-round" disabled={openBusy} onClick={() => void openRound()}>
+            <button type="button" className="ag-btn" data-testid="add-open-round" disabled={openBusy || !identity || !registered} title={!identity || !registered ? 'Make and register a key on this path first, so you can join the round you open' : undefined} onClick={() => void openRound()}>
               <span>{openBusy ? 'Opening…' : 'Open the next round'}</span>
             </button>
           )}
@@ -565,6 +543,9 @@ export function GuestFlow() {
             </button>
           )}
         </div>
+        {round && !commitOpen && !contribution && (!identity || !registered) && (
+          <p style={{ color: 'var(--ag-slate)' }} data-testid="add-open-gate">Opening a round is enabled once this path has a registered key, so the round you open is one you can join. Using QoreX? Switch to the QoreX path above.</p>
+        )}
         {openMsg && <p role="status" data-testid="add-open-msg">{openMsg}</p>}
         {!registered && identity && <p style={{ color: 'var(--ag-slate)' }}>Register your key first — a commit is only accepted from a registered key.</p>}
         {round && !commitOpen && round.status === 'Open' && (
@@ -683,6 +664,7 @@ export function GuestFlow() {
           raw={`Views.digestGuest(${round.round}, ${identity.evm}, secretCommit, ${round.commitEnd})\nsecretCommit = keccak256(abi.encode(keccak256("ASTRAGAL_SECRET_V1"), 9800, ${LIVE_CORE}, ${round.round}, ${identity.evm}, secret))\nThe secret itself is never shown and never sent before the reveal.`}
           onConfirm={() => void doCommit()}
           onCancel={() => setReview(false)}
+          blocked={commitOpen ? undefined : `Round ${round.round}'s commit window closed at block ${round.commitEnd.toLocaleString()}. Nothing was signed; join the next round.`}
         />
       )}
     </div>

@@ -19,6 +19,7 @@ export function SignReviewSheet({
   onConfirm,
   onCancel,
   hideConfirm,
+  blocked,
 }: {
   title: string;
   rows: ReviewRow[];
@@ -29,6 +30,9 @@ export function SignReviewSheet({
    *  button is hidden entirely — a "Sign and send" that signs nothing is
    *  a fake action. The sheet is then review-only with a Close button. */
   hideConfirm?: boolean;
+  /** Set when the action can no longer be sent (e.g. its window closed):
+   *  the confirm button is replaced by this reason. */
+  blocked?: string;
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
@@ -76,14 +80,19 @@ export function SignReviewSheet({
             <span>{copied ? 'Copied' : 'Copy payload'}</span>
           </button>
         </details>
+        {blocked && (
+          <p role="alert" className="ag-err" data-testid="review-blocked" style={{ marginTop: 16 }}>
+            {blocked}
+          </p>
+        )}
         <div style={{ display: 'flex', gap: 12, marginTop: 20 }}>
-          {!hideConfirm && (
+          {!hideConfirm && !blocked && (
             <button type="button" className="ag-btn ag-btn--primary" data-testid="confirm-approve" ref={confirmRef} onClick={onConfirm}>
               <span>Sign and send</span>
             </button>
           )}
           <button type="button" className="ag-btn" data-testid="review-close" onClick={onCancel}>
-            <span>{hideConfirm ? 'Close' : 'Cancel'}</span>
+            <span>{hideConfirm || blocked ? 'Close' : 'Cancel'}</span>
           </button>
         </div>
       </div>

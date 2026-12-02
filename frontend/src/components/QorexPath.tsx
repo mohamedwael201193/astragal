@@ -6,7 +6,9 @@ import {
   qorexCanSign,
   qorexCanSignMessage,
   qorexConnect,
-  qorexNative,
+  rememberedQorexAddr,
+  rememberQorexAddr,
+  useQorexNative,
   qorexSignCheck,
   qorexSignDigest,
   qor1ToEvm,
@@ -20,12 +22,11 @@ import {
   loadContribution,
   openNextRound,
   pqcKeyStatus,
-  readLatestRound,
   revealGuest,
   type Contribution,
   type KeyStatus,
-  type RoundSnapshot,
 } from '../lib/guest';
+import { headOf, useHeadBlock, useLatestRound } from '../lib/head';
 import { LIVE_CORE, PROOF_TX, shortHash } from '../lib/labels';
 
 /**
@@ -46,7 +47,6 @@ import { LIVE_CORE, PROOF_TX, shortHash } from '../lib/labels';
 
 const EXPLORER_TX = (h: string) => `https://explore.qore.network/tx/${h.replace(/^0x/, '').toUpperCase()}`;
 const MEMO = 'astragal:qorex-check';
-const POLL_MS = 10_000;
 
 function msg(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
@@ -55,7 +55,7 @@ function msg(e: unknown): string {
 }
 
 export function QorexPath() {
-  const native = qorexNative();
+  const native = useQorexNative();
   const [addr, setAddr] = useState<string | null>(null);
   const evm = addr ? safeEvm(addr) : null;
   const [connectState, setConnectState] = useState<StepState>('wait');
@@ -69,8 +69,8 @@ export function QorexPath() {
 
   const [keyStatus, setKeyStatus] = useState<KeyStatus | null>(null);
 
-  const [round, setRound] = useState<RoundSnapshot | null>(null);
-  const [roundErr, setRoundErr] = useState<string | null>(null);
+  const { round, error: roundErr, refresh: refreshRound } = useLatestRound();
+  const head = headOf(round, useHeadBlock());
   const [contribution, setContribution] = useState<Contribution | null>(null);
   const [joinState, setJoinState] = useState<StepState>('idle');
   const [joinPhase, setJoinPhase] = useState<string | null>(null);
@@ -81,21 +81,6 @@ export function QorexPath() {
   const revealGuard = useRef<number | null>(null);
   const [openMsg, setOpenMsg] = useState<string | null>(null);
   const [openBusy, setOpenBusy] = useState(false);
-
-  /* live round */
-  useEffect(() => {
-    let alive = true;
-    const tick = () =>
-      readLatestRound()
-        .then((r) => alive && (setRound(r), setRoundErr(null)))
-        .catch((e) => alive && setRoundErr(e instanceof Error ? e.message : String(e)));
-    void tick();
-    const id = setInterval(() => void tick(), POLL_MS);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
 
   /* key registry for the wallet's address (precompile 0x0A02) */
   const refreshKey = useCallback(async () => {
@@ -127,6 +112,7 @@ export function QorexPath() {
     try {
       const a = await qorexConnect(native);
       setAddr(a);
+      rememberQorexAddr(a);
       setConnectState('done');
       setTxState('wait');
     } catch (e) {
@@ -134,6 +120,16 @@ export function QorexPath() {
       setConnectState('fail');
     }
   };
+
+  /* Reconnect on reload when this site was connected before. QoreX answers
+     without a popup for an already-approved site; if it asks, the user sees it. */
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!native || addr || autoTried.current || !rememberedQorexAddr()) return;
+    autoTried.current = true;
+    void connect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [native, addr]);
 
   const sendHybrid = async () => {
     if (!native || !addr) return;
@@ -156,8 +152,9 @@ export function QorexPath() {
   };
 
   const registered = !!keyStatus?.registered && !!keyStatus?.possessionProven && keyStatus.algoId === 1;
-  const commitOpen = !!round && round.status === 'Open' && round.asOfBlock < round.commitEnd;
-  const revealOpen = !!round && !!contribution && round.round === contribution.round && round.asOfBlock >= round.commitEnd && round.asOfBlock < round.ackEnd;
+  const now = head ?? 0;
+  const commitOpen = !!round && round.status === 'Open' && now < round.commitEnd;
+  const revealOpen = !!round && !!contribution && round.round === contribution.round && now >= round.commitEnd && now < round.ackEnd;
 
   const join = async () => {
     if (!native || !addr || !evm || !round) return;
@@ -207,7 +204,7 @@ export function QorexPath() {
     try {
       const r = await openNextRound();
       setOpenMsg(`A new round was opened${r.txHash ? ` (tx ${shortHash(r.txHash)})` : ''}. It appears here within a few seconds.`);
-      setTimeout(() => readLatestRound().then(setRound).catch(() => undefined), 3000);
+      setTimeout(refreshRound, 3000);
     } catch (e) {
       setOpenMsg(msg(e).replace(/^[A-Za-z]+: /, ''));
     } finally {
@@ -315,7 +312,7 @@ export function QorexPath() {
           {round && !contribution && (
             <p className="ag-mono" style={{ margin: '8px 0 0' }} data-testid="qx-round">
               Round {round.round} · {round.status}
-              {commitOpen ? ` · commit closes at block ${round.commitEnd.toLocaleString()} (${(round.commitEnd - round.asOfBlock).toLocaleString()} blocks left)` : ''}
+              {commitOpen ? ` · commit closes at block ${round.commitEnd.toLocaleString()} (${(round.commitEnd - now).toLocaleString()} blocks left)` : ''}
             </p>
           )}
           {!contribution && (
@@ -330,7 +327,7 @@ export function QorexPath() {
                 <span>{joinState === 'work' ? 'Joining…' : commitOpen ? `Join round ${round?.round} with QoreX` : 'Waiting for an open round'}</span>
               </button>
               {round && !commitOpen && (
-                <button type="button" className="ag-btn" data-testid="qx-open-round" disabled={openBusy} onClick={() => void openRound()}>
+                <button type="button" className="ag-btn" data-testid="qx-open-round" disabled={openBusy || !registered} title={registered ? undefined : 'Register your key (step 2) first, so you can join the round you open'} onClick={() => void openRound()}>
                   <span>{openBusy ? 'Opening…' : 'Open the next round'}</span>
                 </button>
               )}
@@ -421,6 +418,7 @@ export function QorexPath() {
           raw={`digest = Views.digestGuest(${round.round}, ${evm}, secretCommit, ${round.commitEnd})\nQoreX signs "qorechain-msg-v1|qorechain-diana|0x<digest>" (99 bytes)\ncore ${LIVE_CORE}: pqcKeyStatus(${evm}) then pqcVerify(pubkey, sig, message)`}
           onConfirm={() => void join()}
           onCancel={() => setJoinReview(false)}
+          blocked={commitOpen ? undefined : `Round ${round.round}'s commit window closed at block ${round.commitEnd.toLocaleString()}. Nothing was signed; join the next round.`}
         />
       )}
     </section>

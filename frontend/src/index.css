@@ -654,3 +654,7 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 @media (max-width: 860px) {
   .ag-hud--mast { width: 150px; }
 }
+
+/* A tag inside a lead sentence ("Recorded" -> "Live") keeps one width, so swapping it when the
+   live read lands never re-wraps the paragraph (CLS on /judges at 390). */
+.ag-lead .ag-tag { min-width: 92px; justify-content: center; }

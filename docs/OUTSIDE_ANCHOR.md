@@ -115,8 +115,8 @@ it as the flip.
 > Hi — I'm Mohamed (devmo), building Astragal for the Quantum Pass
 > track: a randomness beacon where an anchor commits a secret, keepers
 > ack it, and if the anchor aborts the keepers reconstruct it on chain
-> (live on Diana testnet, rounds 9 + 11, all txs public). Our A/B demo
-> pair is fully team-run, and reviewers rightly want one round with an
+> (live on Diana testnet, rounds 9 + 11, all txs public). Our A/B fault
+> pair is fully operator-run, and reviewers rightly want one round with an
 > OUTSIDE anchor — someone independent, own keys, own funding — to prove
 > the abort isn't staged.
 >

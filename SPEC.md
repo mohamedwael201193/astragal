@@ -13,8 +13,8 @@ copied verbatim except the changes listed in the changelog below.
   the BLS12-381 beacon). Decision: **drand evmnet only**, in every reference — spec, proto,
   contracts, frontend `/verify` panel, README, video. The BLS12-381 beacon is
   never used.
-- **DOCK 1 (review): A/B demo control is genuinely independent.**
-  §2.17 rewritten: the fault demo is a PAIR of LIVE rounds (fault round +
+- **DOCK 1 (review): A/B fault-pair control is genuinely independent.**
+  §2.17 rewritten: the fault/control evidence is a PAIR of LIVE rounds (fault round +
   independent control round where the same anchor cooperates and reveals),
   plus a LAB-only secret-reuse byte check. The old three-arm recompute is
   kept only as a correctly-labelled recompute check, not as the
@@ -510,7 +510,7 @@ So Astragal's pure mode does not depend on any classical assumption beyond the h
 
 ## 2.12 Liveness and operation (no calendar: cadence is configuration)
 
-- Rounds are **demand-driven** (a visitor tapping "Add randomness", a consumer calling `openRound`, a router request) plus a **published cadence** ("Astragal Hour": a LIVE round opens on the cadence below while the budget guard allows; LAB fault-demo rounds on their own cadence). **Idle cadence 60 min; burst cadence 20 min for a configurable number of rounds after any OUTSIDE commit or router request.** The cadence is data in `ops/budget.json`, shown on `/` as a LIVE "next scheduled open" estimate. Block time makes it approximate. The cadence tapers (longer interval) automatically when the relayer float falls below the guard (7.4); it never shortens windows.
+- Rounds are **demand-driven** (a visitor tapping "Add randomness", a consumer calling `openRound`, a router request) plus a **published cadence** ("Astragal Hour": a LIVE round opens on the cadence below while the budget guard allows; LAB fault/control rounds on their own cadence). **Idle cadence 60 min; burst cadence 20 min for a configurable number of rounds after any OUTSIDE commit or router request.** The cadence is data in `ops/budget.json`, shown on `/` as a LIVE "next scheduled open" estimate. Block time makes it approximate. The cadence tapers (longer interval) automatically when the relayer float falls below the guard (7.4); it never shortens windows.
 - The **driver** (`keeper/driver.mjs`, run by a GitHub Actions job that loops about 55 min and is re-triggered hourly, plus runnable from any machine) performs, per tick of about 3 s: `openRound` on cadence, house guest/anchor contributions, house keeper acks and share posts, `closeAcks`, `finalize`, `settleAnchor`, raffle `createRaffle`/`draw`, router `fulfil`, A/B fault rounds on LAB, and health logging. Every step is also permissionless, so a stopped driver stalls liveness only.
 - **House contributors** (a bot guest and two bot anchors) run every LIVE round so rounds are never empty; they are labelled TEAM, counted separately from outsiders on every screen, and never described as independence.
 - **Keeper independence target (A1):** at most 2 of 5 seats TEAM (so the team alone cannot reach `T = 3`) and at least 3 OUTSIDE; the **computed independence status** and the seat table with funding trace (2.16) are shown on `/judges`. If fewer than 3 outsiders hold seats at submission, ship anyway with the true numbers and the status TEAM-HEAVY or PARTIAL, and say so.
@@ -598,7 +598,7 @@ Funding trace: first inbound native transfer to the address (REST tx search on `
 - A handle (GitHub or Telegram name) is displayed only if the operator published it themselves (a PR to `ops/handles.json` or a signed message); it is shown as "claimed handle, unverified".
 - **Raffle disclosure (J1-04):** the house guest enters at most one entry per raffle. If no OUTSIDE winner exists in recorded history, every raffle surface says "TEAM entrants only so far" in plain words.
 
-## 2.17 Live A/B fault demo (A3) — independent control round, not a tautology
+## 2.17 Live A/B fault pair (A3) — independent control round, not a tautology
 
 > **DOCK 1 design (review).** The v2 plan's control arm was rebuilt
 > from the preimage of X's commitment — which IS X's secret. That is a
@@ -606,15 +606,15 @@ Funding trace: first inbound native transfer to the address (REST tx search on `
 > dock. This section replaces it with a genuinely independent control.
 
 Fault rounds run on the **LAB** instance on their own cadence for fast
-iteration, and the demo PAIR runs on **LIVE** (the same bytecode as LAB,
-team-run keepers on LAB, honestly labelled). Scenario: two house anchors,
+iteration, and the fault/control pair runs on **LIVE** (the same bytecode as LAB,
+operator-run keepers on LAB, honestly labelled). Scenario: two house anchors,
 `X` ("aborting") and `Y` ("control"), one guest, five keepers. Both anchors
 commit with fully consistent dealing and are certified (`>= A` acks). `Y`
 reveals normally. `X` never reveals. After `revealEnd` three keepers post
 shares, `reconstruct` runs, `finalize` runs, `settleAnchor(X)` pays the 10%
 penalty to the posting keepers. Everything is a mined tx and is archived.
 
-### The demo is a PAIR of rounds, not one round
+### The evidence is a PAIR of rounds, not one round
 
 | Round | What happens | Anchor X |
 |---|---|---|
@@ -622,7 +622,7 @@ penalty to the posting keepers. Everything is a mined tx and is archived.
 | **Control round C** | The SAME anchor X commits a FRESH secret, is certified, and REVEALS normally. A genuinely independent on-chain execution in which X cooperates. | cooperates; term included via `AnchorRevealed` |
 
 The two rounds run back-to-back with the same keeper committee and anchor
-set. The demo page shows both rounds side by side (round ids, tx hashes,
+set. The lab page shows both rounds side by side (round ids, tx hashes,
 inclusion of X's term in both, final values) with this exact claim:
 *"Round F finalized with X included via reconstruction; round C finalized
 with X included via reveal. The observable outcome — X's term included,
@@ -639,7 +639,7 @@ round is a real round, not a simulation.
 ### LAB-only secret-level cross-execution check
 
 On LAB, the fault/control pair deliberately reuses the SAME secret
-`(s, seed)` in both rounds (labelled "demo-only secret reuse — never on
+`(s, seed)` in both rounds (labelled "LAB-only secret reuse — never on
 LIVE"). Then a juror checks byte-for-byte from chain data:
 `reconstructed secret (round F) == revealed secret (round C)`. Two
 independent executions, one secret, equality verified from logs — not derived
@@ -700,7 +700,7 @@ not run.
 - No dice wagering, no house role, no owner anywhere. Dice is free play.
 - drand: off chain (Mode B) by default; on chain (Mode C) only if P18 passed; CLASSICAL label always; **evmnet only, never quicknet** (J1-01).
 - Independence: TEAM cap 2 is the **target**; the system can run TEAM-HEAVY when outsiders have not joined, **labelled as such**; as outsiders arrive, TEAM seats are vacated (seat rotation); the team never lends bonds to counted OUTSIDE seats. Funding-trace failure means UNTRACED, never OUTSIDE (J1-03).
-- A/B demo: fault/control PAIR on LIVE (independent control round) + LAB-only secret-reuse byte check; three-arm recompute is a correctness check only (DOCK 1).
+- A/B fault pair: fault/control PAIR on LIVE (independent control round) + LAB-only secret-reuse byte check; three-arm recompute is a correctness check only (DOCK 1).
 - Cadence: idle 60 min, burst 20 min; windows are never shortened to save gas.
 - No predicted scores, no "first", no "unbiasable" in any public document.
 - Contract size split (registry + core + settlement + views; Shamir/PqLib as linked

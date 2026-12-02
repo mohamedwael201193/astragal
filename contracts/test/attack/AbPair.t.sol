@@ -7,7 +7,7 @@ import {Astragal} from "../../src/Astragal.sol";
 import {IAstragal} from "../../src/interfaces/IAstragal.sol";
 
 /// @title AbPairTest
-/// @notice The DOCK-1 A/B demo as on-chain tests (Spec 2.17): a fault round F
+/// @notice The DOCK-1 A/B fault pair as on-chain tests (Spec 2.17): a fault round F
 ///      and an independent control round C run back-to-back with the same
 ///      keeper committee and the same anchor X. F includes X's term via
 ///      reconstruction (10% penalty paid); C includes X's term via reveal.

@@ -54,7 +54,7 @@ const STEPS = [
   ['Envelope root matches', 'envelope bytes from EnvelopeSealed hash to envelopesRoot'],
   ['Acks counted', 'popcount >= A equals the certified set'],
   ['XOR equals on-chain value', 'XOR of all terms equals acc; output hash equals the on-chain value and the RoundFinalized log'],
-  ['Drand mix (CLASSICAL, evmnet)', 'fetch evmnet round R (v2 serves round + signature; randomness = sha256(signature) for this unchained beacon), show mixed = sha256(value || randomness) with the §2.10 quantum caveat'],
+  ['Drand mix (CLASSICAL, evmnet)', 'fetch evmnet round R (v2 serves round + signature; randomness = sha256(signature) for this unchained beacon), show mixed = sha256(value || randomness) with its quantum caveat (a classical BLS beacon)'],
 ];
 
 const DRAND_LATEST = 'https://api.drand.sh/v2/beacons/evmnet/rounds/latest';

@@ -242,7 +242,7 @@ export default function Lab() {
             <li>The two values differ — each round used fresh secrets.</li>
             <li>The same secret x is included in both rounds’ values.</li>
             <li>Recompute equals treatment in both rounds; dropping the anchor’s term changes the value in both rounds.</li>
-            <li>the reviewer independently recomputed all 10 checks PASS from chain txs/logs.</li>
+            <li>All 10 checks were recomputed again from the chain&rsquo;s transactions and logs, separately from the run that produced them: 10 of 10 pass.</li>
             <li>Team-run, disclosed: house anchor, house guest, TEAM keepers, TEAM driver — no OUTSIDE anchor yet.</li>
           </ul>
         </div>
@@ -251,12 +251,12 @@ export default function Lab() {
       <section style={{ marginTop: 48 }}>
         <h2 className="ag-h2">Attacks</h2>
         <p>
-          <Tag kind="SNAPSHOT" title="Attack lab runs in Phase 3/6" /> The first mined fault is the A/B pair above:
-          round {FAULT_ROUND}’s anchor aborted and the keepers reconstructed its secret. No A1–A24 attack row has been mined yet.
-          The lab runs A1–A24 (forged signature, legacy account, wrong share, inconsistent dealing, keeper withholding,
-          replay across rounds and instances, and more) — each with its mined tx, proof-receipt link, status, a Re-check
-          button that re-reads the receipt, and the reproduce command{' '}
-          <code className="ag-mono">node contracts/lab/attacks.mjs --only A6</code>.
+          <Tag kind="RECORDED" title="Mined receipts and Foundry tests" /> Mined on the live core: the fault round above (round {FAULT_ROUND}&rsquo;s
+          anchor aborted and the keepers rebuilt its secret) and two late commits in round 28, one validly signed and one with a garbage signature,
+          both reverted as Expired before any signature check (re-read them on <a className="ag-tap" href="/judges">Judges</a>, row 6). The other
+          attack cases, among them a forged signature, an unregistered key and a legacy key, are 15 Foundry tests in{' '}
+          <code className="ag-mono">contracts/test/attack/AttackLab.t.sol</code>, run in CI on every push with{' '}
+          <code className="ag-mono">forge test</code>. They are not mined.
         </p>
         {/* C-13(b): the second paragraph promised "Rows A17/A18 carry the
             label ..." and a "Filter: refused vs succeeded" — neither the

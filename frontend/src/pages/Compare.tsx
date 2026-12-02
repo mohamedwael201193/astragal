@@ -50,7 +50,7 @@ export default function Compare() {
   // wallets in 13 minutes); totalMinted is still 35 live, so it stands.
   const ROWS: Array<[string, string, string, string]> = [
     ...BASE_ROWS,
-    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.outside.providerRequestCount} requests from ${snap.outside.providerRequesters} addresses`, 'unproven until Phase 7; reported with real numbers'],
+    ['Live outside use (' + day + ')', 'none credible (27 of 35 mints from ten wallets in 13 minutes)', `${snap.outside.providerRequestCount} requests from ${snap.outside.providerRequesters} addresses`, 'none yet: every actor is ours (TEAM-HEAVY); reported with real numbers'],
   ];
   return (
     <main className="ag-wrap" style={{ paddingBlock: 48 }}>
@@ -82,7 +82,7 @@ export default function Compare() {
       <div style={{ overflowX: 'auto', marginTop: 24 }}>
         <table className="ag-table">
           <thead>
-            <tr><th>Dimension</th><th>Commit-reveal house (live)</th><th>Provider hash-chain (live)</th><th>Astragal (this plan)</th></tr>
+            <tr><th>Dimension</th><th>Commit-reveal house (live)</th><th>Provider hash-chain (live)</th><th>Astragal</th></tr>
           </thead>
           <tbody>
             {ROWS.map(([d, s, q, a]) => (
@@ -97,7 +97,7 @@ export default function Compare() {
         </table>
       </div>
       <p className="ag-scrollhint">Swipe → to see the Astragal column.</p>
-      <p style={{ color: 'var(--ag-slate)' }}>Last read: {read}; re-read in Phase 0 with cast call. Sources: repos cloned and read, chain state read by RPC (plan §1.3).</p>
+      <p style={{ color: 'var(--ag-slate)' }}>Last read: {read}. Sources: the projects&rsquo; repositories, cloned and read, and their chain state read over RPC.</p>
 
       <section style={{ marginTop: 32 }}>
         <h2 className="ag-h2">What Astragal borrows or credits</h2>

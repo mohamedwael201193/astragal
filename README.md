@@ -297,7 +297,7 @@ The values are the ones `AstragalViews` returns from `randomness(round)`, also s
 
 ### Consumer contracts in use
 
-Both items below were run by the team's own keys against the live testnet stack. They show the consumers working; they are not counted as outside users.
+Both items below were run by the team's own keys against the live testnet stack. They show the consumers working; they are not counted as outside addresses.
 
 | What | When | Transaction | Block |
 |---|---|---|---|

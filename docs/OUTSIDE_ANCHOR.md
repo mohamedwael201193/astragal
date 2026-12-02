@@ -2,7 +2,7 @@
 
 Condition recorded for an independent review (§1, §6):
 the A/B pair is proven as a mechanism, but every actor in rounds 9/11 is
-team-run. The +1 needs an **outside anchor** (or an outside keeper seat
+operator-run. The +1 needs an **outside anchor** (or an outside keeper seat
 held through rounds) in a scored live round. This note defines OUTSIDE,
 assesses what is feasible before the 2 Dec 23:59 UTC deadline, and proposes
 one concrete attempt. Nothing here relabels a team account: a relabelled
@@ -95,7 +95,7 @@ it as the flip.
   independence). If no volunteer answers within ~24 h of the post, the
   path is dead for this deadline. That is a finding, not a failure:
   Dock 1 stays 19, the score stays 82 (a tie), and the pair stands as a
-  team-run mechanism proof.
+  operator-run mechanism proof.
 
 ## 5. Timeline if a volunteer says yes (29 Nov → 2 Dec)
 

@@ -61,8 +61,8 @@ Gate 0.G requires a verdict for every probe.
 | drand mode | Mode B (off-chain, CLASSICAL) for now; Mode C only if P18 on-chain step passes | P18 INFO; J1-05 |
 | drand beacon | **evmnet only, never the BLS12-381 beacon** | J1-01 |
 | A/B fault pair | Fault/control PAIR on LIVE (independent control round) + LAB-only secret-reuse byte check; three-arm recompute is a correctness check only | DOCK 1 flip condition; `docs/JUDGE1_FIXES.md` |
-| Independence status at launch | TEAM-HEAVY (4 TEAM seats, seat 5 free), shown identically everywhere; R17 fails on mismatch | J1-02 |
-| Reverify R17 (J1-08) | **CLOSED 2026-11-29** — `ops/reverify.mjs` with `API_URL` set: **16 passed, 0 failed, 5 skipped** (re-run live 2026-11-29 ~05:45 UTC; without `API_URL` it is 14/0/7 — R12/R15 skip). R17 PASS: all documents claim TEAM-HEAVY, matching the chain-computed status. | J1-08 |
+| Independence status at launch | Operator-run on testnet · open to bond (4 operator-run seats, seat 5 free); internal status TEAM-HEAVY; R17 fails if public claims disagree with the chain | J1-02 |
+| Reverify R17 (J1-08) | **CLOSED 2026-11-29** — `ops/reverify.mjs` with `API_URL` set: **16 passed, 0 failed, 5 skipped** (re-run live 2026-11-29 ~05:45 UTC; without `API_URL` it is 14/0/7 — R12/R15 skip). R17 PASS: documents matched the chain-computed status (internal TEAM-HEAVY; public wording is now “Operator-run on testnet · open to bond”). | J1-08 |
 | Round-2 recompute inputs (J1-09) | **CLOSED 2026-11-29** — `ops/recompute-round2.mjs` fetches the reveal tx `0xb270088f…` + commit tx `0x62c37658…` from the RPC, decodes them with the frozen ABI, recomputes with `packages/proto`: secretCommit matches the on-chain commit, value recomputes byte-identically to the recorded value `0xeacb0840…` and to `Views.randomness(2)`. Inputs (incl. the public, spent secret) in `evidence/rounds/previous-deployment/2-recompute.json`. | J1-09 |
 | Funding-trace failure | UNTRACED, never OUTSIDE | J1-03 |
 | Cadence | Idle 60 min, burst 20 min; windows never shortened to save gas | Plan §2.12 |

@@ -26,6 +26,6 @@ if (outside >= 1 && team > 2) {
   console.log(`ROTATION ADVICE: ${outside} outside seat(s) held and TEAM=${team} > 2 — a TEAM keeper should run leaveSeat so an outsider can claim the seat (target TEAM <= 2, OUTSIDE >= 3 for INDEPENDENT).`);
 }
 if (j.independenceStatus === 'TEAM-HEAVY') {
-  console.log('NOTE: status is TEAM-HEAVY — label it as such on /, /judges, the README badge and the video. Do not claim more.');
+  console.log('NOTE: internal status is TEAM-HEAVY — public wording is “Operator-run on testnet · open to bond” on /, /judges, the README and the film. Do not claim more.');
 }
 process.exit(0);

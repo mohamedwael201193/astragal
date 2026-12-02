@@ -69,14 +69,15 @@ as of block 10957774, epoch 3): seats 1–4 held by TEAM addresses
 (`0xc4CE…`, `0xAE18…`, `0x3b35…`, `0x07Be…`), all funded by the deployer
 `0x8ab5…` (one funding group), all `kemPinOk: true`; seat 5 empty.
 Reverify R20 computes OUTSIDE seats = 0, funding groups = 0, team = 4.
-Status is TEAM-HEAVY: the team holds 4 of 5 seats, above the target of
+The public label is “Operator-run on testnet · open to bond” (internal
+status TEAM-HEAVY): we operate 4 of 5 keeper seats, above the target of
 at most 2 TEAM seats (SPEC §2.16). The threshold argument (fewer than
 `T = 3` colluding keepers) therefore rests on process honesty today,
 not on the seat distribution. `docs/OUTSIDE_ANCHOR.md` defines the
 outside-seat bar (independent party, own funding traceable on chain,
 own keys the team never sees, not team-operated); no outside anchor or
-keeper exists yet. Any claim of independence while the status is
-TEAM-HEAVY is false, and reverify R17 fails the build if a document
+keeper exists yet. Any claim of independence while the seats are operator-run (internal
+status TEAM-HEAVY) is false, and reverify R17 fails the build if a document
 claims a status the chain does not show (`ops/reverify.mjs`).
 
 ## 3. Trust assumptions
@@ -213,7 +214,7 @@ These are open at writing (2026-11-29). None is hidden; each names its
 owner or its blocker.
 
 1. **No outside anchor or keeper yet.** The A/B pairs (9/11, 12/13) are
-   100% team-run: same house anchor `0xE173…`, same house guest, TEAM
+   100% operator-run: same house anchor `0xE173…`, same house guest, TEAM
    keepers, TEAM driver. A hostile reviewer cannot distinguish a genuine
    abort from a staged one. Owner: the project owner must send the
    Path A ask (`docs/OUTSIDE_ANCHOR.md`); fallback is 30 Nov EOD.

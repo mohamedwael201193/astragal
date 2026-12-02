@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { rpcCall } from './rpc';
 import { readLatestRound, type RoundSnapshot } from './guest';
+import { API_URL } from './labels';
 
 /**
  * Shared, block-based live reads. One eth_blockNumber every 6 s (about four
@@ -84,4 +85,23 @@ export function useVisibleInterval(fn: () => void, ms: number) {
       document.removeEventListener('visibilitychange', run);
     };
   }, [ms]);
+}
+
+export interface Cadence { autoDrive: boolean; driveIdleMin: number; openCooldownMin: number; blockSeconds: number }
+
+/** The API's published round cadence (null until /api/health answers or if it does not publish it). */
+export function useCadence(): Cadence | null {
+  const q = useQuery<Cadence | null>({
+    queryKey: ['cadence'],
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/api/health`);
+      if (!res.ok) return null;
+      const j = (await res.json()) as { cadence?: Cadence };
+      return j.cadence ?? null;
+    },
+    staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
+    retry: false,
+  });
+  return q.data ?? null;
 }

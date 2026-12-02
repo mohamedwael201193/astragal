@@ -624,3 +624,9 @@ textarea, input[type="text"], input:not([type]) { border: 1.5px solid var(--ag-i
 .ag-why{margin:12px 0 0;padding:10px 14px;border:1px solid var(--ag-line);border-radius:12px;background:var(--ag-card)}
 .ag-why summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .ag-why p{margin:8px 0 0;color:var(--ag-slate)}
+.ag-clock{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ag-line);border-radius:12px;background:var(--ag-card)}
+.ag-clock--commit{border-color:var(--ag-verdigris)}
+.ag-clock__row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px}
+.ag-clock__row strong{font-size:16px}
+.ag-clock .ag-meter{margin-top:8px}
+.ag-clock__hint{margin:6px 0 0;font-size:14px;color:var(--ag-slate)}

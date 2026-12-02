@@ -26,6 +26,7 @@ import {
   type RegisterProgress,
 } from '../lib/guest';
 import { headOf, useHeadBlock, useLatestRound } from '../lib/head';
+import { RoundClock } from './RoundClock';
 
 /**
  * GuestFlow — the real visitor flow on /add: key → register → contribute.
@@ -521,6 +522,7 @@ export function GuestFlow() {
           commit window, then a reveal of the secret once the window closes. Your term is XORed into the round value.
         </p>
         {roundErr && <p role="alert" style={{ color: 'var(--ag-oxide)' }}>Reading the live round failed: {roundErr}</p>}
+        <RoundClock round={round} head={head} />
         {roundLine}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
           <button
@@ -656,7 +658,7 @@ export function GuestFlow() {
           rows={[
             { key: 'Round', value: `${round.round} · ${round.status}`, critical: true },
             { key: 'Action', value: 'guest commit (ML-DSA-87 signed)', critical: true },
-            { key: 'Deadline block', value: round.commitEnd.toLocaleString(), critical: true },
+            { key: 'Deadline block', value: `${round.commitEnd.toLocaleString()} · ${Math.max(0, round.commitEnd - now).toLocaleString()} blocks (about ${Math.max(0, Math.round((round.commitEnd - now) * 1.5))} s) left`, critical: true },
             { key: 'From', value: identity.evm },
             { key: 'Fee', value: 'Sponsored — 0 QOR from you' },
             { key: 'Secret', value: 'Stored on this device before sending; revealed after the commit window' },

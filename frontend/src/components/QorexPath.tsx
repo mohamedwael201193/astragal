@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SignReviewSheet } from './SignReviewHost';
 import { Stepper, type StepState, type StepView } from './Stepper';
+import { RoundClock } from './RoundClock';
 import {
   qorexCanSign,
   qorexCanSignMessage,
@@ -309,6 +310,7 @@ export function QorexPath() {
             </p>
           )}
           {roundErr && <p role="alert" className="ag-err">Reading the live round failed: {roundErr}</p>}
+          {!contribution && <RoundClock round={round} head={head} />}
           {round && !contribution && (
             <p className="ag-mono" style={{ margin: '8px 0 0' }} data-testid="qx-round">
               Round {round.round} · {round.status}
@@ -410,7 +412,7 @@ export function QorexPath() {
           rows={[
             { key: 'Round', value: `${round.round} · ${round.status}`, critical: true },
             { key: 'Action', value: 'guest commit, signed by QoreX with ML-DSA-87', critical: true },
-            { key: 'Deadline block', value: round.commitEnd.toLocaleString(), critical: true },
+            { key: 'Deadline block', value: `${round.commitEnd.toLocaleString()} · ${Math.max(0, round.commitEnd - now).toLocaleString()} blocks (about ${Math.max(0, Math.round((round.commitEnd - now) * 1.5))} s) left`, critical: true },
             { key: 'Guest', value: `${addr} (${evm})` },
             { key: 'Fee', value: 'Sponsored: 0 QOR from you' },
             { key: 'Secret', value: 'made and stored on this device; revealed after the commit window' },

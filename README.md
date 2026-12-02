@@ -4,6 +4,15 @@
 
 # Astragal
 
+[![CI](https://github.com/mohamedwael201193/astragal/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamedwael201193/astragal/actions/workflows/ci.yml)
+[![reverify](https://github.com/mohamedwael201193/astragal/actions/workflows/reverify.yml/badge.svg)](https://github.com/mohamedwael201193/astragal/actions/workflows/reverify.yml)
+![Track: Quantum Pass](https://img.shields.io/badge/track-Quantum%20Pass-1f3a8a)
+![Chain: QoreChain Diana testnet 9800](https://img.shields.io/badge/chain-Diana%20testnet%209800-0b7a5a)
+![Foundry: 226 tests](https://img.shields.io/badge/foundry-226%20tests%20pass-4b5563)
+![Signatures: ML-DSA-87](https://img.shields.io/badge/signatures-ML--DSA--87-6d28d9)
+![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
+![Testnet only](https://img.shields.io/badge/testnet-only-b45309)
+
 **A many-party, post-quantum randomness beacon for QoreChain.**
 Anyone adds entropy from a phone. Bonded anchors deal verifiable shares to a keeper committee. A sealed round yields one 32-byte value that no single party can predict, that an aborting anchor cannot withhold, that any contract reads with one call, and that a browser recomputes.
 
@@ -14,6 +23,30 @@ Scaffolded with `npx create-qorechain-dapp apps/web --template viem-wagmi --netw
 [Live app](https://astragal-app.vercel.app) &nbsp;|&nbsp; [Join with QoreX](https://astragal-app.vercel.app/add) &nbsp;|&nbsp; [For judges](https://astragal-app.vercel.app/judges) &nbsp;|&nbsp; [Live API health](https://astragal-api.onrender.com/api/health) &nbsp;|&nbsp; [Demo film (2:13)](docs/media/astragal-demo.mp4)
 
 </div>
+
+## Contents
+
+1. [Astragal in 60 seconds](#astragal-in-60-seconds)
+2. [At a glance](#at-a-glance)
+3. [Verify it in two minutes](#verify-it-in-two-minutes)
+4. [Quantum Pass checklist](#quantum-pass-checklist)
+5. [The problem](#the-problem)
+6. [The solution](#the-solution)
+7. [How a round works](#how-a-round-works)
+8. [Why an aborting anchor cannot withhold](#why-an-aborting-anchor-cannot-withhold)
+9. [Deep QoreChain integration](#deep-qorechain-integration)
+10. [QoreX and the create-qorechain-dapp starter](#qorex-and-the-create-qorechain-dapp-starter)
+11. [Contracts and addresses](#contracts-and-addresses)
+12. [Testnet addresses](#testnet-addresses)
+13. [Proofs, each with a link](#proofs-each-with-a-link)
+14. [Verify it yourself](#verify-it-yourself)
+15. [Use the randomness in a contract](#use-the-randomness-in-a-contract)
+16. [The app](#the-app)
+17. [What we used](#what-we-used)
+18. [Run and test](#run-and-test)
+19. [Repository map](#repository-map)
+20. [Credits](#credits)
+21. [License](#license)
 
 ## Astragal in 60 seconds
 

@@ -130,9 +130,15 @@ export const MLDSA87_SIG_BYTES = 4627;
  * hex that is exactly the 99-byte message the Astragal core passes to pqcVerify (0x0A01),
  * so the chain checks this signature against the key QoreX registered for the account.
  */
+/** The exact string passed to QoreX signArbitrary: "0x" + the 32-byte digest, nothing else. */
+export function qorexSignData(digest: `0x${string}`): `0x${string}` {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(digest)) throw new Error('digest must be 32 bytes');
+  return `0x${digest.slice(2).toLowerCase()}`;
+}
+
 export async function qorexSignDigest(native: QoreXNative, signer: string, digest: `0x${string}`): Promise<`0x${string}`> {
   if (!native.signArbitrary) throw new Error('This QoreX build cannot sign messages.');
-  const data = `0x${digest.slice(2).toLowerCase()}`;
+  const data = qorexSignData(digest);
   const r = await native.signArbitrary(QOREX_CHAIN_ID, signer, data);
   const pq = r?.pq?.signature;
   if (!pq) throw new Error('QoreX returned no ML-DSA-87 signature layer.');

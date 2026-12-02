@@ -5,6 +5,7 @@ import {
   guestDigestOf,
   identityOf,
   pqMessage,
+  guestCommitRelayBody,
   runLocalLabRound,
   secretCommitOf,
   signDigest,
@@ -98,5 +99,21 @@ describe('LAB round (local, real crypto)', () => {
     const commits = new Set(lab.participants.map((p) => p.secretCommit));
     expect(commits.size).toBe(3);
     for (const p of lab.participants) expect(BigInt(p.secret) < FIELD_PRIME).toBe(true);
+  });
+});
+
+describe('the commit relay body', () => {
+  it('carries the commitment and the signature, never the secret preimage', () => {
+    const body = guestCommitRelayBody({
+      round: 86,
+      guest: '0xd9463df789fdfdfb22ea4cc2188288443ccfd93a',
+      secretCommit: `0x${'ab'.repeat(32)}`,
+      deadline: 11122800,
+      sig: `0x${'cd'.repeat(4627)}`,
+    });
+    expect(Object.keys(body).sort()).toEqual(['deadline', 'guest', 'round', 'secretCommit', 'sig']);
+    expect(body).not.toHaveProperty('secret');
+    expect(JSON.stringify(body)).not.toMatch(/secret":/);
+    expect(body.secretCommit).toBe(`0x${'ab'.repeat(32)}`);
   });
 });

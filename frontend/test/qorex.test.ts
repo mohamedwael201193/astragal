@@ -31,7 +31,8 @@ describe('qorex helpers', () => {
   });
 });
 
-import { qor1ToEvm, qorexSignDigest, MLDSA87_SIG_BYTES } from '../src/lib/qorex';
+import { qor1ToEvm, qorexSignData,
+  qorexSignDigest, MLDSA87_SIG_BYTES } from '../src/lib/qorex';
 
 describe('QoreX joins a round with its own key', () => {
   it('maps qor1 to the same 20 bytes as 0x (the QoreX test wallet, read on chain)', () => {
@@ -58,5 +59,16 @@ describe('QoreX joins a round with its own key', () => {
   it('refuses a reply without the post-quantum layer', async () => {
     const native = { enable: async () => undefined, signAndBroadcast: async () => ({}), signArbitrary: async () => ({ signature: 'abc' }) };
     await expect(qorexSignDigest(native, 'qor1x', `0x${'00'.repeat(32)}`)).rejects.toThrow(/ML-DSA-87/);
+  });
+});
+
+describe('the signArbitrary data is only the digest', () => {
+  it('is 0x plus 32 lowercase bytes and never includes a secret or JSON', () => {
+    const digest = `0x${'AB'.repeat(32)}` as const;
+    const data = qorexSignData(digest);
+    expect(data).toBe(`0x${'ab'.repeat(32)}`);
+    expect(data).toHaveLength(66);
+    expect(data.startsWith('{') || data.includes('secret')).toBe(false);
+    expect(() => qorexSignData('0x1234' as const)).toThrow(/32 bytes/);
   });
 });

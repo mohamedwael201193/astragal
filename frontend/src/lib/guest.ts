@@ -608,6 +608,24 @@ export async function commitGuest(identity: Identity, round: number): Promise<Co
   return commitGuestSigned(identity.evm, round, (digest) => signDigest(identity.pqcSecretKey, digest));
 }
 
+
+/** Body posted to /api/commit/guest. The secret preimage is never included. */
+export function guestCommitRelayBody(input: {
+  round: number;
+  guest: `0x${string}`;
+  secretCommit: `0x${string}`;
+  deadline: number;
+  sig: `0x${string}`;
+}) {
+  return {
+    round: input.round,
+    guest: input.guest,
+    secretCommit: input.secretCommit,
+    deadline: input.deadline,
+    sig: input.sig,
+  };
+}
+
 /** The commit flow with any ML-DSA-87 signer: the in-browser key, or the QoreX
  *  wallet's own registered key (QoreSign signArbitrary over "0x" + digest, which
  *  is byte-for-byte the 99-byte message the contract hands to pqcVerify). */
@@ -646,13 +664,13 @@ export async function commitGuestSigned(
   onStep?.('relay');
   const body = await apiJson('/api/commit/guest', {
     method: 'POST',
-    body: JSON.stringify({
+    body: JSON.stringify(guestCommitRelayBody({
       round,
       guest,
       secretCommit,
       deadline: snap.commitEnd,
       sig: signature,
-    }),
+    })),
   });
   contribution.commitTx = body.txHash as string | undefined;
   await putContribution(contribution);

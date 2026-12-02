@@ -115,11 +115,22 @@ async function main() {
     if (bad === 0) PASS('R1', `${Object.keys(deployments.contracts).length} contracts have matching runtime code`);
   }
 
-  // R2: precompiles + constants. Needs ABI-encoded calls (precompiles(),
-  // VERIFY_PC, KEYS_PC, N/T/A); those selectors come from the frozen ABI at
-  // gate 2.G. Until then this is an honest SKIP, never a PASS.
+  // R2: precompiles() and the VERIFY_PC / KEYS_PC immutables on the live
+  // core must be the lowercase 0x...0a01 / 0x...0a02 pair.
   if (!deployments?.contracts?.astragal) SKIP('R2', 'no astragal deployment recorded');
-  else SKIP('R2', 'ABI-encoded precompile/constant checks land with the frozen ABI (gate 2.G)');
+  else {
+    try {
+      const core = deployments.contracts.astragal.address;
+      const sel = (sig) => keccak256Hex(Buffer.from(sig)).slice(0, 10);
+      const addr = (hex, i = 0) => `0x${hex.slice(2 + i * 64 + 24, 2 + (i + 1) * 64)}`.toLowerCase();
+      const pair = await rpc('eth_call', [{ to: core, data: sel('precompiles()') }, 'latest']);
+      const v = await rpc('eth_call', [{ to: core, data: sel('VERIFY_PC()') }, 'latest']);
+      const k = await rpc('eth_call', [{ to: core, data: sel('KEYS_PC()') }, 'latest']);
+      const V = '0x0000000000000000000000000000000000000a01', K = '0x0000000000000000000000000000000000000a02';
+      if (addr(pair, 0) === V && addr(pair, 1) === K && addr(v) === V && addr(k) === K) PASS('R2', 'precompiles() and VERIFY_PC/KEYS_PC equal 0x...0a01 / 0x...0a02 on the live core');
+      else FAIL('R2', `precompile mismatch: ${addr(pair, 0)} ${addr(pair, 1)} ${addr(v)} ${addr(k)}`);
+    } catch (e) { FAIL('R2', `read failed: ${String(e?.message ?? e).slice(0, 100)}`); }
+  }
 
   // R3: recorded EVM tx hashes mined with recorded status.
   // README hashes classified against the chain by ops/record-readme-hashes.mjs:
@@ -176,9 +187,9 @@ async function main() {
     if (bad === 0) PASS('R5', `${rounds.length} finalized rounds have recorded values (full log recompute runs in reverify-full after ABI freeze)`);
     else FAIL('R5', `${bad} rounds failed value checks`);
   }
-  SKIP('R6', 'share-commit recompute runs in reverify-full after ABI freeze');
-  SKIP('R7', 'envelope-root recompute runs in reverify-full after ABI freeze');
-  SKIP('R8', 'ack-count recompute runs in reverify-full after ABI freeze');
+  SKIP('R6', 'share-commit recompute is not in this script (the round value itself is recomputed from logs on /verify)');
+  SKIP('R7', 'envelope-root recompute is not in this script (every EnvelopeSealed log is listed on /judges row 12)');
+  SKIP('R8', 'ack-count recompute is not in this script');
 
   // R9: seat KEM pins.
   if (!seatsData?.seats) SKIP('R9', 'no seats.json yet');

@@ -312,7 +312,7 @@ export default function Roll() {
               )}
               Anchor: house anchor{' '}
               <a className="ag-mono ag-addr" href={PROOF_ADDR(houseAnchor)}>{shortHash(houseAnchor)}</a>
-              {' '}· committed + revealed. Keepers: {seatsClaimed} of {recordedSeatsData.seats.length} seats claimed{seatsClaimed === seatsTeam ? ', all TEAM' : `, ${seatsTeam} TEAM`}. Anchors: {latest.anchors}
+              {' '}· committed + revealed. Keepers: {seatsClaimed} of {recordedSeatsData.seats.length} seats claimed{seatsClaimed === seatsTeam ? ', all operator-run' : `, ${seatsTeam} operator-run`}. Anchors: {latest.anchors}
               {latest.strong
                 ? ' — this round is strong (isStrong=true: the anchor committed and revealed).'
                 : ' — no anchors participated; strong rounds need anchor commits.'}
@@ -358,7 +358,7 @@ export default function Roll() {
           <div className="ag-card">
             <h3 style={{ marginTop: 0 }}>Raffle</h3>
             <p>
-              <Tag kind="SNAPSHOT" title="Recorded snapshot" /> No raffle has run yet. TEAM entrants only so far — no
+              <Tag kind="SNAPSHOT" title="Recorded snapshot" /> No raffle has run yet. Only our own entrants so far — no
               OUTSIDE winner exists. Raffles paid to OUTSIDE addresses: <strong className="ag-num">0 of 0</strong>.
             </p>
             <p style={{ color: 'var(--ag-slate)' }}>The raffle pays real testnet QOR from the beacon. The house guest still enters its own raffle — that is disclosed here, not hidden. Round {latest.id} — the latest finalized round — had {latestRec.guestsIncluded} guest (house, TEAM) and 0 OUTSIDE entrants, and no finalized round so far has had an OUTSIDE entrant, so there was nobody outside to pay — no raffle ran.</p>

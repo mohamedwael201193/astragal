@@ -17,7 +17,7 @@ import { PROOF_TX, Tag, shortHash } from '../lib/labels';
  * page labels it RECORDED.
  *
  * Honest labelling, on every line that describes the pair: EVERY actor in
- * both rounds is operator-run — house anchor, house guest, TEAM keepers, TEAM
+ * both rounds is operator-run — house anchor, house guest, our keepers, our
  * driver. The control anchor is the TEAM house anchor; NO outside anchor
  * exists yet. The fault/control mechanism itself is genuinely independent
  * (fresh secrets per round, values differ, fault via reconstruction /
@@ -170,8 +170,8 @@ export default function Lab() {
         <p>
           <strong>Operator-run on testnet, disclosed:</strong> we run every actor in both rounds — house anchor{' '}
           <span className="ag-mono">{shortHash(HOUSE_ANCHOR)}</span>, house guest{' '}
-          <span className="ag-mono">{shortHash(HOUSE_GUEST)}</span>, TEAM keepers (seats 1–4), TEAM driver. The
-          control anchor is the TEAM house anchor. No OUTSIDE anchor exists yet — the pair proves the fault/control
+          <span className="ag-mono">{shortHash(HOUSE_GUEST)}</span>, our keepers (seats 1–4) and our driver. The
+          control anchor is our house anchor. No OUTSIDE anchor exists yet — the pair proves the fault/control
           mechanism, not outside participation.
         </p>
         <div style={{ marginTop: 16 }}>

@@ -25,7 +25,7 @@ import {
   type LocalLabRound,
   type RegisterProgress,
 } from '../lib/guest';
-import { headOf, useHeadBlock, useLatestRound } from '../lib/head';
+import { headOf, useCadence, useHeadBlock, useLatestRound } from '../lib/head';
 import { RoundClock } from './RoundClock';
 
 /**
@@ -101,6 +101,7 @@ export function GuestFlow() {
   const [registering, setRegistering] = useState(false);
 
   const { round, error: roundErr, refresh: refreshRound } = useLatestRound();
+  const cadence = useCadence();
   const head = headOf(round, useHeadBlock());
   const [contribution, setContribution] = useState<Contribution | null>(null);
   const [busy, setBusy] = useState<'commit' | 'reveal' | null>(null);
@@ -554,7 +555,7 @@ export function GuestFlow() {
           <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is open but its commit window has closed. This page picks up the next round automatically.</p>
         )}
         {round && round.status !== 'Open' && (
-          <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is {round.status}, so no round is open to join right now. Anyone can open the next one with the button above (one round per 30 minutes, only while the keepers run). A round stays joinable for about 2.5 minutes and a full round takes about 6 minutes. This page picks it up automatically.</p>
+          <p style={{ color: 'var(--ag-slate)' }}>Round {round.round} is {round.status}, so no round is open to join right now. {cadence?.autoDrive ? `The service opens one by itself after about ${cadence.driveIdleMin} idle minutes, and anyone can open one sooner with the button above (at most one per ${cadence.openCooldownMin} minutes, only while the keepers run).` : `Anyone can open the next one with the button above (at most one per ${cadence?.openCooldownMin ?? 30} minutes, only while the keepers run).`} A round stays joinable for about 2.5 minutes and a full round takes about 6 minutes. This page picks it up automatically.</p>
         )}
         {contribution && (
           <dl className="ag-mono" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', marginTop: 12 }}>

@@ -51,7 +51,18 @@ export default function Account() {
     try {
       evm = parseAccount(raw);
     } catch (e) {
+      // A bad address clears the previous account's results, so nothing on
+      // screen can be read as belonging to the address just typed.
+      runId.current += 1;
       setInputErr(e instanceof Error ? e.message : String(e));
+      setErr(null);
+      setFailAt(null);
+      setAcct(null);
+      setKey(null);
+      setProg(null);
+      setContribs(null);
+      setRounds(null);
+      setPhase('idle');
       return;
     }
     const id = ++runId.current;

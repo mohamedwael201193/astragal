@@ -23,6 +23,22 @@ contract RevertingConsumer {
     }
 }
 
+/// @notice Consumer whose onRandom needs a fixed amount of gas (QCAI audit 2, finding 4 evidence).
+contract GasHungryConsumer {
+    mapping(uint256 => uint256) public stored;
+
+    function requestVia(address router, uint32 callbackGas, bytes32 tag) external payable returns (uint256 id) {
+        id = AstragalRouter(router).request{value: msg.value}(callbackGas, tag);
+    }
+
+    function onRandom(uint256, bytes32 r) external {
+        // twenty-four fresh storage slots, about 540k gas
+        for (uint256 i; i < 24; i++) {
+            stored[i] = uint256(keccak256(abi.encode(r, i)));
+        }
+    }
+}
+
 /// @title ConsumersTest
 /// @notice Router, Raffle, Sponsor, Dice and CoinFlip end to end (Spec 3.6/3.7).
 contract ConsumersTest is AstragalTestBase {
@@ -484,5 +500,106 @@ contract ConsumersTest is AstragalTestBase {
         assertFalse(heads);
         (,, ExampleCoinFlip.FlipStatus st) = coinflip.flipOf(flipId);
         assertEq(uint8(st), uint8(ExampleCoinFlip.FlipStatus.Void));
+    }
+    // ---- QCAI audit 2 evidence (docs/AUDIT.md) ----
+
+    function _fundMany(uint256 raffleId, uint256 n, uint256 salt) internal {
+        for (uint256 i; i < n; i++) {
+            address f = address(uint160(0x90000 + salt + i));
+            vm.deal(f, 1 wei);
+            vm.prank(f);
+            raffle.fund{value: 1}(raffleId);
+        }
+    }
+
+    /// QCAI audit 2, finding 3 (LOW). The reported overflow in `draw` is not real (checked
+    /// arithmetic, modulo by a non-zero length), but the adjacent loop is: `refund` walks
+    /// every funder, and `fund` takes any amount from any address, so the refund of a Failed
+    /// round costs gas in proportion to the number of funders. This proves the growth and
+    /// that a call with a bounded gas budget cannot finish once there are enough funders.
+    function testQcaiRaffleRefundGasGrowsWithFunders() public {
+        uint64 r = openRound();
+        uint256 a = raffle.createRaffle();
+        uint256 b = raffle.createRaffle();
+        uint256 c = raffle.createRaffle();
+        _fundMany(a, 10, 0);
+        _fundMany(b, 110, 1_000);
+        _fundMany(c, 300, 5_000);
+        _runFailedRound(r);
+        uint256 g0 = gasleft();
+        raffle.refund(a);
+        uint256 gA = g0 - gasleft();
+        g0 = gasleft();
+        raffle.refund(b);
+        uint256 gB = g0 - gasleft();
+        uint256 perFunder = (gB - gA) / 100;
+        emit log_named_uint("refund gas per funder", perFunder);
+        emit log_named_uint("funders that fill a 30M block", 30_000_000 / perFunder);
+        emit log_named_uint("funders that fill Diana's 500M block", 500_000_000 / perFunder);
+        assertGt(perFunder, 15_000);
+        assertLt(perFunder, 40_000);
+        // 300 funders cost more than 5M gas, so a 5M budget cannot finish the refund ...
+        (bool ok,) = address(raffle).call{gas: 5_000_000}(abi.encodeCall(AstragalRaffle.refund, (c)));
+        assertFalse(ok);
+        // ... and nothing was refunded by the failed attempt; the unlimited call does it.
+        assertEq(raffle.claimable(address(uint160(0x90000 + 5_000))), 0);
+        raffle.refund(c);
+        assertEq(raffle.claimable(address(uint160(0x90000 + 5_000))), 1);
+    }
+
+    /// One fulfil attempt with a given transaction gas, undone afterwards.
+    function _tryFulfil(uint256 id, uint256 g) internal returns (bool ok, bool callbackOk) {
+        uint256 snap = vm.snapshotState();
+        (ok,) = address(router).call{gas: g}(abi.encodeCall(AstragalRouter.fulfil, (id)));
+        if (ok) (,, callbackOk) = router.resultOf(id);
+        vm.revertToState(snap);
+    }
+
+    /// Lowest transaction gas at which `fulfil` succeeds (binary search; success is monotone in gas),
+    /// and whether the consumer callback worked at that gas.
+    function _lowestFulfil(uint256 id) internal returns (uint256 gas, bool callbackOk) {
+        uint256 lo = 50_000;
+        uint256 hi = 2_000_000;
+        while (hi - lo > 200) {
+            uint256 mid = (lo + hi) / 2;
+            (bool ok,) = _tryFulfil(id, mid);
+            if (ok) hi = mid;
+            else lo = mid;
+        }
+        gas = hi;
+        (, callbackOk) = _tryFulfil(id, hi);
+    }
+
+    /// QCAI audit 2, finding 4 (INFO): the callback result is not unchecked, it is stored as
+    /// `callbackOk` and emitted. Evidence for its limit: a fulfiller picks the transaction gas.
+    /// For a light callback (50k gas, like every consumer shipped here) a fulfil with too
+    /// little gas REVERTS as a whole: no gas level makes it succeed with callbackOk=false,
+    /// because the 1/64 of gas the router keeps after the call is not enough to finish.
+    function testQcaiRouterLightCallbackCannotBeUnderGassed() public {
+        uint256 id = router.request{value: 0.01 ether}(CALLBACK_GAS, bytes32("tag"));
+        (, uint64 round,,,,,,) = router.requestOf(id);
+        _runFullRound(round);
+        (uint256 g, bool cbOk) = _lowestFulfil(id);
+        emit log_named_uint("light callback: lowest gas at which fulfil succeeds", g);
+        assertTrue(cbOk); // the first gas that lets fulfil finish also lets the callback finish
+    }
+
+    /// The same search for a heavy callback (about 540k gas, callbackGas 900k): the lowest gas at
+    /// which `fulfil` succeeds gives the callback too little, so `fulfil` succeeds, pays the fee
+    /// and records callbackOk=false, while a higher gas makes the callback work. The result is
+    /// still readable (`resultOf`); only the callback is lost. It needs a callback of hundreds of thousands of gas (tested: about 540k),
+    /// because the router must keep enough of its own gas to finish after the call.
+    function testQcaiRouterHeavyCallbackCanBeUnderGassed() public {
+        GasHungryConsumer gc = new GasHungryConsumer();
+        vm.deal(address(gc), 1 ether);
+        uint256 id = gc.requestVia{value: 0.5 ether}(address(router), 900_000, bytes32("tag"));
+        (, uint64 round,,,,,,) = router.requestOf(id);
+        _runFullRound(round);
+        (uint256 g, bool cbOk) = _lowestFulfil(id);
+        emit log_named_uint("heavy callback: lowest gas at which fulfil succeeds", g);
+        assertFalse(cbOk);
+        (bool ok2, bool cbOk2) = _tryFulfil(id, 1_500_000);
+        assertTrue(ok2);
+        assertTrue(cbOk2);
     }
 }

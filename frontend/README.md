@@ -1,11 +1,10 @@
-# Astragal frontend prototype — `design/proto/`
+# Astragal frontend
 
 Live site: https://astragal-app.vercel.app
 
 Repo: https://github.com/mohamedwael201193/astragal
 
-Isolated animated prototype (SKILL.md §8). Ported and live: the production
-frontend is `frontend/` in the repo (see the live site above).
+The production frontend in this repo (see the live site above).
 
 ## Route map (plan Spec 5.2 — governs; no /app, /raffle, /seats)
 
@@ -54,10 +53,10 @@ J1-19) because every fix was a one-round hand catch-up. The process now:
 ## Judge fixes baked in
 
 - J1-01: evmnet ONLY, everywhere (drand panel, CSP, copy). The literal string
-  for the other beacon appears nowhere in this prototype.
+  for the other beacon appears nowhere in this frontend.
 - J1-02: launch is 4 operator-run seats of 5, labelled “Operator-run on testnet · open to bond” on `/` and
   `/judges`; status is computed from seat rows, never typed.
-- J1-04: raffle strip discloses “TEAM entrants only so far” until an OUTSIDE
+- J1-04: raffle strip discloses “Only our own entrants so far” until an OUTSIDE
   winner exists.
 - Dock 1 flip: `/lab` A/B panel runs on the REAL (LIVE) deployment with a
   separate LIVE control round; the three-arm recompute is labelled a

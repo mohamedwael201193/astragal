@@ -14,6 +14,9 @@ describe('seat prose matches seats.json', () => {
   const roll = read('../src/pages/Roll.tsx');
   const lab = read('../src/pages/Lab.tsx');
   const ab = read('../src/components/AbPanel.tsx');
+  const compare = read('../src/pages/Compare.tsx');
+  const qorex = read('../src/components/QorexPath.tsx');
+  const guestFlow = read('../src/components/GuestFlow.tsx');
 
   it('counts agree inside seats.json', () => {
     expect(seats.counts.teamSeats).toBe(team);
@@ -26,10 +29,17 @@ describe('seat prose matches seats.json', () => {
     expect(judges).toContain(`All ${words[team]} launch seats`);
   });
   it('the public UI never prints TEAM-HEAVY or team-run', () => {
-    for (const [name, src] of [['Judges', judges], ['Roll', roll], ['Lab', lab], ['AbPanel', ab]]) {
+    for (const [name, src] of [['Judges', judges], ['Roll', roll], ['Lab', lab], ['AbPanel', ab], ['Compare', compare]]) {
       expect(src, `${name} must not say TEAM-HEAVY`).not.toMatch(/TEAM-HEAVY/);
       expect(src, `${name} must not say team-run`).not.toMatch(/team-run/i);
     }
+    for (const [name, src] of [['Judges', judges], ['Roll', roll], ['Lab', lab], ['AbPanel', ab], ['Compare', compare], ['QorexPath', qorex], ['GuestFlow', guestFlow]]) {
+      expect(src, `${name} must not say demo shows`).not.toMatch(/demo shows|fast demos/i);
+      expect(src, `${name} must not say A new round`).not.toMatch(/A new round/);
+      expect(src, `${name} typo`).not.toMatch(/incoporat/i);
+    }
+    expect(roll).not.toMatch(/all TEAM'|TEAM entrants/);
+    expect(lab).not.toMatch(/TEAM keepers|TEAM driver/);
     expect(table).toContain('statusLabel(status)');
     expect(statusLabel('TEAM-HEAVY')).toBe('Operator-run on testnet · open to bond');
     expect(statusLabel('PARTIAL')).toBe('Mixed operators · open to bond');

@@ -51,7 +51,7 @@ describe('rate limit', () => {
     expect(r.allowed).toBe(false);
     const msg = limitMessage('sponsor', r, r.resetAt - 5 * 3_600_000);
     expect(msg).toContain('3 registrations per IP address per day');
-    expect(msg).toMatch(/resets at \d\d:\d\d UTC \(in about 5 h 0 min\)/);
+    expect(msg).toMatch(/resets at \d\d:\d\d UTC \(in about 5 h\)/);
     expect(limitMessage('commit', { limit: 6, windowMs: 60_000, resetAt: 1_000 + 30_000 }, 1_000)).toContain('Try again in 30 s');
   });
 });

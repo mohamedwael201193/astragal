@@ -4,6 +4,7 @@ import { useScroll, useMotionValueEvent, useTransform, motion, useReducedMotion 
 import { AstragalArt } from './AstragalArt';
 import { Tag } from '../lib/labels';
 import { facesOf, useBeaconRound, valueBytes } from '../lib/beacon';
+import { headOf, phaseOf, PHASE_LABEL, useHeadBlock, useLatestRound } from '../lib/head';
 
 const ZERO = new Uint8Array(32);
 
@@ -30,8 +31,11 @@ export function RouteMast({
   scrollFill?: boolean;
   children: ReactNode;
 }) {
-  const beacon = useBeaconRound();
   const dead = variant === 'dead';
+  const beacon = useBeaconRound();
+  const latest = useLatestRound().round;
+  const head = headOf(latest, useHeadBlock());
+  const now = !dead && latest && head != null ? { r: latest.round, phase: phaseOf(latest, head), left: latest.status === 'Open' && head < latest.commitEnd ? latest.commitEnd - head : null } : null;
   const bytes = dead ? ZERO : valueBytes(beacon.value);
   const face = dead ? 1 : facesOf(beacon.value).faces[0];
   const [lit, setLit] = useState(dead ? 0 : 32);
@@ -64,12 +68,19 @@ export function RouteMast({
             />
           </div>
           <div className="ag-mono ag-hud__cap">
-            <span>{dead ? 'BLOCKHASH = 0' : `ROUND ${beacon.round}${scrollFill ? ` · ${lit}/32` : ''}`}</span>
+            <span>{dead ? 'BLOCKHASH = 0' : `ROUND ${beacon.round} VALUE`}</span>
             <span className="ag-hud__tags">
               {!dead && <Tag kind={beacon.source} />}
               <Tag kind="ILLUSTRATION" title={dead ? 'Draws a measured fact' : 'The backdrop is a generated illustration'} />
             </span>
           </div>
+          {now && (
+            <p className="ag-mono ag-hud__now" data-testid="mast-now" aria-live="polite">
+              {now.r === beacon.round && now.phase === 'finalized'
+                ? `NOW: ROUND ${now.r} FINALIZED · NEXT NOT OPEN YET`
+                : `NOW: ROUND ${now.r} · ${PHASE_LABEL[now.phase].toUpperCase()}${now.left != null ? ` · ${now.left.toLocaleString()} BLOCKS LEFT` : ''}`}
+            </p>
+          )}
         </div>}
         {!hud && <figcaption className="ag-mast__tag"><Tag kind="ILLUSTRATION" title="The picture is a generated illustration, not data" /></figcaption>}
       </figure>

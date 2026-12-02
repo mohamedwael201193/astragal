@@ -222,6 +222,7 @@ export interface RoundSnapshot {
   commitEnd: number;
   ackEnd: number;
   revealEnd: number;
+  reconEnd: number;
   asOfBlock: number;
   guestCount: number;
   guestsIncluded: number;
@@ -238,6 +239,7 @@ function toRound(j: Record<string, unknown>): RoundSnapshot {
     commitEnd: Number(j.commitEnd),
     ackEnd: Number(j.ackEnd),
     revealEnd: Number(j.revealEnd),
+    reconEnd: Number(j.reconEnd ?? 0),
     asOfBlock: Number(j.asOfBlock),
     guestCount: Number(j.guestCount ?? 0),
     guestsIncluded: Number(j.guestsIncluded ?? 0),

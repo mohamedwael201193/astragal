@@ -488,7 +488,7 @@ export default function Roll() {
                   <circle cx="60" cy="180" r="16" />
                   <circle cx="60" cy="230" r="16" fill="#5CC2AB" />
                 </g>
-                <g fill="#EFE7D6" fontSize="13" fontFamily="'JetBrains Mono Variable', 'JetBrains Mono', monospace">
+                <g fill="#EFE7D6" fontSize="16" fontFamily="'JetBrains Mono Variable', 'JetBrains Mono', monospace">
                   <text x="90" y="35">1 · phone commits</text>
                   <text x="90" y="85">2 · keepers ack (4 of 5)</text>
                   <text x="90" y="135">3 · guests + anchors reveal</text>

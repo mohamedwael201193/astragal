@@ -245,7 +245,7 @@ export default function Verify() {
               verdict: 'info',
               text:
                 `${base} No per-share recompute recorded for this round — the A/B pair covers rounds ` +
-                `${labJson.faultRound}/${labJson.controlRound} only; `node ops/reverify.mjs` (R6 to R8) re-deals the shares, re-hashes the envelope root and recounts the acks of the newest rounds straight from the core's logs.`,
+                `${labJson.faultRound}/${labJson.controlRound} only; node ops/reverify.mjs (R6 to R8) re-deals the shares, re-hashes the envelope root and recounts the acks of the newest rounds straight from the core's logs.`,
             };
       }
       // Step 4 — envelope root.

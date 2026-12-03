@@ -73,19 +73,44 @@ export const WINDOW_TARGETS = [
 ].filter(Boolean);
 
 export async function currentWindow(qor1Addr) {
-  try {
-    const w = await fetchEvmWindow({ rest: REST, address: qor1Addr });
-    return w ?? null;
-  } catch {
-    return null;
+  let last;
+  for (let i = 0; i < 4; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 500 * 2 ** (i - 1)));
+    try {
+      const w = await fetchEvmWindow({ rest: REST, address: qor1Addr });
+      return w ?? null;
+    } catch (e) { last = e; }
   }
+  console.error(JSON.stringify({ warning: `window read failed after 4 tries: ${String(last?.message ?? last).slice(0, 160)}` }));
+  return null;
 }
 
-async function fetchJson(url, init) {
-  const res = await fetch(url, init);
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${url}: ${JSON.stringify(j).slice(0, 200)}`);
-  return j;
+const sameTargets = (a = [], b = []) => {
+  const x = new Set(a.map((t) => String(t).toLowerCase()));
+  const y = new Set(b.map((t) => String(t).toLowerCase()));
+  return x.size === y.size && [...x].every((t) => y.has(t));
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Retries network errors, HTTP 429 and 5xx with backoff (0.5, 1, 2, 4 s);
+// a 4xx other than 429 is a real answer and is thrown at once.
+async function fetchJson(url, init, tries = 5) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    if (i > 0) await sleep(500 * 2 ** (i - 1));
+    let res;
+    try {
+      res = await fetch(url, init);
+    } catch (e) {
+      last = new Error(`network error on ${url.replace(/\?.*$/, '')}: ${String(e?.cause?.code ?? e?.message ?? e)}`);
+      continue;
+    }
+    const j = await res.json().catch(() => ({}));
+    if (res.ok) return j;
+    last = new Error(`HTTP ${res.status} ${url.replace(/\?.*$/, '')}: ${JSON.stringify(j).slice(0, 200)}`);
+    if (res.status !== 429 && res.status < 500) throw last;
+  }
+  throw last;
 }
 
 /// Minimal EthBroadcaster over the LCD broadcast endpoint.
@@ -125,10 +150,6 @@ export async function openWindow({ senderQor1, account, blocks, maxTxs, maxValue
   if (derivedQor1 !== senderQor1) {
     throw new Error(`account derives ${derivedQor1}, not ${senderQor1} — refusing to open for the wrong account`);
   }
-  const auth = await fetchJson(`${REST}/cosmos/auth/v1beta1/accounts/${senderQor1}`);
-  const acct = auth.account ?? {};
-  const accountNumber = BigInt(acct.account_number ?? '0');
-  const sequence = BigInt(acct.sequence ?? '0');
   const gasPrice = await recommendedGasPriceUqor({ rest: REST });
   // SDK StdFee shape is { amount, gas } (not cosmjs gas_limit / gasLimit).
   const fee = calculateFee(1_000_000, `${gasPrice}uqor`);
@@ -140,14 +161,36 @@ export async function openWindow({ senderQor1, account, blocks, maxTxs, maxValue
     maxValue: maxValueUqor,
     ...(allowedTargets ? { allowedTargets } : {}),
   });
-  const res = await signer.signAndBroadcast(restBroadcaster(REST), {
-    chainId: CHAIN_ID,
-    messages: [msg],
-    fee,
-    accountNumber,
-    sequence,
-    memo: 'astragal window',
-  });
+  // The relayer account also sends from the API, so its cosmos sequence can
+  // move between our read and our broadcast ("account sequence mismatch").
+  // Re-read the sequence and retry, up to 5 times with backoff.
+  let res;
+  for (let attempt = 1; ; attempt++) {
+    const auth = await fetchJson(`${REST}/cosmos/auth/v1beta1/accounts/${senderQor1}`);
+    const acct = auth.account ?? {};
+    const accountNumber = BigInt(acct.account_number ?? '0');
+    const sequence = BigInt(acct.sequence ?? '0');
+    try {
+      res = await signer.signAndBroadcast(restBroadcaster(REST), {
+        chainId: CHAIN_ID,
+        messages: [msg],
+        fee,
+        accountNumber,
+        sequence,
+        memo: 'astragal window',
+      });
+    } catch (e) {
+      res = { code: -1, rawLog: String(e?.message ?? e) };
+    }
+    const seqRace = /sequence mismatch|incorrect account sequence/i.test(String(res.rawLog ?? ''));
+    const transient = res.code === -1 && /HTTP 5\d\d|HTTP 429|network error|timeout/i.test(String(res.rawLog ?? ''));
+    if ((seqRace || transient) && attempt < 5) {
+      console.error(JSON.stringify({ retry: attempt, reason: seqRace ? 'account sequence moved (the API sent a tx meanwhile)' : 'transient REST error', sequence: String(sequence) }));
+      await sleep(2000 * attempt);
+      continue;
+    }
+    break;
+  }
   account.pqc.secretKey.fill(0);
   if (res.code !== 0) throw new Error(`MsgOpenEVMWindow failed code=${res.code}: ${String(res.rawLog ?? '').slice(0, 300)}`);
   return { txHash: res.transactionHash, code: res.code, height: res.height, gasUsed: String(res.gasUsed ?? ''), gasWanted: String(res.gasWanted ?? '') };
@@ -173,12 +216,26 @@ async function main() {
   const force = has('--force');
   const ifBelow = flag('--if-below') ? Number(flag('--if-below')) : null;
   const targets = flag('--targets');
-  const allowedTargets = targets ? targets.split(',').map((t) => t.trim()).filter(Boolean) : undefined;
+  let allowedTargets = targets ? targets.split(',').map((t) => t.trim()).filter(Boolean) : undefined;
+  // --relayer-targets: the full relayer list from env (WINDOW_TARGETS above).
+  // The live core must be in it, or every relay would be refused.
+  if (has('--relayer-targets')) {
+    if (!process.env.ASTRAGAL_LIVE) throw new Error('--relayer-targets needs ASTRAGAL_LIVE (and the other *_LIVE / *_LAB vars) in the environment');
+    allowedTargets = [...new Set(WINDOW_TARGETS.map((t) => t.toLowerCase()))];
+  }
+  if (allowedTargets) {
+    const bad = allowedTargets.filter((t) => !/^0x[0-9a-fA-F]{40}$/.test(t));
+    if (bad.length) throw new Error(`not a 0x address in the target list: ${bad.join(', ')}`);
+    if (allowedTargets.length > 16) throw new Error(`${allowedTargets.length} targets, the chain admits at most 16`);
+  }
   if (!force && ifBelow !== null) {
     const w = await currentWindow(sender);
     const remaining = Number(w?.remaining_blocks ?? 0);
     const remainingTxs = Number(w?.remaining_txs ?? 0);
-    if (w?.live && remaining >= ifBelow && remainingTxs >= 100) {
+    const current = w?.allowed_targets ?? w?.allowedTargets ?? [];
+    const drift = allowedTargets && !sameTargets(current, allowedTargets);
+    if (drift) console.error(JSON.stringify({ note: 'window target list differs from the configured list; renewing', current: current.length, wanted: allowedTargets.length }));
+    if (w?.live && remaining >= ifBelow && remainingTxs >= 100 && !drift) {
       console.log(JSON.stringify({ renewed: false, reason: 'window still healthy', remainingBlocks: remaining, remainingTxs }));
       return;
     }
@@ -205,7 +262,7 @@ async function main() {
     account = await deriveUnifiedAccount(mnemonic);
   }
   const res = await openWindow({ senderQor1: sender, account, blocks, maxTxs, maxValueUqor, allowedTargets });
-  console.log(JSON.stringify({ renewed: true, sender, blocks, maxTxs, maxValueQor, ...res }));
+  console.log(JSON.stringify({ renewed: true, sender, blocks, maxTxs, maxValueQor, allowedTargets: allowedTargets ?? [], ...res }));
 }
 main().catch((e) => {
   console.error(JSON.stringify({ error: String(e?.message ?? e).slice(0, 400) }));

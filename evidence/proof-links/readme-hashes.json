@@ -1,17 +1,17 @@
 {
  "note": "Every 0x…64 hash in README.md, classified against Diana (chain id 9800). txs are re-read by ops/reverify.mjs (R3) on every run.",
- "generatedAt": "2026-12-02T07:26:39.380Z",
+ "generatedAt": "2026-12-03T15:37:47.222Z",
  "txs": [
   {
-   "hash": "0x1a1f20261ce8dba673b81b50f14bb3687c2cbb77468e62b85b78f924276fb2b2",
+   "hash": "0x7949ef97618536298ec8da409a0e27970c1e7033735461d8bde9e3ac3838854e",
    "status": 1,
-   "block": 11122845,
+   "block": 11134908,
    "readmeLine": 70
   },
   {
-   "hash": "0x7b619bbdfa8d910276c29186e2ee1be997471e269289c492e0634ef7f3070a9c",
+   "hash": "0x1bfb950d3ad6ba0ec7777f971f4a57f64b845716c405b49955025ab27e8ecb5f",
    "status": 1,
-   "block": 11122925,
+   "block": 11134932,
    "readmeLine": 70
   },
   {

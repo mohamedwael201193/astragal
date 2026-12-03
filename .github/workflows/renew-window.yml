@@ -31,7 +31,13 @@ jobs:
         run: |
           printf '{"secp": "%s", "pqcSecret": "%s"}' "${{ secrets.RELAYER_SECP_KEY }}" "${{ secrets.RELAYER_PQC_SECRET }}" > relayer-secrets.json
           chmod 600 relayer-secrets.json
-          node ../ops/window.mjs --secrets relayer-secrets.json --blocks 17280 --txs 500 --if-below 8000 ${{ inputs.force && '--force' || '' }}
+          test -n "$RELAYER_QOR1" || { echo "::error::repo variable RELAYER_QOR1 is empty"; exit 1; }
+          test -n "$ASTRAGAL_LIVE" || { echo "::error::repo variable ASTRAGAL_LIVE is empty"; exit 1; }
+          if grep -q '"secp": ""\|"pqcSecret": ""' relayer-secrets.json; then echo "::error::secret RELAYER_SECP_KEY or RELAYER_PQC_SECRET is empty"; exit 1; fi
+          # --relayer-targets: the window admits only the contracts the API
+          # relays to (live + lab cores and registries, raffle, dice, router,
+          # sponsor), and is renewed if its target list drifts from these.
+          node ../ops/window.mjs --secrets relayer-secrets.json --blocks 17280 --txs 500 --if-below 8000 --relayer-targets ${{ inputs.force && '--force' || '' }}
         working-directory: keeper
         env:
           RELAYER_QOR1: ${{ vars.RELAYER_QOR1 }}
@@ -51,6 +57,17 @@ jobs:
         run: rm -f relayer-secrets.json
         working-directory: keeper
       - name: check health
+        # /api/health is cached for a short while, so re-read it a few times
+        # before calling the renewal a failure.
         run: |
-          sleep 15
-          curl -sSf "${{ vars.API_URL }}/api/health" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const h=JSON.parse(d);if(!h.window?.live){console.error('window not live',JSON.stringify(h.window));process.exit(1)}console.log('window live, remainingBlocks='+h.window.remainingBlocks)})"
+          for i in 1 2 3 4 5 6; do
+            sleep $((10 * i))
+            if ! curl -sSf --max-time 30 "${{ vars.API_URL }}/api/health" -o health.json; then
+              echo "health read failed (try $i), Render may be waking up"; continue
+            fi
+            node -e "const h=require('./health.json');const w=h.window||{};const t=(w.allowedTargets||[]).map(a=>a.toLowerCase());if(!w.live){console.log('try $i: window not live '+JSON.stringify(w));process.exit(2)}if(!t.includes(process.env.ASTRAGAL_LIVE.toLowerCase())){console.log('try $i: window target list does not include the live core yet ('+t.length+' targets)');process.exit(2)}console.log('window live, remainingBlocks='+w.remainingBlocks+', allowedTargets='+t.length)" && exit 0
+          done
+          echo "::error::after 6 reads /api/health still shows no live window with the live core in its target list"
+          exit 1
+        env:
+          ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}

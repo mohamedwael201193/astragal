@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T00:13:00.008Z",
+  "generatedAt": "2026-12-03T15:40:01.993Z",
   "network": "diana-testnet",
   "chainId": 9800,
   "method": "eth_getTransactionReceipt -> cosmos block txs -> sha256(raw) -> cosmos/tx ethereum_tx event match (see ops/derive-cosmos-hashes.mjs)",
@@ -168,6 +168,62 @@
       ]
     },
     {
+      "evm": "0xfd00aaefa4502752a323fef8b8b90f42501d06ad4565d069d395b718ade8bec7",
+      "cosmos": "ED5934ED5B526497B346AC15FAC79A23DF9AAA7082243428964C394F77F90457",
+      "block": 10994044,
+      "status": "0x1",
+      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/ED5934ED5B526497B346AC15FAC79A23DF9AAA7082243428964C394F77F90457",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xfd00aaefa4502752a323fef8b8b90f42501d06ad4565d069d395b718ade8bec7",
+      "sources": [
+        "30bc333b-live-3.json:txs.open",
+        "rounds.json:round3.txs.open"
+      ]
+    },
+    {
+      "evm": "0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
+      "cosmos": "EEB3234C6DE6D1D47385D3BC3DD458C675B7431E60B2C78FF3264BB2A1387AB1",
+      "block": 10994048,
+      "status": "0x1",
+      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/EEB3234C6DE6D1D47385D3BC3DD458C675B7431E60B2C78FF3264BB2A1387AB1",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
+      "sources": [
+        "30bc333b-live-3.json:txs.guest-commit",
+        "rounds.json:round3.txs.commitGuest"
+      ]
+    },
+    {
+      "evm": "0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156",
+      "cosmos": "6DC9729D8E15527DD6654156FF13B13735E7CF00E040AFB5A8A4AF9E89CCE2AF",
+      "block": 10994146,
+      "status": "0x1",
+      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/6DC9729D8E15527DD6654156FF13B13735E7CF00E040AFB5A8A4AF9E89CCE2AF",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156",
+      "sources": [
+        "30bc333b-live-3.json:txs.guest-reveal",
+        "rounds.json:round3.txs.revealGuest"
+      ]
+    },
+    {
+      "evm": "0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c",
+      "cosmos": "B3B293B156366CF790E889B169CDBF79F994682D2C8E8C0733A69E668F99981B",
+      "block": 10994236,
+      "status": "0x1",
+      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/B3B293B156366CF790E889B169CDBF79F994682D2C8E8C0733A69E668F99981B",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xd63edf16a0d138081f49d36ed2376fa96d82aba920994d18623cc008c4299c0c",
+      "sources": [
+        "30bc333b-live-3.json:txs.finalize",
+        "rounds.json:round3.txs.finalize"
+      ]
+    },
+    {
       "evm": "0x81a4f067d7643decbed829ea492ccda8ebbac9d6f07a05445e1fb6267dc860eb",
       "cosmos": "7CDF65050A9FD4349E7201B5E52A876A4E7A6D8B13C4EDB59B9F1766B5FA9F17",
       "block": 10951490,
@@ -216,6 +272,20 @@
       "explorerTxUrl": "https://explore.qore.network/tx/5178DB721FD27951534CA6C0CE728CFB1F15346D6A046599E142C676DD130379",
       "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf1b5ab7c1d5a90de974864701011c157ca7f3af17eb4efbf681418af7d535929",
       "sources": [
+        "rounds.json:round5.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x76ebac50e8219903f6457a9edfd267e911c58995044bef3258a6d39238f725ee",
+      "cosmos": "BC93DF636333C36A7A3852ECD4CE34B09265ED33110756D78E2772975CB9696D",
+      "block": 11002195,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/BC93DF636333C36A7A3852ECD4CE34B09265ED33110756D78E2772975CB9696D",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x76ebac50e8219903f6457a9edfd267e911c58995044bef3258a6d39238f725ee",
+      "sources": [
+        "30bc333b-live-5.json:txs.finalize",
         "rounds.json:round5.txs.finalize"
       ]
     },
@@ -326,6 +396,20 @@
       "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x5e6b8ac0fe688a71b66b10f534b9c97f7ecf1c6d02d3c576085ce7a95e740ed9",
       "sources": [
         "7.json:txs.finalize",
+        "rounds.json:round7.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0xfa69b6d92092f23c01eac17c5e7b183d57a84331694259d4a7bc502c25b8846b",
+      "cosmos": "F78786C5832CD29F90E0E9756D94189AFD7D37000213EC805BCB3ECDC88EF756",
+      "block": 11002199,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/F78786C5832CD29F90E0E9756D94189AFD7D37000213EC805BCB3ECDC88EF756",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xfa69b6d92092f23c01eac17c5e7b183d57a84331694259d4a7bc502c25b8846b",
+      "sources": [
+        "30bc333b-live-7.json:txs.finalize",
         "rounds.json:round7.txs.finalize"
       ]
     },
@@ -652,6 +736,20 @@
       ]
     },
     {
+      "evm": "0x211dddb3686e68bd3aceb7fdab735edec37d0fba94121f14e3eeb3e43ac69b5f",
+      "cosmos": "1621A4795033FE42B7A16ACBEF7DF215B98549827406541D17633BD5AA6726FF",
+      "block": 11002204,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/1621A4795033FE42B7A16ACBEF7DF215B98549827406541D17633BD5AA6726FF",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x211dddb3686e68bd3aceb7fdab735edec37d0fba94121f14e3eeb3e43ac69b5f",
+      "sources": [
+        "30bc333b-live-11.json:txs.finalize",
+        "rounds.json:round11.txs.finalize"
+      ]
+    },
+    {
       "evm": "0xe2ff0b40d012cd0443a66741dd73aea965105c820fed40278c94740ce3f0be64",
       "cosmos": "DAA678CA6694296B74CA8DD466F35FB067CC775C686BD71E1806EBAFCB85361F",
       "block": 10958401,
@@ -889,6 +987,560 @@
         "13.json:txs.withdraw",
         "lab.json:control:withdraw",
         "rounds.json:round13.txs.withdraw"
+      ]
+    },
+    {
+      "evm": "0xb8fd152eb8205c98ae1aa1f27592db38f10e15c97388b52e80800014e553cdb5",
+      "cosmos": "9A9CB308986E430E8FED4101EEFE1B2948DBC1730B7803520020353D7D6B4A1F",
+      "block": 10996869,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/9A9CB308986E430E8FED4101EEFE1B2948DBC1730B7803520020353D7D6B4A1F",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xb8fd152eb8205c98ae1aa1f27592db38f10e15c97388b52e80800014e553cdb5",
+      "sources": [
+        "30bc333b-live-13.json:txs.open",
+        "rounds.json:round13.txs.open"
+      ]
+    },
+    {
+      "evm": "0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2",
+      "cosmos": "2469B6257F0FCEC51B89725A38DE23B5844DC554ED6566371EE222F09A413C75",
+      "block": 10996874,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/2469B6257F0FCEC51B89725A38DE23B5844DC554ED6566371EE222F09A413C75",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2",
+      "sources": [
+        "30bc333b-live-13.json:txs.anchor-commit",
+        "rounds.json:round13.txs.commitAnchor"
+      ]
+    },
+    {
+      "evm": "0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380",
+      "cosmos": "28A4FC6646AC57539F56066E79B4B917CB269EA602F8301F74766E77C40029FE",
+      "block": 10997047,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/28A4FC6646AC57539F56066E79B4B917CB269EA602F8301F74766E77C40029FE",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380",
+      "sources": [
+        "30bc333b-live-13.json:txs.anchor-reveal",
+        "rounds.json:round13.txs.revealAnchor"
+      ]
+    },
+    {
+      "evm": "0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef",
+      "cosmos": "869D38DD82D8E982228190DC96780067BC7A1AC1AFC3FA92A0CCA3F6273D8664",
+      "block": 10997065,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/869D38DD82D8E982228190DC96780067BC7A1AC1AFC3FA92A0CCA3F6273D8664",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef",
+      "sources": [
+        "30bc333b-live-13.json:txs.finalize",
+        "rounds.json:round13.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x9e32ce585356246b286e25a9540c1d1447592fe68636bc69d65e43fc68194db4",
+      "cosmos": "E15801416FFF7D3368F5A2DCC8BA99178F4FDAE332982D26341F3D06D22969F8",
+      "block": 10997121,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/E15801416FFF7D3368F5A2DCC8BA99178F4FDAE332982D26341F3D06D22969F8",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x9e32ce585356246b286e25a9540c1d1447592fe68636bc69d65e43fc68194db4",
+      "sources": [
+        "30bc333b-live-13.json:txs.settle-anchor",
+        "rounds.json:round13.txs.settleAnchor"
+      ]
+    },
+    {
+      "evm": "0x68bd568134b2593371b4cbfefec171b14a738ad68ec5f4a8ea0821f3cdf81247",
+      "cosmos": "E34EEE5626C20DBCC67A61A2AE3344377999CEAB7B349AF830CFDCEC62DB2EC2",
+      "block": 11002208,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/E34EEE5626C20DBCC67A61A2AE3344377999CEAB7B349AF830CFDCEC62DB2EC2",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x68bd568134b2593371b4cbfefec171b14a738ad68ec5f4a8ea0821f3cdf81247",
+      "sources": [
+        "30bc333b-live-14.json:txs.finalize",
+        "rounds.json:round14.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x937c05d492d0e0914d2bd7c2b2af412785933552e088a823709a4552cc18ff8e",
+      "cosmos": "EE108C0A2313F70CDFB5E024DB2E7B67967C25B936309C33D527472015793199",
+      "block": 11002213,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/EE108C0A2313F70CDFB5E024DB2E7B67967C25B936309C33D527472015793199",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x937c05d492d0e0914d2bd7c2b2af412785933552e088a823709a4552cc18ff8e",
+      "sources": [
+        "30bc333b-live-15.json:txs.finalize",
+        "rounds.json:round15.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5",
+      "cosmos": "547E9B3D650EEBF6846B4459BFFD1A1833CB2CFAD4F149DD9CCD95517009CA76",
+      "block": 11001975,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/547E9B3D650EEBF6846B4459BFFD1A1833CB2CFAD4F149DD9CCD95517009CA76",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x0761cc83bac34d9d3e7aad40542622e2665f061281db70e66a5f8b9735f8ddc5",
+      "sources": [
+        "30bc333b-live-16.json:txs.open",
+        "rounds.json:round16.txs.open"
+      ]
+    },
+    {
+      "evm": "0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45",
+      "cosmos": "21A86B72DC5136F7D952F648D8C9A0C9D120AA0FF55ABD306D50DAD94B65CFB7",
+      "block": 11001981,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/21A86B72DC5136F7D952F648D8C9A0C9D120AA0FF55ABD306D50DAD94B65CFB7",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x3cdb6db25fc3dc0721dcda707aef21b73affa7f937da0e483cdd33cb37a7cc45",
+      "sources": [
+        "30bc333b-live-16.json:txs.anchor-commit",
+        "rounds.json:round16.txs.commitAnchor"
+      ]
+    },
+    {
+      "evm": "0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423",
+      "cosmos": "7D81B272F993822BEAAEA52C3042790ADC0784278DD7DC3F929BD68A65A573E8",
+      "block": 11002156,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/7D81B272F993822BEAAEA52C3042790ADC0784278DD7DC3F929BD68A65A573E8",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x0676a2ff9721d7722d17e4a67e28738a6e9c4e6e9d1bcbc4cbf95696e3a7e423",
+      "sources": [
+        "30bc333b-live-16.json:txs.anchor-reveal",
+        "rounds.json:round16.txs.revealAnchor"
+      ]
+    },
+    {
+      "evm": "0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924",
+      "cosmos": "7141A85B5CD0DF01C335C28179AD27BE40E4828CCEB72A01D397BEC118B18A39",
+      "block": 11002169,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/7141A85B5CD0DF01C335C28179AD27BE40E4828CCEB72A01D397BEC118B18A39",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xeb80598beadaefab89be2df06c64cdbc3ec790056738facb167d00bb75a56924",
+      "sources": [
+        "30bc333b-live-16.json:txs.finalize",
+        "rounds.json:round16.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72",
+      "cosmos": "60295ACAACAB62926584BEDCBFE33ECADF2C0CC3C0133C3664D87C23FCCBF89A",
+      "block": 11005689,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/60295ACAACAB62926584BEDCBFE33ECADF2C0CC3C0133C3664D87C23FCCBF89A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf513b4d444e082e9b2b089ee119c15d0b226b41e1672c6ed13556b1cea54ec72",
+      "sources": [
+        "30bc333b-live-18.json:txs.open",
+        "rounds.json:round18.txs.open"
+      ]
+    },
+    {
+      "evm": "0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547",
+      "cosmos": "A1A9CAD38591F8B13A431D6865B1401CC5DC084574CF45DF8A694D051ABD6B49",
+      "block": 11005693,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/A1A9CAD38591F8B13A431D6865B1401CC5DC084574CF45DF8A694D051ABD6B49",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x1cb5c7fc09d895a25a701cecbd2b2a5e826025c89f3b7590c4569d11722b6547",
+      "sources": [
+        "30bc333b-live-18.json:txs.anchor-commit",
+        "rounds.json:round18.txs.commitAnchor"
+      ]
+    },
+    {
+      "evm": "0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f",
+      "cosmos": "B871D9AF3BE588929D8EAE11BFDEAAAB289FE9EA2FFEF4E924AD68AA460462CE",
+      "block": 11005866,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/B871D9AF3BE588929D8EAE11BFDEAAAB289FE9EA2FFEF4E924AD68AA460462CE",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xd284c182d9f7e368f1af82631716facf137bfcb4fd0ccdc59787ba9d0073255f",
+      "sources": [
+        "30bc333b-live-18.json:txs.anchor-reveal",
+        "rounds.json:round18.txs.revealAnchor"
+      ]
+    },
+    {
+      "evm": "0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c",
+      "cosmos": "9724146E2253F1812A193B19F2FA5A3B23AA364014CD03B702EF86E4D47D7BB3",
+      "block": 11005888,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/9724146E2253F1812A193B19F2FA5A3B23AA364014CD03B702EF86E4D47D7BB3",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf2f947097b382e8b23f17fd7b1bf70decd8871c256e42eba535e7c2b19d7391c",
+      "sources": [
+        "30bc333b-live-18.json:txs.finalize",
+        "rounds.json:round18.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x5eeeadb4be6ccaef96348bdf03f47bf583d65aa927d7e1c698528e3d8d86a26d",
+      "cosmos": "DCEF80087B29C96858F7B0C3C7DB225F859099BDD3FE5EAD27C3742052B12B22",
+      "block": 11008115,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/DCEF80087B29C96858F7B0C3C7DB225F859099BDD3FE5EAD27C3742052B12B22",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x5eeeadb4be6ccaef96348bdf03f47bf583d65aa927d7e1c698528e3d8d86a26d",
+      "sources": [
+        "30bc333b-live-19.json:txs.open",
+        "rounds.json:round19.txs.open"
+      ]
+    },
+    {
+      "evm": "0x0f266bf1afd36be864619924c4f6732eefce1a7a670e916c8056ee179c501ad0",
+      "cosmos": "8917A376BD05EE3FD2173FB0CC17DF41CA6EAC8DCAAF6FC22E3483DF7FC1F1D1",
+      "block": 11008310,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/8917A376BD05EE3FD2173FB0CC17DF41CA6EAC8DCAAF6FC22E3483DF7FC1F1D1",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x0f266bf1afd36be864619924c4f6732eefce1a7a670e916c8056ee179c501ad0",
+      "sources": [
+        "30bc333b-live-19.json:txs.finalize",
+        "rounds.json:round19.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f",
+      "cosmos": "A811C60B6CEC71A9A3E7DE35B64AA8FEBFFA5415B504E750F22F7380681F9ECB",
+      "block": 11010523,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/A811C60B6CEC71A9A3E7DE35B64AA8FEBFFA5415B504E750F22F7380681F9ECB",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x59158fa00fa6f15242ceb03575b18300b802f65d080edaf15c5324eecb68725f",
+      "sources": [
+        "30bc333b-live-20.json:txs.open",
+        "rounds.json:round20.txs.open"
+      ]
+    },
+    {
+      "evm": "0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab",
+      "cosmos": "B814A15765FA681BDD1FC89C0E06D989B2789EA15E0D71CDF94C751C8674462A",
+      "block": 11010527,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/B814A15765FA681BDD1FC89C0E06D989B2789EA15E0D71CDF94C751C8674462A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x26f5328e8ba8c332fc4cd907b1fe6c9b6757105587606629f72e811af51f35ab",
+      "sources": [
+        "30bc333b-live-20.json:txs.anchor-commit",
+        "rounds.json:round20.txs.commitAnchor"
+      ]
+    },
+    {
+      "evm": "0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1",
+      "cosmos": "9A326735D3F7598DBD7161F31327B74301C4030991099431B28C49244EC538AA",
+      "block": 11010685,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/9A326735D3F7598DBD7161F31327B74301C4030991099431B28C49244EC538AA",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x12b38851cb1aa6e7337b4be25de5d031980b698dacd12bf52ef6ca73dc59cbf1",
+      "sources": [
+        "30bc333b-live-20.json:txs.anchor-reveal",
+        "rounds.json:round20.txs.revealAnchor"
+      ]
+    },
+    {
+      "evm": "0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a",
+      "cosmos": "6ED0E55D2DF63EF536550B1CC17C933E6B916E9E6FDE7157CE8FC1B337AF36A9",
+      "block": 11010719,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/6ED0E55D2DF63EF536550B1CC17C933E6B916E9E6FDE7157CE8FC1B337AF36A9",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x8567a2a165f07524ad2a216d5f3399b070035cacb4a5e8ad89ef2d2b5d73c09a",
+      "sources": [
+        "30bc333b-live-20.json:txs.finalize",
+        "rounds.json:round20.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x7cfa8f8183e80bcb01e75a9ebe3e8c4b3405e399c2c81815ced9f1d9adb8b233",
+      "cosmos": "ACF44CF28D107CD98636283DE129254860EDC11BDD949FA0EA8324C68446B7C7",
+      "block": 11013657,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/ACF44CF28D107CD98636283DE129254860EDC11BDD949FA0EA8324C68446B7C7",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7cfa8f8183e80bcb01e75a9ebe3e8c4b3405e399c2c81815ced9f1d9adb8b233",
+      "sources": [
+        "rounds.json:round21.txs.open"
+      ]
+    },
+    {
+      "evm": "0xbc3779689b011296f12f4f6a0c3ae9d7b9ec83c4a1f08e23a252a0f560ea8de3",
+      "cosmos": "30A733BE97C7FC6F7B74EE1931FAA4AE787FB0F43841B51EDB5056E2BC09A417",
+      "block": 11014039,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/30A733BE97C7FC6F7B74EE1931FAA4AE787FB0F43841B51EDB5056E2BC09A417",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xbc3779689b011296f12f4f6a0c3ae9d7b9ec83c4a1f08e23a252a0f560ea8de3",
+      "sources": [
+        "rounds.json:round21.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x534e2c4703d8a3065fa613d0939aa97f1dc6ece0f37bcb68e3706cdd637b707d",
+      "cosmos": "0B1614BED6117BCF616F28284C32C759F56FE0915D3AF5E11666A98A8A7D0039",
+      "block": 11015734,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/0B1614BED6117BCF616F28284C32C759F56FE0915D3AF5E11666A98A8A7D0039",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x534e2c4703d8a3065fa613d0939aa97f1dc6ece0f37bcb68e3706cdd637b707d",
+      "sources": [
+        "rounds.json:round22.txs.open"
+      ]
+    },
+    {
+      "evm": "0xe906dc69b1cdf177a2f41fe1d5e9fc52106034140e2ebb5e405b68d8135aaa86",
+      "cosmos": "693FE1FA5871510EACF602CA58335527552952E152EAB9784E1BDABECE399882",
+      "block": 11015929,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/693FE1FA5871510EACF602CA58335527552952E152EAB9784E1BDABECE399882",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xe906dc69b1cdf177a2f41fe1d5e9fc52106034140e2ebb5e405b68d8135aaa86",
+      "sources": [
+        "rounds.json:round22.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0xcd56a2823797907a778e8dc7baf7ca927729be271cc68de40633e86ad04e6113",
+      "cosmos": "6F90B370E35610F37D63118A83F9B454E411E354AD86FD70A7F7585ACDEFFFC3",
+      "block": 11017014,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/6F90B370E35610F37D63118A83F9B454E411E354AD86FD70A7F7585ACDEFFFC3",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xcd56a2823797907a778e8dc7baf7ca927729be271cc68de40633e86ad04e6113",
+      "sources": [
+        "rounds.json:round23.txs.open"
+      ]
+    },
+    {
+      "evm": "0x79620b76654b8912b95164690374ffe23788e48db0cede21ac96c001759bc404",
+      "cosmos": "DBFA864BA124B0E5806C2BCB989D033D065F0A66585D34354BA22E85D43F9C4A",
+      "block": 11017205,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/DBFA864BA124B0E5806C2BCB989D033D065F0A66585D34354BA22E85D43F9C4A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x79620b76654b8912b95164690374ffe23788e48db0cede21ac96c001759bc404",
+      "sources": [
+        "rounds.json:round23.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x3a5aa65f1c85b1de40f6bb4149bce3b3b4f20f0ea6e9c581d493a537be600f0d",
+      "cosmos": "76AF8CAF1E66DCD9F08FFEBDD125EA9B6349632762B0898C1403CC01D9BB65DA",
+      "block": 11018221,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/76AF8CAF1E66DCD9F08FFEBDD125EA9B6349632762B0898C1403CC01D9BB65DA",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x3a5aa65f1c85b1de40f6bb4149bce3b3b4f20f0ea6e9c581d493a537be600f0d",
+      "sources": [
+        "rounds.json:round24.txs.open"
+      ]
+    },
+    {
+      "evm": "0x583321a17c6f445655b12dbef444651335778a972f8cd09b4264751772c2778a",
+      "cosmos": "24010076CB81008EBCDBB71410F2FD007DDA4ADD1ABD6C4C705AFA3ED56F72CF",
+      "block": 11018413,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/24010076CB81008EBCDBB71410F2FD007DDA4ADD1ABD6C4C705AFA3ED56F72CF",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x583321a17c6f445655b12dbef444651335778a972f8cd09b4264751772c2778a",
+      "sources": [
+        "rounds.json:round24.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0xb5e2d84e4801794a48f96d7a60b6f3e863e316ac7a7613309a37f44886a72e32",
+      "cosmos": "D5B4F1F99B99CE02AA473B9B3868BF411A88C80564C6A01FE4746F9926F081D7",
+      "block": 11019510,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/D5B4F1F99B99CE02AA473B9B3868BF411A88C80564C6A01FE4746F9926F081D7",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xb5e2d84e4801794a48f96d7a60b6f3e863e316ac7a7613309a37f44886a72e32",
+      "sources": [
+        "rounds.json:round25.txs.open"
+      ]
+    },
+    {
+      "evm": "0x86a6dfe0b4beead8279dc9f501b5565c05e1e8bd3aa14b4782cbc78ec4fa81e4",
+      "cosmos": "002DCFC1C7CBE0C21F2939922A4FA5BD9CCB938C3E5E921DD0C679F89B4F2A27",
+      "block": 11019708,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/002DCFC1C7CBE0C21F2939922A4FA5BD9CCB938C3E5E921DD0C679F89B4F2A27",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x86a6dfe0b4beead8279dc9f501b5565c05e1e8bd3aa14b4782cbc78ec4fa81e4",
+      "sources": [
+        "rounds.json:round25.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x258d320bcda227fe47cecffe1cdf0a3acadb80ecde8274a9bc4aa0d9ffeeb05f",
+      "cosmos": "6D3EA3C49FB696F9047D36CCF369B6E9506576AA88C265BAD6265FE54A7254A4",
+      "block": 11020713,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/6D3EA3C49FB696F9047D36CCF369B6E9506576AA88C265BAD6265FE54A7254A4",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x258d320bcda227fe47cecffe1cdf0a3acadb80ecde8274a9bc4aa0d9ffeeb05f",
+      "sources": [
+        "rounds.json:round26.txs.open"
+      ]
+    },
+    {
+      "evm": "0x5cc83345c4600db354e36981330f46efbeed8a56d3d43ce7c515a142d4b10199",
+      "cosmos": "32934CD299B93C377A6689E24C14FAE99AF9887BABA84A5D6D1627D5304E3481",
+      "block": 11020905,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/32934CD299B93C377A6689E24C14FAE99AF9887BABA84A5D6D1627D5304E3481",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x5cc83345c4600db354e36981330f46efbeed8a56d3d43ce7c515a142d4b10199",
+      "sources": [
+        "rounds.json:round26.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x85a07477b0ee529c3a1d89a87caf34e017f8b8de4baf1a57c8168dd581aff6d0",
+      "cosmos": "6B7C09CCE4F4E74482C4DD8ECFBE47E6FFEA262B3A1CCFEBBC3D11A0D8A98C6D",
+      "block": 11022804,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/6B7C09CCE4F4E74482C4DD8ECFBE47E6FFEA262B3A1CCFEBBC3D11A0D8A98C6D",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x85a07477b0ee529c3a1d89a87caf34e017f8b8de4baf1a57c8168dd581aff6d0",
+      "sources": [
+        "rounds.json:round27.txs.open"
+      ]
+    },
+    {
+      "evm": "0x693498038ffc75ffc090afdc7dcabb22e7f3061246a12533d509e27edd1f61a1",
+      "cosmos": "7EDD84CF48E787CA538FD0A64F8C70F2F5830AF64E68BE3CA524CFEAB6F94C66",
+      "block": 11022999,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/7EDD84CF48E787CA538FD0A64F8C70F2F5830AF64E68BE3CA524CFEAB6F94C66",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x693498038ffc75ffc090afdc7dcabb22e7f3061246a12533d509e27edd1f61a1",
+      "sources": [
+        "rounds.json:round27.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0xb2700742751e8e12e8a9e70c917d94e8dce79c0af938ef177fc6e8268373da4b",
+      "cosmos": "48902BD0B866A7D1374E82F53673B9C5299449D65BAB5FA2F74DF211F02460B9",
+      "block": 11025238,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/48902BD0B866A7D1374E82F53673B9C5299449D65BAB5FA2F74DF211F02460B9",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xb2700742751e8e12e8a9e70c917d94e8dce79c0af938ef177fc6e8268373da4b",
+      "sources": [
+        "rounds.json:round28.txs.open"
+      ]
+    },
+    {
+      "evm": "0xa7312b25b6399e1be124d7c5ee152b56bad54f1c005e5c8b105402ea4a6f0892",
+      "cosmos": "A8ADFFAA7524EBFB18A199B3EB4168B0AE6BCDD4D28AEEFAA92C84BF8CDAC5B0",
+      "block": 11025433,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/A8ADFFAA7524EBFB18A199B3EB4168B0AE6BCDD4D28AEEFAA92C84BF8CDAC5B0",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xa7312b25b6399e1be124d7c5ee152b56bad54f1c005e5c8b105402ea4a6f0892",
+      "sources": [
+        "rounds.json:round28.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0xbd1d6c00a2229926664a49558dc2db68dca237f5851e2289196234967a5cb14e",
+      "cosmos": "4FA493EFFA9BF4CA9C4535E02B7408F3479D1B4D5D7C7A0E127A8A00A4F559AC",
+      "block": 11027945,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/4FA493EFFA9BF4CA9C4535E02B7408F3479D1B4D5D7C7A0E127A8A00A4F559AC",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xbd1d6c00a2229926664a49558dc2db68dca237f5851e2289196234967a5cb14e",
+      "sources": [
+        "rounds.json:round29.txs.open"
+      ]
+    },
+    {
+      "evm": "0xf5ebeeb1e96c5deba86e4354d1f1beb4fcd182588e0efd07a912ad8b137cf072",
+      "cosmos": "BFA168F68DA4A70B191B9D94A8E436ED7203B8A6DBDEEA62BEBA946DF0CD7FFD",
+      "block": 11028145,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/BFA168F68DA4A70B191B9D94A8E436ED7203B8A6DBDEEA62BEBA946DF0CD7FFD",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf5ebeeb1e96c5deba86e4354d1f1beb4fcd182588e0efd07a912ad8b137cf072",
+      "sources": [
+        "rounds.json:round29.txs.finalize"
+      ]
+    },
+    {
+      "evm": "0x79ad25591a00fa70dca6afb59f3af4d1d2205e646542454531d752785c96ed65",
+      "cosmos": "FCEC2997F4D6AFA764B8E6B2482DEDC5A356F6A896E5763A389DD974B4AC7489",
+      "block": 11030243,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/FCEC2997F4D6AFA764B8E6B2482DEDC5A356F6A896E5763A389DD974B4AC7489",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x79ad25591a00fa70dca6afb59f3af4d1d2205e646542454531d752785c96ed65",
+      "sources": [
+        "rounds.json:round30.txs.open"
+      ]
+    },
+    {
+      "evm": "0x7f49156c6990debe281c04fe54cb8b55bed283159f37a630fb1f8afc3bf7125b",
+      "cosmos": "B1352E3C6E3FC211B4E15C04D991094BBF969ABBA012A78B7E913DC12666488E",
+      "block": 11030440,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/B1352E3C6E3FC211B4E15C04D991094BBF969ABBA012A78B7E913DC12666488E",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7f49156c6990debe281c04fe54cb8b55bed283159f37a630fb1f8afc3bf7125b",
+      "sources": [
+        "rounds.json:round30.txs.finalize"
       ]
     },
     {
@@ -1231,6 +1883,19 @@
       ]
     },
     {
+      "evm": "0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+      "cosmos": "0EE8170670102061C082DD8EC5E4A91EED88429DF142B342B89812F1963CD84D",
+      "block": 10952258,
+      "status": "0x1",
+      "from": "0x8ab5ce4fcd45cc69fee31ea6e9e6222c1e18bbdd",
+      "to": null,
+      "explorerTxUrl": "https://explore.qore.network/tx/0EE8170670102061C082DD8EC5E4A91EED88429DF142B342B89812F1963CD84D",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x723a7370dc566276ce38984fdc070c17fd8513bf86f6090c9ed749158a5cc94b",
+      "sources": [
+        "deployments.json:contracts.sponsorInUse.deployTx"
+      ]
+    },
+    {
       "evm": "0x8df1b44f303b692ee4a62787e98174e4a23e2a9e4cb190fd717b21cbebcaf518",
       "cosmos": "FE95E4DF5724B4B32F9A36B146035071B85EE63C624309DC98127A3BCEDBD058",
       "block": 10993629,
@@ -1374,16 +2039,146 @@
       ]
     },
     {
-      "evm": "0xb8fd152eb8205c98ae1aa1f27592db38f10e15c97388b52e80800014e553cdb5",
-      "cosmos": "9A9CB308986E430E8FED4101EEFE1B2948DBC1730B7803520020353D7D6B4A1F",
-      "block": 10996869,
+      "evm": "0x2770d44ceb9b71749fe9134672eed5207c96223da9f58d6fdbff7b926c98ba9e",
+      "cosmos": "514BAE97E59C2B7BD1FF326EBED9A32ACE59545DF022D1D791EE3655D653020B",
+      "block": 11134815,
       "status": "0x1",
       "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
       "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/9A9CB308986E430E8FED4101EEFE1B2948DBC1730B7803520020353D7D6B4A1F",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xb8fd152eb8205c98ae1aa1f27592db38f10e15c97388b52e80800014e553cdb5",
+      "explorerTxUrl": "https://explore.qore.network/tx/514BAE97E59C2B7BD1FF326EBED9A32ACE59545DF022D1D791EE3655D653020B",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x2770d44ceb9b71749fe9134672eed5207c96223da9f58d6fdbff7b926c98ba9e",
       "sources": [
-        "30bc333b-live-13.json:txs.open"
+        "30bc333b-live-126.json:txs.open"
+      ]
+    },
+    {
+      "evm": "0xc006106dee2eec29749c3246f13341ff4760de6925ada5153c5dcbbd618e3790",
+      "cosmos": "8DC7DD592E608737D55B8C8247233FA7CF773F2ED08B2B5A8CA2CA726A9CB4F3",
+      "block": 11134818,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/8DC7DD592E608737D55B8C8247233FA7CF773F2ED08B2B5A8CA2CA726A9CB4F3",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xc006106dee2eec29749c3246f13341ff4760de6925ada5153c5dcbbd618e3790",
+      "sources": [
+        "30bc333b-live-126.json:txs.anchor-commit"
+      ]
+    },
+    {
+      "evm": "0x7949ef97618536298ec8da409a0e27970c1e7033735461d8bde9e3ac3838854e",
+      "cosmos": "EDBD376771C04DD35048CC6A449D0AD6B601AB540510EF3CE1D071406E047B75",
+      "block": 11134908,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/EDBD376771C04DD35048CC6A449D0AD6B601AB540510EF3CE1D071406E047B75",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7949ef97618536298ec8da409a0e27970c1e7033735461d8bde9e3ac3838854e",
+      "sources": [
+        "30bc333b-live-126.json:txs.guest-commit"
+      ]
+    },
+    {
+      "evm": "0x0f707bd00a9e940bdf3401b416fd18f6fbf55cf33b30f102f2f9a8958726afc5",
+      "cosmos": "705E2E843D60B880EDAFBB7C76C6DA7B15737FD9DDA67B86DE14B3158DE93BA9",
+      "block": 11134920,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/705E2E843D60B880EDAFBB7C76C6DA7B15737FD9DDA67B86DE14B3158DE93BA9",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x0f707bd00a9e940bdf3401b416fd18f6fbf55cf33b30f102f2f9a8958726afc5",
+      "sources": [
+        "30bc333b-live-126.json:txs.ack-seat-1"
+      ]
+    },
+    {
+      "evm": "0xf2044039c3a90cf8cd377e6205fd4bc4af45e603a45d2ae99e939b2bd1007fb2",
+      "cosmos": "548CE7390254CA4248F47E34FEB31FD7BF0778676399C41188082B983D433409",
+      "block": 11134920,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/548CE7390254CA4248F47E34FEB31FD7BF0778676399C41188082B983D433409",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf2044039c3a90cf8cd377e6205fd4bc4af45e603a45d2ae99e939b2bd1007fb2",
+      "sources": [
+        "30bc333b-live-126.json:txs.ack-seat-2"
+      ]
+    },
+    {
+      "evm": "0x39a7d623a34a6b4083c9df383dd5885ab3561a6816079ee2b103046de87549d0",
+      "cosmos": "4A3D628D699FA620F057F48A8877D3937AEB2731303AE1D869CB53D67FB4604A",
+      "block": 11134920,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/4A3D628D699FA620F057F48A8877D3937AEB2731303AE1D869CB53D67FB4604A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x39a7d623a34a6b4083c9df383dd5885ab3561a6816079ee2b103046de87549d0",
+      "sources": [
+        "30bc333b-live-126.json:txs.ack-seat-3"
+      ]
+    },
+    {
+      "evm": "0xd4f1d93a75627d9bbf9e20b0afc0a6d3992c9925f64fd37a29e58085e5121785",
+      "cosmos": "E3D71ECE10783F575D8870F800409147BBCC3F58925A5EE30888880E19D98DEC",
+      "block": 11134927,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/E3D71ECE10783F575D8870F800409147BBCC3F58925A5EE30888880E19D98DEC",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xd4f1d93a75627d9bbf9e20b0afc0a6d3992c9925f64fd37a29e58085e5121785",
+      "sources": [
+        "30bc333b-live-126.json:txs.ack-seat-4"
+      ]
+    },
+    {
+      "evm": "0x1bfb950d3ad6ba0ec7777f971f4a57f64b845716c405b49955025ab27e8ecb5f",
+      "cosmos": "3359C388C792CB5989DCF185C399321637E80AC8AC630C515B53634E7BD5B9D7",
+      "block": 11134932,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/3359C388C792CB5989DCF185C399321637E80AC8AC630C515B53634E7BD5B9D7",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x1bfb950d3ad6ba0ec7777f971f4a57f64b845716c405b49955025ab27e8ecb5f",
+      "sources": [
+        "30bc333b-live-126.json:txs.guest-reveal"
+      ]
+    },
+    {
+      "evm": "0xf6ce4c7ba02b298cea3ce90e61ad42bcbdb1b12b4caf90f09aea0d6be63900e0",
+      "cosmos": "65606B7A1A04226EC2DF87BABD9D818F907ECDA871D9EF222073F2C0772A260A",
+      "block": 11134979,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/65606B7A1A04226EC2DF87BABD9D818F907ECDA871D9EF222073F2C0772A260A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf6ce4c7ba02b298cea3ce90e61ad42bcbdb1b12b4caf90f09aea0d6be63900e0",
+      "sources": [
+        "30bc333b-live-126.json:txs.acks-closed"
+      ]
+    },
+    {
+      "evm": "0x59e5195b3aa443bb7e6acf2d0c46ff52edbd351a5900de21c758e39e235176ad",
+      "cosmos": "F30E5CCA8348AF9EACEDF797F18C8B0B3664214C20FC9936D02FED8093A2E754",
+      "block": 11134979,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/F30E5CCA8348AF9EACEDF797F18C8B0B3664214C20FC9936D02FED8093A2E754",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x59e5195b3aa443bb7e6acf2d0c46ff52edbd351a5900de21c758e39e235176ad",
+      "sources": [
+        "30bc333b-live-126.json:txs.anchor-reveal"
+      ]
+    },
+    {
+      "evm": "0x84ed83043938f0c757355bf8fd1242251186c7527d600e317031b6b58593a578",
+      "cosmos": "4394A1600D547D8304D5C5FB4A21E57E340079D425BD8E7B79B1749B6FA1F8BD",
+      "block": 11135010,
+      "status": "0x1",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/4394A1600D547D8304D5C5FB4A21E57E340079D425BD8E7B79B1749B6FA1F8BD",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x84ed83043938f0c757355bf8fd1242251186c7527d600e317031b6b58593a578",
+      "sources": [
+        "30bc333b-live-126.json:txs.finalize"
       ]
     },
     {
@@ -1439,32 +2234,6 @@
       ]
     },
     {
-      "evm": "0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2",
-      "cosmos": "2469B6257F0FCEC51B89725A38DE23B5844DC554ED6566371EE222F09A413C75",
-      "block": 10996874,
-      "status": "0x1",
-      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
-      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/2469B6257F0FCEC51B89725A38DE23B5844DC554ED6566371EE222F09A413C75",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x477da87cd2ce2b073d368b6050cf1b3648a6c75c1fee163e4692b5175f0065d2",
-      "sources": [
-        "30bc333b-live-13.json:txs.anchor-commit"
-      ]
-    },
-    {
-      "evm": "0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380",
-      "cosmos": "28A4FC6646AC57539F56066E79B4B917CB269EA602F8301F74766E77C40029FE",
-      "block": 10997047,
-      "status": "0x1",
-      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
-      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/28A4FC6646AC57539F56066E79B4B917CB269EA602F8301F74766E77C40029FE",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7d4faf7a45808d51aadcc913351427f2623b0c8221d41e354a2fc021c0144380",
-      "sources": [
-        "30bc333b-live-13.json:txs.anchor-reveal"
-      ]
-    },
-    {
       "evm": "0x4c17e32cae63c6799dc84b860d83a7fc500273e30b0bff9765bc49810b7b382f",
       "cosmos": "B827C51E25B37C573739BD0EC66486FC6993C05434F25DB4BC653E4807360E2F",
       "block": 10997033,
@@ -1478,68 +2247,198 @@
       ]
     },
     {
-      "evm": "0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef",
-      "cosmos": "869D38DD82D8E982228190DC96780067BC7A1AC1AFC3FA92A0CCA3F6273D8664",
-      "block": 10997065,
+      "evm": "0x67e2333b4a7f02e2604fb7cd660e354871028ee5b3f5018cd8a352b26121faa9",
+      "cosmos": "F475E56C617FA37B6332CFC93A6D584E89E94FF1DDC4A91AE9C1BC44D4D13CB4",
+      "block": 11002078,
+      "status": "0x1",
+      "from": "0x78e45e416184f508d3923489d34196241d0e58d5",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/F475E56C617FA37B6332CFC93A6D584E89E94FF1DDC4A91AE9C1BC44D4D13CB4",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x67e2333b4a7f02e2604fb7cd660e354871028ee5b3f5018cd8a352b26121faa9",
+      "sources": [
+        "30bc333b-live-16.json:txs.ack-seat-3"
+      ]
+    },
+    {
+      "evm": "0xdba73a7a32889359fc72c1f57738a352d4c0fedab45209acfbbd6792337183cf",
+      "cosmos": "61397A8B1F98F7393DB8B986312DCB4C70E7522DC3139E7525D80077CE31E48C",
+      "block": 11002081,
+      "status": "0x1",
+      "from": "0x12cf591c3f84ce88b7b6e702fa2d89987efa2117",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/61397A8B1F98F7393DB8B986312DCB4C70E7522DC3139E7525D80077CE31E48C",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xdba73a7a32889359fc72c1f57738a352d4c0fedab45209acfbbd6792337183cf",
+      "sources": [
+        "30bc333b-live-16.json:txs.ack-seat-2"
+      ]
+    },
+    {
+      "evm": "0x571b33dc89006cd1683508c1f690429ccd5ad10911f3a19186ce8a55b862859d",
+      "cosmos": "558A7795C06971EC4A8D343A0970D265210A81064AF71CB2413E13D513921C90",
+      "block": 11002081,
+      "status": "0x1",
+      "from": "0xeee926b436b5fcbb6bb399bf961dcb7506c0c41f",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/558A7795C06971EC4A8D343A0970D265210A81064AF71CB2413E13D513921C90",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x571b33dc89006cd1683508c1f690429ccd5ad10911f3a19186ce8a55b862859d",
+      "sources": [
+        "30bc333b-live-16.json:txs.ack-seat-4"
+      ]
+    },
+    {
+      "evm": "0x089cf813ec0260dbf7b3e4f64ad878e22be2be8ea66c70321e4ef95980e9585e",
+      "cosmos": "537E5B381E53F04D01AFE5FC3929B04F59519D18B39BE63DEBC40CEDF6F949B3",
+      "block": 11002082,
+      "status": "0x1",
+      "from": "0xe46331eda764c98aad17165f8884ced5d772e745",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/537E5B381E53F04D01AFE5FC3929B04F59519D18B39BE63DEBC40CEDF6F949B3",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x089cf813ec0260dbf7b3e4f64ad878e22be2be8ea66c70321e4ef95980e9585e",
+      "sources": [
+        "30bc333b-live-16.json:txs.ack-seat-1"
+      ]
+    },
+    {
+      "evm": "0xd47429e12b04350627f7b5b7698fec4472803a6484208df960104ace3f399d40",
+      "cosmos": "617B0594CEFB5CFB38B49E8A6E871DA05A8DAC1E4EEE2952A0FB9D9661984333",
+      "block": 11002140,
       "status": "0x1",
       "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
       "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/869D38DD82D8E982228190DC96780067BC7A1AC1AFC3FA92A0CCA3F6273D8664",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x446b0f0e489fe1af1dd3dacda077e64d61690f09057f5e8de96dcc0e66b6a4ef",
+      "explorerTxUrl": "https://explore.qore.network/tx/617B0594CEFB5CFB38B49E8A6E871DA05A8DAC1E4EEE2952A0FB9D9661984333",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xd47429e12b04350627f7b5b7698fec4472803a6484208df960104ace3f399d40",
       "sources": [
-        "30bc333b-live-13.json:txs.finalize"
+        "30bc333b-live-16.json:txs.close-acks"
       ]
     },
     {
-      "evm": "0x9e32ce585356246b286e25a9540c1d1447592fe68636bc69d65e43fc68194db4",
-      "cosmos": "E15801416FFF7D3368F5A2DCC8BA99178F4FDAE332982D26341F3D06D22969F8",
-      "block": 10997121,
+      "evm": "0x5050390bd581d79719fd9b1a7ef034913f47930d88e7cc7304391ebe7377fe7c",
+      "cosmos": "5B13956400E2D6551C9957759025BC9888F9600B33AF5F526E5D8670787684A2",
+      "block": 11005794,
+      "status": "0x1",
+      "from": "0x12cf591c3f84ce88b7b6e702fa2d89987efa2117",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/5B13956400E2D6551C9957759025BC9888F9600B33AF5F526E5D8670787684A2",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x5050390bd581d79719fd9b1a7ef034913f47930d88e7cc7304391ebe7377fe7c",
+      "sources": [
+        "30bc333b-live-18.json:txs.ack-seat-2"
+      ]
+    },
+    {
+      "evm": "0x7c1487d04bfc1f247a271680ac3d3c0ed424c6c021a1e9b97e2813afc63dfb3d",
+      "cosmos": "4B9DDDFD9AA48136B8291243CED4A5B4B2AFA5333B6505730493C19CF689572A",
+      "block": 11005795,
+      "status": "0x1",
+      "from": "0xe46331eda764c98aad17165f8884ced5d772e745",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/4B9DDDFD9AA48136B8291243CED4A5B4B2AFA5333B6505730493C19CF689572A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7c1487d04bfc1f247a271680ac3d3c0ed424c6c021a1e9b97e2813afc63dfb3d",
+      "sources": [
+        "30bc333b-live-18.json:txs.ack-seat-1"
+      ]
+    },
+    {
+      "evm": "0xf0b966e31a73be2c635e5b77b7fb0189547cb0ef4a45509200934d3227086e7d",
+      "cosmos": "15B55F5FB107B3B2B480EA02B200FC7181F16D14B1FE4D21890EFC9D25D33CD1",
+      "block": 11005795,
+      "status": "0x1",
+      "from": "0xeee926b436b5fcbb6bb399bf961dcb7506c0c41f",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/15B55F5FB107B3B2B480EA02B200FC7181F16D14B1FE4D21890EFC9D25D33CD1",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf0b966e31a73be2c635e5b77b7fb0189547cb0ef4a45509200934d3227086e7d",
+      "sources": [
+        "30bc333b-live-18.json:txs.ack-seat-4"
+      ]
+    },
+    {
+      "evm": "0x5c5d04c4301b1adc608ee7965f21acfc4b6fa536b7b100e1219e7451e744f509",
+      "cosmos": "6D7794A19DFB418EABF43EFA2F36574A06655E8A6E55D172B73CA5A870C07CE7",
+      "block": 11005795,
+      "status": "0x1",
+      "from": "0x78e45e416184f508d3923489d34196241d0e58d5",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/6D7794A19DFB418EABF43EFA2F36574A06655E8A6E55D172B73CA5A870C07CE7",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x5c5d04c4301b1adc608ee7965f21acfc4b6fa536b7b100e1219e7451e744f509",
+      "sources": [
+        "30bc333b-live-18.json:txs.ack-seat-3"
+      ]
+    },
+    {
+      "evm": "0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2",
+      "cosmos": "2BB2A6640E49C7DA5CE9C75B715867F31BCFC1B621705139716E49D821B7C33B",
+      "block": 11005856,
       "status": "0x1",
       "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
       "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/E15801416FFF7D3368F5A2DCC8BA99178F4FDAE332982D26341F3D06D22969F8",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x9e32ce585356246b286e25a9540c1d1447592fe68636bc69d65e43fc68194db4",
+      "explorerTxUrl": "https://explore.qore.network/tx/2BB2A6640E49C7DA5CE9C75B715867F31BCFC1B621705139716E49D821B7C33B",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xfbd6f7700767dd05d56b3dfb884a9cece4215dd708782fab547770e8b21080c2",
       "sources": [
-        "30bc333b-live-13.json:txs.settle-anchor"
+        "30bc333b-live-18.json:txs.close-acks"
       ]
     },
     {
-      "evm": "0xfd00aaefa4502752a323fef8b8b90f42501d06ad4565d069d395b718ade8bec7",
-      "cosmos": "ED5934ED5B526497B346AC15FAC79A23DF9AAA7082243428964C394F77F90457",
-      "block": 10994044,
+      "evm": "0xf104a26a212e2a812a39c18bfd34abd1999c5457dd482ddc6b6f9c41a4d410dc",
+      "cosmos": "C039B2BAF63E9028B660B085D4AF786A4D4AE6055313517F195229D1C9DF0BB5",
+      "block": 11008279,
       "status": "0x1",
-      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "from": "0xafea4993ad72ce1b8f48c4a07842f25cad7c75be",
       "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/ED5934ED5B526497B346AC15FAC79A23DF9AAA7082243428964C394F77F90457",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xfd00aaefa4502752a323fef8b8b90f42501d06ad4565d069d395b718ade8bec7",
+      "explorerTxUrl": "https://explore.qore.network/tx/C039B2BAF63E9028B660B085D4AF786A4D4AE6055313517F195229D1C9DF0BB5",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf104a26a212e2a812a39c18bfd34abd1999c5457dd482ddc6b6f9c41a4d410dc",
       "sources": [
-        "30bc333b-live-3.json:txs.open"
+        "30bc333b-live-19.json:txs.close-acks"
       ]
     },
     {
-      "evm": "0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
-      "cosmos": "EEB3234C6DE6D1D47385D3BC3DD458C675B7431E60B2C78FF3264BB2A1387AB1",
-      "block": 10994048,
+      "evm": "0x864bf835cc286a3c8ab32070de68330729a05dcc71b89e5718d902e84a81c6eb",
+      "cosmos": "606DED7F1B0BDEA0BD2101F1998E3A41F5CCFB43B7C1D9D14FFE8AA641CE925A",
+      "block": 11010631,
       "status": "0x1",
-      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "from": "0xe46331eda764c98aad17165f8884ced5d772e745",
       "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/EEB3234C6DE6D1D47385D3BC3DD458C675B7431E60B2C78FF3264BB2A1387AB1",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xbef16f1cae7f774d0e81a8c0ad4c015c77e2b3f2f14b499cec4db2e00a2f5348",
+      "explorerTxUrl": "https://explore.qore.network/tx/606DED7F1B0BDEA0BD2101F1998E3A41F5CCFB43B7C1D9D14FFE8AA641CE925A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x864bf835cc286a3c8ab32070de68330729a05dcc71b89e5718d902e84a81c6eb",
       "sources": [
-        "30bc333b-live-3.json:txs.guest-commit"
+        "30bc333b-live-20.json:txs.ack-seat-1"
       ]
     },
     {
-      "evm": "0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156",
-      "cosmos": "6DC9729D8E15527DD6654156FF13B13735E7CF00E040AFB5A8A4AF9E89CCE2AF",
-      "block": 10994146,
+      "evm": "0x8bea65f356bfc6a915484f3e518e84f3ceda365c782d0abc8e159ece8e4ff04c",
+      "cosmos": "2435601E224B3DB3EC2501815AC3BEF1B2E9B7D4E4B1FDA5CC80A5520B1828A8",
+      "block": 11010631,
       "status": "0x1",
-      "from": "0xa01e27c6014076c3fbad10aee98f5715519d9c82",
+      "from": "0x12cf591c3f84ce88b7b6e702fa2d89987efa2117",
       "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
-      "explorerTxUrl": "https://explore.qore.network/tx/6DC9729D8E15527DD6654156FF13B13735E7CF00E040AFB5A8A4AF9E89CCE2AF",
-      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0xf6f136d3a9e672e3c5229112e35dfb332e6390fa99f96069d2ad92c952ee7156",
+      "explorerTxUrl": "https://explore.qore.network/tx/2435601E224B3DB3EC2501815AC3BEF1B2E9B7D4E4B1FDA5CC80A5520B1828A8",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x8bea65f356bfc6a915484f3e518e84f3ceda365c782d0abc8e159ece8e4ff04c",
       "sources": [
-        "30bc333b-live-3.json:txs.guest-reveal"
+        "30bc333b-live-20.json:txs.ack-seat-2"
+      ]
+    },
+    {
+      "evm": "0x4977c2c6a8de0c10d3f2339adb772de69271fd9d85703551ec305784cb823366",
+      "cosmos": "5B06D7F59D96705F7CFF8C0828DED34E800469B5FA1C8E63395B2FBA4BB3E998",
+      "block": 11010631,
+      "status": "0x1",
+      "from": "0x78e45e416184f508d3923489d34196241d0e58d5",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/5B06D7F59D96705F7CFF8C0828DED34E800469B5FA1C8E63395B2FBA4BB3E998",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x4977c2c6a8de0c10d3f2339adb772de69271fd9d85703551ec305784cb823366",
+      "sources": [
+        "30bc333b-live-20.json:txs.ack-seat-3"
+      ]
+    },
+    {
+      "evm": "0x7770ed4201a258b46e92c036d9d5631a1359d46e8bee9d57312464a05cf069c8",
+      "cosmos": "89F1A708214B8B9B4F3FF2EF399F23A0AC893240E25679277991B2802D8C9E0A",
+      "block": 11010631,
+      "status": "0x1",
+      "from": "0xeee926b436b5fcbb6bb399bf961dcb7506c0c41f",
+      "to": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+      "explorerTxUrl": "https://explore.qore.network/tx/89F1A708214B8B9B4F3FF2EF399F23A0AC893240E25679277991B2802D8C9E0A",
+      "proofUrl": "https://astragal-api.onrender.com/api/proof/tx/0x7770ed4201a258b46e92c036d9d5631a1359d46e8bee9d57312464a05cf069c8",
+      "sources": [
+        "30bc333b-live-20.json:txs.ack-seat-4"
       ]
     },
     {

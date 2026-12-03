@@ -1,0 +1,24 @@
+# node ops/reverify.mjs at 69b18dd, API_URL=https://astragal-api.onrender.com, 2026-12-03T15:41Z
+PASS R1 12 contracts have matching runtime code
+PASS R2 precompiles() and VERIFY_PC/KEYS_PC equal 0x...0a01 / 0x...0a02 on the live core
+PASS R3 87 recorded txs verified mined with recorded status
+PASS R4 8 Cosmos txs code 0
+PASS R5 12 finalized rounds have recorded values (recompute any of them from the logs on /verify)
+PASS R6 rounds 322-388: 67 anchors' sharesRoot = keccak256 of their 5 share commitments; 8 revealed dealings re-dealt (secret + seed, Shamir 3-of-5) with every share commitment matching
+PASS R7 rounds 322-388: 67 anchors' envelopesRoot recomputed from 268 EnvelopeSealed logs (an empty seat hashes the empty string)
+PASS R8 rounds 322-388: 64 rounds' AcksClosed (certifiedMask, unresolved) recomputed from the Acked logs, certified at 4 or more seat acks
+PASS R9 all occupied seats have matching KEM pins (per /api/seats)
+PASS R10 3 RandProbe snaps decode to blockhash=0, prevrandao=2^256-1
+PASS R11 5 scanned contracts recorded (opcode recount runs in reverify-full)
+PASS R12 window live, relayer balance 331.06100743499996 QOR
+PASS R13 30 lab rows, every row hashed or labelled
+PASS R14 own.json matches accounts.json labels
+PASS R15 50 LIVE rounds, none stuck past reconEnd
+PASS R16 99 README tx hashes all recorded
+PASS R17 all documents claim TEAM-HEAVY, matching the chain-computed status
+PASS R18 consumer contracts recorded (code-hash equality covered by R1)
+PASS R19 recorded pair (first deployment) 12(reconstructed)+13(revealed): values match chain, both arms recompute==treatment!=drop, 30/30 rows mined status 1
+PASS R20 OUTSIDE seats=0 funding groups=0 team=4
+PASS R21 3 compare rows dated
+21 passed, 0 failed, 0 skipped
+# exit 0

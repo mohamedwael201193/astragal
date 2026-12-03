@@ -1,0 +1,23 @@
+{
+  "schema": "astragal-round-v1",
+  "network": "diana-testnet",
+  "instance": "live",
+  "core": "0x30bc333b19ad70d485ed7526443b0fb530980e37",
+  "round": 126,
+  "strong": true,
+  "note": "Round shown in the README demo film. 1 house anchor (0x00631c02…ac92688c), 4 team keeper acks (seats 1-4), 1 guest (0xd9463df7…3ccfd93a) whose commit was QoreX-signed in the browser and revealed automatically. Hashes and value read from the live core's logs (RoundOpened, EnvelopeSealed/AnchorCommitted, GuestCommitted, Acked, GuestRevealed, AcksClosed, AnchorRevealed, RoundFinalized), blocks 11,134,815-11,135,010.",
+  "txs": {
+    "open": "0x2770d44ceb9b71749fe9134672eed5207c96223da9f58d6fdbff7b926c98ba9e",
+    "anchor-commit": "0xc006106dee2eec29749c3246f13341ff4760de6925ada5153c5dcbbd618e3790",
+    "guest-commit": "0x7949ef97618536298ec8da409a0e27970c1e7033735461d8bde9e3ac3838854e",
+    "ack-seat-1": "0x0f707bd00a9e940bdf3401b416fd18f6fbf55cf33b30f102f2f9a8958726afc5",
+    "ack-seat-2": "0xf2044039c3a90cf8cd377e6205fd4bc4af45e603a45d2ae99e939b2bd1007fb2",
+    "ack-seat-3": "0x39a7d623a34a6b4083c9df383dd5885ab3561a6816079ee2b103046de87549d0",
+    "ack-seat-4": "0xd4f1d93a75627d9bbf9e20b0afc0a6d3992c9925f64fd37a29e58085e5121785",
+    "guest-reveal": "0x1bfb950d3ad6ba0ec7777f971f4a57f64b845716c405b49955025ab27e8ecb5f",
+    "acks-closed": "0xf6ce4c7ba02b298cea3ce90e61ad42bcbdb1b12b4caf90f09aea0d6be63900e0",
+    "anchor-reveal": "0x59e5195b3aa443bb7e6acf2d0c46ff52edbd351a5900de21c758e39e235176ad",
+    "finalize": "0x84ed83043938f0c757355bf8fd1242251186c7527d600e317031b6b58593a578"
+  },
+  "value": "0x5fad597f1394a3c3dac4a9d3f6a9089be7973ee21664aabd12fa9f9e32c0b2f0"
+}

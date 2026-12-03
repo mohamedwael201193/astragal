@@ -26,14 +26,14 @@ jobs:
         working-directory: keeper
   reverify:
     runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ vars.API_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node ops/reverify.mjs
       - run: node ops/seat-guard.mjs
-        env:
-          API_URL: ${{ vars.API_URL }}
   contracts:
     runs-on: ubuntu-latest
     steps:

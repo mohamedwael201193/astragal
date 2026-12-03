@@ -108,7 +108,7 @@ Full threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 
 ## Verify it in two minutes
 
-No keys, no funds. From a clone of this repo (Node 20+):
+No keys, no funds. From a clone of this repo (Node 20+). The last recorded run, with `API_URL` set, is in [`evidence/reverify/latest.txt`](evidence/reverify/latest.txt): 21 passed, 0 failed, 0 skipped.
 
 ```bash
 node ops/reverify.mjs        # R6-R8 re-deal shares, re-hash envelope roots and recount acks from the core's logs; 12 contracts: runtime code vs recorded keccak; every README tx re-read with its recorded status; the fault and control values vs the chain

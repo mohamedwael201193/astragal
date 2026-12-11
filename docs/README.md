@@ -29,6 +29,7 @@ Astragal is a many-party, post-quantum randomness beacon for QoreChain, live on 
 | [`docs/INTEGRATION.md`](INTEGRATION.md) | How a contract reads a round from `AstragalViews` and the four rules a safe consumer follows |
 | [`keeper/README.md`](../keeper/README.md) | Run an Astragal keeper seat in 15 minutes |
 | [`keeper/docs/FAQ.md`](../keeper/docs/FAQ.md) | Common keeper errors, including an expired EVM window |
+| [`docs/TROUBLESHOOTING.md`](TROUBLESHOOTING.md) | What each reverify `SKIP` or `FAIL` line means, how to read `/api/health`, and fixes for EVM window errors and local setup |
 | [`ops/PAUSE.md`](../ops/PAUSE.md) | How the committed `ops/PAUSE` file stops the scheduled driver |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to propose a change and which checks run |
 

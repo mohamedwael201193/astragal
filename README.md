@@ -50,6 +50,8 @@ Scaffolded with `npx create-qorechain-dapp apps/web --template viem-wagmi --netw
 20. [Credits](#credits)
 21. [License](#license)
 
+More documents: the [documentation index](docs/README.md), [troubleshooting and re-checking](docs/TROUBLESHOOTING.md), [contributing](CONTRIBUTING.md) and [security reports](SECURITY.md).
+
 ## Astragal in 60 seconds
 
 | Question | Short answer | Check it |

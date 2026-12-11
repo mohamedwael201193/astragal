@@ -1,9 +1,17 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions: { contents: read }
+# One CI run per branch or PR; a newer push cancels the older run on the same ref.
+concurrency:
+  group: astragal-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +24,7 @@ jobs:
         working-directory: backend
   keeper:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +35,7 @@ jobs:
         working-directory: keeper
   reverify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       API_URL: ${{ vars.API_URL }}
     steps:
@@ -36,6 +46,7 @@ jobs:
       - run: node ops/seat-guard.mjs
   contracts:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
@@ -44,6 +55,7 @@ jobs:
         working-directory: contracts
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,6 +71,7 @@ jobs:
   starter:
     # apps/web is the create-qorechain-dapp output (viem-wagmi, testnet); prove it installs and builds from its lockfile.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

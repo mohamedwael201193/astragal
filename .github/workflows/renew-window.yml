@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 20 }
       # ops/window.mjs requires @qorechain/sdk via contracts/package.json —
       # keeper/ alone is NOT enough (3 scheduled runs failed 2026-11-29

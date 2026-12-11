@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 58
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       # Durable PAUSE (J1-15, Builder 1 #6): a committed ops/PAUSE file stops
       # the run here, before npm ci or the driver start. The old mechanism
       # was a local untracked file the fresh checkout never saw — round 10
@@ -28,7 +28,7 @@ jobs:
           else
             echo "paused=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.pause.outputs.paused != 'true'
         with: { node-version: 20 }
       - run: npm ci
@@ -42,6 +42,6 @@ jobs:
         env:
           ASTRAGAL_LIVE: ${{ vars.ASTRAGAL_LIVE }}
           VIEWS_LIVE: ${{ vars.VIEWS_LIVE }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always() && steps.pause.outputs.paused != 'true'
         with: { name: driver-log, path: keeper/driver-log.jsonl }
